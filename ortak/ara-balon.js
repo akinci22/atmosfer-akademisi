@@ -23,7 +23,7 @@
   let UST = true; try { UST = window.self === window.top; } catch (e) { UST = false; }
   const BETIK = document.currentScript;
   const KOK = new URL('..', BETIK && BETIK.src ? BETIK.src : location.href).href;
-  const SURUM = '6a';
+  const SURUM = '7a';
   const oku = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const yaz = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* özel pencere */ } };
   const okuJ = (k) => { try { const x = JSON.parse(oku(k) || 'null'); return x && typeof x === 'object' ? x : {}; } catch (e) { return {}; } };
@@ -33,7 +33,7 @@
   const dar = () => innerWidth < 700;
   const genis = () => document.documentElement.clientWidth || innerWidth;
   const sinir = (v, a, b) => Math.max(a, Math.min(b, v));
-  const kalemAcik = () => !!document.querySelector('.t9kalem-yas, .t9kalem-ortu') || document.documentElement.classList.contains('kalem-acik');
+  const kalemAcik = () => !!document.querySelector('.t9kalem-yas, .t9kalem-ortu, .abi-yuzey') || document.documentElement.classList.contains('kalem-acik');
   const yaziAlani = (el) => !!(el && el.closest && el.closest('input, textarea, select, [contenteditable=""], [contenteditable="true"]'));
   const etkilesimli = (el) => !!(el && el.closest && el.closest('button, a[href], summary, select, [role=button], [role=tab], [role=slider], [role=switch], [role=checkbox], [role=menuitem], [role=menuitemradio], [tabindex]:not([tabindex="-1"]), input, textarea, video, audio'));
   const MODTUS = /^(Shift|Control|Alt|AltGraph|Meta|OS|CapsLock|Fn|NumLock)$/;
@@ -102,6 +102,10 @@ ${SB_INCE}{scrollbar-width:auto}
     kgSoz.then((K) => { if (K && sonra) sonra(K); });
   }
   window.__abKgYukle = kgYukle;
+
+  // ETK7 (A): kalem her yerde (ortak/kalem.js) · Ctrl+tık ayrı pencere + Ctrl+Boşluk (ortak/ctrltik.js) · telefonda tam ekran (ortak/tamekran.js) — tembel, boşta
+  const etk7Yukle = (ad) => { const s = document.createElement('script'); s.src = `${KOK}ortak/${ad}?v=${SURUM}`; s.async = true; (document.head || document.documentElement).appendChild(s); };
+  { const bos = window.requestIdleCallback || ((f) => setTimeout(f, 1200)); bos(() => { if (UST) { etk7Yukle('kalem.js'); } }, { timeout: 4000 }); } // etk7a-yukle
 
   // ---------- boşluk: basılı tut (panel) · kısa (ilerlet) · çift (klavyeyle gez) ----------
   let sonTik = null;
