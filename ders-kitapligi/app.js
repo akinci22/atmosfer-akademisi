@@ -964,7 +964,7 @@
     } else if (parca === 'sorular') {
       ic.innerHTML = `<p>Bu kavramın geçtiği sorular (PDF sayfasıyla). Dokun: ana sayfada o soru açılır.</p><div class="ilgili">${k.sorular.map((x) => soruCip(K, x, true)).join('')}</div>`;
     }
-    if ((K.kavramlar || []).length > 1) ic.insertAdjacentHTML('afterbegin', `<p class="kr-ekle-sat">${krEkleDug(K, k, false)}<span class="yok">yan yana görmek için 2–4 kavram seç</span></p>`);
+    if ((K.kavramlar || []).length > 1) ic.insertAdjacentHTML('afterbegin', `<p class="kr-ekle-sat">${krEkleDug(K, k, false)}<span class="yok">bunu neyle karşılaştıralım?</span></p>`);
     if ((k.dis || []).length) ic.insertAdjacentHTML('beforeend', `<h3>Akademi'de etkileşimli hâli</h3><div class="ilgili">${k.dis.map((d) => `<a class="soru-bag" href="${kac(d.url)}" target="_blank" rel="noopener">${kac(d.ad)} ↗</a>`).join('')}</div>`);
     const bag = (k.bag || []).map((id) => kavramBul(K, id)).filter(Boolean);
     if (bag.length) ic.insertAdjacentHTML('beforeend', `<h3>İlgili kavramlar</h3><div class="ilgili">${bag.map((x) => ckBag(`${x.id}/tanim`, `${kac(x.sembol)} · ${kac(x.ad)}`, 'soru-bag')).join('')}</div>`);
@@ -1842,6 +1842,7 @@
     $('.kz-sonraki', d).hidden = false;
   });
   function karsCk(K, ne, ayni) {
+    if (KS_YENI && String(ne || '').startsWith('+') && karsSecCk(K, String(ne).slice(1), ayni)) return; // ETK7-B: «Bunu neyle karşılaştıralım?»
     const L = czKars(K), x = String(ne || '').startsWith('=') ? L.find((y) => y.id === ne.slice(1)) : null;
     $('#ck-sekme').innerHTML = ustSekme(K, x ? '' : 'kars');
     if (x) {
@@ -1861,7 +1862,7 @@
       $('#ck-baslik').innerHTML = `${A.map((k) => kac(k.ad)).join(' ↔ ')}<small>${A.length} kavram yan yana</small>`;
       $('#ck-sira').innerHTML = '';
       if (ayni) return;
-      ckIc.innerHTML = karsOzelHTML(K, ids);
+      ckIc.innerHTML = KS_YENI ? ksSonucHTML(K, ids) : karsOzelHTML(K, ids);
       $$('.kz-dene', ckIc).forEach(kzDeneYaz); texDoldur(ckIc, K);
       return;
     }
@@ -1870,7 +1871,7 @@
     $('#ck-baslik').innerHTML = `Karşılaştırmalar<small>${L.length ? `${L.length} hazır karşılaştırma · ` : ''}kavram seç, yan yana gör</small>`;
     $('#ck-sira').innerHTML = '';
     if (ayni) return;
-    ckIc.innerHTML = `<p class="ck-not">Kavramları yan yana görmek için atlasta ya da kavram çekmecesinde «＋» düğmesine dokun (2–4 kavram); seçtiklerin aşağıdaki sepette toplanır.</p>${sp.length >= 2 ? `<p>${ckBag(`_kars/${sp.join('~')}`, `Seçtiklerini yan yana gör (${sp.length})`, 'dugme')}</p>` : ''}${L.length ? `<h3>Hazır karşılaştırmalar</h3><ul class="kv-liste">${L.map((y) => `<li>${ckBag(`_kars/=${y.id}`, `<span class="ad">${kac(y.baslik)}</span><span class="say">${(y.sutun || []).map((x) => kac(sutunAd(x))).join(' · ')}</span>`, 'kv-sat')}</li>`).join('')}</ul>` : ''}<h3>Kavramlar</h3><ul class="kv-liste">${(K.kavramlar || []).map((k) => kavramSatir(K, k)).join('')}</ul>`;
+    ckIc.innerHTML = KS_YENI ? `<p class="ck-not">Bir kavramın yanındaki «＋» düğmesine ya da kavram çekmecesinde «⋯ → Karşılaştır…» seçeneğine dokun: «Bunu neyle karşılaştıralım?» kartı açılır, 1–3 kavram seçip yan yana görürsün.</p>${L.length ? `<h3>Hazır karşılaştırmalar</h3><ul class="kv-liste">${L.map((y) => `<li>${ckBag(`_kars/=${y.id}`, `<span class="ad">${kac(y.baslik)}</span><span class="say">${(y.sutun || []).map((x) => kac(sutunAd(x))).join(' · ')}</span>`, 'kv-sat')}</li>`).join('')}</ul>` : ''}<h3>Kavramlar</h3><ul class="kv-liste">${(K.kavramlar || []).map((k) => kavramSatir(K, k)).join('')}</ul>` : `<p class="ck-not">Kavramları yan yana görmek için atlasta ya da kavram çekmecesinde «＋» düğmesine dokun (2–4 kavram); seçtiklerin aşağıdaki sepette toplanır.</p>${sp.length >= 2 ? `<p>${ckBag(`_kars/${sp.join('~')}`, `Seçtiklerini yan yana gör (${sp.length})`, 'dugme')}</p>` : ''}${L.length ? `<h3>Hazır karşılaştırmalar</h3><ul class="kv-liste">${L.map((y) => `<li>${ckBag(`_kars/=${y.id}`, `<span class="ad">${kac(y.baslik)}</span><span class="say">${(y.sutun || []).map((x) => kac(sutunAd(x))).join(' · ')}</span>`, 'kv-sat')}</li>`).join('')}</ul>` : ''}<h3>Kavramlar</h3><ul class="kv-liste">${(K.kavramlar || []).map((k) => kavramSatir(K, k)).join('')}</ul>`;
   }
   // eklenti kancası (302E SYNOP çözücü gibi; modülü içerik ajanı yazar)
   const EKL = {}, EKV = {};
@@ -2678,6 +2679,7 @@
   sepetEl.className = 'sepet'; sepetEl.id = 'sepet'; sepetEl.hidden = true; sepetEl.setAttribute('aria-label', 'Karşılaştırma sepeti');
   ck.append(sepetEl);
   function sepetYazdir() {
+    if (KS_YENI) { sepetEl.hidden = true; return; } // ETK7-B: eski sepet yerine seçim kartı
     const K = ckDurum && ckDurum.K; if (!K) { sepetEl.hidden = true; return; }
     const L = sepetOku(K.id).map((id) => kavramBul(K, id)).filter(Boolean);
     sepetEl.hidden = !L.length;
@@ -2694,10 +2696,11 @@
   document.addEventListener('click', (e) => {
     const b = e.target.closest('.kr-ekle, .sepet-x, .sepet-sil'); if (!b || !ckDurum) return;
     e.preventDefault();
+    if (KS_YENI && b.classList.contains('kr-ekle')) { if (b.dataset.kv) location.hash = `#${ckDurum.onEk}/k/_kars/+${b.dataset.kv}`; return; } // ETK7-B
     if (b.classList.contains('sepet-sil')) { sepetYaz(ckDurum.K.id, []); sepetYazdir(); $$('.kr-ekle', ck).forEach((x) => x.setAttribute('aria-pressed', 'false')); return; }
     sepetEkle(ckDurum.K, b.dataset.kv);
   });
-  const krEkleDug = (K, k, mini) => `<button type="button" class="kr-ekle${mini ? ' kr-mini' : ' kucuk'}" data-kv="${kac(k.id)}" aria-pressed="${sepetOku(K.id).includes(k.id)}" ${mini ? `aria-label="Karşılaştırmaya ekle: ${kac(k.ad)}" title="Karşılaştırmaya ekle"` : ''}>${mini ? '＋' : '＋ Karşılaştır'}</button>`;
+  const krEkleDug = (K, k, mini) => `<button type="button" class="kr-ekle${mini ? ' kr-mini' : ' kucuk'}" data-kv="${kac(k.id)}" ${mini ? `aria-label="Karşılaştır: ${kac(k.ad)} neyle?" title="Karşılaştır: bunu neyle?"` : ''}>${mini ? '＋' : 'Karşılaştır…'}</button>`;
   const ilkMadde = (k) => { const h = String(((k.parcalar || {}).tanim || {}).html || ''); const m = /<li[^>]*>([\s\S]*?)<\/li>/.exec(h) || /<p[^>]*>([\s\S]*?)<\/p>/.exec(h); return kisalt(duzMetin(m ? m[1] : h).replace(/^(Tanım|Tanim)\s*:\s*/u, ''), 170); };
   const kvTerim = (k) => { const T = (((k.parcalar || {}).formul || {}).terimler) || []; return T.find((t) => t.sembol === k.sembol) || T[0] || null; };
   const neZaman = (K, k) => { const X = snKv(K, k.id); if (X && (X.sorulus || []).length) return X.sorulus[0]; const t = duzMetin(((k.parcalar || {}).tanim || {}).html); const c = t.split(/(?<=[.;])\s+/).find((x) => /kullan|seçil|uygula|gerekir/i.test(x)); return c ? kisalt(c, 170) : ''; };
@@ -2714,6 +2717,98 @@
       <h3>Seçtiğin kavramlar yan yana</h3>${karsTabloHTML(L.map((k) => `${ckBag(`${k.id}/tanim`, `${kac(k.sembol)} · ${kac(k.ad)}`, 'kz-kv')}`), L.map((k) => `${k.sembol} · ${k.ad}`), sat.map(([ad, f]) => ({ ad: kac(ad), h: L.map(f) })))}`;
   }
 
+  /* ---------- ETK7-B (ETK6-3) KARŞILAŞTIR: «Bunu neyle karşılaştıralım?» seçim kartı + hizalı sonuç ----------
+     Giriş: kavram çekmecesi «⋯ → Karşılaştır…» ve «＋» düğmeleri (atlas / liste / arama önizlemesi) → #…/k/_kars/+<kavram>[~<seçili>…].
+     Kart: temel kavram + hazır karşılaştırmalar + önerilen (bağlı kavram, ortak soru, aynı bölüm) + arama; en çok 3 ek seçim (çipler)
+     → tek belirgin düğme «Karşılaştır (n)» → #…/k/_kars/<a>~<b>[~<c>~<d>] (eski adresler aynen çalışır). Sonuç: masada hizalı sütunlar,
+     dar alanda (telefon, dar çekmece) yana gezilen kartlar; satırlar Tanım · Formül · Birim · Ne zaman? · Fark (+ Sorular, Sınav
+     olasılığı); hepsinde aynı olan satır soluk («hepsinde aynı»), farklı satır vurgulu. «Değiştir» kartı aynı seçimle açar, «Kapat»
+     temel kavrama döner. Eski sepet gösterilmez (dk:sepet okunmaz). Kanca window.__dkKars. */
+  const KS_YENI = true, KS_EN = 3;
+  const ksNorm = (s) => String(s || '').toLocaleLowerCase('tr').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ı/g, 'i');
+  function ksOneriler(K, ana) {
+    const a = kavramBul(K, ana); if (!a) return [];
+    const M = new Map(), ekle = (id, neden) => { if (id === ana || !kavramBul(K, id)) return; const x = M.get(id); if (x) { if (!x.includes(neden)) x.push(neden); } else M.set(id, [neden]); };
+    czKars(K).filter((x) => (x.kavram || []).includes(ana)).forEach((x) => (x.kavram || []).forEach((id) => ekle(id, 'hazır karşılaştırmada')));
+    (a.bag || []).forEach((id) => ekle(id, 'bağlı kavram'));
+    (K.kavramlar || []).forEach((k) => { if ((k.bag || []).includes(ana)) ekle(k.id, 'bağlı kavram'); });
+    const sq = new Set(a.sorular || []);
+    (K.kavramlar || []).forEach((k) => { if ((k.sorular || []).some((s) => sq.has(s))) ekle(k.id, 'ortak soru'); });
+    (K.kavramlar || []).forEach((k) => { if (k.bolum && k.bolum === a.bolum) ekle(k.id, 'aynı bölüm'); });
+    return [...M].sort((p, q) => q[1].length - p[1].length).slice(0, 8);
+  }
+  let KS = null; // { K, ana, sec[], q }
+  const ksAday = (k, neden) => { const on = KS.sec.includes(k.id), dolu = !on && KS.sec.length >= KS_EN; return `<button type="button" class="kar-aday" data-kv="${kac(k.id)}" aria-pressed="${on}"${dolu ? ' aria-disabled="true"' : ''}><b class="kar-sem">${kac(k.sembol)}</b><span class="kar-ad">${kac(k.ad)}${k.en ? `<small lang="en">${kac(k.en)}</small>` : ''}${neden ? `<span class="kar-neden">${kac(neden)}</span>` : ''}</span><span class="kar-isaret" aria-hidden="true"></span></button>`; };
+  const ksTumHTML = () => { const { K, ana, q } = KS; const L = (K.kavramlar || []).filter((k) => k.id !== ana && (!q || ksNorm(`${k.ad} ${k.sembol} ${k.en || ''}`).includes(ksNorm(q)))); return L.map((k) => ksAday(k, '')).join('') || '<p class="yok">Eşleşen kavram yok.</p>'; };
+  const ksSecimHTML = () => { const { K, ana, sec } = KS, a = kavramBul(K, ana); return `<span class="kar-cip kar-temel"><b>${kac(a.sembol)}</b> ${kac(kisalt(a.ad, 26))}</span><span class="kar-ile" aria-hidden="true">ile</span>${sec.map((id) => { const k = kavramBul(K, id); return `<span class="kar-cip"><b>${kac(k.sembol)}</b> ${kac(kisalt(k.ad, 22))}<button type="button" class="kar-x" data-kv="${kac(id)}" aria-label="Seçimden çıkar: ${kac(k.ad)}">×</button></span>`; }).join('')}${sec.length < KS_EN ? `<span class="kar-bos">${sec.length ? `en çok ${KS_EN - sec.length} kavram daha` : 'aşağıdan 1–3 kavram seç'}</span>` : ''}`; };
+  function karsSecCk(K, ne, ayni) {
+    const P = String(ne || '').split('~'), ana = P[0], a = kavramBul(K, ana);
+    if (!a) return false;
+    $('#ck-sekme').innerHTML = ustSekme(K, 'kars');
+    kirintiYaz(K, [['Karşılaştırmalar', '_kars'], [kac(kisalt(a.ad, 30)), `${ana}/tanim`], ['Neyle?', null]]);
+    $('#ck-baslik').innerHTML = `Bunu neyle karşılaştıralım?<small>${kac(a.sembol)} · ${kac(a.ad)}</small>`;
+    $('#ck-sira').innerHTML = '';
+    const ayniAna = !!(KS && KS.K === K && KS.ana === ana);
+    if (ayni && ayniAna && $('.kar', ckIc)) return true;
+    const us = P.slice(1).filter((id, i, X) => id !== ana && kavramBul(K, id) && X.indexOf(id) === i).slice(0, KS_EN);
+    KS = { K, ana, sec: us.length || !ayniAna ? us : KS.sec, q: ayniAna ? KS.q : '' }; // aynı kart yeniden çizilirse seçim kaybolmaz
+    const O = ksOneriler(K, ana), hz = czKars(K).filter((x) => (x.kavram || []).includes(ana));
+    ckIc.innerHTML = `<div class="kar" data-ana="${kac(ana)}"><div class="kar-secim" aria-live="polite">${ksSecimHTML()}</div>`
+      + (hz.length ? `<section class="kar-b"><h3>Hazır karşılaştırma</h3><div class="ilgili">${hz.map((x) => ckBag(`_kars/=${x.id}`, kac(x.baslik), 'soru-bag')).join('')}</div></section>` : '')
+      + (O.length ? `<section class="kar-b"><h3>Önerilen</h3><div class="kar-liste kar-oneri">${O.map(([id, nd]) => ksAday(kavramBul(K, id), nd.join(' · '))).join('')}</div></section>` : '')
+      + `<section class="kar-b"><h3>Bütün kavramlar</h3><input class="kar-ara" type="search" placeholder="Kavram ara: ad, sembol, İngilizce" aria-label="Karşılaştırılacak kavramı ara" autocomplete="off" spellcheck="false" value="${kac(KS.q)}"><div class="kar-liste kar-tum">${ksTumHTML()}</div></section>`
+      + `<div class="kar-alt"><button type="button" class="dugme kar-git"${KS.sec.length ? '' : ' disabled'}>Karşılaştır (${1 + KS.sec.length})</button>${ckBag(`${ana}/tanim`, 'Vazgeç', 'kar-vaz')}</div></div>`;
+    return true;
+  }
+  function ksGuncelle() {
+    const r = $('.kar', ckIc); if (!r || !KS) return;
+    $('.kar-secim', r).innerHTML = ksSecimHTML();
+    $$('.kar-aday', r).forEach((b) => { const on = KS.sec.includes(b.dataset.kv); b.setAttribute('aria-pressed', String(on)); if (!on && KS.sec.length >= KS_EN) b.setAttribute('aria-disabled', 'true'); else b.removeAttribute('aria-disabled'); });
+    const g = $('.kar-git', r); g.disabled = !KS.sec.length; g.textContent = `Karşılaştır (${1 + KS.sec.length})`;
+  }
+  document.addEventListener('click', (e) => {
+    const r = e.target.closest && e.target.closest('.kar'); if (!r || !KS || !ckDurum) return;
+    const b = e.target.closest('.kar-aday, .kar-x, .kar-git'); if (!b) return;
+    e.preventDefault();
+    if (b.classList.contains('kar-git')) { if (KS.sec.length) location.hash = `#${ckDurum.onEk}/k/_kars/${[KS.ana, ...KS.sec].join('~')}`; return; }
+    const id = b.dataset.kv, i = KS.sec.indexOf(id);
+    if (i >= 0) KS.sec.splice(i, 1);
+    else if (b.classList.contains('kar-aday')) { if (KS.sec.length >= KS_EN) { const n = $('.kar-bos', r) || $('.kar-secim', r); if (n) { n.classList.remove('kar-uyar'); void n.offsetWidth; n.classList.add('kar-uyar'); } return; } KS.sec.push(id); }
+    ksGuncelle();
+  });
+  document.addEventListener('input', (e) => { if (!KS || !e.target.classList || !e.target.classList.contains('kar-ara')) return; KS.q = e.target.value; const t = $('.kar-tum', ckIc); if (t) t.innerHTML = ksTumHTML(); });
+  document.addEventListener('keydown', (e) => { if (e.key !== 'Enter' || !KS || !e.target.classList || !e.target.classList.contains('kar-ara')) return; const L = $$('.kar-tum .kar-aday', ckIc); if (L.length === 1) { e.preventDefault(); L[0].click(); } });
+  function ksSonucHTML(K, ids) {
+    const L = ids.map((id) => kavramBul(K, id)).filter(Boolean), V = SV(K);
+    if (L.length < 2) return karsOzelHTML(K, ids);
+    const fT = (k) => (((k.parcalar || {}).formul || {}).terimler || []).map((t) => t.sembol).filter(Boolean);
+    const birim = (k) => { const t = kvTerim(k); return t && t.birim ? String(t.birim) : ''; };
+    const bolAd = (k) => { const b = (K.bolumler || []).find((x) => x.id === k.bolum); return b ? b.ad : ''; };
+    const fark = (k) => {
+      const O = L.filter((x) => x !== k), obur = new Set(O.flatMap(fT)), p = [];
+      const yalniz = [...new Set(fT(k))].filter((s) => !obur.has(s)); if (yalniz.length) p.push(`Formülünde yalnız bunda: ${yalniz.slice(0, 5).map(kac).join(', ')}`);
+      const bk = birim(k); if (bk && O.some((x) => birim(x) && birim(x) !== bk)) p.push(`Birimi: ${kac(bk)}`);
+      const ba = bolAd(k); if (ba && O.some((x) => x.bolum !== k.bolum)) p.push(`Bölümü: ${kac(kisalt(ba, 44))}`);
+      const sq = (k.sorular || []).filter((s) => !O.some((x) => (x.sorular || []).includes(s))); if (sq.length) p.push(`Yalnız bunun soruları: ${sq.slice(0, 4).map(kac).join(', ')}`);
+      return p;
+    };
+    const SAT = [
+      ['Tanım', (k) => kac(ilkMadde(k) || '—'), (k) => ilkMadde(k)],
+      ['Formül', (k) => { const P = (k.parcalar || {}).formul; return P && P.tex != null ? `<div class="kz-formul" data-tex="${P.tex}"></div>` : '—'; }, (k) => { const P = (k.parcalar || {}).formul; return P && P.tex != null ? 'f' + P.tex : ''; }],
+      ['Birim', (k) => kac(birim(k) || '—'), birim],
+      ['Ne zaman?', (k) => kac(neZaman(K, k) || '—'), (k) => neZaman(K, k)],
+      ['Fark', (k) => { const p = fark(k); return p.length ? p.map((x) => `<span class="karn-fm">${x}</span>`).join('') : '—'; }, (k) => fark(k).join('|')],
+      ['Sorular', (k) => ((k.sorular || []).length ? `<span class="kz-sq">${k.sorular.slice(0, 6).map((s) => soruCip(K, s)).join('')}</span>` : '—'), (k) => (k.sorular || []).join(',')],
+      ...(V ? [['Sınav olasılığı', (k) => { const X = snKv(K, k.id); return X ? `${snNokta(X.olasilik)}${X.neden ? `<span class="kz-en">${kac(kisalt(X.neden, 90))}</span>` : ''}` : '—'; }, (k) => { const X = snKv(K, k.id); return X ? String(X.olasilik) : ''; }]] : []),
+    ];
+    const hazir = czKars(K).map((x) => [x, (x.kavram || []).filter((id) => ids.includes(id)).length]).filter(([, n]) => n).sort((a, b) => b[1] - a[1]).map(([x]) => x);
+    const bas = L.map((k, i) => `<div class="karn-bas es${i % ES_RENK}" role="columnheader">${ckBag(`${k.id}/tanim`, `<b class="kz-sem">${kac(k.sembol)}</b> <span>${kac(k.ad)}</span>${k.en ? `<small lang="en">${kac(k.en)}</small>` : ''}`, 'karn-kv')}</div>`).join('');
+    const sat = SAT.map(([ad, h, d]) => { const v = L.map((k) => String(d(k) || '')); const esit = v.every((x) => x && x === v[0]); return `<div class="karn-et${esit ? ' karn-esit' : ' karn-farkli'}" role="rowheader">${kac(ad)}${esit ? '<small>hepsinde aynı</small>' : ''}</div>${L.map((k) => `<div class="karn-h${esit ? ' karn-esit' : ''}" data-et="${kac(ad)}${esit ? ' · hepsinde aynı' : ''}" role="cell">${h(k)}</div>`).join('')}`; }).join('');
+    return `<div class="karn-ust">${ckBag(`_kars/+${ids.join('~')}`, 'Değiştir', 'karn-dug')}${ckBag(`${ids[0]}/tanim`, 'Kapat', 'karn-dug')}<span class="yok karn-ip">${L.length} kavram yan yana<span class="karn-dar"> · yana gez</span></span></div>`
+      + `<div class="karn-kap"><div class="karn" role="table" aria-label="Karşılaştırma: ${kac(L.map((k) => k.ad).join(', '))}" style="--n:${L.length}"><div class="karn-et karn-kose" role="rowheader"></div>${bas}${sat}</div></div>`
+      + (hazir.length ? `<section class="kz-hazir karn-hz"><h3>Hazır karşılaştırma: ${kac(hazir[0].baslik)}</h3>${karsHazirHTML(K, hazir[0])}${hazir.length > 1 ? `<p class="ilgili"><span class="yok">Öbür hazırlar:</span> ${hazir.slice(1, 4).map((x) => ckBag(`_kars/=${x.id}`, kac(x.baslik), 'soru-bag')).join('')}</p>` : ''}</section>` : '');
+  }
+  window.__dkKars = { durum: () => KS && { ana: KS.ana, sec: KS.sec.slice(), q: KS.q }, oneriler: (kid, id) => { const K = window.DK && window.DK[kid]; return K ? ksOneriler(K, id) : []; } };
   /* ---------- ETK2 DKM (26 Kas): terim kartı ----------
      Veri: terim/<kitap>.json → tools/derle.mjs → src/veri/<kitap>.terim.js (tembel; ana veride yalnız K.terim = {n, v}).
      Çekmece: _terim (bütün terimler, A–Z) · _terim/<id> (kart): tanım TR / EN · formüllerdeki yeri (sembol vurgulu + «bu formülde ne iş görür»)
@@ -3540,7 +3635,7 @@
     gizli.forEach((b, i) => L.push({ id: `sk${i}`, ad: b.textContent.replace(/\s+/g, ' ').trim(), ik: '' }));
     if (L.length) L.push('-');
     const kr = $('.kr-ekle-sat .kr-ekle', ckIc);
-    if (kr) L.push({ id: 'kars', ad: kr.getAttribute('aria-pressed') === 'true' ? 'Karşılaştırmadan çıkar' : 'Karşılaştırmaya ekle', ik: '' });
+    if (kr) L.push({ id: 'kars', ad: 'Karşılaştır… (bunu neyle?)', ik: '' });
     L.push({ id: 'yuzen', ad: ckMod() === 'yuzen' ? 'Yüzen pencereyi yerine koy' : 'Yüzen pencere', ik: '' });
     if (ckSabitSorar()) L.push({ id: 'sabit', ad: 'Sabitle: soru değişince açık kalsın', ik: '', rol: 'menuitemcheckbox', secili: sabit });
     if ($('#kirinti .etk6-kir-ek')) L.push({ id: 'yol', ad: 'Yolun tamamı (Buradasın)', ik: '' });
