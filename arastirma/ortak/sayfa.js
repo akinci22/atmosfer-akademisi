@@ -5,6 +5,17 @@
   'use strict';
   var d = document, kok = d.documentElement;
   kok.classList.add('js');
+  // 30 Kas: ING201A yan paneli — panelin içindeki sayfa sade görünür; site içi bağlar panelde kalır
+  var YAN = /[?&]yan=1(&|$)/.test(location.search);
+  if (YAN) {
+    kok.classList.add('yan-kip');
+    d.addEventListener('click', function (ev) {
+      var a = ev.target.closest && ev.target.closest('a[href]'); if (!a || a.target === '_blank' || a.hasAttribute('data-mk') || ev.ctrlKey || ev.metaKey) return;
+      var u; try { u = new URL(a.getAttribute('href'), location.href); } catch (e) { return; }
+      if (u.origin !== location.origin || !/\/arastirma\//.test(u.pathname) || (u.pathname === location.pathname && u.hash)) return;
+      u.searchParams.set('yan', '1'); ev.preventDefault(); location.href = u.href;
+    }, true);
+  }
   var $ = function (s, k) { return (k || d).querySelector(s); };
   var $$ = function (s, k) { return Array.prototype.slice.call((k || d).querySelectorAll(s)); };
   var ORTAK = (function () { var s = $('script[src$="ortak/sayfa.js"]'); return s ? s.getAttribute('src').replace(/sayfa\.js$/, '') : 'ortak/'; })();
@@ -135,11 +146,12 @@
   d.addEventListener('click', function (ev) {
     var w = soz(ev.target);
     if (!w) { if (acik) gizle(); return; }
-    if (w === acik && sabit && Date.now() - odakZ > 450) { gizle(); return; }
-    goster(w); sabit = true;
+    if (w === acik && sabit && !odakYeni) { gizle(); return; }
+    goster(w); sabit = true; odakYeni = false;
   });
-  var odakZ = 0; // dokunuşta önce focusin balonu açar, hemen ardından gelen click onu kapatmasın
-  d.addEventListener('focusin', function (ev) { var ip = ev.target.closest && ev.target.closest('.ip'); if (ip) { var w = $('[data-i]', ip); if (w) { goster(w); sabit = true; odakZ = Date.now(); } } });
+  var odakYeni = false; // aynı dokunuşta önce focusin balonu açar; ardından gelen click onu kapatmasın (ikinci dokunuş kapatır)
+  d.addEventListener('pointerdown', function () { odakYeni = false; }, true);
+  d.addEventListener('focusin', function (ev) { var ip = ev.target.closest && ev.target.closest('.ip'); if (ip) { var w = $('[data-i]', ip); if (w) { goster(w); sabit = true; odakYeni = true; } } });
   d.addEventListener('focusout', function (ev) { var ip = ev.target.closest && ev.target.closest('.ip'); if (ip && !ip.contains(ev.relatedTarget)) gizle(); });
   d.addEventListener('keydown', function (ev) {
     if (ev.key === 'Escape') { gizle(); return; }
@@ -219,4 +231,6 @@
     d.addEventListener('click', function (ev) { if (!ev.target.closest('.ara-kutu')) sonuc.hidden = true; });
     if (location.hash === '#ara') { ara.focus(); }
   }
+  // ING201A yan paneli: şeridi ya da yan şablonu olan sayfada tembel yükle
+  if (!YAN && $('.ders-serit, [data-yan], template[id^="yan-adim-"]')) { var dy = d.createElement('script'); dy.src = ORTAK + 'ders-yan.js?v=1'; dy.async = true; d.head.appendChild(dy); }
 })();
