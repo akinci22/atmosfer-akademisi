@@ -102,6 +102,8 @@ ${SB_INCE}{scrollbar-width:auto}
     kgSoz.then((K) => { if (K && sonra) sonra(K); });
   }
   window.__abKgYukle = kgYukle;
+  // ---------- ETK7-B vurgu + not: ortak/vurgu.js boşta yüklenir (her belgede, gömülü kitaplık dahil) ----------
+  (function () { const yukle = () => { if (window.__abVurgu || document.getElementById('abv-betik')) return; const s = document.createElement('script'); s.id = 'abv-betik'; s.src = `${KOK}ortak/vurgu.js?v=1`; s.async = true; (document.head || document.documentElement).appendChild(s); }; const bos = window.requestIdleCallback || ((f) => setTimeout(f, 900)); const basla = () => bos(yukle, { timeout: 2500 }); if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', basla, { once: true }); else basla(); })();
 
   // ETK7 (A): kalem her yerde (ortak/kalem.js) · Ctrl+tık ayrı pencere + Ctrl+Boşluk (ortak/ctrltik.js) · telefonda tam ekran (ortak/tamekran.js) — tembel, boşta
   const etk7Yukle = (ad) => { const s = document.createElement('script'); s.src = `${KOK}ortak/${ad}?v=${SURUM}`; s.async = true; (document.head || document.documentElement).appendChild(s); };
