@@ -23,7 +23,7 @@
   const ABUI = '.abi-ui, .abi-yuzey, .ab-balon, .ab-pencere, .ab-menu, .ab-cip, .ab-kulak, .abp-bas, .abp-t, .abp-dug';
   const FORMUL = '.katex-display, mjx-container, .MathJax_Display, .formul-kap, [data-tex], .katex, math';
   const KONTROL = 'input:not([type=hidden]), select, textarea, button, [role=slider]';
-  const BOSLUK = false; // ETK6-4 Ctrl+Boşluk (sonraki yayında)
+  const BOSLUK = true; // ETK6-4 Ctrl+Boşluk açık
   const ust = () => { try { return UST ? window : window.top; } catch (e) { return window; } };
   const ustCtrl = () => { try { return ust().AbCtrl || null; } catch (e) { return null; } };
 
@@ -208,10 +208,13 @@ html.abpn-kip .abpn-hedef.abpn-yer{position:relative!important;inset:auto!import
   }
 
   // ---------- Ctrl+tık ----------
+  // Araştırma sayfalarının kendi Ctrl+tık yan paneli (arastirma/ortak/ders-yan.js, yakalama evresi): onun ele aldığı / onun öğesi / araştırma içi bağ → dokunma
+  const ARASTIRMA = location.href.startsWith(KOK + 'arastirma/');
+  const YAN = '[data-yan], #ders-yan';
   addEventListener('click', (e) => {
-    if (!(e.ctrlKey || e.metaKey) || e.button !== 0 || e.shiftKey || e.altKey || !acikMi('ctrltik')) return;
+    if (e.defaultPrevented || !(e.ctrlKey || e.metaKey) || e.button !== 0 || e.shiftKey || e.altKey || !acikMi('ctrltik')) return;
     const t = e.target; if (!t || !t.closest || H.classList.contains('abi-kalemde')) return;
-    if (t.closest(ABUI) || yaziAlani(t) || (UST && t.closest('.abp'))) return;
+    if (t.closest(ABUI) || t.closest(YAN) || yaziAlani(t) || (UST && t.closest('.abp'))) return;
     const a = t.closest('a[href]');
     if (a) {
       const h = a.getAttribute('href') || '';
@@ -219,6 +222,7 @@ html.abpn-kip .abpn-hedef.abpn-yer{position:relative!important;inset:auto!import
       else {
         let u = null; try { u = new URL(a.href, location.href); } catch (x) { return; }
         if (!/^https?:$/.test(u.protocol) || !u.href.startsWith(KOK) || a.hasAttribute('download') || /\.(zip|rar|7z|docx?|pptx?|xlsx?|csv|ipynb|apk)$/i.test(u.pathname)) return; // dış bağ / indirme: tarayıcının işi
+        if (ARASTIRMA && u.href.startsWith(KOK + 'arastirma/')) return; // araştırma içi bağ: o sayfaların yan paneli açar
         e.preventDefault(); e.stopImmediatePropagation(); bagAc(a); return;
       }
     }
@@ -227,7 +231,7 @@ html.abpn-kip .abpn-hedef.abpn-yer{position:relative!important;inset:auto!import
     ac(B, e);
   }, true);
   // Ctrl+tık'ın tarayıcıdaki yan etkisi (seçim) olmasın
-  addEventListener('mousedown', (e) => { if ((e.ctrlKey || e.metaKey) && e.button === 0 && !e.shiftKey && acikMi('ctrltik') && e.target && e.target.closest && !e.target.closest('a[href], ' + ABUI) && !yaziAlani(e.target) && !(UST && e.target.closest('.abp'))) { const s = window.getSelection && window.getSelection(); if (s && !s.isCollapsed) s.removeAllRanges(); } }, true);
+  addEventListener('mousedown', (e) => { if ((e.ctrlKey || e.metaKey) && e.button === 0 && !e.shiftKey && acikMi('ctrltik') && e.target && e.target.closest && !e.target.closest('a[href], ' + YAN + ', ' + ABUI) && !yaziAlani(e.target) && !(UST && e.target.closest('.abp'))) { const s = window.getSelection && window.getSelection(); if (s && !s.isCollapsed) s.removeAllRanges(); } }, true);
 
   // ---------- Ctrl+Boşluk: yeni ayrı arama paneli ----------
   const YOL = { 'harita-okulu': 'mto302e', 'sinoptik-brifing': 'mto302e', 'hava-analizi-proje-rehberi': 'mto302e', 'hec-hms': 'mto316', 'hidrometeoroloji-quiz': 'mto316', 'cfd-temelleri': 'mto303e', 'bulut-fizigi-rehberi': 'mto342e' };
