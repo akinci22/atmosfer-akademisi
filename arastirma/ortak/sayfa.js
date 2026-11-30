@@ -135,10 +135,11 @@
   d.addEventListener('click', function (ev) {
     var w = soz(ev.target);
     if (!w) { if (acik) gizle(); return; }
-    if (w === acik && sabit) { gizle(); return; }
+    if (w === acik && sabit && Date.now() - odakZ > 450) { gizle(); return; }
     goster(w); sabit = true;
   });
-  d.addEventListener('focusin', function (ev) { var ip = ev.target.closest && ev.target.closest('.ip'); if (ip) { var w = $('[data-i]', ip); if (w) { goster(w); sabit = true; } } });
+  var odakZ = 0; // dokunuşta önce focusin balonu açar, hemen ardından gelen click onu kapatmasın
+  d.addEventListener('focusin', function (ev) { var ip = ev.target.closest && ev.target.closest('.ip'); if (ip) { var w = $('[data-i]', ip); if (w) { goster(w); sabit = true; odakZ = Date.now(); } } });
   d.addEventListener('focusout', function (ev) { var ip = ev.target.closest && ev.target.closest('.ip'); if (ip && !ip.contains(ev.relatedTarget)) gizle(); });
   d.addEventListener('keydown', function (ev) {
     if (ev.key === 'Escape') { gizle(); return; }
