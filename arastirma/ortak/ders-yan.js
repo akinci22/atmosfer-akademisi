@@ -171,7 +171,7 @@
       return;
     }
     var mk = t.closest('[data-mk]');
-    if (mk && (ctrl || YAN || !UST)) { dur(ev); ac({ tur: 'mk', id: mk.getAttribute('data-mk'), url: mk.href }); return; }
+    if (mk && (ctrl || YAN || !UST || !d.getElementById('vz-mk-' + mk.getAttribute('data-mk')))) { dur(ev); ac({ tur: 'mk', id: mk.getAttribute('data-mk'), url: mk.href }); return; }
     var a = t.closest('a[href]');
     if (a && icBag(a) && (ctrl || (anahtar() && a.closest('.ders-serit, .ders-hub')))) { dur(ev); ac({ tur: 's', url: a.href, ad: a.textContent.trim() }); return; }
     if (!ctrl) return;
