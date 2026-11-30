@@ -386,7 +386,7 @@
         c.kutu.style.setProperty('--abv-c', RENK[sinir(c.o.c || 0, 0, 4)][0]); c.kutu.style.setProperty('--abv-z', `rgba(${RENK[sinir(c.o.c || 0, 0, 4)][2]},.26)`);
         const K = hedefKutu(c);
         if (!K) { c.kutu.hidden = true; continue; }
-        if (c.sabit) c.kutu.hidden = !sabitYerles(c, c.kutu, K, K.w, K.h); else { c.kutu.hidden = false; iceYerles(c, c.kutu, K, K.w, K.h); }
+        if (c.sabit) { c.kutu.style.zIndex = String(kabukZ(c.el)); c.kutu.hidden = !sabitYerles(c, c.kutu, K, K.w, K.h); } else { c.kutu.hidden = false; iceYerles(c, c.kutu, K, K.w, K.h); }
       } else if (NOT) NOT.pinYerles(c);
     }
     zamanlayici(var_);
@@ -396,6 +396,13 @@
     if (on && !araZ) araZ = setInterval(() => { if (!d.hidden) kutular(); }, 900);
     else if (!on && araZ) { clearInterval(araZ); araZ = 0; }
   }
+  // sabit katmandakiler: içinde durdukları sabit kabuğun (ayrı pencere, çekmece) bir üstünde; pencere sürüklenirken her karede izle
+  function kabukZ(el) { for (let n = el && el.parentElement; n && n !== d.body && n !== H; n = n.parentElement) { const st = getComputedStyle(n); if (st.position === 'fixed' || st.position === 'sticky') { const z = parseInt(st.zIndex, 10); return Number.isFinite(z) ? z + 1 : 2147481890; } } return 2147481890; }
+  let surRaf = 0, surBas = false;
+  const surIzle = () => { surRaf = 0; if (!surBas) return; kutular(); surRaf = requestAnimationFrame(surIzle); };
+  addEventListener('pointerdown', (e) => { if (!araZ || !(e.target instanceof Element) || !e.target.closest('.abp-bas, .abp-t, .ck-tutamak, .ck-ust')) return; let var_ = false; for (const c of CANLI.values()) if (c.sabit || c.pinSabit) { var_ = true; break; } if (!var_) return; surBas = true; if (!surRaf) surRaf = requestAnimationFrame(surIzle); }, { capture: true, passive: true });
+  const surBit = () => { if (!surBas) return; surBas = false; setTimeout(kutular, 30); };
+  addEventListener('pointerup', surBit, true); addEventListener('pointercancel', surBit, true);
   addEventListener('scroll', () => { if (!araZ || gezRaf) return; gezRaf = requestAnimationFrame(() => { gezRaf = 0; for (const c of CANLI.values()) if (c.sabit || (c.pin && c.pinSabit)) { kutular(); break; } }); }, { capture: true, passive: true });
   addEventListener('resize', () => { if (CANLI.size) kutular(); }, { passive: true });
 
@@ -442,6 +449,8 @@
     const hedef = new URL(o.u || o.s, KOK);
     if (hedef.pathname === location.pathname && hedef.search === location.search) { if (location.hash !== hedef.hash) location.hash = hedef.hash; else bagla(true); }
     else location.href = hedef.href;
+    // yan pencere (data-ab-yer) adres değişince açılmadıysa: aynı adresle yeniden yükle (sayfa açılışta o pencereyi açar)
+    if (o.ay && hedef.pathname === location.pathname) setTimeout(() => { if (!yerBul(o.ay) && okuS('ab:vg-git') === id) location.reload(); }, 900);
   }
 
   // ---------- stil ----------
@@ -779,7 +788,7 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
       c.pin.title = tek(c.o.m).slice(0, 160) || 'Not';
       const p = nokta2(c); if (!p) { c.pin.hidden = true; return; }
       const sz = c.pin.offsetWidth || 24, q = { l: p.l - 3, t: p.t - sz + 3 };
-      if (kb.sabit) { const ok = sabitYerles({ el: capa }, c.pin, q, null, null); c.pin.hidden = !ok; }
+      if (kb.sabit) { c.pin.style.zIndex = String(kabukZ(capa) + 1); const ok = sabitYerles({ el: capa }, c.pin, q, null, null); c.pin.hidden = !ok; }
       else { c.pin.hidden = false; iceYerles(c, c.pin, q, null, null); }
     }
     // not kutusu
