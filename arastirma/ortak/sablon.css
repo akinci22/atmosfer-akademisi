@@ -271,3 +271,18 @@ a.hkart:hover{border-color:var(--vurgu)}
 #vz-kk.vz-kk-gizli .vz-kk[aria-pressed="true"]{background:#e5f6ee;border-color:#047857}
 .vz-esle-ne{font-size:16.5px;font-weight:550;margin:.35em 0 .2em}.vz-esle-nasil{font-size:15.5px;margin:.2em 0}.vz-esle-ders{font-size:14.5px;color:var(--soluk);margin:.2em 0}
 .vz-esle details summary{cursor:pointer;font-size:14.5px;color:var(--vurgu)}.vz-esle-ac{font-weight:400}
+
+/* ING201A ders sitesi: şerit + merkez ızgarası · masada kapalı içindekiler yer kaplamaz */
+.ders-serit{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;overflow-x:auto;margin:0 0 10px;padding:2px 0 6px;scrollbar-width:thin}
+.ders-serit .ds-ad{flex:none;font-weight:750;font-size:14px;letter-spacing:.04em;margin-right:2px}
+.ders-serit a{flex:none;font-size:14px;line-height:1.3;padding:6px 12px;border-radius:999px;border:1px solid var(--cizgi2);text-decoration:none;color:var(--yazi);background:#fff}
+.ders-serit a:hover{border-color:var(--vurgu)}.ders-serit a[data-vz]{background:#fffbea;border-color:#f5c542}
+.ders-serit a.etkin{background:var(--yazi);border-color:var(--yazi);color:#fff}
+.ders-hub{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:10px;margin:10px 0 14px}
+.ders-hub a{display:flex;flex-direction:column;gap:3px;padding:12px 14px;border:1px solid var(--cizgi);border-radius:14px;text-decoration:none;color:var(--yazi);background:#fff}
+.ders-hub a:hover{border-color:var(--vurgu)}.ders-hub a b{color:var(--vurgu);font-size:17px}.ders-hub a span{font-size:14.5px;color:var(--soluk);line-height:1.4}
+.ders-hub a.dh-vize{grid-column:1/-1;background:#fffbea;border-color:#f5c542}.ders-hub a.dh-vize b{color:#7a4b00;font-size:19px}
+@media (min-width:1041px){.duzen.yan-kapali{grid-template-columns:48px minmax(0,1fr);gap:18px}
+.duzen.yan-kapali .icerik{max-width:none}
+.duzen.yan-kapali .ic>summary{writing-mode:vertical-rl;transform:rotate(180deg);padding:14px 9px;border:1px solid var(--cizgi);border-radius:12px;background:#fff;white-space:nowrap}
+.duzen.yan-kapali .ic>summary:hover{border-color:var(--vurgu);color:var(--vurgu)}}

@@ -48,6 +48,12 @@
   // ---------- soldaki bölüm listesi ----------
   var ic = $('.yan .ic');
   if (ic && matchMedia('(max-width: 1040px)').matches) ic.open = false;
+  if (ic && !matchMedia('(max-width: 1040px)').matches) {
+    try { ic.open = localStorage.getItem('ar:ic') === '1'; } catch (e) { /* depolama kapalı */ }
+    var dz = $('.duzen'), yk = function () { if (dz) dz.classList.toggle('yan-kapali', !ic.open); };
+    ic.addEventListener('toggle', function () { yk(); try { localStorage.setItem('ar:ic', ic.open ? '1' : '0'); } catch (e) { /* depolama kapalı */ } });
+    yk();
+  }
   var navA = $$('.yan .ic a');
   if (ic) ic.addEventListener('click', function (ev) { if (ev.target.closest('a') && matchMedia('(max-width: 1040px)').matches) ic.open = false; });
   var bolumler = navA.map(function (a) { return d.getElementById(a.getAttribute('href').slice(1)); }).filter(Boolean);
