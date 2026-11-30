@@ -398,3 +398,19 @@ html.dy-tek-kip .sayfa-bas,html.dy-tek-kip .duzen{display:none!important}
 .dy-tek{padding:2px 0 12px}
 .abp .dy-pn{padding:10px 12px}.abp .dy-pn.vz-mkp{padding:10px 14px}
 .dy-klon>*{margin:0}
+
+/* Vize: ders klasörü (v-klasor) + her kartta PROJENDE / MAKALEDEN / SEN DE */
+.vz-zin{list-style:none;padding:0;margin:8px 0 10px;display:flex;flex-wrap:wrap;gap:6px;align-items:stretch}
+.vz-zin li{display:flex;align-items:center}.vz-zin li+li::before{content:"→";color:var(--soluk);margin-right:6px}
+.vz-zin button{font:inherit;text-align:left;display:flex;flex-direction:column;gap:1px;padding:7px 12px;border-radius:12px;border:1px solid var(--cizgi2);background:#fff;cursor:pointer;color:var(--yazi)}
+.vz-zin button b{font-size:15.5px}.vz-zin button small{font-size:12.5px;color:var(--soluk)}
+.vz-kl-pan{border:1px solid var(--cizgi);border-radius:14px;padding:10px 12px;margin-top:6px}
+.vz-kl-ne{font-weight:600;margin:.2em 0 .5em}
+.vz-kl-alan{border-bottom:1px solid var(--cizgi)}.vz-kl-alan:last-child{border-bottom:0}
+.vz-kl-alan summary{cursor:pointer;padding:8px 2px;font-size:16px;line-height:1.35}
+.vz-kl-alan>div{padding:0 2px 10px}.vz-kl-alan p{margin:.4em 0}
+.vz-kl-durum{display:inline-block;font-size:12.5px;color:var(--soluk);border:1px solid var(--cizgi);border-radius:999px;padding:1px 8px;margin-left:4px}
+.vz-mko{border-left:4px solid #f5c542;background:#fffdf3;border-radius:10px;padding:6px 10px;margin:6px 0}
+.vz-yaz2{font-weight:600}
+.vz-uc{border:1px solid var(--cizgi);border-radius:12px;padding:6px 10px;margin:-.2em 0 .8em;background:#fafbfc}
+.vz-uc p{margin:.25em 0}.vz-uc-m summary{cursor:pointer;font-size:15px;padding:3px 0}.vz-uc-m>div{padding:2px 0 6px}
