@@ -105,7 +105,7 @@ ${SB_INCE}{scrollbar-width:auto}
 
   // ETK7 (A): kalem her yerde (ortak/kalem.js) · Ctrl+tık ayrı pencere + Ctrl+Boşluk (ortak/ctrltik.js) · telefonda tam ekran (ortak/tamekran.js) — tembel, boşta
   const etk7Yukle = (ad) => { const s = document.createElement('script'); s.src = `${KOK}ortak/${ad}?v=${SURUM}`; s.async = true; (document.head || document.documentElement).appendChild(s); };
-  { const bos = window.requestIdleCallback || ((f) => setTimeout(f, 1200)); bos(() => { if (UST) { etk7Yukle('kalem.js'); } }, { timeout: 4000 }); } // etk7a-yukle
+  { const ylt = /^abpn:/.test(window.name || ''), bos = window.requestIdleCallback || ((f) => setTimeout(f, 1200)); if (ylt) etk7Yukle('ctrltik.js'); bos(() => { if (!ylt) etk7Yukle('ctrltik.js'); if (UST) { etk7Yukle('kalem.js'); } }, { timeout: 4000 }); } // etk7a-yukle
 
   // ---------- boşluk: basılı tut (panel) · kısa (ilerlet) · çift (klavyeyle gez) ----------
   let sonTik = null;
