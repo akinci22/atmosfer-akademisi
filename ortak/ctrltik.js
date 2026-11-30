@@ -98,9 +98,10 @@ html.abpn-kip .abpn-hedef.abpn-yer{position:relative!important;inset:auto!import
     if (sa.length === sb.length) sa.forEach((x, i) => { if (x.getAttribute('aria-pressed') === 'true' && sb[i].getAttribute('aria-pressed') !== 'true') { sb[i].click(); n++; } });
     return n;
   }
+  let YENI = 0; // 30 Kas (Akın): her Ctrl + tık YENİ pencere — aynı bölüme ikinci tık da ayrı pencere açar
   async function pencere(o) {
     const AP = await pnYukle(); if (!AP) return null;
-    const p = AP.ac({ anahtar: o.anahtar, baslik: o.baslik, url: o.url, cerceveAd: o.cerceveAd, w: o.w, h: o.h, yer: o.yer, ciz: o.ciz });
+    const p = AP.ac({ anahtar: `${o.anahtar}#${++YENI}`, baslik: o.baslik, url: o.url, cerceveAd: o.cerceveAd, w: o.w, h: o.h, yer: o.yer, ciz: o.ciz });
     const f = p && p.el && p.el.querySelector('iframe');
     if (f && (o.kaynak || o.odak)) {
       let n = 0;
@@ -214,7 +215,7 @@ html.abpn-kip .abpn-hedef.abpn-yer{position:relative!important;inset:auto!import
   addEventListener('click', (e) => {
     if (e.defaultPrevented || !(e.ctrlKey || e.metaKey) || e.button !== 0 || e.shiftKey || e.altKey || !acikMi('ctrltik')) return;
     const t = e.target; if (!t || !t.closest || H.classList.contains('abi-kalemde')) return;
-    if (t.closest(ABUI) || t.closest(YAN) || yaziAlani(t) || (UST && t.closest('.abp'))) return;
+    if (t.closest(ABUI) || t.closest(YAN) || yaziAlani(t)) return; // yüzen pencerenin içi de: Ctrl + tık yine yeni pencere (çerçevesi ABUI'de)
     const a = t.closest('a[href]');
     if (a) {
       const h = a.getAttribute('href') || '';

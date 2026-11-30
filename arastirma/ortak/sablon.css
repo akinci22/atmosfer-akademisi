@@ -393,3 +393,8 @@ html.dy-surukle{cursor:col-resize;user-select:none}html.dy-surukle .dy-cer{point
 .ders-serit .ds-yan[aria-pressed="true"]{background:#fffbea;border:1px solid #f5c542;color:#7a4b00}
 html.yan-kip header.ust,html.yan-kip .ders-serit,html.yan-kip .bu-sayfada,html.yan-kip nav.yan,html.yan-kip .atla{display:none!important}
 html.yan-kip .duzen{display:block}html.yan-kip main.sayfa{padding-top:8px}html.yan-kip .sayfa-bas h1{font-size:22px;margin:.2em 0 .4em}
+/* ING201A yüzen pencere: tek parça kipi (iframe ?yan=1&parca=…) ve pencere içi */
+html.dy-tek-kip .sayfa-bas,html.dy-tek-kip .duzen{display:none!important}
+.dy-tek{padding:2px 0 12px}
+.abp .dy-pn{padding:10px 12px}.abp .dy-pn.vz-mkp{padding:10px 14px}
+.dy-klon>*{margin:0}

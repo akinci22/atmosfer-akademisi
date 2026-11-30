@@ -6,7 +6,7 @@
 (function () {
   'use strict';
   if (window.AbPencere) return;
-  const ENCOK = 4, Z0 = 2147481950, KISA = 32;
+  const ENCOK = 8, Z0 = 2147481950, KISA = 32;
   const L = []; let Z = Z0, sira = 0;
   const AO = () => window.__abOrtak || null;
   const sinir = (v, a, b) => Math.max(a, Math.min(b, v));

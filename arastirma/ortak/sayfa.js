@@ -232,5 +232,5 @@
     if (location.hash === '#ara') { ara.focus(); }
   }
   // ING201A yan paneli: şeridi ya da yan şablonu olan sayfada tembel yükle
-  if (!YAN && $('.ders-serit, [data-yan], template[id^="yan-adim-"]')) { var dy = d.createElement('script'); dy.src = ORTAK + 'ders-yan.js?v=1'; dy.async = true; d.head.appendChild(dy); }
+  if (YAN || $('.ders-serit, [data-yan], template[id^="yan-adim-"]')) { var dy = d.createElement('script'); dy.src = ORTAK + 'ders-yan.js?v=1'; dy.async = true; d.head.appendChild(dy); }
 })();
