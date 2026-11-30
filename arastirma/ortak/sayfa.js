@@ -231,6 +231,13 @@
     d.addEventListener('click', function (ev) { if (!ev.target.closest('.ara-kutu')) sonuc.hidden = true; });
     if (location.hash === '#ara') { ara.focus(); }
   }
+  // vize günü sayfasını bu cihazda açtıysan şeritte «Vize günü» (adres öbür sayfalarda yazılı değil)
+  (function () {
+    var y = null; try { y = localStorage.getItem('ar:vg-yol'); } catch (e) { /* depolama kapalı */ }
+    var sv = d.querySelector('.ders-serit a[data-vz]'); if (!y || !sv || y.indexOf('/vize-gun-') < 0) return;
+    var var0 = [].some.call(d.querySelectorAll('.ders-serit a'), function (x) { return x.pathname === y; }); if (var0) return;
+    var a = d.createElement('a'); a.href = y; a.textContent = 'Vize günü'; a.setAttribute('data-vg', ''); sv.parentNode.insertBefore(a, sv.nextSibling);
+  })();
   // ING201A yan paneli: şeridi ya da yan şablonu olan sayfada tembel yükle
   if (YAN || $('.ders-serit, [data-yan], template[id^="yan-adim-"]')) { var dy = d.createElement('script'); dy.src = ORTAK + 'ders-yan.js?v=1'; dy.async = true; d.head.appendChild(dy); }
 })();
