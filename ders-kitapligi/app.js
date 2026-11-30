@@ -2809,6 +2809,61 @@
       + (hazir.length ? `<section class="kz-hazir karn-hz"><h3>Hazır karşılaştırma: ${kac(hazir[0].baslik)}</h3>${karsHazirHTML(K, hazir[0])}${hazir.length > 1 ? `<p class="ilgili"><span class="yok">Öbür hazırlar:</span> ${hazir.slice(1, 4).map((x) => ckBag(`_kars/=${x.id}`, kac(x.baslik), 'soru-bag')).join('')}</p>` : ''}</section>` : '');
   }
   window.__dkKars = { durum: () => KS && { ana: KS.ana, sec: KS.sec.slice(), q: KS.q }, oneriler: (kid, id) => { const K = window.DK && window.DK[kid]; return K ? ksOneriler(K, id) : []; } };
+  /* ---------- ETK7-B (ETK6-5) KAYBOLMA YOK: «Kaldığın yere dön» çipi + katlı «Buradasın» ----------
+     Ana akışta başka bir sayfaya (soru / bölüm / akış / atlas) atlayınca okunan yer (ilk görünür bloğun imzası, sbImza) saklanır ve tepede
+     küçük çip belirir: «Kaldığın yere dön · S10 · Thiessen…» (dokun → o sayfa, aynı blok aynı yerde; × kapatır; 14 sn sonra küçülür).
+     Yalnız gerçekten okunan yer saklanır (sayfanın başından ≥ 200 px inilmişse); aynı sorunun adım çapası (a3 / o2 / yol / oz) atlama sayılmaz.
+     Başlık: soru üst satırında katlı «Buradasın» (dokun → kitap › bölüm › soru yolu, bağlarıyla); çekmece kırıntısında gizli halka varsa
+     sonunda «…» (dokun → yolun tamamı; eski «kırıntıya dokun» davranışı aynen). Kanca window.__dkKaldigin. */
+  const KY = { geri: null, don: null, el: null, z: 0 };
+  const kyAnahtar = (onEk) => { const P = String(onEk || '').split('/'); return ['bol', 'akis'].includes(P[1]) ? P.slice(0, 3).join('/') : P.slice(0, 2).join('/'); };
+  function kyAd(onEk) {
+    const P = String(onEk || '').split('/'), K = simdiK; if (!K) return P[1] || '';
+    if (P[1] === 'bol') { const b = (K.bolumler || []).find((x) => x.id === P[2]); return b ? b.ad : 'Bölüm'; }
+    if (P[1] === 'akis') return 'Kitap akışı';
+    if (P[1] === 'kavram' || P[1] === 'atlas') return 'Konu atlası';
+    const q = K.sorular && K.sorular[P[1]]; return q ? `${q.id} · ${q.baslik || ''}` : P[1] || K.kod;
+  }
+  function kyAyrildi(eski, yeni) {
+    if (!eski || GOMULU || kyAnahtar(eski) === kyAnahtar(yeni)) return;
+    let im = null; try { im = sbImza(); } catch (e) { im = null; }
+    if (!im || (im.sY || 0) < 200) return; // okunmamış sayfa: önceki okunan yer kalır
+    KY.geri = { rota: eski, imza: im, ad: kyAd(eski) };
+  }
+  const KY_IK = '<svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>';
+  function kyCip() {
+    const g = KY.geri;
+    if (!g || GOMULU || kyAnahtar(sonSayfa) === kyAnahtar(g.rota)) { if (KY.el) KY.el.hidden = true; return; }
+    if (!KY.el) {
+      KY.el = document.createElement('div'); KY.el.className = 'ky-cip'; KY.el.hidden = true;
+      KY.el.innerHTML = `<button type="button" class="ky-don">${KY_IK}<span class="ky-et">Kaldığın yere dön</span><b class="ky-ad"></b></button><button type="button" class="ky-x" aria-label="Kapat" title="Kapat">×</button>`;
+      KY.el.querySelector('.ky-don').addEventListener('click', () => { const x = KY.geri; if (!x) return; KY.don = x; KY.geri = null; KY.el.hidden = true; location.hash = '#' + x.rota; });
+      KY.el.querySelector('.ky-x').addEventListener('click', () => { KY.geri = null; KY.el.hidden = true; });
+      document.body.appendChild(KY.el);
+    }
+    KY.el.querySelector('.ky-ad').textContent = kisalt(g.ad, 46);
+    KY.el.querySelector('.ky-don').setAttribute('aria-label', `Kaldığın yere dön: ${g.ad}`);
+    KY.el.classList.remove('ky-kucuk'); KY.el.hidden = false;
+    clearTimeout(KY.z); KY.z = setTimeout(() => { if (KY.el) KY.el.classList.add('ky-kucuk'); }, 14000);
+  }
+  function kyDondu(sayfa) { const d = KY.don; if (!d || kyAnahtar(d.rota) !== kyAnahtar(sayfa)) return; KY.don = null; setTimeout(() => { try { sbImzaGit(d.imza); } catch (e) { /* yok */ } }, 60); }
+  function kyBuradasin() {
+    const u = $('.soru-ust', ana), K = simdiK; if (!u || !K || u.querySelector('.bur-ac')) return;
+    const P = String(sonSayfa || '').split('/'), q = K.sorular && (K.sorular[P[1]] || null); if (!q) return;
+    const b = (K.bolumler || []).find((x) => x.id === q.bolum) || (K.bolumler || []).find((x) => (x.ogeler || []).some((o) => o.id === q.id));
+    const yol = [[`#${K.id}/kavram`, K.kisa || K.kod], b ? [`#${K.id}/bol/${b.id}`, b.ad] : null, [null, `${q.id} · ${q.baslik || ''}`]].filter(Boolean);
+    u.insertAdjacentHTML('beforeend', `<button type="button" class="bur-ac" aria-expanded="false" title="Buradasın: kitap › bölüm › soru">Buradasın</button><nav class="bur-yol" aria-label="Buradasın" hidden>${yol.map(([h, ad], i) => (i ? '<span class="ayrac" aria-hidden="true">›</span>' : '') + (h ? `<a href="${kac(h)}">${kac(kisalt(ad, 44))}</a>` : `<span>${kac(kisalt(ad, 64))}</span>`)).join('')}</nav>`);
+  }
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest && e.target.closest('.bur-ac');
+    if (b) { const n = b.nextElementSibling, ac = b.getAttribute('aria-expanded') !== 'true'; b.setAttribute('aria-expanded', String(ac)); if (n) n.hidden = !ac; return; }
+    const k = e.target.closest && e.target.closest('#kirinti'); if (k) { const t = k.querySelector('.kir-bur'); if (t) setTimeout(() => t.setAttribute('aria-expanded', String(k.classList.contains('acik'))), 0); }
+  });
+  { // var olan işlevlere ince kanca (gövdelerine dokunmadan)
+    const sg = soruGoster; soruGoster = function (...a) { const r = sg.apply(this, a); try { kyBuradasin(); } catch (e) { /* yok */ } return r; };
+    const ky = kirintiYaz; kirintiYaz = function (...a) { const r = ky.apply(this, a); const k = $('#kirinti'); if (k && k.querySelector('.etk6-kir-ek') && !k.querySelector('.kir-bur')) k.insertAdjacentHTML('beforeend', `<button type="button" class="kir-bur" aria-expanded="${k.classList.contains('acik')}" aria-label="Buradasın: yolun tamamı" title="Buradasın: yolun tamamı">…</button>`); return r; };
+  }
+  window.__dkKaldigin = { durum: () => ({ geri: KY.geri && { rota: KY.geri.rota, ad: KY.geri.ad, sY: KY.geri.imza.sY }, cip: !!(KY.el && !KY.el.hidden) }) };
   /* ---------- ETK2 DKM (26 Kas): terim kartı ----------
      Veri: terim/<kitap>.json → tools/derle.mjs → src/veri/<kitap>.terim.js (tembel; ana veride yalnız K.terim = {n, v}).
      Çekmece: _terim (bütün terimler, A–Z) · _terim/<id> (kart): tanım TR / EN · formüllerdeki yeri (sembol vurgulu + «bu formülde ne iş görür»)
@@ -4011,6 +4066,7 @@
   async function yonlendir() {
     const h = decodeURIComponent(location.hash.slice(1));
     const [onEk, kPart] = h.split('/k/');
+    if (!GOMULU && onEk !== sonSayfa) kyAyrildi(sonSayfa, onEk); setTimeout(() => { kyDondu(onEk); kyCip(); }, 380); // ETK7-B: kaldığın yere dön
     const parca = onEk.split('/');
     const kitapId = parca[0];
     document.body.classList.toggle('kitapta', !!kitapId);
