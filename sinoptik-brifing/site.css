@@ -888,3 +888,16 @@ html.o1-odakta body{overflow:hidden}
 .o1-gorsel.gercekte>:not(.o1-gercek):not(.o1-gsw):not(figcaption):not(.o1-pv-ust):not(.o1-pv-nk){display:none}
 .o1-odak .o1-tablo table{font-size:16px}
 @media (max-width:900px){.o1-gorsel .o1-gercek{max-height:34svh;width:auto;max-width:100%;margin:0 auto}}
+/* 1 Aralık: dil, süre, olası sorular, prova */
+.o1-araclar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:10px}
+.o1-dil{display:inline-flex;border:1px solid var(--line2);border-radius:999px;overflow:hidden;margin:4px 0}
+.o1-dil button{font:inherit;font-size:14px;font-weight:650;padding:6px 12px;border:0;background:var(--bg);color:var(--ink);cursor:pointer;min-height:36px}
+.o1-dil button+button{border-left:1px solid var(--line2)}.o1-dil button[aria-pressed="true"]{background:var(--acc);color:var(--acc-yazi)}
+.o1-pv-oy{font:inherit;width:42px;min-height:42px;border-radius:999px;border:1px solid var(--ok);background:var(--ok-soft);color:var(--ok);cursor:pointer;font-size:15px}
+.o1-pv-dil{margin:4px 0;font-size:15px;color:var(--ink2)}.o1-pv-dil summary{cursor:pointer;font-size:13.5px;font-weight:650;color:var(--acc-ink)}
+.o1-pv-dil p span{display:inline-block;min-width:4.6em;font-size:12px;font-weight:800;color:var(--ink3)}
+.o1-pv-soru{margin-top:8px}
+.o1-soru-l{border:1px solid var(--line);border-radius:12px;padding:6px 10px;background:var(--bg2)}.o1-soru-l>summary{cursor:pointer;font-weight:700;color:var(--acc-ink)}
+.o1-soru-l .o1-kd{background:var(--yuzey)}
+.o1-oyna{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom, 0px));z-index:85;display:flex;align-items:center;gap:10px;padding:8px 10px 8px 16px;border-radius:999px;background:var(--ink);color:var(--bg);box-shadow:0 10px 30px rgba(0,0,0,.25);font-size:14.5px;font-weight:600;max-width:calc(100vw - 24px)}
+.o1-oyna[hidden]{display:none!important}.o1-oyna button{font:inherit;padding:6px 14px;border-radius:999px;border:0;background:var(--bg);color:var(--ink);cursor:pointer}

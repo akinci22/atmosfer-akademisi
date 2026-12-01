@@ -1,46 +1,296 @@
 [
- {"k": "Brifing 1 Aralık · slayt", "t": "1 Aralık brifingi: sunum sırasıyla tık tık", "d": "Jet, meteogram, sondaj, iki SYNOP: şekil ve anlatım birlikte ilerler", "u": "#ornek-1ara"},
- {"k": "Brifing 1 Aralık · slayt", "t": "Slayt 1 · Jet 300 hPa", "d": "Jet güneyde, İstanbul soğuk tarafta, diverjans yok", "u": "#o1-jet"},
- {"k": "Brifing 1 Aralık · slayt", "t": "Slayt 2 · Meteogram Kartal", "d": "Bulut, sıcaklık, basınç, yağış ve rüzgârın okunuşu", "u": "#o1-meteogram"},
- {"k": "Brifing 1 Aralık · slayt", "t": "Slayt 3 · Sondaj (Skew-T) 17064", "d": "Nemli tabaka, inversiyon, LCL, K, Showalter, CAPE, PWAT", "u": "#o1-sondaj"},
- {"k": "Brifing 1 Aralık · slayt", "t": "Slayt 4 · SYNOP 17064 Kartal", "d": "Grup grup çözüm: kapalı, sakin, yüksek basınç", "u": "#o1-synop17064"},
- {"k": "Brifing 1 Aralık · slayt", "t": "Slayt 5 · SYNOP 17060 Atatürk Havalimanı", "d": "Poyraz 21 kt, hamle 38 kt, alçak bulut", "u": "#o1-synop17060"},
- {"k": "Brifing 1 Aralık · slayt", "t": "1 Aralık: sonuç zinciri ve tahmin", "d": "Yukarıdan yere: nedenden sonuca", "u": "#o1-sonuc"},
- {"k": "Brifing 1 Aralık · şekil", "t": "Jet neden orada? (şekille, 5 adım)", "d": "Sıcak ve soğuk kolon, eğik basınç yüzeyleri, termal rüzgâr", "u": "?odak=sk-jet"},
- {"k": "Brifing 1 Aralık · şekil", "t": "Trof, yönü ve önü (şekille, 6 adım)", "d": "Trof ekseni, ilerleme yönü, eksen eğimi, önü yükselme", "u": "?odak=sk-trof"},
- {"k": "Brifing 1 Aralık · şekil", "t": "Poyraz nereden geliyor? (şekille, 5 adım)", "d": "Yüksek kuzeybatıda, alçak güneydoğuda: kuzeydoğulu akım", "u": "?odak=sk-poyraz"},
- {"k": "Brifing 1 Aralık · karşılaştır", "t": "Kartal ile Atatürk Havalimanı", "d": "Aynı saat, farklı rüzgâr ve bulut tabanı: neden?", "u": "?odak=kr-istasyon"},
- {"k": "Brifing 1 Aralık · karşılaştır", "t": "K indeksi, Showalter ve CAPE", "d": "Ne ölçer, formül, eşik, bugünkü değer", "u": "?odak=kr-indeks"},
- {"k": "Brifing 1 Aralık · karşılaştır", "t": "Bulut tabanı: üç yol (kural, sondaj, SYNOP)", "d": "125 × (T − Td), Wyoming LCL, h kodu ve 333 grubu", "u": "?odak=kr-lcl"},
- {"k": "Brifing 1 Aralık · karşılaştır", "t": "Stratokümülüs ile stratus", "d": "Taban, görünüş, yağış, kod, bugün", "u": "?odak=kr-scst"},
- {"k": "Brifing 1 Aralık · karşılaştır", "t": "Trof ekseninin yönü: pozitif ve negatif eğim", "d": "KD–GB zayıf, KB–GD güçlenen", "u": "?odak=kr-egim"},
- {"k": "Brifing 1 Aralık · tanım", "t": "LCL: yükselme yoğuşma seviyesi", "d": "z ≈ 125 m × (T − Td)", "u": "?odak=tn-lcl"},
- {"k": "Brifing 1 Aralık · tanım", "t": "K indeksi", "d": "(T850 − T500) + Td850 − (T700 − Td700)", "u": "?odak=tn-kindeks"},
- {"k": "Brifing 1 Aralık · tanım", "t": "Showalter indeksi", "d": "SI = T500 − T(parsel 850→500)", "u": "?odak=tn-showalter"},
- {"k": "Brifing 1 Aralık · tanım", "t": "CAPE", "d": "Parselin kazandığı enerji, w ≈ √(2·CAPE)", "u": "?odak=tn-cape"},
- {"k": "Brifing 1 Aralık · tanım", "t": "Yağışa geçebilir su (PWAT)", "d": "(1/g) ∫ q dp; 1 kg/m² = 1 mm", "u": "?odak=tn-pwat"},
- {"k": "Brifing 1 Aralık · tanım", "t": "Çökme inversiyonu", "d": "Çöken hava ısınır: nemli tabakanın üstünde kapak", "u": "?odak=tn-inversiyon"},
- {"k": "Brifing 1 Aralık · tanım", "t": "Jet akımı", "d": "Sıcak ve soğuk havanın sınırında kuvvetli rüzgâr kuşağı", "u": "?odak=tn-jet"},
- {"k": "Brifing 1 Aralık · tanım", "t": "Üst seviye diverjansı", "d": "Üstte dağılma → altta yükselme; dört kadran", "u": "?odak=tn-diverjans"},
- {"k": "Brifing 1 Aralık · tanım", "t": "Trof ekseni", "d": "Önü yükselme, arkası çökme", "u": "?odak=tn-trof"},
- {"k": "Brifing 1 Aralık · tanım", "t": "Poyraz", "d": "İstanbul’da kuzeydoğulu rüzgâr; Karadeniz’den nem", "u": "?odak=tn-poyraz"},
- {"k": "Brifing 1 Aralık · tanım", "t": "Stratokümülüs (Sc) ve stratus (St)", "d": "Alçak tabaka bulutları; çisenti, hafif yağmur", "u": "?odak=tn-sc"},
- {"k": "Brifing 1 Aralık · tanım", "t": "Basınç eğilimi (5appp)", "d": "a biçim, ppp 3 saatlik değişim", "u": "?odak=tn-egilim"},
- {"k": "Brifing 1 Aralık · tanım", "t": "Meteogram", "d": "Tek noktanın tahmin zaman dizisi", "u": "?odak=tn-meteogram"},
- {"k": "Brifing 1 Aralık · tanım", "t": "Knot ve km/sa", "d": "1 kt = 1,852 km/sa ≈ 0,514 m/s", "u": "?odak=tn-kt"},
- {"k": "Brifing 1 Aralık · kavram", "t": "Jet neden orada? Termal rüzgâr", "d": "Türetim, sahada, sezgi, bugün, sınavda", "u": "?odak=kv-termal"},
- {"k": "Brifing 1 Aralık · kavram", "t": "Dört kadran: diverjans nerede?", "d": "Sağ giriş ve sol çıkış diverjanslı", "u": "?odak=kv-dortkadran"},
- {"k": "Brifing 1 Aralık · kavram", "t": "Trof ekseni ve önü", "d": "PVA önde, NVA arkada", "u": "?odak=kv-trofekseni"},
- {"k": "Brifing 1 Aralık · kavram", "t": "Basınç eğilimi", "d": "Kolon kütle kaybederse yer basıncı düşer", "u": "?odak=kv-egilim"},
- {"k": "Brifing 1 Aralık · kavram", "t": "Sıcaklık adveksiyonu", "d": "Rüzgâr geldiği yerin havasını getirir", "u": "?odak=kv-adveksiyon"},
- {"k": "Brifing 1 Aralık · kavram", "t": "Yağış şiddeti ve katmanlı yağış", "d": "Hafif < 2,5 mm/sa; Sc/St → çisenti", "u": "?odak=kv-yagis"},
- {"k": "Brifing 1 Aralık · kavram", "t": "Çökme inversiyonu ve nemli tabaka", "d": "925–795 hPa nemli, 785–760 hPa kapak", "u": "?odak=kv-inversiyon"},
- {"k": "Brifing 1 Aralık · kavram", "t": "LCL ve bulut tabanı", "d": "Kural, sondaj ve SYNOP uyumu", "u": "?odak=kv-lcl"},
- {"k": "Brifing 1 Aralık · kavram", "t": "K indeksi (hesaplı)", "d": "Bugün −7,1: oraj yok", "u": "?odak=kv-kindeks"},
- {"k": "Brifing 1 Aralık · kavram", "t": "Showalter indeksi (hesaplı)", "d": "Bugün +15,7: çok kararlı", "u": "?odak=kv-showalter"},
- {"k": "Brifing 1 Aralık · kavram", "t": "CAPE ve kararlılık", "d": "Bugün 0: serbest konveksiyon yok", "u": "?odak=kv-cape"},
- {"k": "Brifing 1 Aralık · kavram", "t": "Yağışa geçebilir su", "d": "Bugün 11,5 mm: az", "u": "?odak=kv-pwat"},
- {"k": "Brifing 1 Aralık · kavram", "t": "SYNOP bulut grupları", "d": "8NhCLCMCH ve 333 8NsChshs", "u": "?odak=kv-synopbulut"},
- {"k": "Brifing 1 Aralık · kavram", "t": "Rüzgâr ve hamle", "d": "907tt, 911ff; kt çevirme", "u": "?odak=kv-hamle"},
- {"k": "Brifing 1 Aralık · kavram", "t": "Poyraz: rüzgârı basınç dağılımına bağla", "d": "Jeostrofik rüzgâr, alçak solda", "u": "?odak=kv-poyraz"}
+ {
+  "k": "Brifing 1 Aralık · slayt",
+  "t": "1 Aralık brifingi: sunum sırasıyla tık tık",
+  "d": "Jet, meteogram, sondaj, iki SYNOP: şekil ve anlatım birlikte ilerler",
+  "u": "#ornek-1ara"
+ },
+ {
+  "k": "Brifing 1 Aralık · slayt",
+  "t": "Slayt 1 · Jet 300 hPa",
+  "d": "Jet güneyde, İstanbul soğuk tarafta, diverjans yok",
+  "u": "#o1-jet"
+ },
+ {
+  "k": "Brifing 1 Aralık · slayt",
+  "t": "Slayt 2 · Meteogram Kartal",
+  "d": "Bulut, sıcaklık, basınç, yağış ve rüzgârın okunuşu",
+  "u": "#o1-meteogram"
+ },
+ {
+  "k": "Brifing 1 Aralık · slayt",
+  "t": "Slayt 3 · Sondaj (Skew-T) 17064",
+  "d": "Nemli tabaka, inversiyon, LCL, K, Showalter, CAPE, PWAT",
+  "u": "#o1-sondaj"
+ },
+ {
+  "k": "Brifing 1 Aralık · slayt",
+  "t": "Slayt 4 · SYNOP 17064 Kartal",
+  "d": "Grup grup çözüm: kapalı, sakin, yüksek basınç",
+  "u": "#o1-synop17064"
+ },
+ {
+  "k": "Brifing 1 Aralık · slayt",
+  "t": "Slayt 5 · SYNOP 17060 Atatürk Havalimanı",
+  "d": "Poyraz 21 kt, hamle 38 kt, alçak bulut",
+  "u": "#o1-synop17060"
+ },
+ {
+  "k": "Brifing 1 Aralık · slayt",
+  "t": "1 Aralık: sonuç zinciri ve tahmin",
+  "d": "Yukarıdan yere: nedenden sonuca",
+  "u": "#o1-sonuc"
+ },
+ {
+  "k": "Brifing 1 Aralık · şekil",
+  "t": "Jet neden orada? (şekille, 5 adım)",
+  "d": "Sıcak ve soğuk kolon, eğik basınç yüzeyleri, termal rüzgâr",
+  "u": "?odak=sk-jet"
+ },
+ {
+  "k": "Brifing 1 Aralık · şekil",
+  "t": "Trof, yönü ve önü (şekille, 6 adım)",
+  "d": "Trof ekseni, ilerleme yönü, eksen eğimi, önü yükselme",
+  "u": "?odak=sk-trof"
+ },
+ {
+  "k": "Brifing 1 Aralık · şekil",
+  "t": "Poyraz nereden geliyor? (şekille, 5 adım)",
+  "d": "Yüksek kuzeybatıda, alçak güneydoğuda: kuzeydoğulu akım",
+  "u": "?odak=sk-poyraz"
+ },
+ {
+  "k": "Brifing 1 Aralık · karşılaştır",
+  "t": "Kartal ile Atatürk Havalimanı",
+  "d": "Aynı saat, farklı rüzgâr ve bulut tabanı: neden?",
+  "u": "?odak=kr-istasyon"
+ },
+ {
+  "k": "Brifing 1 Aralık · karşılaştır",
+  "t": "K indeksi, Showalter ve CAPE",
+  "d": "Ne ölçer, formül, eşik, bugünkü değer",
+  "u": "?odak=kr-indeks"
+ },
+ {
+  "k": "Brifing 1 Aralık · karşılaştır",
+  "t": "Bulut tabanı: üç yol (kural, sondaj, SYNOP)",
+  "d": "125 × (T − Td), Wyoming LCL, h kodu ve 333 grubu",
+  "u": "?odak=kr-lcl"
+ },
+ {
+  "k": "Brifing 1 Aralık · karşılaştır",
+  "t": "Stratokümülüs ile stratus",
+  "d": "Taban, görünüş, yağış, kod, bugün",
+  "u": "?odak=kr-scst"
+ },
+ {
+  "k": "Brifing 1 Aralık · karşılaştır",
+  "t": "Trof ekseninin yönü: pozitif ve negatif eğim",
+  "d": "KD–GB zayıf, KB–GD güçlenen",
+  "u": "?odak=kr-egim"
+ },
+ {
+  "k": "Brifing 1 Aralık · tanım",
+  "t": "LCL: yükselme yoğuşma seviyesi",
+  "d": "z ≈ 125 m × (T − Td)",
+  "u": "?odak=tn-lcl"
+ },
+ {
+  "k": "Brifing 1 Aralık · tanım",
+  "t": "K indeksi",
+  "d": "(T850 − T500) + Td850 − (T700 − Td700)",
+  "u": "?odak=tn-kindeks"
+ },
+ {
+  "k": "Brifing 1 Aralık · tanım",
+  "t": "Showalter indeksi",
+  "d": "SI = T500 − T(parsel 850→500)",
+  "u": "?odak=tn-showalter"
+ },
+ {
+  "k": "Brifing 1 Aralık · tanım",
+  "t": "CAPE",
+  "d": "Parselin kazandığı enerji, w ≈ √(2·CAPE)",
+  "u": "?odak=tn-cape"
+ },
+ {
+  "k": "Brifing 1 Aralık · tanım",
+  "t": "Yağışa geçebilir su (PWAT)",
+  "d": "(1/g) ∫ q dp; 1 kg/m² = 1 mm",
+  "u": "?odak=tn-pwat"
+ },
+ {
+  "k": "Brifing 1 Aralık · tanım",
+  "t": "Çökme inversiyonu",
+  "d": "Çöken hava ısınır: nemli tabakanın üstünde kapak",
+  "u": "?odak=tn-inversiyon"
+ },
+ {
+  "k": "Brifing 1 Aralık · tanım",
+  "t": "Jet akımı",
+  "d": "Sıcak ve soğuk havanın sınırında kuvvetli rüzgâr kuşağı",
+  "u": "?odak=tn-jet"
+ },
+ {
+  "k": "Brifing 1 Aralık · tanım",
+  "t": "Üst seviye diverjansı",
+  "d": "Üstte dağılma → altta yükselme; dört kadran",
+  "u": "?odak=tn-diverjans"
+ },
+ {
+  "k": "Brifing 1 Aralık · tanım",
+  "t": "Trof ekseni",
+  "d": "Önü yükselme, arkası çökme",
+  "u": "?odak=tn-trof"
+ },
+ {
+  "k": "Brifing 1 Aralık · tanım",
+  "t": "Poyraz",
+  "d": "İstanbul’da kuzeydoğulu rüzgâr; Karadeniz’den nem",
+  "u": "?odak=tn-poyraz"
+ },
+ {
+  "k": "Brifing 1 Aralık · tanım",
+  "t": "Stratokümülüs (Sc) ve stratus (St)",
+  "d": "Alçak tabaka bulutları; çisenti, hafif yağmur",
+  "u": "?odak=tn-sc"
+ },
+ {
+  "k": "Brifing 1 Aralık · tanım",
+  "t": "Basınç eğilimi (5appp)",
+  "d": "a biçim, ppp 3 saatlik değişim",
+  "u": "?odak=tn-egilim"
+ },
+ {
+  "k": "Brifing 1 Aralık · tanım",
+  "t": "Meteogram",
+  "d": "Tek noktanın tahmin zaman dizisi",
+  "u": "?odak=tn-meteogram"
+ },
+ {
+  "k": "Brifing 1 Aralık · tanım",
+  "t": "Knot ve km/sa",
+  "d": "1 kt = 1,852 km/sa ≈ 0,514 m/s",
+  "u": "?odak=tn-kt"
+ },
+ {
+  "k": "Brifing 1 Aralık · kavram",
+  "t": "Jet neden orada? Termal rüzgâr",
+  "d": "Türetim, sahada, sezgi, bugün, sınavda",
+  "u": "?odak=kv-termal"
+ },
+ {
+  "k": "Brifing 1 Aralık · kavram",
+  "t": "Dört kadran: diverjans nerede?",
+  "d": "Sağ giriş ve sol çıkış diverjanslı",
+  "u": "?odak=kv-dortkadran"
+ },
+ {
+  "k": "Brifing 1 Aralık · kavram",
+  "t": "Trof ekseni ve önü",
+  "d": "PVA önde, NVA arkada",
+  "u": "?odak=kv-trofekseni"
+ },
+ {
+  "k": "Brifing 1 Aralık · kavram",
+  "t": "Basınç eğilimi",
+  "d": "Kolon kütle kaybederse yer basıncı düşer",
+  "u": "?odak=kv-egilim"
+ },
+ {
+  "k": "Brifing 1 Aralık · kavram",
+  "t": "Sıcaklık adveksiyonu",
+  "d": "Rüzgâr geldiği yerin havasını getirir",
+  "u": "?odak=kv-adveksiyon"
+ },
+ {
+  "k": "Brifing 1 Aralık · kavram",
+  "t": "Yağış şiddeti ve katmanlı yağış",
+  "d": "Hafif < 2,5 mm/sa; Sc/St → çisenti",
+  "u": "?odak=kv-yagis"
+ },
+ {
+  "k": "Brifing 1 Aralık · kavram",
+  "t": "Çökme inversiyonu ve nemli tabaka",
+  "d": "925–795 hPa nemli, 785–760 hPa kapak",
+  "u": "?odak=kv-inversiyon"
+ },
+ {
+  "k": "Brifing 1 Aralık · kavram",
+  "t": "LCL ve bulut tabanı",
+  "d": "Kural, sondaj ve SYNOP uyumu",
+  "u": "?odak=kv-lcl"
+ },
+ {
+  "k": "Brifing 1 Aralık · kavram",
+  "t": "K indeksi (hesaplı)",
+  "d": "Bugün −7,1: oraj yok",
+  "u": "?odak=kv-kindeks"
+ },
+ {
+  "k": "Brifing 1 Aralık · kavram",
+  "t": "Showalter indeksi (hesaplı)",
+  "d": "Bugün +15,7: çok kararlı",
+  "u": "?odak=kv-showalter"
+ },
+ {
+  "k": "Brifing 1 Aralık · kavram",
+  "t": "CAPE ve kararlılık",
+  "d": "Bugün 0: serbest konveksiyon yok",
+  "u": "?odak=kv-cape"
+ },
+ {
+  "k": "Brifing 1 Aralık · kavram",
+  "t": "Yağışa geçebilir su",
+  "d": "Bugün 11,5 mm: az",
+  "u": "?odak=kv-pwat"
+ },
+ {
+  "k": "Brifing 1 Aralık · kavram",
+  "t": "SYNOP bulut grupları",
+  "d": "8NhCLCMCH ve 333 8NsChshs",
+  "u": "?odak=kv-synopbulut"
+ },
+ {
+  "k": "Brifing 1 Aralık · kavram",
+  "t": "Rüzgâr ve hamle",
+  "d": "907tt, 911ff; kt çevirme",
+  "u": "?odak=kv-hamle"
+ },
+ {
+  "k": "Brifing 1 Aralık · kavram",
+  "t": "Poyraz: rüzgârı basınç dağılımına bağla",
+  "d": "Jeostrofik rüzgâr, alçak solda",
+  "u": "?odak=kv-poyraz"
+ },
+ {
+  "k": "Brifing 1 Aralık · olası sorular",
+  "t": "Olası sorular · Slayt 1 · Jet 300 hPa",
+  "d": "6 soru ve cevap, üç dilde (TR, EN, TR + EN terim)",
+  "u": "?odak=hs-1"
+ },
+ {
+  "k": "Brifing 1 Aralık · olası sorular",
+  "t": "Olası sorular · Slayt 2 · Meteogram",
+  "d": "6 soru ve cevap, üç dilde (TR, EN, TR + EN terim)",
+  "u": "?odak=hs-2"
+ },
+ {
+  "k": "Brifing 1 Aralık · olası sorular",
+  "t": "Olası sorular · Slayt 3 · Sondaj",
+  "d": "6 soru ve cevap, üç dilde (TR, EN, TR + EN terim)",
+  "u": "?odak=hs-3"
+ },
+ {
+  "k": "Brifing 1 Aralık · olası sorular",
+  "t": "Olası sorular · Slayt 4 · SYNOP Kartal",
+  "d": "6 soru ve cevap, üç dilde (TR, EN, TR + EN terim)",
+  "u": "?odak=hs-4"
+ },
+ {
+  "k": "Brifing 1 Aralık · olası sorular",
+  "t": "Olası sorular · Slayt 5 · SYNOP Atatürk Hvl.",
+  "d": "6 soru ve cevap, üç dilde (TR, EN, TR + EN terim)",
+  "u": "?odak=hs-5"
+ }
 ]

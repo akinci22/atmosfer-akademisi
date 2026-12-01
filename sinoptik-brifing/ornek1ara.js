@@ -384,6 +384,10 @@
     else if (tur === 'tn' && TANIM[an]) { ic.innerHTML = `<p class="o1-odak-et">Tanım · 1 Aralık örneği</p><h2>${TANIM[an][0]}</h2><p class="o1-odak-cevap">${TANIM[an][1]}</p>`; if (TANIM[an][2].length) ic.appendChild(bagSatiri(TANIM[an][2].filter((x) => ON[x]))); }
     else if (tur === 'kr' && KR[an]) { ic.innerHTML = `<p class="o1-odak-et">Karşılaştır · 1 Aralık örneği</p><h2>${KR[an][0]}</h2>${KR[an][1]}`; }
     else if (tur === 'sk' && SEKIL[an]) { ic.appendChild(h('p', 'o1-odak-et', 'Şekille · 1 Aralık örneği')); const d2 = sekilAnlat(...SEKIL[an]); d2.open = true; ic.appendChild(d2); }
+    else if (tur === 'hs' && (window.PROVA_1ARA || [])[+an - 1] && window.PROVA_1ARA[+an - 1].sorular) {
+      const S = window.PROVA_1ARA[+an - 1]; ic.appendChild(h('p', 'o1-odak-et', `Olası sorular · Slayt ${S.no} · ${S.ad}`)); ic.appendChild(dilSecici());
+      const l = h('div', 'o1-hs'); const ciz = () => { l.innerHTML = S.sorular.map((q, j) => { const [a, c] = dilMetni(q); return `<details class="o1-kd" open><summary>${j + 1}. ${a}</summary><p>${c}</p></details>`; }).join(''); }; ciz(); DIL_DINLE.push(ciz); ic.appendChild(l);
+    }
     else if (tur === 'soru' && SORULAR[+an]) {
       const [q, c] = SORULAR[+an]; ic.innerHTML = `<p class="o1-odak-et">Soru · 1 Aralık örneği</p><h2>${q}</h2>`;
       const b = h('button', 'o1-pv-ileri', 'Cevabı göster'); b.type = 'button'; const cv = h('p', 'o1-odak-cevap', c); cv.hidden = true;
@@ -472,15 +476,26 @@
     const ust = h('div', 'o1-pv-ust'); const geri = h('button', 'o1-pv-geri', '‹'); geri.type = 'button'; geri.setAttribute('aria-label', 'Önceki tık');
     const say = h('span', 'o1-pv-say'); const ileri = h('button', 'o1-pv-ileri', 'İleri ›'); ileri.type = 'button'; ust.append(geri, say, ileri);
     const nk = h('div', 'o1-pv-nk'); P.tik.forEach((t, k) => { const b = h('button'); b.type = 'button'; b.title = `Tık ${k}: ${t.e}`; b.setAttribute('aria-label', `Tık ${k}`); b.onclick = () => git(k); nk.appendChild(b); });
-    const g = h('div', 'o1-pv-govde'); g.setAttribute('aria-live', 'polite'); d.append(ust, nk, g);
+    const g = h('div', 'o1-pv-govde'); g.setAttribute('aria-live', 'polite'); const sq = h('div', 'o1-pv-soru'); d.append(ust, nk, g, sq);
+    const oy = h('button', 'o1-pv-oy', '▶'); oy.type = 'button'; oy.title = 'Buradan gerçek süreyle prova'; oy.setAttribute('aria-label', 'Buradan gerçek süreyle prova'); oy.onclick = () => oynat(i, k); ust.insertBefore(oy, ileri);
+    const soruCiz = () => {
+      const acikti = !!(sq.firstChild && sq.firstChild.open); sq.textContent = ''; if (!P.sorular || !P.sorular.length) return;
+      const l = h('details', 'o1-soru-l'); l.open = acikti; l.appendChild(h('summary', null, `${DIL === 'en' ? 'Likely questions' : 'Olası sorular'} (${P.sorular.length})`));
+      P.sorular.forEach((q, j) => { const [a, c] = dilMetni(q); l.appendChild(h('details', 'o1-kd', `<summary>${j + 1}. ${a}</summary><p>${c}</p>`)); });
+      const y = h('div', 'o1-ilgili'); y.appendChild(bag(DIL === 'en' ? 'Open all in a new tab' : 'Hepsi yeni sekmede', '?odak=hs-' + P.no, '↗')); l.appendChild(y); sq.appendChild(l);
+    };
+    soruCiz();
     let k = 0, kont = { goster() {} };
     function git(x, odak) {
       k = Math.max(0, Math.min(P.tik.length - 1, x)); const t = P.tik[k], son = k === P.tik.length - 1;
-      say.textContent = `Slayt ${P.no}/5 · tık ${k}/${P.tik.length - 1}`;
+      say.textContent = `Slayt ${P.no}/5 · tık ${k}/${P.tik.length - 1}${t.t0 != null ? ' · ' + sure(t.t0) : ''}`;
       nk.querySelectorAll('button').forEach((b, j) => { b.classList.toggle('on', j === k); b.classList.toggle('gecti', j < k); });
       geri.disabled = k === 0; ileri.textContent = son ? (i < ADIM.length - 1 ? 'Sonraki slayt ›' : 'Sonuç ›') : 'İleri ›';
-      g.innerHTML = `<p class="o1-pv-e"><span>Slaytta</span>${t.e}</p><p class="o1-pv-b"><span>Bak</span>${t.b}</p><p class="o1-pv-s">${t.s}</p>` + (t.v.length ? `<p class="o1-pv-v">${t.v.map((v) => `<b>${v}</b>`).join('')}</p>` : '');
-      if (t.n) g.appendChild(h('details', 'o1-pv-n', `<summary>Neden?</summary><p>${t.n}</p>`));
+      const ana = DIL === 'en' ? (t.en || t.s) : DIL === 'karma' ? (t.karma || t.s) : t.s;
+      const diger = [['TR', t.s], ['EN', t.en], ['TR + EN', t.karma]].filter(([, x]) => x && x !== ana);
+      g.innerHTML = `<p class="o1-pv-e"><span>Slaytta</span>${t.e}</p><p class="o1-pv-b"><span>Bak</span>${t.b}</p><p class="o1-pv-s" lang="${DIL === 'en' ? 'en' : 'tr'}">${ana}</p>` + (diger.length ? `<details class="o1-pv-dil"><summary>${DIL === 'en' ? 'Other languages' : 'Öbür diller'}</summary>${diger.map(([ad, x]) => `<p><span>${ad}</span>${x}</p>`).join('')}</details>` : '') + (t.v.length ? `<p class="o1-pv-v">${t.v.map((v) => `<b>${v}</b>`).join('')}</p>` : '');
+      const aci = DIL === 'en' ? (t.acik_en || t.n) : (t.acik || t.n);
+      if (aci) g.appendChild(h('details', 'o1-pv-n', `<summary>${DIL === 'en' ? 'Why? · explanation' : 'Neden? · açıklama'}</summary><p>${aci}</p>`));
       const alt = h('div', 'o1-ilgili');
       if (t.q) alt.appendChild(bag('Soru', '?odak=soru-' + SORU_NO.get(t.q), '?'));
       t.l.forEach((key) => { const o = ON[key]; if (o) alt.appendChild(bag(o[0], o[1], o[2])); });
@@ -498,7 +513,7 @@
     geri.onclick = () => git(k - 1);
     ileri.onclick = () => (k < P.tik.length - 1 ? git(k + 1) : sonraki(i));
     d.addEventListener('keydown', (e) => { if (e.target.closest('a')) return; if (e.key === 'ArrowRight') { e.preventDefault(); ileri.click(); } else if (e.key === 'ArrowLeft') { e.preventDefault(); geri.click(); } });
-    PV[i] = { git };
+    PV[i] = { git, soruCiz, simdi: () => k };
     let bas = 0; try { bas = +localStorage.getItem('o1:pv:' + P.no) || 0; } catch (e) { /* yok */ }
     return { d, ust, nk, kont: (x) => { kont = x; }, bas: () => git(bas), k: () => k };
   }
@@ -568,6 +583,38 @@
     return d;
   }
 
+  // ───── dil (TR · EN · TR + EN terim), süre ve gerçek süreyle prova
+  let DIL = 'tr'; try { DIL = localStorage.getItem('o1:dil') || 'tr'; } catch (e) { /* yok */ }
+  const DIL_DINLE = [];
+  const sure = (t) => { const s = Math.max(0, Math.round(t)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+  const TOPLAM_SN = (window.PROVA_1ARA || []).reduce((t, s) => t + (s.sn || 0), 0);
+  const dilMetni = (q) => (DIL === 'en' ? [q.en, q.en_c] : DIL === 'karma' ? [q.karma, q.karma_c] : [q.tr, q.tr_c]);
+  function dilAyarla(d) {
+    DIL = d; try { localStorage.setItem('o1:dil', d); } catch (e) { /* yok */ }
+    document.querySelectorAll('.o1-dil button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.dil === d)));
+    PV.forEach((p) => { if (p) { p.git(p.simdi()); p.soruCiz(); } }); DIL_DINLE.forEach((f) => f());
+  }
+  function dilSecici() {
+    const d = h('div', 'o1-dil'); d.setAttribute('role', 'group'); d.setAttribute('aria-label', 'Dil');
+    [['tr', 'TR'], ['en', 'EN'], ['karma', 'TR + EN']].forEach(([k, ad]) => { const b = h('button', null, ad); b.type = 'button'; b.dataset.dil = k; b.setAttribute('aria-pressed', String(DIL === k)); b.onclick = () => dilAyarla(k); d.appendChild(b); });
+    return d;
+  }
+  let OY = null;
+  function oyBar() {
+    let b = document.querySelector('.o1-oyna');
+    if (!b) { b = h('div', 'o1-oyna', '<span class="o1-oy-y"></span><button type="button" class="o1-oy-d">Durdur</button>'); document.body.appendChild(b); b.querySelector('.o1-oy-d').onclick = () => durdur(); }
+    const P = window.PROVA_1ARA[OY.i], t = P.tik[OY.k]; b.hidden = false;
+    b.querySelector('.o1-oy-y').textContent = `Prova · Slayt ${P.no}/5 · tık ${OY.k}/${P.tik.length - 1} · ${sure(t.t0 || 0)} / ${sure(TOPLAM_SN)}`;
+  }
+  function durdur() { if (OY && OY.tm) clearTimeout(OY.tm); OY = null; const b = document.querySelector('.o1-oyna'); if (b) b.hidden = true; }
+  function oyAdim(ilk) {
+    const P = window.PROVA_1ARA[OY.i]; if (!P || !PV[OY.i]) { durdur(); return; }
+    PV[OY.i].git(OY.k); if (ilk || OY.k === 0) { const a = document.getElementById('o1-' + ADIM[OY.i].id); if (a) a.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    oyBar();
+    OY.tm = setTimeout(() => { if (!OY) return; if (OY.k < P.tik.length - 1) OY.k++; else if (OY.i < ADIM.length - 1) { OY.i++; OY.k = 0; } else { durdur(); return; } oyAdim(false); }, Math.max(1.5, P.tik[OY.k].d || 4) * 1000);
+  }
+  function oynat(i, k) { durdur(); OY = { i, k, tm: null }; oyAdim(true); }
+
   // ───── bölüm
   function baslik(id, etiket, ad, kisa) {
     return `<header class="adim-bas"><p class="adim-etiket"><span class="rol-nokta"></span>${etiket}</p><h3>${ad}<a class="capa" href="#${id}" aria-label="Bu adımın bağlantısı" title="Bu adımın bağlantısı">#</a></h3>${kisa ? `<p class="adim-kisa">${kisa}</p>` : ''}</header>`;
@@ -633,7 +680,9 @@
     const il = h('nav', 'o1-ilerle'); il.setAttribute('aria-label', 'Sunum ilerlemesi');
     ADIM.forEach((o) => { const a = h('a', 'o1-il', `<span>${o.no} · ${o.kisaAd}</span><i><b></b></i>`); a.href = '#o1-' + o.id; il.appendChild(a); });
     [['o1-sonuc', 'Sonuç'], ['o1-dene', 'Kendini dene']].forEach(([id, ad]) => { const a = h('a', 'cip', ad); a.href = '#' + id; il.appendChild(a); });
-    gir.appendChild(il); gir.appendChild(kilitKutusu()); s.appendChild(gir);
+    gir.appendChild(il);
+    const ar = h('div', 'o1-araclar'); ar.appendChild(dilSecici()); const pb = h('button', 'o1-pv-ileri', `▶ Prova: baştan gerçek süreyle (${sure(TOPLAM_SN)})`); pb.type = 'button'; pb.onclick = () => oynat(0, 0); ar.appendChild(pb); gir.appendChild(ar);
+    gir.appendChild(kilitKutusu()); s.appendChild(gir);
     ADIM.forEach((o, i) => s.appendChild(adim(o, P[i], i)));
     const so = h('article', 'adim o1-adim'); so.id = 'o1-sonuc'; so.style.setProperty('--rol', 'var(--acc)');
     so.innerHTML = baslik(so.id, 'Sonuç · 1 Aralık İstanbul', 'Zinciri kur: yukarıdan yere', '')
