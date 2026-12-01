@@ -815,6 +815,7 @@ th { font-size: 14px; }
 .o1-tahmin{border:1px solid var(--acc);border-radius:12px;padding:10px 14px;background:var(--acc-soft);margin:12px 0}
 .o1-kd{border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:8px 0}
 .o1-kd summary{cursor:pointer;font-weight:600}
+.o1-sss-b{font-size:1.05rem;margin:18px 0 4px;color:var(--acc)}
 .o1-pan{position:fixed;z-index:80;top:calc(var(--ust-h, 56px) + 8px);right:10px;bottom:10px;width:min(560px, calc(100vw - 20px));display:flex;flex-direction:column;background:var(--yuzey);border:1px solid var(--line2);border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.25);overflow:hidden}
 .o1-pan-ust{display:flex;align-items:center;gap:10px;padding:8px 10px 8px 14px;border-bottom:1px solid var(--line);background:var(--bg2);cursor:move;touch-action:none}
 .o1-pan-ad{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}

@@ -708,7 +708,7 @@
   function tocDuzenle() {
     const t = document.getElementById('toc'); if (!t || t.dataset.o1) return; t.dataset.o1 = '1';
     const a10 = t.querySelector('a.toc-bolum[href="#ornek-1ara"]');
-    if (a10) { const ul = h('ul', 'toc-adimlar'); ADIM.map((o) => ['o1-' + o.id, `${o.no} · ${o.kisaAd}`]).concat([['o1-sonuc', 'Sonuç'], ['o1-dene', 'Kendini dene']]).forEach(([id, ad]) => { const li = h('li'); const x = h('a', 'toc-adim', ad); x.href = '#' + id; li.appendChild(x); ul.appendChild(li); }); a10.parentElement.appendChild(ul); }
+    if (a10) { const ul = h('ul', 'toc-adimlar'); ADIM.map((o) => ['o1-' + o.id, `${o.no} · ${o.kisaAd}`]).concat([['o1-sonuc', 'Sonuç'], ['o1-dene', 'Kendini dene'], ['o1-sss', 'Sık sorular']]).forEach(([id, ad]) => { const li = h('li'); const x = h('a', 'toc-adim', ad); x.href = '#' + id; li.appendChild(x); ul.appendChild(li); }); a10.parentElement.appendChild(ul); }
     let acik = {}; try { acik = JSON.parse(localStorage.getItem('o1:toc') || '{}'); } catch (e) { acik = {}; }
     const yaz = () => { try { localStorage.setItem('o1:toc', JSON.stringify(acik)); } catch (e) { /* yok */ } };
     t.querySelectorAll('.toc-liste > li').forEach((li) => {
@@ -732,7 +732,7 @@
     const gir = h('div', 'o1-giris', '<p><b>30 Kasım 12 UTC → 1 Aralık İstanbul.</b> Sunum sırasıyla çalış: <b>İleri</b>’ye bas, şekil ve anlatım birlikte ilerler. Kavram, soru, ispat ve bağlantılar küçük; tıklayınca sayfanın içinde açılır pencerede, o anda söyleyeceğin cümle ve olası sorularla birlikte açılır.</p>');
     const il = h('nav', 'o1-ilerle'); il.setAttribute('aria-label', 'Sunum ilerlemesi');
     ADIM.forEach((o) => { const a = h('a', 'o1-il', `<span>${o.no} · ${o.kisaAd}</span><i><b></b></i>`); a.href = '#o1-' + o.id; il.appendChild(a); });
-    [['o1-sonuc', 'Sonuç'], ['o1-dene', 'Kendini dene']].forEach(([id, ad]) => { const a = h('a', 'cip', ad); a.href = '#' + id; il.appendChild(a); });
+    [['o1-sonuc', 'Sonuç'], ['o1-dene', 'Kendini dene'], ['o1-sss', 'Sık sorular']].forEach(([id, ad]) => { const a = h('a', 'cip', ad); a.href = '#' + id; il.appendChild(a); });
     gir.appendChild(il);
     const ar = h('div', 'o1-araclar'); ar.appendChild(dilSecici()); const pb = h('button', 'o1-pv-ileri', `▶ Prova: baştan gerçek süreyle (${sure(TOPLAM_SN)})`); pb.type = 'button'; pb.onclick = () => oynat(0, 0); ar.appendChild(pb); gir.appendChild(ar);
     gir.appendChild(kilitKutusu()); s.appendChild(gir);
@@ -746,6 +746,15 @@
     const de = h('article', 'adim o1-adim'); de.id = 'o1-dene'; de.style.setProperty('--rol', 'var(--acc)');
     de.innerHTML = baslik(de.id, 'Kendini dene · 1 Aralık', 'Kendini dene', 'Önce kendin cevapla, sonra aç.') + SORU.map(([q, c], i) => `<details class="o1-kd"><summary>${i + 1}. ${q}</summary><p>${c}</p></details>`).join('');
     s.appendChild(de);
+    const SS = window.SSS_1ARA || [];
+    if (SS.length) {
+      const ka = (t) => String(t || '').replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+      const sq = h('article', 'adim o1-adim'); sq.id = 'o1-sss'; sq.style.setProperty('--rol', 'var(--acc)');
+      const GR = [['jet', 'Jet · 300 hPa'], ['meteogram', 'Meteogram'], ['skewt', 'Sondaj (Skew-T)'], ['synop', 'SYNOP'], ['genel', 'Genel brifing kuralları']];
+      sq.innerHTML = baslik(sq.id, 'Sık gelen sorular · 1 Aralık', 'Sık gelen sorular', 'Önceki brifinglerde en çok gelen sorular. Soruya tıkla: kısa cevap ve bugünkü veriyle cevap açılır.')
+        + GR.map(([k, ad]) => { const G = SS.filter((x) => x.konu === k); return G.length ? `<h3 class="o1-sss-b">${ad}</h3>` + G.map((x) => `<details class="o1-kd"><summary>${ka(x.soru)}</summary><p>${ka(x.cevap)}</p>${x.bugun ? `<p><b>Bugün:</b> ${ka(x.bugun)}</p>` : ''}</details>`).join('') : ''; }).join('');
+      s.appendChild(sq);
+    }
     for (const id in ESKI) { const a = document.getElementById(id); if (a) a.appendChild(bagSatiri(ESKI[id].filter((k) => !k.startsWith('t:') && !k.startsWith('o1:')))); }
     setTimeout(tocDuzenle, 0);
     const od = new URLSearchParams(location.search).get('odak'); if (od) setTimeout(() => odakAc(od), 0);
