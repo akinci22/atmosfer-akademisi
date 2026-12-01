@@ -879,3 +879,12 @@ html.o1-odakta body{overflow:hidden}
 @media (max-width:1099px){.toc-kucult{display:none}}
 @media (max-width:900px){.o1-gorsel{position:sticky;top:calc(var(--ust-h,56px) + 4px);z-index:5;max-height:50svh;overflow:auto;box-shadow:0 6px 18px rgba(0,0,0,.08)}.o1-gorsel .o1-svg{max-height:40svh;width:auto;max-width:100%;margin:0 auto}.o1-pv-s{font-size:17px}}
 @media (max-width:900px){.o1-gorsel .o1-pv-ust{margin-bottom:4px}.o1-gorsel .o1-pv-nk{margin:0 0 6px}.o1-gorsel .o1-lej{display:none}.o1-gorsel figcaption{font-size:12px;margin-top:2px}.o1-gorsel .o1-svg{max-height:34svh}}
+.o1-kilit{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:10px;padding:8px 12px;border:1px dashed var(--line2);border-radius:12px;background:var(--yuzey)}
+.o1-kl-form{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.o1-kl-form input[type=password]{font:inherit;font-size:16px;padding:6px 10px;border:1px solid var(--line2);border-radius:10px;background:var(--bg);color:var(--ink);width:min(220px,60vw)}
+.o1-kl-h{font-size:14px;color:var(--ink2)}.o1-kl-hata{color:var(--bad);font-weight:600}.o1-kl-ok{font-weight:650;color:var(--ok)}
+.o1-gercek{display:block;width:100%;height:auto;border-radius:10px;border:1px solid var(--line)}
+.o1-gsw{margin:6px 0 2px}
+.o1-gorsel.gercekte>:not(.o1-gercek):not(.o1-gsw):not(figcaption):not(.o1-pv-ust):not(.o1-pv-nk){display:none}
+.o1-odak .o1-tablo table{font-size:16px}
+@media (max-width:900px){.o1-gorsel .o1-gercek{max-height:34svh;width:auto;max-width:100%;margin:0 auto}}

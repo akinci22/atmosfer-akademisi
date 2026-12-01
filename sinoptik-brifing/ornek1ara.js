@@ -381,6 +381,9 @@
     const i = od.indexOf('-'), tur = od.slice(0, i), an = od.slice(i + 1);
     const ic = h('div', 'o1-odak-ic');
     if (tur === 'kv' && KAV[an]) { ic.appendChild(h('p', 'o1-odak-et', 'Kavram · 1 Aralık örneği')); ic.appendChild(kavram(an)); }
+    else if (tur === 'tn' && TANIM[an]) { ic.innerHTML = `<p class="o1-odak-et">Tanım · 1 Aralık örneği</p><h2>${TANIM[an][0]}</h2><p class="o1-odak-cevap">${TANIM[an][1]}</p>`; if (TANIM[an][2].length) ic.appendChild(bagSatiri(TANIM[an][2].filter((x) => ON[x]))); }
+    else if (tur === 'kr' && KR[an]) { ic.innerHTML = `<p class="o1-odak-et">Karşılaştır · 1 Aralık örneği</p><h2>${KR[an][0]}</h2>${KR[an][1]}`; }
+    else if (tur === 'sk' && SEKIL[an]) { ic.appendChild(h('p', 'o1-odak-et', 'Şekille · 1 Aralık örneği')); const d2 = sekilAnlat(...SEKIL[an]); d2.open = true; ic.appendChild(d2); }
     else if (tur === 'soru' && SORULAR[+an]) {
       const [q, c] = SORULAR[+an]; ic.innerHTML = `<p class="o1-odak-et">Soru · 1 Aralık örneği</p><h2>${q}</h2>`;
       const b = h('button', 'o1-pv-ileri', 'Cevabı göster'); b.type = 'button'; const cv = h('p', 'o1-odak-cevap', c); cv.hidden = true;
@@ -481,6 +484,7 @@
       const alt = h('div', 'o1-ilgili');
       if (t.q) alt.appendChild(bag('Soru', '?odak=soru-' + SORU_NO.get(t.q), '?'));
       t.l.forEach((key) => { const o = ON[key]; if (o) alt.appendChild(bag(o[0], o[1], o[2])); });
+      (EKBAG[P.no + '-' + k] || []).forEach((x) => { const e2 = ekBag(x); if (e2) alt.appendChild(e2); });
       if (alt.children.length) g.appendChild(alt);
       if (son) {
         g.appendChild(h('p', 'o1-pv-oz', `<b>ÖZ</b> ${P.oz}`));
@@ -496,7 +500,72 @@
     d.addEventListener('keydown', (e) => { if (e.target.closest('a')) return; if (e.key === 'ArrowRight') { e.preventDefault(); ileri.click(); } else if (e.key === 'ArrowLeft') { e.preventDefault(); geri.click(); } });
     PV[i] = { git };
     let bas = 0; try { bas = +localStorage.getItem('o1:pv:' + P.no) || 0; } catch (e) { /* yok */ }
-    return { d, ust, nk, kont: (x) => { kont = x; }, bas: () => git(bas) };
+    return { d, ust, nk, kont: (x) => { kont = x; }, bas: () => git(bas), k: () => k };
+  }
+
+  // ───── karşılaştırmalar (odakta açılır: ?odak=kr-…)
+  function tablo(bas, sat) { return `<div class="o1-tablo"><table><thead><tr>${bas.map((x) => `<th>${x}</th>`).join('')}</tr></thead><tbody>${sat.map((r) => `<tr>${r.map((x, i) => (i ? `<td>${x}</td>` : `<th scope="row">${x}</th>`)).join('')}</tr>`).join('')}</tbody></table></div>`; }
+  const KR = {
+    istasyon: ['Kartal ile Atatürk Hvl.', KARS.replace(/^<h4[^>]*>[^<]*<\/h4>/, '')],
+    indeks: ['K, Showalter ve CAPE', tablo(['', 'K indeksi', 'Showalter (SI)', 'CAPE'], [['Neyi ölçer?', 'alt nem + düşey sıcaklık azalması − 700 hPa kuruluğu', '850 hPa parselinin 500 hPa’daki sıcaklık farkı', 'parselin kazandığı toplam enerji'], ['Formül', '(T<sub>850</sub> − T<sub>500</sub>) + T<sub>d850</sub> − (T<sub>700</sub> − T<sub>d700</sub>)', 'T<sub>500</sub> − T<sub>parsel</sub>', 'g ∫ (T<sub>v,p</sub> − T<sub>v,e</sub>) / T<sub>v,e</sub> dz'], ['Eşik', '&lt; 20 yok · &gt; 30 yaygın oraj', '&gt; +3 kararlı · &lt; −3 oraj', '&gt; 1000 J/kg orta · &gt; 2500 güçlü'], ['Bugün', '−7,1', '+15,7', '0'], ['Söyle', 'oraj yok', 'çok kararlı', 'serbest konveksiyon yok']]) + '<p class="o1-not">Üçü aynı şeyi söylüyor: kararlı. Hiçbiri oraj demiyorsa «yağış konvektif değil, katmanlı» de.</p>'],
+    lcl: ['Bulut tabanı: üç yol', tablo(['Yol', 'Nasıl', 'Sonuç'], [['Kaba kural', '125 m × (T − T<sub>d</sub>); yerde 7,5 / 2,6 °C', '≈ 610 m'], ['Sondaj (Wyoming)', 'en alttaki 500 m’nin ortalama parseli', '929 hPa · 821 m'], ['Gözlem (SYNOP)', 'h = 5 · 333 85630', '600–1000 m · Sc 900 m']]) + '<p class="o1-not">Fark parsel seçiminden ve kuralın yaklaşıklığından. Üçü de «taban alçak, ≈ 0,6–0,9 km» diyor.</p>'],
+    scst: ['Stratokümülüs ve stratus', tablo(['', 'Sc', 'St'], [['Taban', '≈ 0,5–2 km', '&lt; 0,5 km'], ['Görünüş', 'topak topak, aralarda açıklık', 'düz gri perde'], ['Yağış', 'hafif yağmur, çisenti', 'çisenti'], ['Kod', 'C = 6 · C<sub>L</sub> 5', 'C = 7'], ['Bugün', 'Kartal 5/8 900 m · Atatürk 7/8 750 m', 'Atatürk 5/8 390 m']])],
+    egim: ['Trof ekseninin yönü', tablo(['', 'KD–GB eğik (pozitif)', 'KB–GD eğik (negatif)'], [['Görünüş', 'eksen kuzeydoğudan güneybatıya', 'eksen kuzeybatıdan güneydoğuya'], ['Güç', 'daha zayıf, hızlı ilerler', 'güçlenen, derinleşen'], ['Hava', 'yağış daha zayıf, dağınık', 'önünde kuvvetli yükselme ve yağış'], ['Sınavda', '«pozitif eğik: zayıflıyor»', '«negatif eğik: güçleniyor»']])],
+  };
+  // tık başına ek küçük bağlar: tanım (tn), karşılaştırma (kr), şekil (sk) → yeni sekmede odak
+  const EKBAG = { '1-0': ['tn:jet'], '1-2': ['sk:jet', 'tn:jet'], '1-5': ['sk:trof', 'tn:trof', 'kr:egim'], '1-6': ['tn:diverjans'],
+    '2-0': ['tn:meteogram'], '2-4': ['tn:egilim'], '2-8': ['tn:kt'],
+    '3-3': ['tn:inversiyon'], '3-4': ['tn:lcl', 'kr:lcl'], '3-6': ['tn:inversiyon'], '3-8': ['kr:indeks', 'tn:kindeks', 'tn:showalter', 'tn:cape'], '3-9': ['kr:scst', 'tn:pwat'],
+    '4-5': ['kr:lcl'], '4-9': ['tn:egilim'], '4-12': ['tn:sc', 'kr:scst'], '4-14': ['kr:scst'],
+    '5-3': ['sk:poyraz', 'tn:poyraz', 'tn:kt'], '5-7': ['kr:istasyon'], '5-10': ['kr:istasyon', 'tn:kt'], '5-11': ['kr:istasyon'] };
+  function ekBag(x) {
+    const [t, k] = x.split(':');
+    if (t === 'tn' && TANIM[k]) return bag(TANIM[k][0], '?odak=tn-' + k, 'Tanım');
+    if (t === 'kr' && KR[k]) return bag(KR[k][0], '?odak=kr-' + k, 'Karşılaştır');
+    if (t === 'sk' && SEKIL[k]) return bag(SEKIL[k][0], '?odak=sk-' + k, 'Şekil');
+    return null;
+  }
+
+  // ───── gerçek slaytlar: parolalı paket (Araştırma defterleriyle aynı parola ve bu cihazdaki anahtar)
+  const KILIT = { tuz: 'R/45QgKU0DXAa0mUW6z0CQ==', tur: 250000, ad: 'ak-defter-anahtar', dosya: 'sunum-1ara.kilit' };
+  let GERCEK = null;
+  const b64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+  const b64e = (u) => { const a = new Uint8Array(u); let s = ''; for (let i = 0; i < a.length; i += 0x8000) s += String.fromCharCode.apply(null, a.subarray(i, i + 0x8000)); return btoa(s); };
+  async function turet(p) {
+    const ham = await crypto.subtle.importKey('raw', new TextEncoder().encode(p.normalize('NFC').trim().toLocaleLowerCase('tr')), 'PBKDF2', false, ['deriveKey']);
+    return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b64(KILIT.tuz), iterations: KILIT.tur, hash: 'SHA-256' }, ham, { name: 'AES-GCM', length: 256 }, true, ['decrypt']);
+  }
+  async function saklanan() { try { const x = JSON.parse(localStorage.getItem(KILIT.ad) || 'null'); if (!x || x.t < Date.now()) return null; return await crypto.subtle.importKey('raw', b64(x.k), 'AES-GCM', true, ['decrypt']); } catch (e) { return null; } }
+  async function paketAc(k) {
+    const r = await fetch(KILIT.dosya, { cache: 'no-cache' }); if (!r.ok) throw new Error('paket yok');
+    const bayt = new Uint8Array(await r.arrayBuffer());
+    return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bayt.slice(0, 12) }, k, bayt.slice(12))));
+  }
+  const gercekYay = () => document.querySelectorAll('.o1-adim[data-sl]').forEach((a) => a.dispatchEvent(new CustomEvent('o1:gercek')));
+  function kilitKutusu() {
+    const d = h('div', 'o1-kilit');
+    if (!window.crypto || !crypto.subtle) return d;
+    const ciz = () => {
+      if (GERCEK) {
+        d.innerHTML = '<span class="o1-kl-ok">Gerçek slaytlar açık: her tıkta sunumdaki kare</span>';
+        const b = h('button', 'o1-tum', 'Kilitle'); b.type = 'button';
+        b.onclick = () => { try { localStorage.removeItem(KILIT.ad); } catch (e) { /* yok */ } GERCEK = null; gercekYay(); ciz(); }; d.appendChild(b); return;
+      }
+      d.innerHTML = '<form class="o1-kl-form"><label>Gerçek slaytlar (parolalı) <input type="password" autocomplete="current-password" required></label><label class="o1-kl-h"><input type="checkbox"> Bu cihazda hatırla</label><button type="submit" class="o1-pv-ileri">Aç</button><span class="o1-kl-hata" hidden>Parola yanlış.</span></form>';
+      const f = d.querySelector('form');
+      f.onsubmit = async (e) => {
+        e.preventDefault(); const btn = f.querySelector('button'); btn.disabled = true; btn.textContent = 'Açılıyor…';
+        try {
+          const k = await turet(f.querySelector('input[type=password]').value); const v = await paketAc(k);
+          const uzun = f.querySelector('input[type=checkbox]').checked; const ham = await crypto.subtle.exportKey('raw', k);
+          try { localStorage.setItem(KILIT.ad, JSON.stringify({ k: b64e(ham), t: Date.now() + (uzun ? 30 * 864e5 : 12 * 36e5) })); } catch (x) { /* özel pencere */ }
+          GERCEK = v.slaytlar.map((s) => s.kareler); gercekYay(); ciz();
+        } catch (x) { f.querySelector('.o1-kl-hata').hidden = false; btn.disabled = false; btn.textContent = 'Aç'; }
+      };
+    };
+    ciz();
+    saklanan().then((k) => k && paketAc(k).then((v) => { GERCEK = v.slaytlar.map((s) => s.kareler); gercekYay(); ciz(); }).catch(() => {}));
+    return d;
   }
 
   // ───── bölüm
@@ -526,7 +595,13 @@
     (SEKIL_ADIM[o.id] || []).forEach((k) => a.appendChild(sekilAnlat(...SEKIL[k])));
     if (o.sonra) a.appendChild(h('details', 'o1-sonra', '<summary>Kartal ile yan yana</summary>' + o.sonra.replace(/^<h4[^>]*>[^<]*<\/h4>/, '')));
     a.appendChild(bagSatiri(o.oneri.filter((k) => !k.startsWith('t:')), o.kavram));
-    if (pv) { pv.kont(kont); pv.bas(); }
+    a.dataset.sl = i;
+    const gimg = h('img', 'o1-gercek'); gimg.alt = 'Sunumdaki slayt karesi'; gimg.hidden = true;
+    const gsw = h('button', 'o1-tum o1-gsw', 'Çizime geç'); gsw.type = 'button'; gsw.hidden = true; let cizimde = false;
+    const gYenile = () => { const var1 = !!(GERCEK && GERCEK[i]); gimg.hidden = !var1 || cizimde; gsw.hidden = !var1; fig.classList.toggle('gercekte', var1 && !cizimde); gsw.textContent = cizimde ? 'Sunumdaki slayta geç' : 'Çizime geç'; if (var1 && pv) gimg.src = GERCEK[i][pv.k()] || ''; };
+    gsw.onclick = () => { cizimde = !cizimde; gYenile(); }; a.addEventListener('o1:gercek', gYenile);
+    const ilk = [...fig.children].find((x) => !x.classList.contains('o1-pv-ust') && !x.classList.contains('o1-pv-nk')); fig.insertBefore(gsw, ilk); fig.insertBefore(gimg, gsw);
+    if (pv) { pv.kont({ goster: (g) => { kont.goster(g); gYenile(); } }); pv.bas(); }
     return a;
   }
   // ───── İçindekiler: bütünü daralır, bölüm alt listeleri açılır-kapanır (tercih bu tarayıcıda saklanır)
@@ -558,7 +633,7 @@
     const il = h('nav', 'o1-ilerle'); il.setAttribute('aria-label', 'Sunum ilerlemesi');
     ADIM.forEach((o) => { const a = h('a', 'o1-il', `<span>${o.no} · ${o.kisaAd}</span><i><b></b></i>`); a.href = '#o1-' + o.id; il.appendChild(a); });
     [['o1-sonuc', 'Sonuç'], ['o1-dene', 'Kendini dene']].forEach(([id, ad]) => { const a = h('a', 'cip', ad); a.href = '#' + id; il.appendChild(a); });
-    gir.appendChild(il); s.appendChild(gir);
+    gir.appendChild(il); gir.appendChild(kilitKutusu()); s.appendChild(gir);
     ADIM.forEach((o, i) => s.appendChild(adim(o, P[i], i)));
     const so = h('article', 'adim o1-adim'); so.id = 'o1-sonuc'; so.style.setProperty('--rol', 'var(--acc)');
     so.innerHTML = baslik(so.id, 'Sonuç · 1 Aralık İstanbul', 'Zinciri kur: yukarıdan yere', '')
