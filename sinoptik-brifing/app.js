@@ -95,6 +95,7 @@
     { id: 'sonuc', no: '7', ad: 'Sonuç ve tahmin', rol: 5 },
     { id: 'gun', no: '8', ad: 'Sunum günü' },
     { id: 'soru-cozum', no: '9', ad: 'Soru çözümleri' },
+    { id: 'ornek-1ara', no: '10', ad: '1 Aralık örneği' },
     { id: 'sss', no: '?', ad: 'Sık sorulanlar' },
   ];
   const ADIM_AD = {}; Object.entries(V.H).forEach(([k, v]) => (ADIM_AD[k] = v.ad)); Object.entries(V.ARAC).forEach(([k, v]) => (ADIM_AD[k] = v.ad));
@@ -635,7 +636,7 @@
     BOLUM.forEach((b) => { const a = h('a', 'cip', `${b.no === '?' ? '' : b.no + ' · '}${b.ad}`); a.href = '#' + b.id; bs.appendChild(a); }); hero.appendChild(bs);
     ana.appendChild(hero);
     for (const b of BOLUM) {
-      const kisa = { giris: 'Ne yapıyoruz, hangi sırayla ve neden. Akışın bir halkasına dokun: o bölüme gidersin.', hazirlik: 'Sunumdan önceki akşam yapılanlar: saat, veri listesi, iş bölümü ve slayt kalıbı.', yer: 'Kıtadaki alçak, yüksek ve cepheler: «ne var?»', ustsev: '850’den 300 hPa’ya: «neden var?» Değerleri aynı saatin sondajıyla doğruladık.', dinamik: 'Model haritalarıyla yükselmenin nedeni: «nereye gidiyor?»', gozlem: 'Uydu ve radar: «gerçekten oluyor mu?»', istanbul: 'Bölgeden noktaya: SYNOP, sondaj, meteogram.', sonuc: 'Bütün haritaları tek tahmine bağla.', gun: 'Konuşma kalıpları, hatalar, soru kartları ve kısa sınav.', 'soru-cozum': 'Harita analizinin dokuz alıştırması: önce kendin dene, sonra çözümü adım adım aç. Her adımın kuralı panelde, şekildeki karşılığı yanar.', sss: '' }[b.id];
+      const kisa = { giris: 'Ne yapıyoruz, hangi sırayla ve neden. Akışın bir halkasına dokun: o bölüme gidersin.', hazirlik: 'Sunumdan önceki akşam yapılanlar: saat, veri listesi, iş bölümü ve slayt kalıbı.', yer: 'Kıtadaki alçak, yüksek ve cepheler: «ne var?»', ustsev: '850’den 300 hPa’ya: «neden var?» Değerleri aynı saatin sondajıyla doğruladık.', dinamik: 'Model haritalarıyla yükselmenin nedeni: «nereye gidiyor?»', gozlem: 'Uydu ve radar: «gerçekten oluyor mu?»', istanbul: 'Bölgeden noktaya: SYNOP, sondaj, meteogram.', sonuc: 'Bütün haritaları tek tahmine bağla.', gun: 'Konuşma kalıpları, hatalar, soru kartları ve kısa sınav.', 'soru-cozum': 'Harita analizinin dokuz alıştırması: önce kendin dene, sonra çözümü adım adım aç. Her adımın kuralı panelde, şekildeki karşılığı yanar.', 'ornek-1ara': 'Önceki gün 12 UTC verisiyle kısa bir brifing parçası: jet → meteogram → sondaj → iki SYNOP → tahmin. Her kavram beş açıdan; öneriler yan panelde açılır.', sss: '' }[b.id];
       const s = bolum(b, null, kisa, PARCA[b.id] || (b.adim ? b.adim.map((id) => [id, KISA_AD[id] || ADIM_AD[id].split(' — ')[0]]) : null)); ana.appendChild(s);
       if (b.id === 'giris') giris(s);
       else if (b.id === 'hazirlik') hazirlik(s);
@@ -643,6 +644,7 @@
       else if (b.id === 'gun') gun(s);
       else if (b.id === 'sss') sss(s);
       else if (b.id === 'soru-cozum') soruCozum(s);
+      else if (b.id === 'ornek-1ara') { if (window.Ornek1Ara) window.Ornek1Ara.kur(s); }
       else if (b.id === 'istanbul') b.adim.forEach((id) => s.appendChild(aracAdim(id)));
       else b.adim.forEach((id) => s.appendChild(haritaAdim(id)));
       const kd = kdAlan(b); if (kd) { s.appendChild(kd); const n = s.querySelector('.bu-bolumde'); if (n) { const a = h('a', 'cip', 'Kendini dene'); a.href = '#' + kd.id; n.appendChild(a); } }
