@@ -233,6 +233,8 @@
     const yaz = (x, y, t, ank) => kat.appendChild(sv('text', { x, y, 'text-anchor': ank || 'start', class: 'et-b' }, t));
     const nokta = (p, i) => { const r = SND.find((x) => x[0] === p); const x = xT(r[i], p); kat.appendChild(sv('circle', { cx: x, cy: yP(p), r: 6, class: i === 2 ? 'n-t' : 'n-td' })); yaz(x + (i === 2 ? 10 : -10), yP(p) - 9, virY(r[i]), i === 2 ? 'start' : 'end'); };
     const MOD = {
+      yer: ['Yer', () => { [2, 3].forEach((i) => { const r = SND[0], x = xT(r[i], r[0]); kat.appendChild(sv('circle', { cx: x, cy: yP(r[0]), r: 6, class: i === 2 ? 'n-t' : 'n-td' })); yaz(x + (i === 2 ? 10 : -10), yP(r[0]) - 9, virY(r[i]), i === 2 ? 'start' : 'end'); }); }, 'Yerde (1024 hPa) T 7,6 · T<sub>d</sub> 3,9 °C; SYNOP 7,5 / 2,6. Fark ≈ 5 °C → taban ≈ 125 × 4,9 ≈ 610 m.'],
+      kuru: ['Kuru katman', () => { bant(760, 600, 'b-kuru'); yaz(X0 + 8, yP(690), 'kuru katman 760–600 hPa'); }, '760–600 hPa: T − T<sub>d</sub> 9–24 °C; 700 hPa’da 17 °C. Çöken hava inversiyonun üstünü kurutur.'],
       nem: ['Nemli tabaka', () => { bant(925, 795, 'b-nem'); yaz(X0 + 8, yP(860), 'nemli tabaka 925–795 hPa'); }, 'T − T<sub>d</sub> ≤ 5 °C: <b>925–795 hPa</b> (≈ 0,9–2,0 km). Bulut tabakası burada; tabanı ≈ 0,8–0,9 km.'],
       inv: ['İnversiyon', () => { bant(785, 760, 'b-inv'); yaz(X0 + 8, yP(772) + 5, 'inversiyon 785–760 hPa'); }, '785 → 760 hPa: T −6,9 → −5,5 °C (yükseklikle artıyor), T<sub>d</sub> −15,9 → −29,5 °C. <b>Çökme inversiyonu</b>: bulutun tavanı, üstü kuru.'],
       lcl: ['LCL', () => { prY.classList.add('on'); kat.appendChild(sv('line', { x1: X0, x2: X1, y1: yP(PR.lcl[0]), y2: yP(PR.lcl[0]), class: 'lcl' })); yaz(X1 - 8, yP(PR.lcl[0]) - 7, 'LCL ≈ ' + Math.round(PR.lcl[0]) + ' hPa', 'end'); }, `1000 hPa parseli: T − T<sub>d</sub> = 5,0 °C → kuru yükselir, ≈ <b>${Math.round(PR.lcl[0])} hPa</b>’da doyar. Wyoming (en alttaki 500 m’nin ortalama parseli): 929 hPa · 821 m. Kural: 125 m × 5,0 ≈ 625 m + 215 m ≈ 840 m.`],
@@ -253,8 +255,19 @@
       oku.innerHTML = `<b>${r[0]} hPa</b> · ${r[1]} m · T ${virY(r[2])} · T<sub>d</sub> ${virY(r[3])} · T − T<sub>d</sub> ${virY(r[2] - r[3])} °C · rüzgâr ${String(r[4]).padStart(3, '0')}° ${Math.round(r[5] * 1.944)} kt`;
     };
     s.addEventListener('pointermove', goster); s.addEventListener('pointerdown', goster);
-    pan.append(dug, hesap, oku); sec('nem');
+    pan.append(dug, hesap, oku);
+    const temiz = () => { kat.textContent = ''; prY.classList.remove('on'); dug.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', 'false')); hesap.innerHTML = 'Bir düğmeye bas ya da tık tık ilerle: çizim anlatımla birlikte değişir.'; };
+    temiz();
+    return { goster: (g) => (MOD[g] ? sec(g) : temiz()) };
   }
+  // şemalarda vurgu: öğelere data-k ver, goster(g) yalnız o anahtarı tam gösterir
+  function etiketle(s, kurallar) { s.querySelectorAll('*').forEach((e) => { for (const [sec, k] of kurallar) { if (typeof sec === 'string' ? e.matches(sec) : sec(e)) { const v = typeof k === 'function' ? k(e) : k; if (v) e.setAttribute('data-k', v); break; } } }); }
+  const yazi = (re) => (e) => e.tagName === 'text' && re.test(e.textContent);
+  const JET_K = [['.zc', 'bolge trof'], ['.eks', 'trof bolge'], ['.ok', 'bolge trof div'], ['.ist', 'soguk bolge trof div'], ['.jet, .jet-c, .jet-uc', 'jet soguk div'], ['.dv, .cv', 'div'],
+    [yazi(/^Trof/), 'trof bolge'], [yazi(/^(İstanbul|zayıf)/), 'soguk bolge trof div'], [yazi(/^soğuk/), 'soguk jet'], [yazi(/^Jet/), 'jet soguk']];
+  const MG_K = [['.bulut', 'bulut'], ['.egT', 't tp'], ['.egP', 'p tp'], ['.yag', 'yagis'], ['.kut', (e) => ({ 8: 'bulut', 84: 't tp', 160: 'p tp', 236: 'yagis ruzgar' })[e.getAttribute('y')]],
+    [yazi(/^(Bulut|%60)/), 'bulut'], [yazi(/^(Sıcaklık|6–7)/), 't tp'], [yazi(/^(Basınç|1028)/), 'p tp'], [yazi(/^(Yağış|0,1)/), 'yagis ruzgar']];
+  function semaKont(s) { return { goster: (g) => { s.dataset.v = g; s.classList.toggle('dim', !!g && g !== 'tum' && g !== 'oz'); } }; }
 
   function jetSema() {
     const s = sv('svg', { viewBox: '0 0 640 330', class: 'o1-svg', role: 'img', 'aria-label': '300 hPa şeması: güneyde jet çekirdeği, Balkanlarda trof, İstanbul soğuk tarafta' });
@@ -298,7 +311,9 @@
     });
     const tum = h('button', 'o1-tum', 'Hepsini tablo olarak aç'); tum.type = 'button';
     tum.onclick = () => { k.querySelectorAll('.o1-g').forEach((x) => x.setAttribute('aria-pressed', 'false')); ac.innerHTML = `<div class="o1-tablo"><table><thead><tr><th>Grup</th><th>Anlamı</th><th>Bugün</th></tr></thead><tbody>${m.map(([kod, tip, coz]) => `<tr><td><code>${kod}</code></td><td>${KURAL[tip][0]}</td><td>${coz}</td></tr>`).join('')}</tbody></table></div>`; };
-    k.append(ac, tum); k.querySelectorAll('.o1-g')[3].onclick();
+    k.append(ac, tum);
+    k.goster = (kod) => { const b = [...k.querySelectorAll('.o1-g')].find((x) => x.textContent === kod); if (b) b.onclick(); else { k.querySelectorAll('.o1-g').forEach((x) => x.setAttribute('aria-pressed', 'false')); ac.innerHTML = '<p class="o1-kural">Gruba dokun ya da tık tık ilerle: o anda anlatılan grup burada açılır.</p>'; } };
+    k.goster('');
     return k;
   }
   const KARS = '<h4 class="o1-k">Kartal ile yan yana</h4><div class="o1-tablo"><table><thead><tr><th></th><th>17064 Kartal</th><th>17060 Atatürk Hvl.</th></tr></thead><tbody>'
@@ -308,12 +323,12 @@
     + '<p class="o1-not"><b>Neden farklı?</b> Aynı kuzeydoğulu akım iki istasyona farklı ulaşıyor. Atatürk Hvl. akımın içinde: 21 kt, nemli, taban 390 m. Kartal’da sondaj 925–850 hPa’da 055–075°, ≈ 30 kt gösteriyor; yerde kıyı biçimi, tepeler ve sürtünme akımı kesiyor (2 kt). Nem farkı tabanı da değiştiriyor: 125 × 3,2 ≈ 400 m, 125 × 4,9 ≈ 610 m.</p>';
 
   const ADIM = [
-    { id: 'jet', no: 1, kisaAd: 'Jet 300 hPa', tur: '300 hPa · analiz', gecerli: '30.11.2026 12 UTC', baslik: 'Üst seviye: jet güneyde, İstanbul soğuk tarafta', kisa: 'Önce yukarıdan bak: jet nerede, İstanbul hangi tarafında, diverjans var mı?', kaynak: 'Kaynak: GFS 300 hPa rüzgâr + diverjans (wetter3). Şema bizim; konumlar ölçekli değil.', gor: (f) => f.appendChild(jetSema()),
+    { id: 'jet', no: 1, kisaAd: 'Jet 300 hPa', tur: '300 hPa · analiz', gecerli: '30.11.2026 12 UTC', baslik: 'Üst seviye: jet güneyde, İstanbul soğuk tarafta', kisa: 'Önce yukarıdan bak: jet nerede, İstanbul hangi tarafında, diverjans var mı?', kaynak: 'Kaynak: GFS 300 hPa rüzgâr + diverjans (wetter3). Şema bizim; konumlar ölçekli değil.', gor: (f) => { const s = jetSema(); etiketle(s, JET_K); f.appendChild(s); return semaKont(s); },
       oku: ['En güçlü jet güneyde: Atlantik’ten Kuzey Afrika’ya, çekirdekte 120–130 kt.', 'İstanbul jetin kuzeyinde: soğuk taraf.', 'Bölgede üst rüzgâr zayıf; trof ekseni Balkanlar üzerinde.', 'Jet çıkışı ya da örgütlü diverjans yok → güçlü yükselme beklenmez.'],
       soyle: ['Üst seviyeden başlıyorum: 300 hPa’da jet akımı. Renkler rüzgâr hızı, siyah çizgiler jeopotansiyel.', 'En güçlü jet güneyde, Atlantik’ten Kuzey Afrika’ya uzanıyor; hız 120–130 knot.', 'İstanbul bu jetin kuzeyinde, yani soğuk tarafta kalıyor.', 'Bizim üzerimizde üst rüzgâr zayıf; trof ekseni Balkanlar’da.', 'Belirgin diverjans yok; bu yüzden güçlü yükselme ve kuvvetli yağış beklemiyoruz.'],
       ek: 'Sondaj da doğruluyor: Kartal 300 hPa’da 250°, 13,9 m/s ≈ 27 kt; jet çekirdeğinin dörtte biri bile değil.',
       kavram: ['termal', 'dortkadran', 'trofekseni'], oneri: ['jetBurada', 'jet3b', 'termIspat', 'termSim', 'div', 'seviye', 't:jet', 't:diverjans', 't:trof'] },
-    { id: 'meteogram', no: 2, kisaAd: 'Meteogram', tur: 'Meteogram · tahmin', gecerli: '30.11.2026 00 UTC koşusu', baslik: 'Meteogram: önümüzdeki iki-üç gün Kartal’da', kisa: 'Tek noktada zaman dizisi: bulut, sıcaklık, basınç, yağış ve rüzgâr. Soru: ne zaman değişiyor?', kaynak: 'Kaynak: WRF modeli (resmî servis), Kartal. Şema: eğilimler, gerçek eğri değil.', gor: (f) => f.appendChild(mgSema()),
+    { id: 'meteogram', no: 2, kisaAd: 'Meteogram', tur: 'Meteogram · tahmin', gecerli: '30.11.2026 00 UTC koşusu', baslik: 'Meteogram: önümüzdeki iki-üç gün Kartal’da', kisa: 'Tek noktada zaman dizisi: bulut, sıcaklık, basınç, yağış ve rüzgâr. Soru: ne zaman değişiyor?', kaynak: 'Kaynak: WRF modeli (resmî servis), Kartal. Şema: eğilimler, gerçek eğri değil.', gor: (f) => { const s = mgSema(); etiketle(s, MG_K); f.appendChild(s); return semaKont(s); },
       oku: ['Bulut %60–100: kapalı, yer yer açılma.', 'Basınç 1028 → 1022 hPa, Çarşamba’ya doğru düşüyor.', 'Sıcaklık 6–7 → 9–10 °C: sistem değişiyor.', 'Saatlik yağış 0,1–1,7 mm: hafif, aralıklı.', 'Rüzgâr 30–45 km/sa (≈ 16–24 kt), kuzeyli.'],
       soyle: ['Şimdi önümüzdeki iki-üç güne bakıyorum: Kartal meteogramı.', 'En üstte bulut: kapalılık yüzde 60 ile 100 arasında; hava çoğunlukla kapalı.', 'Basınç Çarşamba’ya doğru 1028’den 1022’ye düşüyor.', 'Aynı anda sıcaklık 9–10 dereceye çıkıyor; hava değişiyor, poyraz zayıflıyor.', 'Saatlik yağış en fazla 1,7 milimetre; hafif ve aralıklı. Rüzgâr 30–45 kilometre, kuzeyli.'],
       kavram: ['egilim', 'adveksiyon', 'yagis'], oneri: ['mgBurada', 't:meteogram', 't:egilim', 't:kt'] },
@@ -322,11 +337,11 @@
       soyle: ['Kartal’ın 30 Kasım 12 UTC sondajı. Sağdaki çizgi sıcaklık, soldaki çiy noktası.', 'Yerde sıcaklık 7,6, çiy noktası 3,9 derece.', '925 ile 795 hektopaskal arasında iki çizgi yakın; burası bulut tabakası.', '785 ile 760 arasında sıcaklık yükseklikle artıyor: inversiyon, bulutun tavanı. Üstü çok kuru.', 'Yoğuşma seviyesi 929 hektopaskal, yaklaşık 820 metre; bulut tabanı alçak.', 'CAPE sıfır, K indeksi eksi 7, Showalter artı 15,7; atmosfer çok kararlı. Oraj beklemiyoruz; yağış katmanlı buluttan, hafif.'],
       ek: 'Rüzgâr: yerde 285°, 2 kt; 925–850 hPa’da 055–075°, ≈ 30 kt. Poyraz Kartal’da yerde hissedilmese de 1 km’de esiyor.',
       kavram: ['inversiyon', 'lcl', 'kindeks', 'showalter', 'cape', 'pwat'], oneri: ['skewtBurada', 'skewtK', 'kararlilik', 'indeks', 'kararDers', 'lclIspat', 'capeIspat', 'capeSim', 'pw', 'taban', 't:lcl', 't:kindeks', 't:showalter', 't:cape', 't:pwat', 't:inversiyon'] },
-    { id: 'synop17064', no: 4, kisaAd: 'SYNOP Kartal', tur: 'SYNOP · gözlem', gecerli: '30.11.2026 12 UTC', baslik: 'SYNOP 17064 Kartal: kapalı, sakin, yağış az', kisa: 'Gruba dokun: anlamı, bugünkü çözümü ve kuralı açılır.', kaynak: 'Kaynak: Ogimet, 17064 İstanbul/Kartal.', gor: (f) => f.appendChild(synopCoz(MSJ.k)),
+    { id: 'synop17064', no: 4, kisaAd: 'SYNOP Kartal', tur: 'SYNOP · gözlem', gecerli: '30.11.2026 12 UTC', baslik: 'SYNOP 17064 Kartal: kapalı, sakin, yağış az', kisa: 'Gruba dokun: anlamı, bugünkü çözümü ve kuralı açılır.', kaynak: 'Kaynak: Ogimet, 17064 İstanbul/Kartal.', gor: (f) => { const k = synopCoz(MSJ.k); f.appendChild(k); return { goster: k.goster }; },
       oku: ['Taban 600–1000 m · görüş 10 km.', '6/8 kapalı · rüzgâr 290°, 2 kt: neredeyse sakin.', 'T 7,5 °C · T<sub>d</sub> 2,6 °C · deniz seviyesi basıncı 1026,5 hPa.', 'Son 6 saatte 0,5 mm; geçmiş hava yağmur, şu an yağış yok (ww 02).', 'Alçak bulut 5/8 Sc (900 m); üstte 6/8 Ac (2700 m); en kuvvetli hamle 9 kt.'],
       soyle: ['Şimdi yere iniyorum: Kartal’ın 30 Kasım 12 UTC SYNOP mesajı.', 'Ayın 30’u, saat 12 UTC, rüzgâr knot cinsinden; 17064 Kartal istasyonu.', 'Bulut tabanı 600–1000 metre, görüş 10 kilometre.', 'Gökyüzü 6/8 kapalı, rüzgâr batı-kuzeybatıdan 2 knot, neredeyse sakin.', 'Sıcaklık 7,5, çiy noktası 2,6; deniz seviyesi basıncı 1026,5: yüksek basınç etkisi.', 'Son 6 saatte 0,5 milimetre yağış; geçmiş havada yağmur var. Alçak bulut 5/8 stratokümülüs, 900 metrede; en kuvvetli hamle 9 knot.'],
       kavram: ['synopbulut', 'egilim'], oneri: ['synopBurada', 'kodcoz', 'synopDers', 'synopSoru', 't:egilim', 't:sc'] },
-    { id: 'synop17060', no: 5, kisaAd: 'SYNOP Atatürk Hvl.', tur: 'SYNOP · gözlem', gecerli: '30.11.2026 12 UTC', baslik: 'SYNOP 17060 Atatürk Havalimanı: poyraz ve alçak bulut', kisa: 'Avrupa yakasındaki istasyon: aynı saat, bambaşka rüzgâr. Kartal ile yan yana koy.', kaynak: 'Kaynak: Ogimet, 17060 İstanbul/Atatürk Havalimanı.', gor: (f) => f.appendChild(synopCoz(MSJ.a)),
+    { id: 'synop17060', no: 5, kisaAd: 'SYNOP Atatürk Hvl.', tur: 'SYNOP · gözlem', gecerli: '30.11.2026 12 UTC', baslik: 'SYNOP 17060 Atatürk Havalimanı: poyraz ve alçak bulut', kisa: 'Avrupa yakasındaki istasyon: aynı saat, bambaşka rüzgâr. Kartal ile yan yana koy.', kaynak: 'Kaynak: Ogimet, 17060 İstanbul/Atatürk Havalimanı.', gor: (f) => { const k = synopCoz(MSJ.a); f.appendChild(k); return { goster: k.goster }; },
       oku: ['Taban 300–600 m · görüş 10 km.', '7/8 kapalı · rüzgâr 030° (poyraz), 21 kt; hamle 38 kt.', 'T 6,7 °C · T<sub>d</sub> 3,5 °C · deniz seviyesi basıncı 1027,8 hPa.', 'Son 6 saatte 2 mm · ww 60: aralıklı hafif yağmur.', 'Katmanlar: 5/8 St 390 m, 7/8 Sc 750 m.'],
       soyle: ['Avrupa yakasında Atatürk Havalimanı’na bakalım.', 'Bulut tabanı 300–600 metre, görüş 10 kilometre.', '7/8 kapalı, kuzeydoğudan 21 knot; bu poyraz.', 'Sıcaklık 6,7, çiy noktası 3,5, basınç 1027,8.', 'Son 6 saatte 2 milimetre; şu an aralıklı hafif yağmur.', '390 metrede stratus, 750 metrede stratokümülüs; en kuvvetli hamle 38 knot.'],
       sonra: KARS, kavram: ['poyraz', 'hamle'], oneri: ['synopBurada', 'kodcoz', 'jeost', 't:poyraz', 't:sc', 't:kt'] },
@@ -350,48 +365,139 @@
   // eski adımlara öneri satırı
   const ESKI = { synop: ['kodcoz', 'synopDers', 'synopSoru', 'o1syn'], skewt: ['skewtK', 'indeks', 'capeSim', 'lclIspat', 'o1skt'], meteogram: ['o1mg', 't:meteogram', 't:egilim'], 'gfs-jet': ['jet3b', 'div', 'termIspat', 'o1jet'], h300: ['jet3b', 'termSim', 'seviye', 'o1jet'] };
 
-  // ───── öneri satırı + panel
-  function oneriSatiri(keys) {
-    const d = h('div', 'o1-oneri'); d.appendChild(h('span', 'o1-on-bas', 'Öneriler'));
-    keys.forEach((k) => {
-      let a;
-      if (k.startsWith('t:')) { const t = TANIM[k.slice(2)]; a = h('button', 'o1-on', t[0]); a.type = 'button'; a.dataset.tanim = k.slice(2); a.dataset.tur = 'Tanım'; }
-      else { const o = ON[k]; a = h('a', 'o1-on', o[0]); a.href = o[1]; a.dataset.tur = o[2]; a.target = '_blank'; a.rel = 'noopener'; }
-      d.appendChild(a);
-    });
-    d.appendChild(h('span', 'o1-on-ip', 'tık: yan panel · Ctrl/⌘ + tık: yeni sekme'));
+  // ───── küçük bağlantılar: kavram, soru, sayfa → tık yeni sekmede açılır
+  const SORULAR = [], SORU_NO = new Map();
+  (window.PROVA_1ARA || []).forEach((P) => P.tik.forEach((t) => { if (t.q && !SORU_NO.has(t.q)) { SORU_NO.set(t.q, SORULAR.length); SORULAR.push(t.q); } }));
+  SORU.forEach((q) => { SORU_NO.set(q, SORULAR.length); SORULAR.push(q); });
+  const bag = (ad, href, tur) => { const a = h('a', 'o1-on', ad); a.href = href; a.target = '_blank'; a.rel = 'noopener'; a.dataset.tur = tur; return a; };
+  function bagSatiri(keys, kv) {
+    const d = h('div', 'o1-ilgili'); d.appendChild(h('span', 'o1-on-bas', 'İlgili'));
+    (kv || []).forEach((k) => d.appendChild(bag(KAV[k][0], '?odak=kv-' + k, 'Kavram')));
+    keys.forEach((k) => { const o = ON[k]; if (o) d.appendChild(bag(o[0], o[1], o[2])); });
     return d;
   }
-  let PAN = null;
-  function panelKur() {
-    PAN = h('aside', 'o1-pan'); PAN.hidden = true; PAN.setAttribute('role', 'dialog'); PAN.setAttribute('aria-label', 'Öneri paneli');
-    PAN.innerHTML = '<div class="o1-pan-ust"><b class="o1-pan-ad"></b><a class="o1-pan-sek" target="_blank" rel="noopener">Yeni sekme ↗</a><button type="button" class="o1-pan-x" aria-label="Paneli kapat">×</button></div><div class="o1-pan-ic"></div>';
-    document.body.appendChild(PAN);
-    const x = PAN.querySelector('.o1-pan-x'); x.onclick = () => { PAN.hidden = true; PAN.querySelector('.o1-pan-ic').textContent = ''; };
-    addEventListener('keydown', (e) => { if (e.key === 'Escape' && !PAN.hidden) x.click(); });
-    const ust = PAN.querySelector('.o1-pan-ust'); // başlıktan sürükle (geniş ekranda)
-    ust.addEventListener('pointerdown', (e) => {
-      if (e.target.closest('a, button') || matchMedia('(max-width: 700px)').matches) return;
-      const r = PAN.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top; ust.setPointerCapture(e.pointerId);
-      const tas = (m) => { Object.assign(PAN.style, { left: Math.max(0, Math.min(innerWidth - 120, m.clientX - dx)) + 'px', top: Math.max(0, Math.min(innerHeight - 60, m.clientY - dy)) + 'px', right: 'auto', bottom: 'auto', height: r.height + 'px' }); };
-      const bit = () => { ust.removeEventListener('pointermove', tas); ust.removeEventListener('pointerup', bit); };
-      ust.addEventListener('pointermove', tas); ust.addEventListener('pointerup', bit);
-    });
+  // ───── odak görünümü (yeni sekmede tek kavram ya da tek soru): ?odak=kv-lcl · ?odak=soru-3
+  function odakAc(od) {
+    const i = od.indexOf('-'), tur = od.slice(0, i), an = od.slice(i + 1);
+    const ic = h('div', 'o1-odak-ic');
+    if (tur === 'kv' && KAV[an]) { ic.appendChild(h('p', 'o1-odak-et', 'Kavram · 1 Aralık örneği')); ic.appendChild(kavram(an)); }
+    else if (tur === 'soru' && SORULAR[+an]) {
+      const [q, c] = SORULAR[+an]; ic.innerHTML = `<p class="o1-odak-et">Soru · 1 Aralık örneği</p><h2>${q}</h2>`;
+      const b = h('button', 'o1-pv-ileri', 'Cevabı göster'); b.type = 'button'; const cv = h('p', 'o1-odak-cevap', c); cv.hidden = true;
+      b.onclick = () => { cv.hidden = false; b.hidden = true; }; ic.append(b, cv);
+    } else return;
+    const kap = h('div', 'o1-odak'); kap.setAttribute('role', 'dialog'); kap.setAttribute('aria-label', 'Odak görünümü');
+    const ust = h('div', 'o1-odak-ust', '<b>Sinoptik Brifing Atölyesi</b>'); const don = h('a', 'o1-on', 'Bütün sayfa'); don.href = location.pathname + '#ornek-1ara'; don.dataset.tur = '↩'; ust.appendChild(don);
+    kap.append(ust, ic); document.body.appendChild(kap); document.documentElement.classList.add('o1-odakta');
   }
-  function panelAc(a) {
-    if (!PAN) panelKur();
-    const t = a.dataset.tanim, ad = t ? TANIM[t][0] : a.textContent; PAN.querySelector('.o1-pan-ad').textContent = ad;
-    const sek = PAN.querySelector('.o1-pan-sek'), ic = PAN.querySelector('.o1-pan-ic'); ic.textContent = '';
-    if (t) { sek.hidden = true; const d = h('div', 'o1-pan-tanim', `<p>${TANIM[t][1]}</p>`); if (TANIM[t][2].length) d.appendChild(oneriSatiri(TANIM[t][2])); ic.appendChild(d); }
-    else { const u = new URL(a.getAttribute('href'), location.href).href; sek.hidden = false; sek.href = u; const f = h('iframe'); f.src = u; f.title = ad; ic.appendChild(f); }
-    PAN.hidden = false;
+
+  // ───── şekille anlatım: adım adım açılan çizim (az yazı)
+  function sekilAnlat(baslik, metin, ciz) {
+    const d = h('details', 'o1-sekil'); d.appendChild(h('summary', null, `Şekille: ${baslik} <span>${metin.length} adım</span>`));
+    const s = ciz(); const yaz = h('p', 'o1-sk-yaz'); yaz.setAttribute('aria-live', 'polite');
+    const ust = h('div', 'o1-sk-ust'); const geri = h('button', 'o1-pv-geri', '‹'); geri.type = 'button'; geri.setAttribute('aria-label', 'Önceki adım');
+    const say = h('span', 'o1-pv-say'); const ileri = h('button', 'o1-pv-ileri', 'İleri ›'); ileri.type = 'button'; ust.append(geri, say, ileri);
+    let k = 0;
+    const git = (x) => {
+      k = Math.max(0, Math.min(metin.length - 1, x));
+      s.querySelectorAll('[data-a]').forEach((e) => { const a = +e.dataset.a; e.style.opacity = a <= k + 1 ? 1 : 0; e.classList.toggle('yeni', a === k + 1); });
+      yaz.innerHTML = metin[k]; say.textContent = `${k + 1}/${metin.length}`; geri.disabled = k === 0; ileri.disabled = k === metin.length - 1;
+    };
+    geri.onclick = () => git(k - 1); ileri.onclick = () => git(k + 1);
+    d.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') { e.preventDefault(); git(k + 1); } else if (e.key === 'ArrowLeft') { e.preventDefault(); git(k - 1); } });
+    d.append(ust, s, yaz); git(0); return d;
   }
-  addEventListener('click', (e) => { // öneri: tık → panel, Ctrl/⌘/Shift + tık → tarayıcı yeni sekmede açar (site geneli Ctrl+tık penceresine de gitmez)
-    const a = e.target.closest && e.target.closest('.o1-on'); if (!a || e.button !== 0) return;
-    e.stopImmediatePropagation();
-    if ((e.ctrlKey || e.metaKey || e.shiftKey) && !a.dataset.tanim) return;
-    e.preventDefault(); panelAc(a);
-  }, true);
+  function cizJet() {
+    const s = sv('svg', { viewBox: '0 0 600 320', class: 'o1-svg o1-sk', role: 'img', 'aria-label': 'Termal rüzgâr: jet neden sıcak ve soğuk havanın sınırında' });
+    const A = (n, el) => { el.setAttribute('data-a', n); s.appendChild(el); return el; };
+    s.appendChild(sv('line', { x1: 30, x2: 570, y1: 280, y2: 280, class: 'sk-yer' }));
+    A(1, sv('rect', { x: 50, y: 40, width: 220, height: 240, class: 'sk-sicak' })); A(1, sv('rect', { x: 330, y: 110, width: 220, height: 170, class: 'sk-soguk' }));
+    A(1, sv('text', { x: 160, y: 304, 'text-anchor': 'middle', class: 'et-b' }, 'Sıcak hava · güney')); A(1, sv('text', { x: 440, y: 304, 'text-anchor': 'middle', class: 'et-b' }, 'Soğuk hava · kuzey'));
+    [[262, 270, '850'], [190, 216, '700'], [128, 170, '500'], [64, 122, '300']].forEach(([a, b, p]) => { A(2, sv('path', { d: `M50,${a} C260,${a} 340,${b} 550,${b}`, class: 'sk-izobar' })); A(2, sv('text', { x: 556, y: b + 5, class: 'et' }, p)); });
+    A(3, sv('path', { d: 'M50,64 C260,64 340,122 550,122', class: 'sk-izobar sk-kalin' }));
+    A(3, sv('path', { d: 'M240,96 l90,0 m-10,-7 l10,7 l-10,7', class: 'sk-ok' })); A(3, sv('text', { x: 236, y: 101, 'text-anchor': 'end', class: 'et' }, 'basınç kuvveti →'));
+    [[300, 252, 5], [300, 206, 8], [300, 152, 12]].forEach(([x, y, r]) => { A(4, sv('circle', { cx: x, cy: y, r, class: 'sk-ruz' })); A(4, sv('circle', { cx: x, cy: y, r: Math.max(1.8, r * 0.28), class: 'sk-ruz-n' })); });
+    A(4, sv('text', { x: 322, y: 211, class: 'et' }, '⊙ batıdan esen rüzgâr (bize doğru)'));
+    A(5, sv('circle', { cx: 300, cy: 92, r: 20, class: 'sk-jet' })); A(5, sv('circle', { cx: 300, cy: 92, r: 6, class: 'sk-ruz-n' }));
+    A(5, sv('text', { x: 300, y: 30, 'text-anchor': 'middle', class: 'et-b' }, 'JET: sınırın üstü, tropopoz altı'));
+    A(5, sv('circle', { cx: 470, cy: 252, r: 7, class: 'ist' })); A(5, sv('text', { x: 482, y: 257, class: 'et-b' }, 'İstanbul'));
+    return s;
+  }
+  function cizTrof() {
+    const s = sv('svg', { viewBox: '0 0 600 320', class: 'o1-svg o1-sk', role: 'img', 'aria-label': 'Trof ekseni, ilerleme yönü ve eğimi' });
+    const A = (n, el) => { el.setAttribute('data-a', n); s.appendChild(el); return el; };
+    ['M20,60 C150,60 220,70 260,120 C285,150 315,150 340,120 C380,70 450,60 580,60', 'M20,105 C150,105 210,120 250,175 C280,215 320,215 350,175 C390,120 450,105 580,105', 'M20,150 C150,150 205,170 245,230 C275,275 325,275 355,230 C395,170 450,150 580,150'].forEach((d) => A(1, sv('path', { d, class: 'zc' })));
+    A(1, sv('text', { x: 24, y: 44, class: 'et' }, '300 hPa eş yükselti çizgileri'));
+    A(2, sv('path', { d: 'M300,112 L300,262', class: 'eks' })); A(2, sv('text', { x: 300, y: 290, 'text-anchor': 'middle', class: 'et-b' }, 'Trof ekseni (T)'));
+    [[80, 60], [470, 60], [80, 105], [470, 105]].forEach(([x, y]) => A(3, sv('path', { d: `M${x},${y} l34,0 m-9,-6 l9,6 l-9,6`, class: 'ok' })));
+    A(3, sv('path', { d: 'M312,246 l58,0 m-10,-7 l10,7 l-10,7', class: 'sk-ok' })); A(3, sv('text', { x: 378, y: 252, class: 'et' }, 'trof doğuya ilerler'));
+    A(4, sv('rect', { x: 340, y: 74, width: 110, height: 150, rx: 14, class: 'sk-yuksel' })); A(4, sv('text', { x: 395, y: 92, 'text-anchor': 'middle', class: 'et-b' }, 'önü: yükselme'));
+    A(4, sv('rect', { x: 150, y: 74, width: 110, height: 150, rx: 14, class: 'sk-cok' })); A(4, sv('text', { x: 205, y: 92, 'text-anchor': 'middle', class: 'et-b' }, 'arkası: çökme'));
+    A(5, sv('path', { d: 'M118,262 L78,312', class: 'eks' })); A(5, sv('text', { x: 126, y: 296, class: 'et' }, 'KD–GB: daha zayıf'));
+    A(5, sv('path', { d: 'M482,262 L522,312', class: 'eks' })); A(5, sv('text', { x: 474, y: 296, 'text-anchor': 'end', class: 'et' }, 'KB–GD: güçlenen'));
+    A(6, sv('circle', { cx: 362, cy: 168, r: 7, class: 'ist' })); A(6, sv('text', { x: 374, y: 156, class: 'et-b' }, 'İstanbul'));
+    return s;
+  }
+  function cizPoyraz() {
+    const s = sv('svg', { viewBox: '0 0 600 320', class: 'o1-svg o1-sk', role: 'img', 'aria-label': 'Poyraz: yüksek kuzeybatıda, alçak güneydoğuda' });
+    const A = (n, el) => { el.setAttribute('data-a', n); s.appendChild(el); return el; };
+    A(1, sv('text', { x: 120, y: 92, 'text-anchor': 'middle', class: 'sk-Y' }, 'Y')); A(1, sv('text', { x: 500, y: 272, 'text-anchor': 'middle', class: 'sk-A' }, 'A'));
+    A(1, sv('text', { x: 120, y: 116, 'text-anchor': 'middle', class: 'et' }, 'yüksek · kuzeybatı')); A(1, sv('text', { x: 500, y: 296, 'text-anchor': 'middle', class: 'et' }, 'alçak · güneydoğu'));
+    [[286, 26, 182, 242], [362, 62, 258, 278], [438, 98, 334, 314]].forEach(([a, b, c, d]) => A(2, sv('path', { d: `M${a},${b} L${c},${d}`, class: 'sk-izobar' })));
+    [[346, 92, 322, 142], [270, 76, 246, 126]].forEach(([a, b, c, d]) => A(3, sv('path', { d: `M${a},${b} L${c},${d} m3,-13 l-3,13 l-11,-8`, class: 'sk-ok' })));
+    A(3, sv('text', { x: 370, y: 40, class: 'et' }, 'rüzgâr izobara paralel, alçak solda'));
+    A(4, sv('path', { d: 'M300,190 L306,246 m-8,-10 l8,10 l6,-12', class: 'sk-ok sk-surt' })); A(4, sv('text', { x: 316, y: 232, class: 'et' }, 'yerde: alçağa döner'));
+    A(5, sv('circle', { cx: 262, cy: 214, r: 7, class: 'ist' })); A(5, sv('text', { x: 250, y: 210, 'text-anchor': 'end', class: 'et-b' }, 'İstanbul: 030°, 21 kt'));
+    return s;
+  }
+  const SEKIL = {
+    jet: ['Jet neden orada?', ['<b>1</b> Güneyde sıcak hava kolonu uzun, kuzeyde soğuk kolon kısa.', '<b>2</b> Aynı basınç yüzeyi sıcak tarafta daha yüksekte: yüzeyler kuzeye eğik.', '<b>3</b> Eğim yukarıda en büyük: basınç kuvveti en güçlü üstte, kuzeye doğru.', '<b>4</b> Coriolis akımı sağa çevirir: batıdan esen rüzgâr, yükseklikle hızlanır (termal rüzgâr).', '<b>5</b> En hızlı yer sıcak–soğuk sınırının üstü: jet. Bugün sınır güneyde; İstanbul soğuk tarafta.'], cizJet],
+    trof: ['Trof, yönü ve önü', ['<b>1</b> 300 hPa çizgileri dalga yapar; güneye kıvrılan kısım trof.', '<b>2</b> Trof ekseni: çizgilerin en çok kıvrıldığı noktaları birleştir.', '<b>3</b> Akım batıdan doğuya; trof da çoğunlukla doğuya ilerler.', '<b>4</b> Trofun önünde (doğusu) yükselme ve bulut, arkasında çökme ve açılma.', '<b>5</b> Eksenin yönü gücünü söyler: KD–GB eğik trof daha zayıf, KB–GD eğik trof güçlenen.', '<b>6</b> Bugün eksen Balkanlar’da; İstanbul önünde ama akım zayıf → yükselme zayıf.'], cizTrof],
+    poyraz: ['Poyraz nereden geliyor?', ['<b>1</b> Kuzeybatıda yüksek (Y), güneydoğuda alçak (A) basınç.', '<b>2</b> İzobarlar aralarında güneybatı–kuzeydoğu uzanır.', '<b>3</b> Rüzgâr izobara paralel eser, alçak solda kalır: kuzeydoğudan.', '<b>4</b> Yerde sürtünme rüzgârı biraz alçağa doğru çevirir.', '<b>5</b> İstanbul: poyraz 030°, 21 kt; Karadeniz’den nem ve alçak bulut.'], cizPoyraz],
+  };
+  const SEKIL_ADIM = { jet: ['jet', 'trof'], synop17060: ['poyraz'] };
+
+  // ───── sunum sırasıyla tık tık: şekil + anlatım birlikte ilerler
+  const PV = [];
+  function ilerlemeYaz(i, k, n) { const b = document.querySelectorAll('.o1-il b')[i]; if (b) b.style.width = (n > 1 ? (k / (n - 1)) * 100 : 0) + '%'; }
+  function sonraki(i) {
+    const hedef = document.getElementById(i < ADIM.length - 1 ? 'o1-' + ADIM[i + 1].id : 'o1-sonuc'); if (!hedef) return;
+    hedef.scrollIntoView({ behavior: 'smooth', block: 'start' }); if (PV[i + 1]) PV[i + 1].git(0, true);
+  }
+  function prova(P, i) {
+    const d = h('div', 'o1-prova');
+    const ust = h('div', 'o1-pv-ust'); const geri = h('button', 'o1-pv-geri', '‹'); geri.type = 'button'; geri.setAttribute('aria-label', 'Önceki tık');
+    const say = h('span', 'o1-pv-say'); const ileri = h('button', 'o1-pv-ileri', 'İleri ›'); ileri.type = 'button'; ust.append(geri, say, ileri);
+    const nk = h('div', 'o1-pv-nk'); P.tik.forEach((t, k) => { const b = h('button'); b.type = 'button'; b.title = `Tık ${k}: ${t.e}`; b.setAttribute('aria-label', `Tık ${k}`); b.onclick = () => git(k); nk.appendChild(b); });
+    const g = h('div', 'o1-pv-govde'); g.setAttribute('aria-live', 'polite'); d.append(ust, nk, g);
+    let k = 0, kont = { goster() {} };
+    function git(x, odak) {
+      k = Math.max(0, Math.min(P.tik.length - 1, x)); const t = P.tik[k], son = k === P.tik.length - 1;
+      say.textContent = `Slayt ${P.no}/5 · tık ${k}/${P.tik.length - 1}`;
+      nk.querySelectorAll('button').forEach((b, j) => { b.classList.toggle('on', j === k); b.classList.toggle('gecti', j < k); });
+      geri.disabled = k === 0; ileri.textContent = son ? (i < ADIM.length - 1 ? 'Sonraki slayt ›' : 'Sonuç ›') : 'İleri ›';
+      g.innerHTML = `<p class="o1-pv-e"><span>Slaytta</span>${t.e}</p><p class="o1-pv-b"><span>Bak</span>${t.b}</p><p class="o1-pv-s">${t.s}</p>` + (t.v.length ? `<p class="o1-pv-v">${t.v.map((v) => `<b>${v}</b>`).join('')}</p>` : '');
+      if (t.n) g.appendChild(h('details', 'o1-pv-n', `<summary>Neden?</summary><p>${t.n}</p>`));
+      const alt = h('div', 'o1-ilgili');
+      if (t.q) alt.appendChild(bag('Soru', '?odak=soru-' + SORU_NO.get(t.q), '?'));
+      t.l.forEach((key) => { const o = ON[key]; if (o) alt.appendChild(bag(o[0], o[1], o[2])); });
+      if (alt.children.length) g.appendChild(alt);
+      if (son) {
+        g.appendChild(h('p', 'o1-pv-oz', `<b>ÖZ</b> ${P.oz}`));
+        const sr = h('div', 'o1-ilgili'); P.sor.forEach((q, j) => { if (!SORU_NO.has(q)) { SORU_NO.set(q, SORULAR.length); SORULAR.push(q); } sr.appendChild(bag('Sorulursa ' + (j + 1), '?odak=soru-' + SORU_NO.get(q), '?')); });
+        g.appendChild(sr); g.appendChild(h('p', 'o1-pv-gecis', `<span>Geçiş</span>${P.gecis}`));
+      }
+      kont.goster(t.g); ilerlemeYaz(i, k, P.tik.length);
+      try { localStorage.setItem('o1:pv:' + P.no, String(k)); } catch (e) { /* özel pencere */ }
+      if (odak) ileri.focus({ preventScroll: true });
+    }
+    geri.onclick = () => git(k - 1);
+    ileri.onclick = () => (k < P.tik.length - 1 ? git(k + 1) : sonraki(i));
+    d.addEventListener('keydown', (e) => { if (e.target.closest('a')) return; if (e.key === 'ArrowRight') { e.preventDefault(); ileri.click(); } else if (e.key === 'ArrowLeft') { e.preventDefault(); geri.click(); } });
+    PV[i] = { git };
+    let bas = 0; try { bas = +localStorage.getItem('o1:pv:' + P.no) || 0; } catch (e) { /* yok */ }
+    return { d, ust, nk, kont: (x) => { kont = x; }, bas: () => git(bas) };
+  }
 
   // ───── bölüm
   function baslik(id, etiket, ad, kisa) {
@@ -404,38 +510,68 @@
     ACI.concat('Hepsi').forEach((ad, i) => { const b = h('button', null, ad); b.type = 'button'; b.onclick = () => sec(i); sek.appendChild(b); });
     d.append(sek, ic); sec(0); return d;
   }
-  function adim(o) {
+  function adim(o, P, i) {
     const a = h('article', 'adim o1-adim'); a.id = 'o1-' + o.id; a.style.setProperty('--rol', 'var(--acc)');
-    a.innerHTML = baslik(a.id, `Adım ${o.no} · ${o.tur} · ${o.gecerli}`, o.baslik, o.kisa);
+    a.innerHTML = baslik(a.id, `Slayt ${o.no}/5 · ${o.tur}${P ? ' · ≈ ' + P.sn + ' sn' : ''}`, o.baslik, '');
     const sah = h('div', 'o1-sahne'), fig = h('figure', 'o1-gorsel'), pan = h('div', 'o1-panel');
-    o.gor(fig, pan); fig.appendChild(h('figcaption', null, o.kaynak));
-    pan.appendChild(h('h4', 'o1-k', 'Ne görüyorum'));
-    pan.appendChild(h('ul', 'o1-liste', o.oku.map((x) => `<li>${x}</li>`).join('')));
-    pan.appendChild(h('details', 'o1-soyle', `<summary>Ne söylüyorum (${o.soyle.length} cümle)</summary><ol>${o.soyle.map((x) => `<li>${x}</li>`).join('')}</ol>`));
-    if (o.ek) pan.appendChild(h('p', 'o1-not', o.ek));
+    const pv = P ? prova(P, i) : null; if (pv) pan.appendChild(pv.d);
+    const kont = o.gor(fig, pan) || { goster() {} };
+    fig.appendChild(h('figcaption', null, o.kaynak));
+    if (pv) { // telefonda ‹ İleri › yapışkan çizimin üstünde: şekil ve düğme hep aynı ekranda
+      const mq = matchMedia('(max-width: 900px)');
+      const yerlestir = () => { if (mq.matches) { fig.prepend(pv.nk); fig.prepend(pv.ust); } else { pv.d.prepend(pv.nk); pv.d.prepend(pv.ust); } };
+      yerlestir(); if (mq.addEventListener) mq.addEventListener('change', yerlestir);
+    }
     sah.append(fig, pan); a.appendChild(sah);
-    if (o.sonra) a.appendChild(h('div', 'o1-sonra', o.sonra));
-    const kv = h('div', 'o1-kavramlar', '<h4 class="o1-k">Kavramlar: beş açıdan</h4>'); o.kavram.forEach((k) => kv.appendChild(kavram(k))); a.appendChild(kv);
-    a.appendChild(oneriSatiri(o.oneri));
+    (SEKIL_ADIM[o.id] || []).forEach((k) => a.appendChild(sekilAnlat(...SEKIL[k])));
+    if (o.sonra) a.appendChild(h('details', 'o1-sonra', '<summary>Kartal ile yan yana</summary>' + o.sonra.replace(/^<h4[^>]*>[^<]*<\/h4>/, '')));
+    a.appendChild(bagSatiri(o.oneri.filter((k) => !k.startsWith('t:')), o.kavram));
+    if (pv) { pv.kont(kont); pv.bas(); }
     return a;
   }
+  // ───── İçindekiler: bütünü daralır, bölüm alt listeleri açılır-kapanır (tercih bu tarayıcıda saklanır)
+  function tocDuzenle() {
+    const t = document.getElementById('toc'); if (!t || t.dataset.o1) return; t.dataset.o1 = '1';
+    const a10 = t.querySelector('a.toc-bolum[href="#ornek-1ara"]');
+    if (a10) { const ul = h('ul', 'toc-adimlar'); ADIM.map((o) => ['o1-' + o.id, `${o.no} · ${o.kisaAd}`]).concat([['o1-sonuc', 'Sonuç'], ['o1-dene', 'Kendini dene']]).forEach(([id, ad]) => { const li = h('li'); const x = h('a', 'toc-adim', ad); x.href = '#' + id; li.appendChild(x); ul.appendChild(li); }); a10.parentElement.appendChild(ul); }
+    let acik = {}; try { acik = JSON.parse(localStorage.getItem('o1:toc') || '{}'); } catch (e) { acik = {}; }
+    const yaz = () => { try { localStorage.setItem('o1:toc', JSON.stringify(acik)); } catch (e) { /* yok */ } };
+    t.querySelectorAll('.toc-liste > li').forEach((li) => {
+      const ul = li.querySelector(':scope > .toc-adimlar'), ab = li.querySelector(':scope > a.toc-bolum'); if (!ul || !ab) return;
+      const id = ab.getAttribute('href').slice(1); const b = h('button', 'toc-ac'); b.type = 'button';
+      const ayarla = (v) => { li.classList.toggle('toc-kapali', !v); b.setAttribute('aria-expanded', String(v)); b.setAttribute('aria-label', (v ? 'Kapat: ' : 'Aç: ') + ab.textContent.trim()); };
+      b.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); const v = li.classList.contains('toc-kapali'); ayarla(v); acik[id] = v; yaz(); });
+      ab.appendChild(b); ayarla(acik[id] === true);
+    });
+    new MutationObserver(() => { const x = t.querySelector('a.aktif'); const li = x && x.closest('.toc-liste > li'); if (li && li.classList.contains('toc-kapali')) { const id = li.querySelector('a.toc-bolum').getAttribute('href').slice(1); if (acik[id] !== false) { li.classList.remove('toc-kapali'); const b = li.querySelector('.toc-ac'); if (b) b.setAttribute('aria-expanded', 'true'); } } }).observe(t, { subtree: true, attributes: true, attributeFilter: ['class'] });
+    const bas = t.querySelector('.toc-baslik');
+    if (bas) {
+      bas.innerHTML = '<span>İçindekiler</span>'; const kb = h('button', 'toc-kucult'); kb.type = 'button';
+      const uygula = (dar) => { document.body.classList.toggle('toc-dar', dar); kb.textContent = dar ? '›' : '‹'; kb.setAttribute('aria-label', dar ? 'İçindekileri aç' : 'İçindekileri daralt'); kb.setAttribute('aria-expanded', String(!dar)); };
+      kb.addEventListener('click', (e) => { e.stopPropagation(); const dar = !document.body.classList.contains('toc-dar'); uygula(dar); try { localStorage.setItem('o1:tocdar', dar ? '1' : ''); } catch (x) { /* yok */ } });
+      bas.appendChild(kb); let dar = false; try { dar = localStorage.getItem('o1:tocdar') === '1'; } catch (x) { /* yok */ } uygula(dar);
+    }
+  }
   function kur(s) {
-    const gir = h('div', 'o1-giris', '<p><b>Vaka:</b> 30 Kasım 2026 12 UTC verisi → 1 Aralık İstanbul. Yüksek basınç altında <b>poyraz</b>, <b>alçak bulut</b> ve <b>hafif yağmur</b>. Yukarıdan aşağı beş adım, sonra tek tahmin.</p><p class="o1-not">Her kavramda beş açı: <b>Türetim</b> (formül, ispat) · <b>Sahada</b> (haritada ve kodda nerede) · <b>Sezgi</b> · <b>Bugün</b> (bu vakanın sayıları) · <b>Sınavda</b> (nasıl yazılır). Öneriler: tık → yan panel · Ctrl/⌘ + tık → yeni sekme.</p>');
-    const ak = h('nav', 'o1-akis'); ak.setAttribute('aria-label', '1 Aralık adımları');
-    ADIM.forEach((o) => { const a = h('a', 'cip', `${o.no} · ${o.kisaAd}`); a.href = '#o1-' + o.id; ak.appendChild(a); });
-    [['o1-sonuc', 'Sonuç'], ['o1-dene', 'Kendini dene']].forEach(([id, ad]) => { const a = h('a', 'cip', ad); a.href = '#' + id; ak.appendChild(a); });
-    gir.appendChild(ak); s.appendChild(gir);
-    ADIM.forEach((o) => s.appendChild(adim(o)));
+    const P = window.PROVA_1ARA || [];
+    const gir = h('div', 'o1-giris', '<p><b>30 Kasım 12 UTC → 1 Aralık İstanbul.</b> Sunum sırasıyla çalış: <b>İleri</b>’ye bas, şekil ve anlatım birlikte ilerler. Kavram, soru ve bağlantılar küçük; tıklayınca yeni sekmede açılır.</p>');
+    const il = h('nav', 'o1-ilerle'); il.setAttribute('aria-label', 'Sunum ilerlemesi');
+    ADIM.forEach((o) => { const a = h('a', 'o1-il', `<span>${o.no} · ${o.kisaAd}</span><i><b></b></i>`); a.href = '#o1-' + o.id; il.appendChild(a); });
+    [['o1-sonuc', 'Sonuç'], ['o1-dene', 'Kendini dene']].forEach(([id, ad]) => { const a = h('a', 'cip', ad); a.href = '#' + id; il.appendChild(a); });
+    gir.appendChild(il); s.appendChild(gir);
+    ADIM.forEach((o, i) => s.appendChild(adim(o, P[i], i)));
     const so = h('article', 'adim o1-adim'); so.id = 'o1-sonuc'; so.style.setProperty('--rol', 'var(--acc)');
-    so.innerHTML = baslik(so.id, 'Sonuç · 1 Aralık İstanbul', 'Zinciri kur: yukarıdan yere, nedenden sonuca', '')
-      + `<ol class="o1-zincir">${ZINCIR.map(([id, b, m]) => `<li><a href="#${id}"><b>${b}</b></a>: ${m}</li>`).join('')}</ol>`
-      + '<div class="o1-tahmin"><p><b>Tahmin:</b> 1 Aralık İstanbul kapalı, aralıklı hafif yağmur ve çisenti, serin (6–10 °C); kuzeydoğulu rüzgâr (poyraz), Avrupa yakasında hamleli. Oraj beklenmez. Çarşamba’ya doğru basınç düşüyor, hava ısınıyor.</p></div>'
-      + '<h4 class="o1-k">Sınavda üç cümle</h4><p><b>Ne var?</b> Yüksek basınç altında poyraz, alçak Sc/St tabakası ve hafif yağmur.</p><p><b>Neden?</b> İstanbul jetin soğuk tarafında; çökme inversiyonu nemi 2 km’nin altında tutuyor, atmosfer çok kararlı (CAPE 0, SI +15,7).</p><p><b>Ne olacak?</b> Hafif yağış sürer; Çarşamba basınç düşer, sıcaklık 9–10 °C’ye çıkar, poyraz zayıflar.</p>';
+    so.innerHTML = baslik(so.id, 'Sonuç · 1 Aralık İstanbul', 'Zinciri kur: yukarıdan yere', '')
+      + `<ol class="o1-zincir">${ZINCIR.map(([id, b, m]) => `<li><a href="#${id}"><b>${b}</b></a> ${m}</li>`).join('')}</ol>`
+      + '<div class="o1-tahmin"><p><b>Tahmin:</b> kapalı, aralıklı hafif yağmur ve çisenti, serin (6–10 °C); poyraz, Avrupa yakasında hamleli. Oraj yok. Çarşamba basınç düşüyor, hava ısınıyor.</p></div>'
+      + '<details class="o1-pv-n"><summary>Sınavda üç cümle</summary><p><b>Ne var?</b> Yüksek basınç altında poyraz, alçak Sc/St ve hafif yağmur.<br><b>Neden?</b> İstanbul jetin soğuk tarafında; çökme inversiyonu nemi 2 km’nin altında tutuyor, atmosfer çok kararlı.<br><b>Ne olacak?</b> Hafif yağış sürer; Çarşamba basınç düşer, sıcaklık 9–10 °C’ye çıkar, poyraz zayıflar.</p></details>';
     s.appendChild(so);
     const de = h('article', 'adim o1-adim'); de.id = 'o1-dene'; de.style.setProperty('--rol', 'var(--acc)');
     de.innerHTML = baslik(de.id, 'Kendini dene · 1 Aralık', 'Kendini dene', 'Önce kendin cevapla, sonra aç.') + SORU.map(([q, c], i) => `<details class="o1-kd"><summary>${i + 1}. ${q}</summary><p>${c}</p></details>`).join('');
     s.appendChild(de);
-    for (const id in ESKI) { const a = document.getElementById(id); if (a) a.appendChild(oneriSatiri(ESKI[id])); }
+    for (const id in ESKI) { const a = document.getElementById(id); if (a) a.appendChild(bagSatiri(ESKI[id].filter((k) => !k.startsWith('t:') && !k.startsWith('o1:')))); }
+    setTimeout(tocDuzenle, 0);
+    const od = new URLSearchParams(location.search).get('odak'); if (od) setTimeout(() => odakAc(od), 0);
   }
   window.Ornek1Ara = { kur };
 })();
