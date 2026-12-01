@@ -901,3 +901,19 @@ html.o1-odakta body{overflow:hidden}
 .o1-soru-l .o1-kd{background:var(--yuzey)}
 .o1-oyna{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom, 0px));z-index:85;display:flex;align-items:center;gap:10px;padding:8px 10px 8px 16px;border-radius:999px;background:var(--ink);color:var(--bg);box-shadow:0 10px 30px rgba(0,0,0,.25);font-size:14.5px;font-weight:600;max-width:calc(100vw - 24px)}
 .o1-oyna[hidden]{display:none!important}.o1-oyna button{font:inherit;padding:6px 14px;border-radius:999px;border:0;background:var(--bg);color:var(--ink);cursor:pointer}
+/* 1 Aralık: açılır pencere (kavram, tanım, karşılaştırma, şekil, soru, ispat, lab) */
+.o1-pen{position:fixed;z-index:95;top:calc(var(--ust-h, 56px) + 12px);right:16px;width:min(580px, calc(100vw - 32px));height:min(80vh, 760px);display:flex;flex-direction:column;background:var(--yuzey);border:1px solid var(--line2);border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.28);overflow:hidden;resize:both;min-width:300px;min-height:260px}
+.o1-pen-ust{display:flex;align-items:center;gap:10px;padding:8px 10px 8px 14px;background:var(--bg2);border-bottom:1px solid var(--line);cursor:move;touch-action:none}
+.o1-pen-ust b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}
+.o1-pen-sek{font-size:13.5px;white-space:nowrap}
+.o1-pen-x{font:inherit;font-size:22px;line-height:1;width:36px;height:36px;border-radius:10px;border:1px solid var(--line2);background:var(--bg);color:var(--ink);cursor:pointer}
+.o1-pen-soyle{padding:8px 14px;background:var(--acc-soft);border-bottom:1px solid var(--line)}
+.o1-pen-soyle span{font-size:12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--acc-ink)}
+.o1-pen-soyle p{margin:.2em 0 0;font-size:16px;font-weight:600;line-height:1.45}
+.o1-pen-govde{flex:1;min-height:0;overflow:auto;padding:10px 14px}
+.o1-pen-cerceve .o1-pen-govde{padding:0;overflow:hidden}.o1-pen-govde iframe{display:block;width:100%;height:100%;border:0;background:#fff}
+.o1-pen-govde .o1-kv-ic,.o1-pen-govde .o1-odak-cevap{font-size:16.5px}
+.o1-pen-soru{border-top:1px solid var(--line);max-height:40%;overflow:auto;padding:6px 14px 10px;background:var(--bg2)}
+.o1-pen-soru summary{cursor:pointer;font-weight:700;color:var(--acc-ink);padding:2px 0}
+.o1-pen-soru .o1-qa{margin:.5em 0;font-size:14.5px;line-height:1.45}.o1-pen-soru .o1-qa b{display:block;color:var(--ink)}
+@media (max-width:700px){.o1-pen{left:0;right:0;bottom:0;top:auto;width:auto;height:88svh;border-radius:16px 16px 0 0;resize:none}.o1-pen-ust{cursor:default}}

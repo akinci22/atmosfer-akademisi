@@ -377,7 +377,7 @@
     return d;
   }
   // ───── odak görünümü (yeni sekmede tek kavram ya da tek soru): ?odak=kv-lcl · ?odak=soru-3
-  function odakAc(od) {
+  function odakIcerik(od) {
     const i = od.indexOf('-'), tur = od.slice(0, i), an = od.slice(i + 1);
     const ic = h('div', 'o1-odak-ic');
     if (tur === 'kv' && KAV[an]) { ic.appendChild(h('p', 'o1-odak-et', 'Kavram · 1 Aralık örneği')); ic.appendChild(kavram(an)); }
@@ -392,7 +392,11 @@
       const [q, c] = SORULAR[+an]; ic.innerHTML = `<p class="o1-odak-et">Soru · 1 Aralık örneği</p><h2>${q}</h2>`;
       const b = h('button', 'o1-pv-ileri', 'Cevabı göster'); b.type = 'button'; const cv = h('p', 'o1-odak-cevap', c); cv.hidden = true;
       b.onclick = () => { cv.hidden = false; b.hidden = true; }; ic.append(b, cv);
-    } else return;
+    } else return null;
+    return ic;
+  }
+  function odakAc(od) {
+    const ic = odakIcerik(od); if (!ic) return;
     const kap = h('div', 'o1-odak'); kap.setAttribute('role', 'dialog'); kap.setAttribute('aria-label', 'Odak görünümü');
     const ust = h('div', 'o1-odak-ust', '<b>Sinoptik Brifing Atölyesi</b>'); const don = h('a', 'o1-on', 'Bütün sayfa'); don.href = location.pathname + '#ornek-1ara'; don.dataset.tur = '↩'; ust.appendChild(don);
     kap.append(ust, ic); document.body.appendChild(kap); document.documentElement.classList.add('o1-odakta');
@@ -482,7 +486,7 @@
       const acikti = !!(sq.firstChild && sq.firstChild.open); sq.textContent = ''; if (!P.sorular || !P.sorular.length) return;
       const l = h('details', 'o1-soru-l'); l.open = acikti; l.appendChild(h('summary', null, `${DIL === 'en' ? 'Likely questions' : 'Olası sorular'} (${P.sorular.length})`));
       P.sorular.forEach((q, j) => { const [a, c] = dilMetni(q); l.appendChild(h('details', 'o1-kd', `<summary>${j + 1}. ${a}</summary><p>${c}</p>`)); });
-      const y = h('div', 'o1-ilgili'); y.appendChild(bag(DIL === 'en' ? 'Open all in a new tab' : 'Hepsi yeni sekmede', '?odak=hs-' + P.no, '↗')); l.appendChild(y); sq.appendChild(l);
+      const y = h('div', 'o1-ilgili'); y.appendChild(bag(DIL === 'en' ? 'Open all in a window' : 'Hepsi pencerede', '?odak=hs-' + P.no, '↗')); l.appendChild(y); sq.appendChild(l);
     };
     soruCiz();
     let k = 0, kont = { goster() {} };
@@ -506,7 +510,7 @@
         const sr = h('div', 'o1-ilgili'); P.sor.forEach((q, j) => { if (!SORU_NO.has(q)) { SORU_NO.set(q, SORULAR.length); SORULAR.push(q); } sr.appendChild(bag('Sorulursa ' + (j + 1), '?odak=soru-' + SORU_NO.get(q), '?')); });
         g.appendChild(sr); g.appendChild(h('p', 'o1-pv-gecis', `<span>Geçiş</span>${P.gecis}`));
       }
-      kont.goster(t.g); ilerlemeYaz(i, k, P.tik.length);
+      kont.goster(t.g); ilerlemeYaz(i, k, P.tik.length); penYenile(i, k);
       try { localStorage.setItem('o1:pv:' + P.no, String(k)); } catch (e) { /* özel pencere */ }
       if (odak) ileri.focus({ preventScroll: true });
     }
@@ -528,11 +532,11 @@
     egim: ['Trof ekseninin yönü', tablo(['', 'KD–GB eğik (pozitif)', 'KB–GD eğik (negatif)'], [['Görünüş', 'eksen kuzeydoğudan güneybatıya', 'eksen kuzeybatıdan güneydoğuya'], ['Güç', 'daha zayıf, hızlı ilerler', 'güçlenen, derinleşen'], ['Hava', 'yağış daha zayıf, dağınık', 'önünde kuvvetli yükselme ve yağış'], ['Sınavda', '«pozitif eğik: zayıflıyor»', '«negatif eğik: güçleniyor»']])],
   };
   // tık başına ek küçük bağlar: tanım (tn), karşılaştırma (kr), şekil (sk) → yeni sekmede odak
-  const EKBAG = { '1-0': ['tn:jet'], '1-2': ['sk:jet', 'tn:jet'], '1-5': ['sk:trof', 'tn:trof', 'kr:egim'], '1-6': ['tn:diverjans'],
-    '2-0': ['tn:meteogram'], '2-4': ['tn:egilim'], '2-8': ['tn:kt'],
-    '3-3': ['tn:inversiyon'], '3-4': ['tn:lcl', 'kr:lcl'], '3-6': ['tn:inversiyon'], '3-8': ['kr:indeks', 'tn:kindeks', 'tn:showalter', 'tn:cape'], '3-9': ['kr:scst', 'tn:pwat'],
-    '4-5': ['kr:lcl'], '4-9': ['tn:egilim'], '4-12': ['tn:sc', 'kr:scst'], '4-14': ['kr:scst'],
-    '5-3': ['sk:poyraz', 'tn:poyraz', 'tn:kt'], '5-7': ['kr:istasyon'], '5-10': ['kr:istasyon', 'tn:kt'], '5-11': ['kr:istasyon'] };
+  const EKBAG = { '1-0': ['tn:jet'], '1-5': ['sk:jet', 'tn:jet'], '1-7': ['sk:trof', 'tn:trof', 'kr:egim'], '1-9': ['tn:diverjans'],
+    '2-1': ['tn:meteogram'], '2-8': ['tn:egilim'], '2-13': ['tn:kt'],
+    '3-6': ['tn:inversiyon'], '3-7': ['tn:lcl', 'kr:lcl'], '3-10': ['tn:inversiyon'], '3-13': ['kr:indeks', 'tn:kindeks', 'tn:showalter', 'tn:cape'], '3-14': ['kr:scst', 'tn:pwat'],
+    '4-2': ['kr:lcl'], '4-6': ['tn:egilim'], '4-9': ['tn:sc', 'kr:scst'], '4-10': ['kr:scst'], '4-12': ['kr:istasyon'],
+    '5-3': ['sk:poyraz', 'tn:poyraz', 'tn:kt'], '5-4': ['kr:istasyon'], '5-10': ['kr:scst'], '5-11': ['tn:kt', 'kr:istasyon'], '5-12': ['kr:istasyon'] };
   function ekBag(x) {
     const [t, k] = x.split(':');
     if (t === 'tn' && TANIM[k]) return bag(TANIM[k][0], '?odak=tn-' + k, 'Tanım');
@@ -615,6 +619,55 @@
   }
   function oynat(i, k) { durdur(); OY = { i, k, tm: null }; oyAdim(true); }
 
+  // ───── açılır pencere: kavram, tanım, karşılaştırma, şekil, soru, ispat, lab… sayfanın içinde açılır
+  // (Ctrl/⌘ + tık: yeni sekme). Her pencerede o anda söylenecek cümle ve o slaydın olası soruları + cevapları durur.
+  const PENLER = []; let SON = { i: 0, k: 0 };
+  const cumle = (t) => (DIL === 'en' ? (t.en || t.s) : DIL === 'karma' ? (t.karma || t.s) : t.s);
+  function penYenile(i, k) { SON = { i, k }; PENLER.forEach((p) => { if (p.i === i) p.yenile(k); }); }
+  function pencereAc(a) {
+    const href = a.getAttribute('href') || ''; const ad = a.textContent.trim();
+    const sl = a.closest('.o1-adim[data-sl]'); const i = sl ? +sl.dataset.sl : SON.i; const P = (window.PROVA_1ARA || [])[i];
+    const tel = matchMedia('(max-width: 700px)').matches;
+    if (tel) PENLER.slice().forEach((p) => p.kapat()); else if (PENLER.length >= 4) PENLER[0].kapat();
+    const w = h('section', 'o1-pen'); w.setAttribute('role', 'dialog'); w.setAttribute('aria-label', ad);
+    const ust = h('div', 'o1-pen-ust'); ust.appendChild(h('b', null, ad));
+    const sek = h('a', 'o1-pen-sek', 'Yeni sekme ↗'); sek.href = href; sek.target = '_blank'; sek.rel = 'noopener';
+    const x = h('button', 'o1-pen-x', '×'); x.type = 'button'; x.setAttribute('aria-label', 'Pencereyi kapat'); ust.append(sek, x);
+    const soyle = h('div', 'o1-pen-soyle'); const govde = h('div', 'o1-pen-govde'); const sor = h('details', 'o1-pen-soru'); sor.open = true;
+    if (href.startsWith('?odak=')) { const el = odakIcerik(href.slice(6)); if (el) govde.appendChild(el); }
+    else { const f = h('iframe'); f.src = new URL(href, location.href).href; f.title = ad; govde.appendChild(f); w.classList.add('o1-pen-cerceve'); }
+    w.append(ust, soyle, govde, sor);
+    const pnc = { i, w, yenile: null, kapat: null };
+    pnc.yenile = (k) => {
+      const kk = k == null ? (PV[i] ? PV[i].simdi() : 0) : k; const t = P && P.tik[kk];
+      soyle.hidden = !t; if (t) soyle.innerHTML = `<span>${DIL === 'en' ? 'Say' : 'Söyle'} · Slayt ${P.no}/5 · tık ${kk}/${P.tik.length - 1}${t.t0 != null ? ' · ' + sure(t.t0) : ''}</span><p>${cumle(t)}</p>`;
+      sor.hidden = !(P && P.sorular && P.sorular.length);
+      if (!sor.hidden) sor.innerHTML = `<summary>${DIL === 'en' ? 'Likely questions' : 'Olası sorular'} · Slayt ${P.no} (${P.sorular.length})</summary>` + P.sorular.map((q, j) => { const [s1, c1] = dilMetni(q); return `<p class="o1-qa"><b>${j + 1}. ${s1}</b>${c1}</p>`; }).join('');
+    };
+    pnc.kapat = () => { w.remove(); const n = PENLER.indexOf(pnc); if (n >= 0) PENLER.splice(n, 1); };
+    x.onclick = pnc.kapat;
+    pnc.yenile(); DIL_DINLE.push(() => { if (w.isConnected) pnc.yenile(); });
+    const n = PENLER.length; if (!tel) { w.style.top = `calc(var(--ust-h, 56px) + ${12 + n * 26}px)`; w.style.right = `${16 + n * 26}px`; }
+    PENLER.push(pnc); document.body.appendChild(w);
+    w.addEventListener('pointerdown', () => { w.style.zIndex = String(96 + PENLER.length); }, true);
+    ust.addEventListener('pointerdown', (e) => { // başlıktan sürükle
+      if (e.target.closest('a, button') || tel) return;
+      const r = w.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top; ust.setPointerCapture(e.pointerId);
+      const tas = (m) => Object.assign(w.style, { left: Math.max(0, Math.min(innerWidth - 120, m.clientX - dx)) + 'px', top: Math.max(0, Math.min(innerHeight - 60, m.clientY - dy)) + 'px', right: 'auto' });
+      const bit = () => { ust.removeEventListener('pointermove', tas); ust.removeEventListener('pointerup', bit); };
+      ust.addEventListener('pointermove', tas); ust.addEventListener('pointerup', bit);
+    });
+    x.focus({ preventScroll: true });
+  }
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest && e.target.closest('a.o1-on'); if (!a || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    if (a.dataset.tur === '↩' || a.closest('.o1-odak-ust')) return;
+    const href = a.getAttribute('href') || ''; e.preventDefault(); e.stopPropagation();
+    if (href.startsWith('#')) { if (document.getElementById(href.slice(1))) location.hash = href; return; }
+    pencereAc(a);
+  }, true);
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && PENLER.length) PENLER[PENLER.length - 1].kapat(); });
+
   // ───── bölüm
   function baslik(id, etiket, ad, kisa) {
     return `<header class="adim-bas"><p class="adim-etiket"><span class="rol-nokta"></span>${etiket}</p><h3>${ad}<a class="capa" href="#${id}" aria-label="Bu adımın bağlantısı" title="Bu adımın bağlantısı">#</a></h3>${kisa ? `<p class="adim-kisa">${kisa}</p>` : ''}</header>`;
@@ -676,7 +729,7 @@
   }
   function kur(s) {
     const P = window.PROVA_1ARA || [];
-    const gir = h('div', 'o1-giris', '<p><b>30 Kasım 12 UTC → 1 Aralık İstanbul.</b> Sunum sırasıyla çalış: <b>İleri</b>’ye bas, şekil ve anlatım birlikte ilerler. Kavram, soru ve bağlantılar küçük; tıklayınca yeni sekmede açılır.</p>');
+    const gir = h('div', 'o1-giris', '<p><b>30 Kasım 12 UTC → 1 Aralık İstanbul.</b> Sunum sırasıyla çalış: <b>İleri</b>’ye bas, şekil ve anlatım birlikte ilerler. Kavram, soru, ispat ve bağlantılar küçük; tıklayınca sayfanın içinde açılır pencerede, o anda söyleyeceğin cümle ve olası sorularla birlikte açılır.</p>');
     const il = h('nav', 'o1-ilerle'); il.setAttribute('aria-label', 'Sunum ilerlemesi');
     ADIM.forEach((o) => { const a = h('a', 'o1-il', `<span>${o.no} · ${o.kisaAd}</span><i><b></b></i>`); a.href = '#o1-' + o.id; il.appendChild(a); });
     [['o1-sonuc', 'Sonuç'], ['o1-dene', 'Kendini dene']].forEach(([id, ad]) => { const a = h('a', 'cip', ad); a.href = '#' + id; il.appendChild(a); });
