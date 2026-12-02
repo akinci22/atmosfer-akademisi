@@ -1,0 +1,567 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CFD · Sayısal yöntemler</title>
+<meta name="description" content="Eliptik, parabolik, hiperbolik denklemler; Laplace ve ısı denkleminin türetimi; 5 nokta şablonu, indisler, Jacobi / Gauss-Seidel, Thomas algoritması, açık ve kapalı yöntemler, Runge-Kutta; adım adım izlenen simülasyonlar.">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<style>
+:root{--bg:#fff;--ink:#111827;--ink2:#4b5563;--line:#e2e7ee;--s2:#f5f7fa;--acc:#1d5fd6;--acc-bg:#eaf1fd;--mark:#ffe58a;--ok:#15803d;--kir:#b91c1c;--gut:clamp(16px,4vw,48px)}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.7 -apple-system,"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif}
+a{color:var(--acc)}
+.ust{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:rgba(255,255,255,.93);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.ust-ic{max-width:1440px;margin:0 auto;display:flex;gap:14px;align-items:center;min-height:58px;padding:6px var(--gut);overflow-x:auto;white-space:nowrap}
+.ust-ic a{text-decoration:none;font-size:15px;font-weight:600}
+.ust-ic a.geri{font-size:16px}
+main{max-width:1440px;margin:0 auto;padding:24px var(--gut) 80px}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.2;margin:8px 0 6px}
+h2{font-size:clamp(23px,3vw,30px);margin:56px 0 10px;padding-top:12px;border-top:2px solid var(--line)}
+h3{font-size:20px;margin:28px 0 6px}
+.alt{color:var(--ink2);margin:0 0 14px}
+.cips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.cips a,.cip{background:var(--acc-bg);color:var(--acc);border-radius:999px;padding:4px 12px;font-size:15px;font-weight:600;text-decoration:none}
+.iki{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:18px}
+.kart{border:1px solid var(--line);border-radius:14px;padding:16px 18px;background:#fff}
+.kart.vurgu{border-left:6px solid var(--acc)}
+.kart.dikkat{border-left:6px solid #d97706;background:#fffbeb}
+.kart.ok{border-left:6px solid var(--ok);background:#f0fdf4}
+.en{color:#475569;font-style:italic;font-size:16px}
+.terim{font-weight:700}
+ul{padding-left:22px}li{margin:3px 0}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th,td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+th{background:var(--s2)}
+.tk{overflow-x:auto}
+.adim{counter-reset:a;list-style:none;padding:0}
+.adim>li{counter-increment:a;position:relative;padding:10px 12px 10px 52px;border:1px solid var(--line);border-radius:12px;margin:10px 0}
+.adim>li::before{content:counter(a);position:absolute;left:12px;top:10px;width:28px;height:28px;border-radius:50%;background:var(--acc);color:#fff;font-weight:700;text-align:center;line-height:28px;font-size:15px}
+.adim>li.kritik{border:2px solid #d97706;background:#fffbeb}
+.adim>li,.kart{overflow-x:auto}
+.katex-display{overflow-x:auto;overflow-y:hidden;padding:4px 0}
+pre{background:#0f172a;color:#e2e8f0;border-radius:12px;padding:14px;overflow-x:auto;font-size:14px;line-height:1.5}
+code{overflow-wrap:anywhere;font-family:Consolas,ui-monospace,monospace}
+.sim{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--s2);margin:14px 0}
+.sim canvas{width:100%;max-width:100%;background:#fff;border-radius:10px;border:1px solid var(--line);display:block}
+.sim .dug{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 4px}
+button{font:inherit;font-size:15px;font-weight:600;border:1px solid var(--acc);background:#fff;color:var(--acc);border-radius:10px;padding:6px 14px;cursor:pointer}
+button.ana{background:var(--acc);color:#fff}
+input[type=range]{width:200px;max-width:100%}
+.durum{font-size:16px;color:var(--ink2);min-height:1.7em}
+.izgara{display:grid;gap:4px;max-width:520px}
+.izgara div{border-radius:8px;text-align:center;padding:8px 2px;font-size:15px;font-weight:600;border:1px solid var(--line);font-variant-numeric:tabular-nums}
+.izgara .sin{background:#e2e8f0;color:#334155}
+.izgara .ic{background:#fff}
+.izgara .simdi{outline:3px solid #d97706}
+.izgara .kose{background:transparent;border-color:transparent}
+.thom td.aktif{background:var(--mark)}
+details{border:1px solid var(--line);border-radius:12px;padding:8px 14px;margin:8px 0;background:#fff}
+summary{cursor:pointer;font-weight:600}
+.sss summary{font-size:17px}
+.oz{border-top:2px solid var(--ink);margin-top:18px;padding-top:6px;font-weight:600}
+</style>
+</head>
+<body>
+<header class="ust"><nav class="ust-ic">
+<a class="geri" href="./">← CFD temelleri</a>
+<a href="#sinav">Sınav</a><a href="#degisken">Değişkenler</a><a href="#tur">PDE türleri</a><a href="#turetim">Türetimler</a><a href="#indis">İndisler</a><a href="#laplace">Laplace çözümü</a><a href="#sistem">Denklem sistemi</a><a href="#acik">Açık / kapalı</a><a href="#thomas">Thomas</a><a href="#rk">Runge-Kutta</a><a href="#matlab">MATLAB</a><a href="#brown">Brown terimleri</a><a href="#uhem">UHeM + OpenFOAM</a><a href="#video">Videolar</a>
+</nav></header>
+<main>
+<h1>Sayısal yöntemler: PDE'den bilgisayara</h1>
+<p class="alt">MTO 303E CFD · Chapra bölüm 29–30 (eliptik, parabolik), Hoffmann cilt 1 (sonlu farklar), Chattot (CFD giriş), Brown (atmosferin akışkanlar mekaniği). Her konu: <b>kolay anlatım → akademik tanım → İngilizce terim → adım adım izle</b>.</p>
+
+<section id="sinav">
+<h2>Sınavda ne gelir — tek bakışta</h2>
+<div class="iki">
+<div class="kart dikkat"><ul>
+<li>PDE türü: \(B^2-4AC\) işaretine göre <b>eliptik / parabolik / hiperbolik</b> — örnek denklemle.</li>
+<li><b>Eliptik = steady state</b> (zamandan bağımsız), sınır değer problemi.</li>
+<li>Laplace ve ısı iletim denkleminin <b>türetimi adım adım</b> (özellikle 5 → 6: Fourier yerine konur).</li>
+<li>Laplace fark denklemi: <b>5 nokta</b>, indisler, kaç bilinmeyen / kaç denklem.</li>
+</ul></div>
+<div class="kart dikkat"><ul>
+<li><b>Açık (explicit) – kapalı (implicit)</b>: bilinmeyen eşitliğin neresinde?</li>
+<li><b>Thomas algoritması</b> = üçlü köşegen (tridiagonal) için LU'nun özel hâli — adım adım.</li>
+<li>Gauss-Seidel / Jacobi iterasyonu, Neumann sınırında hayalî nokta.</li>
+<li><b>Runge-Kutta</b> (Euler → Heun → RK4); Hoffmann ödevi ve MATLAB kodu.</li>
+</ul></div>
+</div>
+</section>
+
+<section id="degisken">
+<h2>Bağımlı ve bağımsız değişken</h2>
+<div class="iki">
+<div class="kart vurgu">
+<p class="terim">Bağımsız değişken <span class="en">— independent variable</span></p>
+<ul><li><b>Kolay:</b> Biz seçeriz; "nerede, ne zaman?" sorusu. \(x, y, z, t\).</li>
+<li><b>Akademik:</b> Fonksiyonun tanım kümesini oluşturan, değeri başka bir değişkene bağlı olmayan koordinatlar.</li>
+<li class="en">The coordinates we choose freely: space (x, y, z) and time (t).</li></ul>
+</div>
+<div class="kart vurgu">
+<p class="terim">Bağımlı değişken <span class="en">— dependent variable</span></p>
+<ul><li><b>Kolay:</b> Aradığımız şey; "orada, o anda değeri ne?" \(T(x,y,t)\), \(u\), \(y(x,t)\).</li>
+<li><b>Akademik:</b> PDE'nin çözümü olan, bağımsız değişkenlerin fonksiyonu olan alan.</li>
+<li class="en">The unknown field we solve for; it depends on space and/or time.</li></ul>
+</div>
+</div>
+<div class="kart dikkat" style="margin-top:14px">
+<b>Dalga denkleminde tuzak:</b> \(\dfrac{\partial^2 y}{\partial x^2}=\dfrac{1}{c^2}\dfrac{\partial^2 y}{\partial t^2}\) — burada <b>\(y\) bağımlı değişkendir</b> (telin yer değiştirmesi), koordinat değil. Bağımsızlar \(x\) ve \(t\).
+</div>
+</section>
+
+<section id="tur">
+<h2>PDE türleri: eliptik · parabolik · hiperbolik</h2>
+<p>İkinci mertebe genel doğrusal PDE:</p>
+$$A\frac{\partial^2 u}{\partial x^2}+B\frac{\partial^2 u}{\partial x\,\partial y}+C\frac{\partial^2 u}{\partial y^2}+D=0$$
+<p>Türü <b>diskriminant</b> \(B^2-4AC\) belirler (ikinci dereceden denklemdeki elips / parabol / hiperbol benzetmesi).</p>
+<div class="tk"><table>
+<tr><th>Tür</th><th>\(B^2-4AC\)</th><th>Bağımlı değişken</th><th>Örnek</th><th>Izgara</th><th>Fizik</th></tr>
+<tr><td><b>Eliptik</b><br><span class="en">elliptic</span></td><td>\(\lt 0\)</td><td>yalnız uzayda değişir (zaman yok)</td><td>Laplace \(\nabla^2T=0\), Poisson \(\nabla^2T=f\)</td><td>kapalı \((x,y)\) kutusu, her yanda sınır koşulu</td><td>dengeye oturmuş ısı, basınç Poisson'u, akım fonksiyonu</td></tr>
+<tr><td><b>Parabolik</b><br><span class="en">parabolic</span></td><td>\(=0\)</td><td>uzay <b>ve</b> zamanda değişir</td><td>ısı iletimi \(\partial_t T=k\,\partial_{xx}T\)</td><td>\((x,t)\): zamanda <b>ucu açık</b></td><td>yayılma / difüzyon, sönümlenir</td></tr>
+<tr><td><b>Hiperbolik</b><br><span class="en">hyperbolic</span></td><td>\(\gt 0\)</td><td>uzay ve zamanda değişir <b>ve salınır</b> (oscillates)</td><td>dalga \(\partial_{xx}y=\frac1{c^2}\partial_{tt}y\)</td><td>\((x,t)\), ucu açık; bilgi karakteristiklerle taşınır</td><td>dalga, adveksiyon, ses, yerçekimi dalgası</td></tr>
+</table></div>
+<div class="iki" style="margin-top:14px">
+<div class="kart"><b>Isı denkleminde neden 0?</b> \(x\) ve \(t\) bağımsızlar: \(A=k,\;B=0,\;C=0\) (\(t\)'ye göre ikinci türev yok) → \(0-0=0\) → parabolik.</div>
+<div class="kart"><b>Dalgada neden pozitif?</b> \(A=1,\;C=-1/c^2\) → \(-4\cdot1\cdot(-1/c^2)=4/c^2\gt0\) → hiperbolik. <b>Laplace:</b> \(A=C=1\) → \(-4\lt0\) → eliptik.</div>
+</div>
+
+<h3>Eliptiğin özelliği: steady state</h3>
+<div class="kart ok"><ul>
+<li><b>Kolay:</b> Yeterince bekledin, her şey yerine oturdu; sıcaklık artık zamanla değişmiyor. Plakanın her noktası komşularının ortalamasıdır.</li>
+<li><b>Akademik:</b> Eliptik denklemler zamandan bağımsız <b>sınır değer problemleri</b> (<span class="en">steady-state boundary value problems</span>) tanımlar; çözüm alanın <b>tüm sınırındaki</b> koşullara aynı anda bağlıdır; bir noktadaki bozulma her yeri etkiler.</li>
+<li><b>Sonuç:</b> Zamanda adım atılmaz; bütün noktalar birlikte (denklem sistemi ya da iterasyon) çözülür.</li>
+<li class="en">Elliptic → equilibrium, no time; every interior point "feels" the whole boundary.</li>
+</ul></div>
+
+<div class="sim" id="simTur">
+<b>İzle: üç tür yan yana</b>
+<canvas id="cvTur" width="1200" height="300"></canvas>
+<div class="dug"><button class="ana" data-a="oyna">▶ Oynat</button><button data-a="dur">❚❚</button><button data-a="sifir">↺ Baştan</button></div>
+<div class="durum">Sol: eliptik (plaka dengeye oturur, sonra değişmez). Orta: parabolik (sıcak uç yayılır, sönümlenir). Sağ: hiperbolik (tel salınır, sönmez).</div>
+</div>
+</section>
+
+<section id="turetim">
+<h2>Dört denklem, üçünün türetimi</h2>
+<p>Dört denklem: <b>Laplace</b>, <b>Poisson</b>, <b>ısı iletimi</b>, <b>dalga</b>. Türetimi istenenler: (1) Laplace, (2) ısı iletimi, (3) Laplace fark denklemi (bilgisayarda çözülen hâli). Denklem numaraları tahtadakiyle aynı.</p>
+
+<h3>Türetim 1 — Laplace denklemi (ince plaka, denge)</h3>
+<p>\(\Delta x\times\Delta y\times\Delta z\) kontrol hacmi; soldan \(q(x)\), alttan \(q(y)\) girer; sağdan \(q(x+\Delta x)\), üstten \(q(y+\Delta y)\) çıkar. \(q\): ısı akısı [cal/(cm²·s)].</p>
+<ol class="adim">
+<li><b>Denge: giren = çıkan</b> (depolama yok, çünkü steady state):
+$$q(x)\Delta y\Delta z\Delta t+q(y)\Delta x\Delta z\Delta t=q(x+\Delta x)\Delta y\Delta z\Delta t+q(y+\Delta y)\Delta x\Delta z\Delta t\quad(1)$$</li>
+<li><b>Sadeleştir:</b> \(\Delta z\,\Delta t\) ortak; her şeyi \(\Delta x\,\Delta y\)'ye böl:
+$$\frac{q(x)-q(x+\Delta x)}{\Delta x}+\frac{q(y)-q(y+\Delta y)}{\Delta y}=0\quad(2)$$</li>
+<li><b>Limit al</b> (\(\Delta x,\Delta y\to0\)). Pay "eski − yeni" olduğu için türevin eksisi çıkar:
+$$-\frac{\partial q}{\partial x}-\frac{\partial q}{\partial y}=0\quad(3)$$</li>
+<li><b>Fourier yasası</b> (ısı sıcaktan soğuğa akar, eksi işaret bunu söyler):
+$$q_i=-k\rho C\frac{\partial T}{\partial i}=-k'\frac{\partial T}{\partial i}\quad(4)$$</li>
+<li class="kritik"><b>(4)'ü (3)'e koy:</b> $$-\partial_x(-k'\partial_xT)-\partial_y(-k'\partial_yT)=0$$ eksiler sadeleşir, \(k'\) sabit olduğundan bölünür:
+$$\frac{\partial^2T}{\partial x^2}+\frac{\partial^2T}{\partial y^2}=0\quad(7)\ \text{— Laplace}$$
+Sağ taraf sıfır değil de kaynak/kuyu \(f(x,y)\) olursa <b>Poisson</b>.</li>
+</ol>
+
+<h3>Türetim 2 — Isı iletim denklemi (1B çubuk, zamana bağlı)</h3>
+<p>Sol uç sıcak, sağ uç soğuk; yanlar yalıtılmış. Bu kez giren − çıkan <b>depolanır</b>, sıcaklık değişir.</p>
+<ol class="adim">
+<li><b>Giriş − çıkış = depolama</b>. Depolanan ısı \(\Delta H=\rho C V\Delta T\) çünkü \(T=H/(\rho CV)\) (5'teki tanım):
+$$q(x)\Delta y\Delta z\Delta t-q(x+\Delta x)\Delta y\Delta z\Delta t=\Delta x\Delta y\Delta z\,\rho C\,\Delta T\quad(3)$$</li>
+<li><b>\(\Delta x\Delta y\Delta z\Delta t\)'ye böl:</b>
+$$\frac{q(x)-q(x+\Delta x)}{\Delta x}=\rho C\frac{\Delta T}{\Delta t}\quad(4)$$</li>
+<li><b>Limit</b> (\(\Delta x,\Delta t\to0\)):
+$$-\frac{\partial q}{\partial x}=\rho C\frac{\partial T}{\partial t}\quad(5)$$</li>
+<li class="kritik"><b>KRİTİK 5 → 6: \(q\) yerine Fourier yazılır.</b> \(q=-k\rho C\,\partial T/\partial x\):
+$$-\frac{\partial}{\partial x}\Big(-k\rho C\frac{\partial T}{\partial x}\Big)=\rho C\frac{\partial T}{\partial t}\;\Rightarrow\;k\rho C\frac{\partial^2T}{\partial x^2}=\rho C\frac{\partial T}{\partial t}$$
+\(\rho C\) iki tarafta da var, sadeleşir:
+$$\boxed{\;\frac{\partial T}{\partial t}=k\frac{\partial^2T}{\partial x^2}\;}\quad(6)$$
+3B: \(\partial_tT=k(\partial_{xx}T+\partial_{yy}T+\partial_{zz}T)=k\nabla^2T\).</li>
+</ol>
+<div class="kart ok"><b>(6)'nın fiziksel anlamı</b><ul>
+<li>\(\partial^2T/\partial x^2\) = eğrilik: noktanın sıcaklığı komşularının ortalamasından ne kadar farklı.</li>
+<li>Nokta komşularından <b>soğuksa</b> (eğri yukarı bükük, \(\partial_{xx}T\gt0\)) ısınır; <b>sıcaksa</b> soğur. Pürüzler zamanla düzleşir.</li>
+<li>\(k\) [cm²/s] ısıl yayınım: büyükse düzleşme hızlı. \(k'=k\rho C\) ise ısıl iletkenlik [cal/(s·cm·°C)].</li>
+<li>Zaman uzayınca \(\partial_tT\to0\) → denklem Laplace'a döner: <b>parabolik olanın sonu eliptiktir</b>.</li>
+<li class="en">Heat flows down the gradient; the rate of warming equals diffusivity times curvature.</li>
+</ul></div>
+
+<h3>Türetim 3 — Laplace fark denklemi (5 nokta)</h3>
+<ol class="adim">
+<li><b>Taylor açılımı</b> (\(i+1\) ve \(i-1\) yönüne):
+$$T_{i\pm1}=T_i\pm\Delta x\,T'+\tfrac{\Delta x^2}{2}T''\pm\tfrac{\Delta x^3}{6}T'''+\dots$$</li>
+<li><b>Topla</b>: tek dereceli terimler sadeleşir → ikinci türevin <b>merkezi farkı</b> (hata \(O(\Delta x^2)\)):
+$$\frac{\partial^2T}{\partial x^2}\approx\frac{T_{i+1,j}-2T_{i,j}+T_{i-1,j}}{\Delta x^2}\;(8)\qquad\frac{\partial^2T}{\partial y^2}\approx\frac{T_{i,j+1}-2T_{i,j}+T_{i,j-1}}{\Delta y^2}\;(9)$$</li>
+<li><b>(8) ve (9)'u (7)'ye koy</b>, \(\Delta x=\Delta y\) al, paydalar gider:
+$$\boxed{T_{i+1,j}+T_{i-1,j}+T_{i,j+1}+T_{i,j-1}-4T_{i,j}=0}$$
+<b>Yorum:</b> \(T_{i,j}=\tfrac14(\text{dört komşunun toplamı})\) — her nokta komşularının ortalaması.</li>
+</ol>
+
+<h3>Bonus — dalga denklemi (gergin tel)</h3>
+<p>Küçük bir tel parçasına Newton: dikey kuvvet farkı = kütle × ivme. Gerilme \(\tau\), birim uzunluk kütlesi \(\mu\): \(\tau\,\partial_{xx}y=\mu\,\partial_{tt}y\) → \(c^2=\tau/\mu\) ile \(\partial_{xx}y=\frac1{c^2}\partial_{tt}y\). İkinci zaman türevi = <b>eylemsizlik</b>, bu yüzden salınım var.</p>
+</section>
+
+<section id="indis">
+<h2>İndisler: hangi nokta, nasıl hesaplanır</h2>
+<div class="iki">
+<div class="kart vurgu"><ul>
+<li>Uzay <b>alt indis</b>: \(x\to i,\;y\to j,\;z\to k\). \(T_{i,j}\): \(x\)'te \(i\)'inci, \(y\)'de \(j\)'inci nokta.</li>
+<li>Zaman <b>üst indis</b>: \(t\to l\). \(T_i^{\,l}\): \(i\) noktası, \(l\) anı. \(T_i^{\,l+1}\): bir sonraki an (aranan).</li>
+<li>\(\Delta x\) adımında \(x_i=i\,\Delta x\); \(t^l=l\,\Delta t\).</li>
+<li>Sınırlar: \(i=0\) ve \(i=m+1\), \(j=0\) ve \(j=n+1\). <b>İç noktalar</b> \(i=1..m,\;j=1..n\) bilinmeyendir.</li>
+</ul></div>
+<div class="kart"><ul>
+<li><b>İç nokta:</b> 5 nokta formülüyle — kendi + sağ, sol, üst, alt.</li>
+<li><b>Dirichlet sınırı</b> (değer verili, ör. 100 °C): hesaplanmaz, bilinen sayı olarak sağ tarafa geçer.</li>
+<li><b>Neumann sınırı</b> (türev verili): o nokta da bilinmeyen olur; dışarıda hayalî nokta açılır (aşağıda).</li>
+<li><b>Köşe noktaları</b> 5 nokta şablonunda hiç kullanılmaz.</li>
+</ul></div>
+</div>
+<div class="sim" id="simIndis">
+<b>İzle: (i, j) noktasının komşuları</b>
+<div class="izgara" id="izIndis" style="grid-template-columns:repeat(5,1fr);margin-top:10px"></div>
+<div class="durum" id="drIndis">Bir iç noktaya tıkla.</div>
+</div>
+</section>
+
+<section id="laplace">
+<h2>Laplace denklemini bilgisayarda nasıl çözeriz</h2>
+<p><b>Soru:</b> O noktanın sıcaklığını bilmiyoruz. Komşularını da bilmiyoruz. Nasıl bulunur? <b>Cevap:</b> Her iç nokta için aynı denklemi yazarız; \(N\) bilinmeyen → \(N\) denklem. Ya hepsini birden matrisle çözeriz ya da tahminle başlayıp düzelterek (iterasyon) ilerleriz.</p>
+<h3>Örnek (Chapra 29.1): 3×3 iç nokta, 9 bilinmeyen</h3>
+<p>Plaka: üst 100 °C, sol 75 °C, sağ 50 °C, alt 0 °C. \(T_{1,1}\) için (sol ve alt sınır komşu):</p>
+$$T_{2,1}+\underbrace{T_{0,1}}_{75}+T_{1,2}+\underbrace{T_{1,0}}_{0}-4T_{1,1}=0\;\Rightarrow\;4T_{1,1}-T_{2,1}-T_{1,2}=75$$
+<p>Bilinen sınır değerleri <b>sağ tarafa</b> taşınır. 9 nokta için 9 böyle denklem → \([A]\{T\}=\{b\}\), \(A\) 9×9 seyrek, köşegeni 4.</p>
+<div class="iki">
+<div class="kart"><b>Doğrudan çözüm</b> <span class="en">direct</span>: Gauss eleme / LU. Küçük ağda olur; 100×100 ağda 10 000×10 000 matris → bellek ve zaman çok.</div>
+<div class="kart"><b>İterasyon</b> <span class="en">iterative</span>: \(T_{i,j}=\frac14(T_{i+1,j}+T_{i-1,j}+T_{i,j+1}+T_{i,j-1})\) — sıfırla başla, defalarca tara. Hata \(\varepsilon_a=\left|\frac{T^{yeni}-T^{eski}}{T^{yeni}}\right|\cdot100\%\) eşiğin altına inince dur.</div>
+</div>
+<h3>Jacobi, Gauss-Seidel (Liebmann) ve aşırı gevşetme</h3>
+<ul>
+<li><b>Jacobi</b> <span class="en">Jacobi iteration</span>: yeni değerlerin hepsi <b>eski</b> taramadan hesaplanır; sonra birden güncellenir. Basit, paralel; yavaş.</li>
+<li><b>Gauss-Seidel / Liebmann</b>: hesaplanan yeni değer <b>hemen</b> kullanılır; yaklaşık iki kat hızlı. Chapra'nın Laplace için önerdiği.</li>
+<li><b>Aşırı gevşetme (SOR)</b> <span class="en">overrelaxation</span>: \(T^{yeni}=\lambda T^{GS}+(1-\lambda)T^{eski}\), \(1\lt\lambda\lt2\) (Chapra örneğinde 1,5) → daha da hızlı.</li>
+</ul>
+<div class="sim" id="simLap">
+<b>İzle: Gauss-Seidel adım adım (Chapra 29.1)</b>
+<div class="izgara" id="izLap" style="grid-template-columns:repeat(5,1fr);margin-top:10px"></div>
+<div class="dug"><button class="ana" data-a="nokta">Bir nokta ▶</button><button data-a="tarama">Bir tarama ▶▶</button><button data-a="yak">Yakınsayana kadar</button><button data-a="sifir">↺ Sıfırla</button>
+<label>λ <input type="range" min="1" max="1.9" step="0.1" value="1" id="lapL"> <span id="lapLv">1.0</span></label>
+<label><input type="checkbox" id="lapJ"> Jacobi</label></div>
+<div class="durum" id="drLap"></div>
+<div class="durum">Doğru cevap (Chapra): \(T_{1,1}\)=42.86 · \(T_{2,1}\)=33.26 · \(T_{3,1}\)=33.93 · \(T_{1,2}\)=63.17 · \(T_{2,2}\)=56.25 · \(T_{3,2}\)=52.46 · \(T_{1,3}\)=78.57 · \(T_{2,3}\)=76.12 · \(T_{3,3}\)=69.64</div>
+</div>
+</section>
+
+<section id="sistem">
+<h2>Denklem sistemi kurmak ve bilinmeyen sınır</h2>
+<ol class="adim">
+<li><b>Say:</b> \(m\times n\) iç nokta → \(mn\) bilinmeyen → \(mn\) denklem. (3×3 → 9; 4×4 → 16.)</li>
+<li><b>Numarala:</b> satır satır \(p=i+(j-1)m\). Her denklemde en çok 5 bilinmeyen → matris seyrek, bantlı.</li>
+<li><b>Bilinenleri sağa at</b> (Dirichlet sınırları).</li>
+<li><b>Bilmediğim değişken sınırdaysa (Neumann, ör. yalıtılmış kenar \(\partial T/\partial x=0\))</b>: sınır noktası da bilinmeyen olur. Merkezi farkla
+$$\frac{\partial T}{\partial x}\Big|_{0,j}\approx\frac{T_{1,j}-T_{-1,j}}{2\Delta x}\;\Rightarrow\;T_{-1,j}=T_{1,j}-2\Delta x\,\frac{\partial T}{\partial x}$$
+Hayalî nokta \(T_{-1,j}\) (<span class="en">imaginary / ghost node</span>) 5 nokta denkleminde yerine konur ve yok olur:
+$$2T_{1,j}-2\Delta x\frac{\partial T}{\partial x}+T_{0,j+1}+T_{0,j-1}-4T_{0,j}=0$$
+Bilinmeyen sayısı ve denklem sayısı yine eşit.</li>
+<li><b>Doğrusal değilse</b> (ör. \(k\) sıcaklığa bağlı, ışınım \(T^4\)): \(\{f(T)\}=0\) sistemini <b>Newton-Raphson</b> ile çözeriz. Burada <b>Jacobian matris</b> girer: \(J_{pq}=\partial f_p/\partial T_q\). Her adımda \([J]\{\Delta T\}=-\{f\}\) çözülür, \(T\leftarrow T+\Delta T\). 5 nokta yüzünden \(J\) de seyrek ve bantlıdır.</li>
+</ol>
+<div class="kart dikkat"><b>Jacobi ≠ Jacobian.</b> Jacobi = iterasyon yöntemi (doğrusal sistem). Jacobian = kısmi türev matrisi (doğrusal olmayan sistemde Newton). Sınavda "Jacobian nasıl kullanılır" gelirse: \(f\)'leri yaz → her \(f\)'yi her bilinmeyene göre türevle → \(J\Delta T=-f\) → güncelle → yakınsayana kadar.</div>
+</section>
+
+<section id="acik">
+<h2>İki temel yöntem: açık (explicit) ve kapalı (implicit)</h2>
+<p>Parabolik denklem \(\partial_tT=k\,\partial_{xx}T\). Zaman türevi ileri fark: \(\frac{T_i^{l+1}-T_i^{l}}{\Delta t}\). Fark: uzay türevini <b>hangi anda</b> yazdığımız. \(\lambda=k\Delta t/\Delta x^2\).</p>
+<div class="iki">
+<div class="kart vurgu"><p class="terim">Açık yöntem <span class="en">explicit (FTCS)</span></p>
+<p>Uzay türevi <b>bilinen</b> \(l\) anında:</p>
+$$T_i^{l+1}=T_i^{l}+\lambda\big(T_{i+1}^{l}-2T_i^{l}+T_{i-1}^{l}\big)$$
+<ul><li><b>Bilinmeyen tek, eşitliğin SOLUNDA yalnız.</b> Sağ taraf tümüyle bilinen → doğrudan hesapla.</li>
+<li>Kolay, ucuz; ama <b>koşullu kararlı</b>: \(\lambda\le\tfrac12\) olmalı. Büyük \(\Delta t\) → salınıp patlar.</li></ul></div>
+<div class="kart vurgu"><p class="terim">Kapalı yöntem <span class="en">implicit (Laasonen)</span></p>
+<p>Uzay türevi <b>bilinmeyen</b> \(l+1\) anında:</p>
+$$-\lambda T_{i-1}^{l+1}+(1+2\lambda)T_i^{l+1}-\lambda T_{i+1}^{l+1}=T_i^{l}$$
+<ul><li><b>Üç bilinmeyen eşitliğin SOLUNDA birlikte</b>; sağda yalnız bilinen eski değer.</li>
+<li>Her adımda <b>üçlü köşegen</b> sistem → <b>Thomas</b>. <b>Koşulsuz kararlı</b>.</li>
+<li><b>Crank-Nicolson:</b> iki anın ortalaması, ikinci derece doğru zamanda; yine üçlü köşegen.</li></ul></div>
+</div>
+<div class="sim" id="simAcik">
+<b>İzle: aynı çubuk, iki yöntem (Chapra 30.1 benzeri: 10 cm, sol 100 °C, sağ 50 °C, başta 0 °C)</b>
+<canvas id="cvAcik" width="1200" height="340"></canvas>
+<div class="dug"><button class="ana" data-a="adim">Bir zaman adımı ▶</button><button data-a="oyna">▶ Oynat</button><button data-a="dur">❚❚</button><button data-a="sifir">↺</button>
+<label>λ <input type="range" min="0.1" max="1.2" step="0.05" value="0.3" id="acL"> <span id="acLv">0.30</span></label></div>
+<div class="durum" id="drAcik"></div>
+</div>
+</section>
+
+<section id="thomas">
+<h2>Thomas algoritması — LU'nun özel durumu</h2>
+<div class="kart ok"><ul>
+<li><b>Ne zaman?</b> Matris <b>üçlü köşegen</b> (<span class="en">tridiagonal</span>): her satırda yalnız alt (\(e\)), ana (\(f\)), üst (\(g\)) köşegen dolu. Kapalı ısı denklemi tam böyle.</li>
+<li><b>Neden özel LU?</b> Gauss eleme sıfırlarla uğraşmaz; yalnız üç köşegen saklanır. İşlem sayısı \(n^3\) yerine \(\sim8n\) → çok hızlı.</li>
+<li><b>Chapra gösterimi:</b> satır \(k\): \(e_kx_{k-1}+f_kx_k+g_kx_{k+1}=r_k\).</li>
+</ul></div>
+<ol class="adim">
+<li><b>Ayrıştırma</b> <span class="en">decomposition</span> (\(k=2..n\)): \(e_k\leftarrow e_k/f_{k-1}\), \(f_k\leftarrow f_k-e_k\,g_{k-1}\). Bu, \(L\) (çarpanlar \(e_k\)) ve \(U\) (yeni \(f_k\), \(g_k\)) üretir.</li>
+<li><b>İleri yerine koyma</b> <span class="en">forward substitution</span> (\(k=2..n\)): \(r_k\leftarrow r_k-e_k\,r_{k-1}\).</li>
+<li><b>Geri yerine koyma</b> <span class="en">back substitution</span>: \(x_n=r_n/f_n\); sonra \(k=n-1..1\): \(x_k=(r_k-g_k\,x_{k+1})/f_k\).</li>
+</ol>
+<div class="sim" id="simTh">
+<b>İzle: Chapra 11.1 (ısıtılan çubuk, 4 bilinmeyen)</b>
+<div class="tk"><table class="thom" id="tbTh"></table></div>
+<div class="dug"><button class="ana" data-a="ileri">Sonraki adım ▶</button><button data-a="sifir">↺ Baştan</button></div>
+<div class="durum" id="drTh">Sistem: 2.04x₁ − x₂ = 40.8 · −x₁ + 2.04x₂ − x₃ = 0.8 · −x₂ + 2.04x₃ − x₄ = 0.8 · −x₃ + 2.04x₄ = 200.8</div>
+</div>
+</section>
+
+<section id="rk">
+<h2>Runge-Kutta</h2>
+<p>\(\frac{dy}{dt}=f(t,y)\) adi diferansiyel denklemini adım adım ilerletir. Fikir: bir adımın eğimini birkaç noktada ölçüp <b>ağırlıklı ortalama</b> almak. (WRF zamanı RK3 ile ilerletir.)</p>
+<div class="tk"><table>
+<tr><th>Yöntem</th><th>Formül</th><th>Mertebe</th></tr>
+<tr><td>Euler (RK1)</td><td>\(y_{i+1}=y_i+f(t_i,y_i)\,h\)</td><td>1</td></tr>
+<tr><td>Heun (RK2)</td><td>\(k_1=f(t_i,y_i),\;k_2=f(t_i+h,\,y_i+k_1h)\); \(y_{i+1}=y_i+\frac h2(k_1+k_2)\)</td><td>2</td></tr>
+<tr><td>Klasik RK4</td><td>\(k_1=f(t_i,y_i)\), \(k_2=f(t_i+\frac h2,y_i+\frac h2k_1)\), \(k_3=f(t_i+\frac h2,y_i+\frac h2k_2)\), \(k_4=f(t_i+h,y_i+hk_3)\); \(y_{i+1}=y_i+\frac h6(k_1+2k_2+2k_3+k_4)\)</td><td>4</td></tr>
+</table></div>
+<div class="sim" id="simRK">
+<b>İzle: \(y'=4e^{0.8t}-0.5y,\;y(0)=2\) (Chapra), h ayarlı</b>
+<canvas id="cvRK" width="1200" height="320"></canvas>
+<div class="dug"><button class="ana" data-a="adim">Bir adım ▶</button><button data-a="sifir">↺</button><label>h <input type="range" min="0.25" max="1" step="0.25" value="1" id="rkH"> <span id="rkHv">1</span></label></div>
+<div class="durum" id="drRK"></div>
+</div>
+</section>
+
+<section id="matlab">
+<h2>Hoffmann ödevi ve MATLAB kodları</h2>
+<p>Hoffmann cilt 1'de parabolik bölüm: FTCS (açık), DuFort-Frankel, Laasonen (kapalı), Crank-Nicolson; eliptik bölüm: noktasal Gauss-Seidel, SOR, satır iterasyonu (line Gauss-Seidel — her satır Thomas ile). Ödevler aynı kalıbı ister: ağı kur → yöntemi uygula → analitikle karşılaştır → kararlılığı yorumla.</p>
+<details><summary>Laplace — Gauss-Seidel + SOR</summary>
+<pre><code>% Chapra 29.1: ust 100, sol 75, sag 50, alt 0
+m=3; n=3; T=zeros(m+2,n+2);
+T(:,end)=100; T(1,:)=75; T(end,:)=50; T(:,1)=0;   % T(i,j): i=x, j=y
+lam=1.5; es=1; ea=100;
+while ea>es
+  ea=0;
+  for j=2:n+1
+    for i=2:m+1
+      eski=T(i,j);
+      yeni=(T(i+1,j)+T(i-1,j)+T(i,j+1)+T(i,j-1))/4;
+      T(i,j)=lam*yeni+(1-lam)*eski;
+      ea=max(ea,abs((T(i,j)-eski)/T(i,j))*100);
+    end
+  end
+end
+disp(T(2:end-1,2:end-1)')</code></pre></details>
+<details><summary>Isı denklemi — açık (FTCS)</summary>
+<pre><code>L=10; dx=2; k=0.835; dt=0.1; lam=k*dt/dx^2;   % lam &lt;= 0.5 olmali
+x=0:dx:L; T=zeros(size(x)); T(1)=100; T(end)=50;
+for l=1:120
+  Tn=T;
+  for i=2:numel(x)-1
+    Tn(i)=T(i)+lam*(T(i+1)-2*T(i)+T(i-1));
+  end
+  T=Tn;
+end
+plot(x,T,'-o')</code></pre></details>
+<details><summary>Isı denklemi — kapalı + Thomas</summary>
+<pre><code>function x=thomas(e,f,g,r)
+n=numel(f);
+for k=2:n                       % ayristirma + ileri yerine koyma
+  e(k)=e(k)/f(k-1);
+  f(k)=f(k)-e(k)*g(k-1);
+  r(k)=r(k)-e(k)*r(k-1);
+end
+x=zeros(n,1); x(n)=r(n)/f(n);   % geri yerine koyma
+for k=n-1:-1:1
+  x(k)=(r(k)-g(k)*x(k+1))/f(k);
+end
+end
+% kullanim: ic nokta sayisi N, lam=k*dt/dx^2
+% e=-lam, f=1+2lam, g=-lam;  r=T_eski(ic); r(1)+=lam*T_sol; r(N)+=lam*T_sag</code></pre></details>
+<details><summary>RK4</summary>
+<pre><code>f=@(t,y) 4*exp(0.8*t)-0.5*y; h=1; t=0; y=2;
+for s=1:4
+  k1=f(t,y); k2=f(t+h/2,y+h/2*k1); k3=f(t+h/2,y+h/2*k2); k4=f(t+h,y+h*k3);
+  y=y+h/6*(k1+2*k2+2*k3+k4); t=t+h; fprintf('%g %.4f\n',t,y)
+end</code></pre></details>
+</section>
+
+<section id="brown">
+<h2>Brown kitabının terimleri (sınav dili)</h2>
+<div class="tk"><table>
+<tr><th>English</th><th>Türkçe</th><th>Kısa anlam</th></tr>
+<tr><td>continuity equation</td><td>süreklilik denklemi</td><td>kütle korunumu; sıkıştırılamazsa \(\nabla\cdot\vec V=0\)</td></tr>
+<tr><td>material (total) derivative \(D/Dt\)</td><td>maddesel türev</td><td>akışkan parçacığını izleyerek değişim = yerel + adveksiyon</td></tr>
+<tr><td>advection \(-\vec V\cdot\nabla T\)</td><td>adveksiyon</td><td>rüzgârın özelliği taşıması</td></tr>
+<tr><td>lapse rate \(-\partial T/\partial z\)</td><td>düşey azalım oranı</td><td>yükseldikçe sıcaklık düşüşü</td></tr>
+<tr><td>vorticity \(\nabla\times\vec V\)</td><td>girdaplılık</td><td>akışın dönme eğilimi</td></tr>
+<tr><td>Boussinesq approximation</td><td>Boussinesq yaklaşımı</td><td>yoğunluk farkı yalnız kaldırma teriminde</td></tr>
+<tr><td>hydrostatic / geostrophic balance</td><td>hidrostatik / jeostrofik denge</td><td>basınç-ağırlık / basınç-Coriolis dengesi</td></tr>
+<tr><td>Reynolds decomposition, Reynolds stress</td><td>Reynolds ayrıştırması, gerilmesi</td><td>\(u=\bar u+u'\); ortalamada \(\overline{u'w'}\) kalır</td></tr>
+<tr><td>closure problem</td><td>kapanış problemi</td><td>bilinmeyen sayısı > denklem sayısı</td></tr>
+<tr><td>eddy viscosity (K-theory), mixing length</td><td>girdap viskozitesi, karışım uzunluğu</td><td>\(\overline{u'w'}=-K\,\partial\bar u/\partial z\)</td></tr>
+<tr><td>boundary layer, Ekman layer</td><td>sınır tabaka, Ekman tabakası</td><td>yüzey sürtünmesinin hissedildiği tabaka</td></tr>
+<tr><td>Rossby, Reynolds, Richardson number</td><td>Rossby, Reynolds, Richardson sayısı</td><td>ataletin Coriolis'e / viskoziteye; kararlılığın kaymaya oranı</td></tr>
+<tr><td>Dirichlet / Neumann boundary condition</td><td>Dirichlet / Neumann sınır koşulu</td><td>değer / türev verilir</td></tr>
+<tr><td>truncation error, consistency, stability, convergence</td><td>kesme hatası, tutarlılık, kararlılık, yakınsama</td><td>Lax: tutarlı + kararlı ⇒ yakınsak</td></tr>
+</table></div>
+</section>
+
+<section id="uhem">
+<h2>UHeM hesabı ve OpenFOAM — rehber</h2>
+<ol class="adim">
+<li><b>Hesap başvurusu:</b> UHeM (İTÜ Ulusal Yüksek Başarımlı Hesaplama Merkezi) sitesinde kullanıcı / proje başvuru formu doldurulur; ders kapsamında dersin öğretim üyesinin açtığı projeye katılım istenir (proje adı ve sorumlu öğretim üyesi yazılır). Onay e-postasıyla kullanıcı adı gelir.</li>
+<li><b>Bağlantı:</b> Kampüs dışından önce İTÜ VPN; sonra terminalden <code>ssh kullaniciadi@&lt;UHeM giriş düğümü&gt;</code> (adres onay e-postasında). Windows'ta PowerShell <code>ssh</code> ya da MobaXterm; dosya için <code>scp</code> / WinSCP.</li>
+<li><b>Ortam:</b> <code>module avail openfoam</code> → <code>module load &lt;sürüm&gt;</code> → <code>source $FOAM_BASH</code> (gerekirse).</li>
+<li><b>Örnek kasa:</b> <code>cp -r $FOAM_TUTORIALS/incompressible/icoFoam/cavity/cavity ~/run/</code> (lid-driven cavity).</li>
+<li><b>İş betiği</b> (SLURM): giriş düğümünde çözücü koşulmaz; <code>blockMesh</code> + <code>icoFoam</code> bir <code>is.sh</code> içine yazılır, <code>sbatch is.sh</code>, takip <code>squeue -u $USER</code>.</li>
+<li><b>Sonuç:</b> <code>foamToVTK</code> ya da <code>touch a.foam</code> → kendi bilgisayarında ParaView ile aç.</li>
+</ol>
+<div class="kart dikkat">Giriş düğümü adı, kuyruk (partition) adı ve sürüm UHeM'in güncel kullanıcı belgelerinden kontrol edilmeli; hesap ve VPN parolası kimseyle paylaşılmaz.</div>
+</section>
+
+<section id="video">
+<h2>İzle: dışarıdaki simülasyon videoları</h2>
+<ul>
+<li><a href="https://www.youtube.com/results?search_query=2D+heat+equation+finite+difference+simulation" target="_blank" rel="noopener">2B ısı denklemi sonlu fark simülasyonu</a> — parabolik yayılma</li>
+<li><a href="https://www.youtube.com/results?search_query=Laplace+equation+Gauss+Seidel+iteration+animation" target="_blank" rel="noopener">Laplace Gauss-Seidel iterasyon animasyonu</a> — eliptiğin dengeye oturması</li>
+<li><a href="https://www.youtube.com/results?search_query=wave+equation+string+simulation+finite+difference" target="_blank" rel="noopener">Dalga denklemi tel simülasyonu</a> — hiperbolik salınım</li>
+<li><a href="https://www.youtube.com/results?search_query=Thomas+algorithm+tridiagonal+matrix+explained" target="_blank" rel="noopener">Thomas algoritması anlatımı</a></li>
+<li><a href="https://www.youtube.com/results?search_query=explicit+vs+implicit+method+heat+equation+stability" target="_blank" rel="noopener">Açık ve kapalı yöntem kararlılığı</a></li>
+<li><a href="https://www.youtube.com/results?search_query=OpenFOAM+lid+driven+cavity+tutorial" target="_blank" rel="noopener">OpenFOAM lid-driven cavity</a></li>
+</ul>
+</section>
+
+<section>
+<h2>Kendini dene</h2>
+<div class="sss">
+<details><summary>Eliptik denklemin en önemli özelliği nedir?</summary><p>Zamandan bağımsızdır (steady state); sınır değer problemidir; her nokta tüm sınırdan etkilenir, bu yüzden bütün noktalar birlikte çözülür.</p></details>
+<details><summary>Isı denkleminde neden \(B^2-4AC=0\)?</summary><p>Zamana göre ikinci türev ve karışık türev yok: \(B=C=0\) → diskriminant 0 → parabolik.</p></details>
+<details><summary>5 → 6'ya nasıl geçilir?</summary><p>\(-\partial q/\partial x=\rho C\,\partial T/\partial t\)'de \(q=-k\rho C\,\partial T/\partial x\) yazılır; eksiler sadeleşir, \(\rho C\) iki taraftan gider: \(\partial T/\partial t=k\,\partial^2T/\partial x^2\).</p></details>
+<details><summary>4×4 iç noktalı plakada kaç bilinmeyen var?</summary><p>16 bilinmeyen, 16 denklem (Dirichlet sınırlarda). Bir kenar Neumann ise o kenarın noktaları da eklenir.</p></details>
+<details><summary>Açık yöntemde bilinmeyen nerede?</summary><p>Eşitliğin solunda tek başına \(T_i^{l+1}\); sağ taraf tamamen bilinen \(l\) anı. Kapalıda üç bilinmeyen \(T_{i-1}^{l+1},T_i^{l+1},T_{i+1}^{l+1}\) birlikte solda.</p></details>
+<details><summary>Thomas neden LU'nun özel durumudur?</summary><p>Üçlü köşegen matrisin LU ayrıştırmasında L yalnız bir alt köşegen, U yalnız ana + üst köşegen içerir; Thomas bunu üç vektörle yapar (ayrıştır → ileri → geri).</p></details>
+<details><summary>Açık yöntemde \(\lambda=0{,}6\) seçersen ne olur?</summary><p>\(\lambda\gt\tfrac12\): hata her adımda büyür, çözüm zikzaklaşıp patlar (kararsız).</p></details>
+</div>
+<p class="oz">ÖZ: Eliptik = denge, hepsi birlikte çözülür · Parabolik = yayılır, zamanda yürür · Hiperbolik = salınır · Açık: bilinmeyen solda yalnız · Kapalı: üçü solda, Thomas.</p>
+</section>
+</main>
+
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script>
+(function(){
+const $=(s,r=document)=>r.querySelector(s);
+const renk=(v,lo=0,hi=100)=>{const t=Math.max(0,Math.min(1,(v-lo)/(hi-lo)));const r=Math.round(40+215*t),b=Math.round(230-200*t),g=Math.round(90+60*(1-Math.abs(t-.5)*2));return `rgb(${r},${g},${b})`};
+function hd(cv){const c=cv.getContext('2d');return c}
+
+/* --- üç tür --- */
+(function(){
+ const cv=$('#cvTur'),c=hd(cv),W=cv.width,H=cv.height,pw=W/3;let t=0,run=null;
+ const N=24;let P,R,S,Sv;
+ function sifir(){t=0;P=[];for(let j=0;j<N;j++){P.push(new Array(N).fill(0));}R=new Array(60).fill(0);R[0]=100;S=[];Sv=[];for(let i=0;i<60;i++){S.push(30*Math.sin(Math.PI*i/59));Sv.push(0);}}
+ function adim(){
+  for(let j=0;j<N;j++)for(let i=0;i<N;i++){if(j==N-1){P[j][i]=100;continue}if(i==0||i==N-1||j==0){P[j][i]=0;continue}P[j][i]=.25*(P[j][i+1]+P[j][i-1]+P[j+1][i]+P[j-1][i]);}
+  const Rn=R.slice();for(let i=1;i<59;i++)Rn[i]=R[i]+.4*(R[i+1]-2*R[i]+R[i-1]);Rn[0]=100*Math.max(0,1-t/300);R=Rn;
+  for(let i=1;i<59;i++)Sv[i]+=.3*(S[i+1]-2*S[i]+S[i-1]);for(let i=1;i<59;i++)S[i]+=Sv[i];t++;}
+ function ciz(){c.clearRect(0,0,W,H);c.font='22px system-ui';c.fillStyle='#111';
+  const cs=(H-60)/N;for(let j=0;j<N;j++)for(let i=0;i<N;i++){c.fillStyle=renk(P[j][i]);c.fillRect(20+i*cs,30+(N-1-j)*cs,cs+1,cs+1)}
+  c.fillStyle='#111';c.fillText('Eliptik: denge',20,22);
+  c.fillText('Parabolik: yayılma',pw+20,22);c.strokeStyle='#1d5fd6';c.lineWidth=3;c.beginPath();R.forEach((v,i)=>{const x=pw+20+i*(pw-40)/59,y=H-20-v*(H-70)/100;i?c.lineTo(x,y):c.moveTo(x,y)});c.stroke();
+  c.fillText('Hiperbolik: salınım',2*pw+20,22);c.strokeStyle='#b91c1c';c.beginPath();S.forEach((v,i)=>{const x=2*pw+20+i*(pw-40)/59,y=H/2+15-v*2.5;i?c.lineTo(x,y):c.moveTo(x,y)});c.stroke();
+  c.strokeStyle='#ccc';c.lineWidth=1;c.beginPath();c.moveTo(2*pw+20,H/2+15);c.lineTo(3*pw-20,H/2+15);c.stroke();}
+ function dongu(){for(let k=0;k<3;k++)adim();ciz();run=requestAnimationFrame(dongu)}
+ $('#simTur').addEventListener('click',e=>{const a=e.target.dataset.a;if(a=='oyna'&&!run)dongu();if(a=='dur'){cancelAnimationFrame(run);run=null}if(a=='sifir'){cancelAnimationFrame(run);run=null;sifir();ciz()}});
+ sifir();ciz();
+})();
+
+/* --- indis --- */
+(function(){
+ const g=$('#izIndis');
+ function ciz(si,sj){g.innerHTML='';for(let j=4;j>=0;j--)for(let i=0;i<5;i++){const d=document.createElement('div');const kose=(i==0||i==4)&&(j==0||j==4);const sin=i==0||i==4||j==0||j==4;d.className=kose?'kose':sin?'sin':'ic';d.textContent=kose?'':`${i},${j}`;
+  if(si!=null){if(i==si&&j==sj){d.classList.add('simdi');d.style.background='#ffe58a'}else if(Math.abs(i-si)+Math.abs(j-sj)==1)d.style.background='#cfe0fb'}
+  if(!sin){d.style.cursor='pointer';d.onclick=()=>{ciz(i,j);$('#drIndis').innerHTML=`T<sub>${i},${j}</sub> = ¼ ( T<sub>${i+1},${j}</sub> + T<sub>${i-1},${j}</sub> + T<sub>${i},${j+1}</sub> + T<sub>${i},${j-1}</sub> )`+(i==1||i==3||j==1||j==3?' · gri komşular sınır: bilinen sayı, sağ tarafa gider':' · dört komşusu da bilinmeyen')}}
+  g.appendChild(d)}}
+ ciz();
+})();
+
+/* --- Laplace GS --- */
+(function(){
+ const g=$('#izLap');let T,p,tar,eps;
+ const ust=100,sol=75,sag=50,alt=0;
+ function sifir(){T=[];for(let j=0;j<5;j++)T.push(new Array(5).fill(0));for(let i=0;i<5;i++){T[4][i]=ust;T[0][i]=alt}for(let j=1;j<4;j++){T[j][0]=sol;T[j][4]=sag}p=0;tar=0;eps=100;ciz(-1,-1);$('#drLap').textContent='İç noktalar 0 ile başladı. Bir nokta ▶ ile tek tek güncelle.'}
+ function ciz(ci,cj){g.innerHTML='';for(let j=4;j>=0;j--)for(let i=0;i<5;i++){const d=document.createElement('div');const kose=(i==0||i==4)&&(j==0||j==4);const sin=i==0||i==4||j==0||j==4;
+  d.className=kose?'kose':sin?'sin':'ic';if(!kose){d.textContent=T[j][i].toFixed(2);if(!sin){d.style.background=renk(T[j][i]);d.style.color=T[j][i]>60||T[j][i]<20?'#fff':'#111'}}if(i==ci&&j==cj)d.classList.add('simdi');g.appendChild(d)}}
+ function lam(){return +$('#lapL').value}
+ let Told=null;
+ function nokta(){const i=1+p%3,j=1+Math.floor(p/3);const J=$('#lapJ').checked;if(p==0){Told=T.map(r=>r.slice());eps=0}
+  const S=J?Told:T;const gs=(S[j][i+1]+S[j][i-1]+S[j+1][i]+S[j-1][i])/4;const eski=T[j][i];const yeni=lam()*gs+(1-lam())*eski;T[j][i]=yeni;
+  const e=yeni?Math.abs((yeni-eski)/yeni)*100:0;eps=Math.max(eps,e);
+  $('#drLap').innerHTML=`Tarama ${tar+1}, T<sub>${i},${j}</sub> = ¼(${S[j][i+1].toFixed(2)} + ${S[j][i-1].toFixed(2)} + ${S[j+1][i].toFixed(2)} + ${S[j-1][i].toFixed(2)}) = ${gs.toFixed(2)}`+(lam()!=1?` → λ ile ${yeni.toFixed(2)}`:'')+` · ε<sub>a</sub> = ${e.toFixed(1)} %`;
+  p++;if(p==9){p=0;tar++;$('#drLap').innerHTML+=` · <b>tarama ${tar} bitti, en büyük ε = ${eps.toFixed(2)} %</b>`}ciz(i,j)}
+ $('#simLap').addEventListener('click',e=>{const a=e.target.dataset.a;if(!a)return;if(a=='nokta')nokta();if(a=='tarama'){do nokta();while(p!=0)}if(a=='yak'){let s=0;do{do nokta();while(p!=0);s++}while(eps>0.01&&s<500);$('#drLap').innerHTML+=` · ${tar} taramada yakınsadı`}if(a=='sifir')sifir()});
+ $('#lapL').oninput=()=>{$('#lapLv').textContent=lam().toFixed(1)};
+ sifir();
+})();
+
+/* --- açık / kapalı --- */
+(function(){
+ const cv=$('#cvAcik'),c=hd(cv),W=cv.width,H=cv.height;const N=11;let A,K,l,run=null;
+ function lam(){return +$('#acL').value}
+ function sifir(){A=new Array(N).fill(0);K=new Array(N).fill(0);A[0]=K[0]=100;A[N-1]=K[N-1]=50;l=0;ciz()}
+ function thomas(e,f,g,r){const n=f.length;f=f.slice();r=r.slice();for(let k=1;k<n;k++){const m=e[k]/f[k-1];f[k]-=m*g[k-1];r[k]-=m*r[k-1]}const x=new Array(n);x[n-1]=r[n-1]/f[n-1];for(let k=n-2;k>=0;k--)x[k]=(r[k]-g[k]*x[k+1])/f[k];return x}
+ function adim(){const L=lam();const An=A.slice();for(let i=1;i<N-1;i++)An[i]=A[i]+L*(A[i+1]-2*A[i]+A[i-1]);A=An;
+  const n=N-2,e=new Array(n).fill(-L),f=new Array(n).fill(1+2*L),g=new Array(n).fill(-L),r=K.slice(1,N-1);r[0]+=L*K[0];r[n-1]+=L*K[N-1];const x=thomas(e,f,g,r);for(let i=0;i<n;i++)K[i+1]=x[i];l++;ciz()}
+ function egri(D,col,y0){c.strokeStyle=col;c.lineWidth=3;c.beginPath();D.forEach((v,i)=>{const x=60+i*(W/2-100)/(N-1),vv=Math.max(-150,Math.min(250,v)),y=y0-vv*(H-100)/250;i?c.lineTo(x,y):c.moveTo(x,y)});c.stroke();D.forEach((v,i)=>{const x=60+i*(W/2-100)/(N-1),vv=Math.max(-150,Math.min(250,v));c.fillStyle=col;c.beginPath();c.arc(x,y0-vv*(H-100)/250,5,0,7);c.fill()})}
+ function ciz(){c.clearRect(0,0,W,H);c.font='22px system-ui';c.fillStyle='#111';c.fillText('Açık (FTCS)',60,28);c.fillText('Kapalı + Thomas',W/2+60,28);
+  c.save();egri(A,'#b91c1c',H-60);c.restore();c.save();c.translate(W/2,0);egri(K,'#1d5fd6',H-60);c.restore();
+  const L=lam();const pat=A.some(v=>Math.abs(v)>300||!isFinite(v));$('#drAcik').innerHTML=`l = ${l} · λ = ${L.toFixed(2)} → `+(L<=0.5?'açık yöntem kararlı (λ ≤ 0,5).':'<b style="color:#b91c1c">λ > 0,5: açık yöntem kararsız, zikzak büyüyor</b>; kapalı yöntem yine düzgün.')+(pat?' Açık çözüm patladı.':'')}
+ function dongu(){adim();run=setTimeout(dongu,120)}
+ $('#simAcik').addEventListener('click',e=>{const a=e.target.dataset.a;if(a=='adim')adim();if(a=='oyna'&&!run)dongu();if(a=='dur'){clearTimeout(run);run=null}if(a=='sifir'){clearTimeout(run);run=null;sifir()}});
+ $('#acL').oninput=()=>{$('#acLv').textContent=lam().toFixed(2);sifir()};
+ sifir();
+})();
+
+/* --- Thomas --- */
+(function(){
+ let e,f,g,r,x,s;const tb=$('#tbTh');
+ const adimlar=[];
+ function sifir(){e=[0,-1,-1,-1];f=[2.04,2.04,2.04,2.04];g=[-1,-1,-1,0];r=[40.8,0.8,0.8,200.8];x=[null,null,null,null];s=0;
+  adimlar.length=0;
+  for(let k=1;k<4;k++)adimlar.push(()=>{e[k]=e[k]/f[k-1];f[k]=f[k]-e[k]*g[k-1];return [k,'e,f',`Ayrıştırma k=${k+1}: e<sub>${k+1}</sub> = −1 / f<sub>${k}</sub> = ${e[k].toFixed(4)} ; f<sub>${k+1}</sub> = 2.04 − e<sub>${k+1}</sub>·g<sub>${k}</sub> = ${f[k].toFixed(4)}`]});
+  for(let k=1;k<4;k++)adimlar.push(()=>{const o=r[k];r[k]=r[k]-e[k]*r[k-1];return [k,'r',`İleri yerine koyma k=${k+1}: r<sub>${k+1}</sub> = ${o} − (${e[k].toFixed(4)})(${r[k-1].toFixed(3)}) = ${r[k].toFixed(3)}`]});
+  adimlar.push(()=>{x[3]=r[3]/f[3];return [3,'x',`Geri yerine koyma: x<sub>4</sub> = r<sub>4</sub>/f<sub>4</sub> = ${x[3].toFixed(3)}`]});
+  for(let k=2;k>=0;k--)adimlar.push(()=>{x[k]=(r[k]-g[k]*x[k+1])/f[k];return [k,'x',`x<sub>${k+1}</sub> = (r<sub>${k+1}</sub> − g<sub>${k+1}</sub>·x<sub>${k+2}</sub>)/f<sub>${k+1}</sub> = ${x[k].toFixed(3)}`]});
+  ciz(-1,'');$('#drTh').innerHTML='Sistem: 2.04x₁ − x₂ = 40.8 · −x₁ + 2.04x₂ − x₃ = 0.8 · −x₂ + 2.04x₃ − x₄ = 0.8 · −x₃ + 2.04x₄ = 200.8'}
+ function ciz(ak,sut){const sat=(ad,v,key)=>`<tr><th>${ad}</th>`+v.map((q,k)=>`<td class="${k==ak&&sut.includes(key)?'aktif':''}">${q==null?'—':(+q).toFixed(key=='x'||key=='r'?3:4)}</td>`).join('')+'</tr>';
+  tb.innerHTML='<tr><th></th><th>k=1</th><th>k=2</th><th>k=3</th><th>k=4</th></tr>'+sat('e (alt)',e,'e')+sat('f (ana)',f,'f')+sat('g (üst)',g,'g')+sat('r (sağ)',r,'r')+sat('x (çözüm)',x,'x')}
+ $('#simTh').addEventListener('click',ev=>{const a=ev.target.dataset.a;if(a=='ileri'){if(s<adimlar.length){const [k,sut,m]=adimlar[s++]();ciz(k,sut);$('#drTh').innerHTML=m+(s==adimlar.length?' · <b>bitti: 65.970 · 93.778 · 124.538 · 159.480</b>':'')}}if(a=='sifir')sifir()});
+ sifir();
+})();
+
+/* --- RK --- */
+(function(){
+ const cv=$('#cvRK'),c=hd(cv),W=cv.width,H=cv.height;const f=(t,y)=>4*Math.exp(.8*t)-.5*y;const gercek=t=>4/1.3*(Math.exp(.8*t)-Math.exp(-.5*t))+2*Math.exp(-.5*t);
+ let Y;const tmax=4,ymax=80;
+ function h(){return +$('#rkH').value}
+ function sifir(){Y={e:[[0,2]],h:[[0,2]],r:[[0,2]]};ciz()}
+ const X=t=>60+t*(W-100)/tmax,YY=y=>H-30-y*(H-60)/ymax;
+ function adim(){const H_=h();const son=a=>a[a.length-1];if(son(Y.e)[0]>=tmax-1e-9)return;
+  let [t,y]=son(Y.e);Y.e.push([t+H_,y+f(t,y)*H_]);
+  [t,y]=son(Y.h);let k1=f(t,y),k2=f(t+H_,y+k1*H_);Y.h.push([t+H_,y+H_/2*(k1+k2)]);
+  [t,y]=son(Y.r);k1=f(t,y);k2=f(t+H_/2,y+H_/2*k1);let k3=f(t+H_/2,y+H_/2*k2),k4=f(t+H_,y+H_*k3);Y.r.push([t+H_,y+H_/6*(k1+2*k2+2*k3+k4)]);ciz()}
+ function seri(a,col){c.strokeStyle=col;c.fillStyle=col;c.lineWidth=2.5;c.beginPath();a.forEach(([t,y],i)=>i?c.lineTo(X(t),YY(y)):c.moveTo(X(t),YY(y)));c.stroke();a.forEach(([t,y])=>{c.beginPath();c.arc(X(t),YY(y),5,0,7);c.fill()})}
+ function ciz(){c.clearRect(0,0,W,H);c.strokeStyle='#999';c.lineWidth=1;c.beginPath();c.moveTo(60,20);c.lineTo(60,H-30);c.lineTo(W-40,H-30);c.stroke();
+  c.strokeStyle='#111';c.lineWidth=2;c.setLineDash([6,5]);c.beginPath();for(let t=0;t<=tmax;t+=.05){const p=[X(t),YY(gercek(t))];t?c.lineTo(...p):c.moveTo(...p)}c.stroke();c.setLineDash([]);
+  seri(Y.e,'#b91c1c');seri(Y.h,'#d97706');seri(Y.r,'#1d5fd6');
+  c.font='20px system-ui';c.fillStyle='#111';c.fillText('— — gerçek',80,40);c.fillStyle='#b91c1c';c.fillText('Euler',230,40);c.fillStyle='#d97706';c.fillText('Heun',310,40);c.fillStyle='#1d5fd6';c.fillText('RK4',390,40);
+  const son=a=>a[a.length-1];const t=son(Y.r)[0];if(t>0){const g=gercek(t);const hat=v=>Math.abs((g-v)/g*100).toFixed(2);$('#drRK').innerHTML=`t = ${t} · gerçek ${g.toFixed(4)} · Euler ${son(Y.e)[1].toFixed(4)} (%${hat(son(Y.e)[1])}) · Heun ${son(Y.h)[1].toFixed(4)} (%${hat(son(Y.h)[1])}) · RK4 ${son(Y.r)[1].toFixed(4)} (%${hat(son(Y.r)[1])})`}else $('#drRK').textContent='Bir adım ▶ ile üç yöntemi aynı anda ilerlet; h küçülünce hata nasıl düşüyor gör.'}
+ $('#simRK').addEventListener('click',e=>{const a=e.target.dataset.a;if(a=='adim')adim();if(a=='sifir')sifir()});
+ $('#rkH').oninput=()=>{$('#rkHv').textContent=h();sifir()};
+ sifir();
+})();
+})();
+</script>
+<script src="../ortak/ara-balon.js" defer></script>
+</body>
+</html>
