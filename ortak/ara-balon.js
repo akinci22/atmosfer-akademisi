@@ -23,7 +23,7 @@
   let UST = true; try { UST = window.self === window.top; } catch (e) { UST = false; }
   const BETIK = document.currentScript;
   const KOK = new URL('..', BETIK && BETIK.src ? BETIK.src : location.href).href;
-  const SURUM = '7a';
+  const SURUM = '7b';
   const oku = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const yaz = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* özel pencere */ } };
   const okuJ = (k) => { try { const x = JSON.parse(oku(k) || 'null'); return x && typeof x === 'object' ? x : {}; } catch (e) { return {}; } };
@@ -108,6 +108,8 @@ ${SB_INCE}{scrollbar-width:auto}
   // ETK7 (A): kalem her yerde (ortak/kalem.js) · Ctrl+tık ayrı pencere + Ctrl+Boşluk (ortak/ctrltik.js) · telefonda tam ekran (ortak/tamekran.js) — tembel, boşta
   const etk7Yukle = (ad) => { const s = document.createElement('script'); s.src = `${KOK}ortak/${ad}?v=${SURUM}`; s.async = true; (document.head || document.documentElement).appendChild(s); };
   { const ylt = /^abpn:/.test(window.name || ''), bos = window.requestIdleCallback || ((f) => setTimeout(f, 1200)); if (ylt) etk7Yukle('ctrltik.js'); bos(() => { if (!ylt) etk7Yukle('ctrltik.js'); if (UST) { etk7Yukle('kalem.js'); etk7Yukle('tamekran.js'); } }, { timeout: 4000 }); } // etk7a-yukle
+  // SADE (2 Ara): çift tık koruması + ortak içindekiler (ortak/sade.js) — hemen (çift tık ilk etkileşimden önce kurulmalı)
+  etk7Yukle('sade.js');
 
   // ---------- boşluk: basılı tut (panel) · kısa (ilerlet) · çift (klavyeyle gez) ----------
   let sonTik = null;

@@ -41,6 +41,20 @@
 @media (prefers-reduced-motion:no-preference){.abp{transition:box-shadow .15s,border-color .15s}}`;
     document.head.appendChild(s);
   }
+  // SADE (2 Ara): SON AÇILAN EN ÜSTTE — yeni pencere açıldıktan sonraki 1,5 sn'de eski pencerelerin iframe'i yüklenip odak alırsa (focusin) öne
+  // gelmez; öne yalnız kullanıcının tıkı / dokunuşu / klavyesi getirir. Açılışta üst belgenin konumu korunur (gömülü sayfa scrollIntoView
+  // ile üst belgeyi oynatmasın — Ctrl+Boşluk arama paneli «sayfa zıplıyor» kusuru).
+  let sonAcilan = null, sonAcilis = -1e9, elle = -1e9;
+  addEventListener('pointerdown', () => { elle = performance.now(); }, true);
+  addEventListener('keydown', () => { elle = performance.now(); }, true);
+  addEventListener('wheel', () => { elle = performance.now(); }, { capture: true, passive: true });
+  addEventListener('touchmove', () => { elle = performance.now(); }, { capture: true, passive: true });
+  function odakOne(p) { const t = performance.now(); if (sonAcilan && p !== sonAcilan && t - sonAcilis < 1500 && t - elle > 250) return; oneGetir(p); }
+  function konumKoru() {
+    const x = scrollX, y = scrollY, t0 = performance.now();
+    const k = () => { if (performance.now() - t0 > 1800) { removeEventListener('scroll', k, true); return; } if (performance.now() - elle > 300 && (scrollX !== x || scrollY !== y)) scrollTo(x, y); };
+    addEventListener('scroll', k, true); setTimeout(() => removeEventListener('scroll', k, true), 1900);
+  }
   function oneGetir(p) { if (p.el.style.zIndex !== String(Z)) p.el.style.zIndex = String(++Z); L.forEach((x) => x.el.classList.toggle('abp-on', x === p)); }
   function yerlestir(p, x, y, w, h, kalici) {
     const vw = W(), vh = H(), kb = matchMedia('(pointer:coarse)').matches ? 40 : KISA;
@@ -123,6 +137,7 @@
     const var0 = L.find((x) => x.anahtar === anahtar);
     if (var0) { if (var0.kb && var0.gizli) var0.kb.getir(false), var0.gizli = null; oneGetir(var0); var0.el.focus({ preventScroll: true }); return var0; }
     while (L.length >= ENCOK) kapat(L[0]);
+    konumKoru();
     const el = document.createElement('section');
     el.className = 'abp'; el.dataset.abp = anahtar; el.tabIndex = -1; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', o.baslik || 'Pencere');
     el.innerHTML = `<div class="abp-bas" title="Sürükle: taşı · çift tık: yerine"><span class="abp-ad"></span><button type="button" class="abp-dug abp-men" aria-label="Pencere seçenekleri" title="Seçenekler">${IK('<circle cx="5" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="19" cy="12" r="1.4" fill="currentColor"/>')}</button><button type="button" class="abp-dug abp-buy" aria-label="Büyüt" title="Büyüt" aria-pressed="false">${IK('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>')}</button><button type="button" class="abp-dug abp-x" aria-label="Kapat (Esc)" title="Kapat (Esc)">${IK('<path d="M6 6l12 12M18 6 6 18"/>')}</button></div><div class="abp-ic"></div><div class="abp-t" data-k="l"></div><div class="abp-t" data-k="r"></div><div class="abp-t" data-k="b"></div><div class="abp-t" data-k="bl"></div><div class="abp-t" data-k="br"></div>`;
@@ -135,12 +150,13 @@
     if (o.url) { ic.classList.add('abp-cerceve'); const f = document.createElement('iframe'); if (o.cerceveAd) f.name = o.cerceveAd; f.src = o.url; f.title = o.baslik || 'Pencere'; ic.appendChild(f); }
     else if (o.ciz) { try { p.tutucu = o.ciz(ic, p) || null; } catch (e) { ic.textContent = 'Bu bölüm pencerede çizilemedi.'; } }
     el.addEventListener('pointerdown', () => oneGetir(p), true);
-    el.addEventListener('focusin', () => oneGetir(p));
+    el.addEventListener('focusin', () => odakOne(p));
     el.querySelector('.abp-x').addEventListener('click', () => kapat(p));
     el.querySelector('.abp-buy').addEventListener('click', () => buyut(p));
     el.querySelector('.abp-men').addEventListener('click', (e) => menuAc(p, e.currentTarget, e.detail === 0));
     el.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !e.defaultPrevented && !(AO() && AO().menuAcik())) { e.preventDefault(); e.stopPropagation(); kapat(p); } });
     surukleKur(p);
+    sonAcilan = p; sonAcilis = performance.now(); oneGetir(p);
     el.focus({ preventScroll: true });
     document.dispatchEvent(new CustomEvent('abpencere', { detail: { tur: 'ac', anahtar } }));
     return p;

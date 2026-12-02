@@ -734,7 +734,7 @@
     ADIM.forEach((o) => { const a = h('a', 'o1-il', `<span>${o.no} · ${o.kisaAd}</span><i><b></b></i>`); a.href = '#o1-' + o.id; il.appendChild(a); });
     [['o1-sonuc', 'Sonuç'], ['o1-dene', 'Kendini dene'], ['o1-sss', 'Sık sorular']].forEach(([id, ad]) => { const a = h('a', 'cip', ad); a.href = '#' + id; il.appendChild(a); });
     gir.appendChild(il);
-    const ar = h('div', 'o1-araclar'); ar.appendChild(dilSecici()); const pb = h('button', 'o1-pv-ileri', `▶ Prova: baştan gerçek süreyle (${sure(TOPLAM_SN)})`); pb.type = 'button'; pb.onclick = () => oynat(0, 0); ar.appendChild(pb); gir.appendChild(ar);
+    const ar = h('div', 'o1-araclar'); ar.appendChild(dilSecici()); const pb = h('button', 'o1-pv-ileri', `▶ Prova: baştan gerçek süreyle (${sure(TOPLAM_SN)})`); pb.type = 'button'; pb.onclick = () => oynat(0, 0); ar.appendChild(pb); const ta = h('a', 'o1-pv-ileri o1-tikla', 'Tıkla-Anlat ↗'); ta.href = 'tikla-anlat/'; ta.title = 'Slayt slayt, tık tık: ne söylenecek'; ar.appendChild(ta); gir.appendChild(ar);
     gir.appendChild(kilitKutusu()); s.appendChild(gir);
     ADIM.forEach((o, i) => s.appendChild(adim(o, P[i], i)));
     const so = h('article', 'adim o1-adim'); so.id = 'o1-sonuc'; so.style.setProperty('--rol', 'var(--acc)');
