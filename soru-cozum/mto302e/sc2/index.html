@@ -1,0 +1,65 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="data:,">
+<title>MTO302E soru çözümü 2 · Atmosfer Akademisi</title>
+<meta name="description" content="MTO302E Sinoptik Meteoroloji I · çalışma soruları 2: 23 soru (istasyon modeli, basınç kodları, trof, termal rüzgâr, kararlılık indisleri, hava kütleleri, cepheler, oklüzyon). Çözümler parolalı.">
+<link rel="stylesheet" href="../../site.css">
+<style>
+body{background:#fff;color:#111827;font:18px/1.7 -apple-system,"Segoe UI",system-ui,sans-serif;margin:0}
+.kap{max-width:1180px;margin:0 auto;padding:20px clamp(16px,4vw,40px) 80px}
+.ust{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+h1{font-size:clamp(26px,4vw,36px);margin:8px 0 4px;line-height:1.2}
+.alt{color:#4b5563;margin:0 0 12px}
+.dizin{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 18px}
+.dizin a{font-size:14px;font-weight:600;text-decoration:none;background:#eaf1fd;color:#1d5fd6;border-radius:999px;padding:3px 10px}
+.soru{border:1px solid #e2e7ee;border-radius:16px;padding:16px 18px;margin:18px 0;scroll-margin-top:12px}
+.soru h2{font-size:22px;margin:0 0 6px}
+.zor{font-size:13px;background:#fde68a;color:#92400e;border-radius:999px;padding:2px 9px;margin-left:8px;vertical-align:middle}
+.soru img{width:100%;height:auto;border:1px solid #e2e7ee;border-radius:10px;margin:8px 0}
+.soru ul{padding-left:20px;margin:6px 0}
+details{margin:6px 0}summary{cursor:pointer;font-weight:600;color:#1d5fd6}
+.en{color:#475569;font-style:italic;font-size:16px}
+.hat{background:#f5f7fa;border-left:5px solid #94a3b8;border-radius:10px;padding:8px 14px;font-size:16px}
+.ac{font:inherit;font-weight:700;font-size:16px;border:1px solid #1d5fd6;background:#1d5fd6;color:#fff;border-radius:10px;padding:7px 16px;cursor:pointer;margin-top:8px}
+.coz{border-top:2px dashed #cbd5e1;margin-top:12px;padding-top:10px}
+.kural{background:#f0fdf4;border-left:6px solid #15803d;border-radius:10px;padding:10px 14px;font-weight:600}
+.coz ol{padding-left:22px}.coz li{margin:4px 0}
+</style>
+<script src="../../ortak/kilit-ortak.js"></script>
+</head><body><main class="kap">
+<div class="ust"><a href="../">← MTO302E soru çözümleri</a><button class="ac" id="hepsi">Bütün çözümleri aç</button></div>
+<h1>Sinoptik Meteoroloji I · Çalışma soruları 2</h1>
+<p class="alt">23 soru. Önce kendin çöz, sonra «Çözümü göster». Çözümler parolalı (Defterler ve Sınav Atölyesi ile aynı parola). ★ = zor soru.</p>
+<nav class="dizin" id="dizin"></nav>
+<div id="liste">Yükleniyor…</div>
+</main>
+<script>
+(async () => {
+  const ka = (t) => String(t || '').replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+  const S = await (await fetch('sorular.json', { cache: 'no-cache' })).json();
+  document.getElementById('dizin').innerHTML = S.map((q) => `<a href="#s${q.n}">${q.n}. ${ka(q.ad)}${q.zor ? ' ★' : ''}</a>`).join('');
+  document.getElementById('liste').innerHTML = S.map((q) => `<section class="soru" id="s${q.n}">
+<h2>Soru ${q.n}: ${ka(q.ad)}${q.zor ? '<span class="zor">★ zor</span>' : ''}</h2>
+${q.soru.length ? '<ul>' + q.soru.map((x) => `<li>${ka(x)}</li>`).join('') + '</ul>' : ''}
+${q.resim.map((r) => `<img src="${r}" alt="Soru ${q.n} şekli" loading="lazy">`).join('')}
+${q.not.length ? `<details><summary>Hatırla (konu özeti)</summary><div class="hat">${q.not.map((x) => `<p>${ka(x)}</p>`).join('')}</div></details>` : ''}
+${q.en.length ? `<details><summary>English</summary><div class="en">${q.en.map((x) => `<p>${ka(x)}</p>`).join('')}</div></details>` : ''}
+<button class="ac" data-n="${q.n}">Çözümü göster</button><div class="coz" hidden></div></section>`).join('');
+  let C = null;
+  async function al() {
+    if (C) return C;
+    C = await window.akKilit.jsonAl('cozum.json.kilit', { iste: true, ad: 'Çözümler parolalı', geri: '../', geriAd: 'MTO302E sayfasına dön' });
+    return C;
+  }
+  function goster(n) {
+    const sec = document.getElementById('s' + n), kut = sec.querySelector('.coz'), c = C[n];
+    if (!c) return;
+    kut.innerHTML = `<p class="kural">Sınavda yaz: ${ka(c.kural)}</p><ol>${c.adim.map((x) => `<li>${ka(x.replace(/^\d+[.)]\s*/, ''))}</li>`).join('')}</ol>${c.resim.map((r) => `<img src="${r}" alt="Soru ${n} çözüm şekli">`).join('')}`;
+    kut.hidden = false; sec.querySelector('.ac').hidden = true;
+  }
+  document.body.addEventListener('click', async (e) => {
+    const b = e.target.closest('.ac'); if (!b) return;
+    if (!(await al())) return;
+    if (b.id === 'hepsi') { S.forEach((q) => goster(q.n)); b.hidden = true; } else goster(b.dataset.n);
+  });
+})();
+</script>
+</body></html>
