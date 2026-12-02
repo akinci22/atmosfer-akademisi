@@ -23,7 +23,7 @@
   let UST = true; try { UST = window.self === window.top; } catch (e) { UST = false; }
   const BETIK = document.currentScript;
   const KOK = new URL('..', BETIK && BETIK.src ? BETIK.src : location.href).href;
-  const SURUM = '7b';
+  const SURUM = '7c';
   const oku = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const yaz = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* özel pencere */ } };
   const okuJ = (k) => { try { const x = JSON.parse(oku(k) || 'null'); return x && typeof x === 'object' ? x : {}; } catch (e) { return {}; } };
@@ -110,6 +110,9 @@ ${SB_INCE}{scrollbar-width:auto}
   { const ylt = /^abpn:/.test(window.name || ''), bos = window.requestIdleCallback || ((f) => setTimeout(f, 1200)); if (ylt) etk7Yukle('ctrltik.js'); bos(() => { if (!ylt) etk7Yukle('ctrltik.js'); if (UST) { etk7Yukle('kalem.js'); etk7Yukle('tamekran.js'); } }, { timeout: 4000 }); } // etk7a-yukle
   // SADE (2 Ara): çift tık koruması + ortak içindekiler (ortak/sade.js) — hemen (çift tık ilk etkileşimden önce kurulmalı)
   etk7Yukle('sade.js');
+  // 2 Ara: seçenek kümesi küçült/aç (kume.js) her belgede; soru-güdümlü anlatım (soru-anlat.js) verisi olan her belgede (Akademi dahil)
+  etk7Yukle('kume.js');
+  { const sa = () => { if (!window.AbSoruAnlat && (document.getElementById('sa-veri') || document.querySelector('.sa-kok[data-sa-src]'))) etk7Yukle('soru-anlat.js'); }; if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', sa, { once: true }); else sa(); }
 
   // ---------- boşluk: basılı tut (panel) · kısa (ilerlet) · çift (klavyeyle gez) ----------
   let sonTik = null;

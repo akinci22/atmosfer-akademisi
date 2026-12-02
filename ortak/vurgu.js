@@ -855,7 +855,7 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
 
   // ---------- İşaretlerim penceresi ----------
   let PANEL = null, pnSoz = null;
-  const pnYukle = () => (window.AbPencere ? Promise.resolve(window.AbPencere) : (pnSoz = pnSoz || new Promise((coz) => { const s = d.createElement('script'); s.src = `${KOK}ortak/pencere.js?v=7a`; s.async = true; s.onload = () => coz(window.AbPencere || null); s.onerror = () => { pnSoz = null; coz(null); }; (d.head || H).appendChild(s); })));
+  const pnYukle = () => (window.AbPencere ? Promise.resolve(window.AbPencere) : (pnSoz = pnSoz || new Promise((coz) => { const s = d.createElement('script'); s.src = `${KOK}ortak/pencere.js?v=7c`; s.async = true; s.onload = () => coz(window.AbPencere || null); s.onerror = () => { pnSoz = null; coz(null); }; (d.head || H).appendChild(s); })));
   const GUN = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
   function tarih(z) {
     if (!z) return ''; const t = new Date(z), b = new Date(); const g = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
@@ -892,7 +892,7 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
       L.sort((a, b) => (b.z || 0) - (a.z || 0));
       const G = new Map();
       for (const o of L) { const g = o.d || 'Genel'; if (!G.has(g)) G.set(g, new Map()); const A = G.get(g), a = baglamSatir(o) || o.p || 'Sayfa'; if (!A.has(a)) A.set(a, []); A.get(a).push(o); }
-      const satir = (o) => `<li data-id="${esc(o.id)}"><button type="button" class="abv-p-git" title="Yerine git"><span class="abv-cz" style="--r:${RENK[sinir(o.c || 0, 0, 4)][0]}"></span><span><b>${esc(ozet(o))}</b><small>${esc([o.t === 'n' ? TURAD[o.kn || o.k] || '' : '', o.t === 'n' && o.y ? '«' + tek(o.y).slice(0, 70) + '»' : '', tarih(o.z)].filter(Boolean).join(' · '))}</small></span></button>`
+      const satir = (o) => `<li data-id="${esc(o.id)}"><button type="button" class="abv-p-git" title="Yerine git"><span class="abv-cz" style="--r:${RENK[sinir(o.c || 0, 0, 4)][0]}"></span><span><b>${esc(ozet(o))}</b><small>${esc([o.t === 'n' ? TURAD[o.kn || o.k] || '' : '', o.t === 'n' && o.y ? '«' + tek(o.y).slice(0, 70) + '»' : ''].filter(Boolean).join(' · '))}</small></span></button>`
         + `<button type="button" class="abv-rn" data-a="renk" title="Rengi değiştir" aria-label="Rengi değiştir"><i style="--r:${RENK[sinir(o.c || 0, 0, 4)][0]}"></i></button><button type="button" data-a="sil" title="Sil" aria-label="Sil">${IK.sil}</button></li>`;
       const govde = L.length ? [...G].map(([g, A]) => `<details open><summary>${esc(g)} <small>${[...A.values()].reduce((s, x) => s + x.length, 0)}</small></summary>${[...A].map(([a, X]) => `<h4>${esc(a)}</h4><ul>${X.map(satir).join('')}</ul>`).join('')}</details>`).join('')
         : `<p class="abv-p-bos">${q || bu ? 'Bu süzgeçle eşleşen yok.' : sek === 'n' ? '<b>Henüz not yok.</b><br>Masada tekerleğe (orta tuşa) tıkla: tıkladığın yere not kutusu açılır. Telefonda araç düğmesi → «Not».' : '<b>Henüz vurgu yok.</b><br>Masada sağ tuşu basılı tut (~0,4 sn) ve sürükle; bırakınca metne, formüle ya da şekle oturur. Telefonda araç düğmesi → «Vurgula».'}</p>`;

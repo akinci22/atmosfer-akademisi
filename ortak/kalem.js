@@ -493,7 +493,7 @@ html.abi-gizle .abi-sayfa,html.abi-gizle .abi-kat{visibility:hidden}
       });
     };
     if (window.AbPencere) ac2(window.AbPencere);
-    else { const s = d.createElement('script'); s.src = new URL('pencere.js?v=7a', BETIK_SRC).href; s.async = true; s.onload = () => ac2(window.AbPencere); d.head.appendChild(s); }
+    else { const s = d.createElement('script'); s.src = new URL('pencere.js?v=7c', BETIK_SRC).href; s.async = true; s.onload = () => ac2(window.AbPencere); d.head.appendChild(s); }
   }
   const BETIK_SRC = (d.currentScript && d.currentScript.src) || location.href;
 

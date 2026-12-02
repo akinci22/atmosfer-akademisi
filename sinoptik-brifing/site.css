@@ -919,3 +919,6 @@ html.o1-odakta body{overflow:hidden}
 .o1-pen-soru .o1-qa{margin:.5em 0;font-size:14.5px;line-height:1.45}.o1-pen-soru .o1-qa b{display:block;color:var(--ink)}
 @media (max-width:700px){.o1-pen{left:0;right:0;bottom:0;top:auto;width:auto;height:88svh;border-radius:16px 16px 0 0;resize:none}.o1-pen-ust{cursor:default}}
 .o1-tikla{display:inline-flex;align-items:center;text-decoration:none;background:transparent;color:var(--acc);margin-left:8px}
+
+/* G (2 Ara): koyu temada rol renkli numaralar okunur (WCAG >= 4.5) */
+:root[data-theme="dark"] :is(.toc-no, .akis-no, .bolum-no) { color: color-mix(in srgb, var(--rol, var(--acc)) 45%, #ffffff); }

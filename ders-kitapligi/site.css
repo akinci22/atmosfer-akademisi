@@ -1369,3 +1369,6 @@ html[data-hareket=az] .ky-cip{animation:none}
 html.etk6-sade .kir-bur{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:24px;margin-left:4px;padding:0 6px;border:1px solid var(--cizgi);border-radius:999px;background:none;color:var(--ikincil);font:inherit;font-size:13px;line-height:1;cursor:pointer}
 html.etk6-sade .kirinti.acik>.kir-bur{color:var(--acc);border-color:var(--acc)}
 @media (prefers-reduced-motion:reduce){.ky-cip,.kar-uyar{animation:none}}
+
+/* G (2 Ara): koyu temada dolu düğme yazısı koyu (açık mavi zemin üstünde beyaz 2.5:1 idi) */
+:root[data-theme=dark] .dugme:not(.ikincil){color:#0b1220!important}

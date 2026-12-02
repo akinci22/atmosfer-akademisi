@@ -76,7 +76,7 @@ summary{cursor:pointer;font-weight:600}
 <p class="alt">MTO 303E CFD · Chapra bölüm 29–30 (eliptik, parabolik), Hoffmann cilt 1 (sonlu farklar), Chattot (CFD giriş), Brown (atmosferin akışkanlar mekaniği). Her konu: <b>kolay anlatım → akademik tanım → İngilizce terim → adım adım izle</b>.</p>
 
 <section id="sinav">
-<h2>Sınavda ne gelir — tek bakışta</h2>
+<h2>Sınavda ne gelir?</h2>
 <div class="iki">
 <div class="kart dikkat"><ul>
 <li>PDE türü: \(B^2-4AC\) işaretine göre <b>eliptik / parabolik / hiperbolik</b> — örnek denklemle.</li>
@@ -94,7 +94,7 @@ summary{cursor:pointer;font-weight:600}
 </section>
 
 <section id="degisken">
-<h2>Bağımlı ve bağımsız değişken</h2>
+<h2>Hangi değişken bağımlı, hangisi bağımsız?</h2>
 <div class="iki">
 <div class="kart vurgu">
 <p class="terim">Bağımsız değişken <span class="en">— independent variable</span></p>
@@ -115,7 +115,7 @@ summary{cursor:pointer;font-weight:600}
 </section>
 
 <section id="tur">
-<h2>PDE türleri: eliptik · parabolik · hiperbolik</h2>
+<h2>Bir PDE eliptik mi, parabolik mi, hiperbolik mi?</h2>
 <p>İkinci mertebe genel doğrusal PDE:</p>
 $$A\frac{\partial^2 u}{\partial x^2}+B\frac{\partial^2 u}{\partial x\,\partial y}+C\frac{\partial^2 u}{\partial y^2}+D=0$$
 <p>Türü <b>diskriminant</b> \(B^2-4AC\) belirler (ikinci dereceden denklemdeki elips / parabol / hiperbol benzetmesi).</p>
@@ -147,7 +147,7 @@ $$A\frac{\partial^2 u}{\partial x^2}+B\frac{\partial^2 u}{\partial x\,\partial y
 </section>
 
 <section id="turetim">
-<h2>Dört denklem, üçünün türetimi</h2>
+<h2>Dört temel denklem nereden çıkar?</h2>
 <p>Dört denklem: <b>Laplace</b>, <b>Poisson</b>, <b>ısı iletimi</b>, <b>dalga</b>. Türetimi istenenler: (1) Laplace, (2) ısı iletimi, (3) Laplace fark denklemi (bilgisayarda çözülen hâli). Denklem numaraları tahtadakiyle aynı.</p>
 
 <h3>Türetim 1 — Laplace denklemi (ince plaka, denge)</h3>
@@ -205,7 +205,7 @@ $$\boxed{T_{i+1,j}+T_{i-1,j}+T_{i,j+1}+T_{i,j-1}-4T_{i,j}=0}$$
 </section>
 
 <section id="indis">
-<h2>İndisler: hangi nokta, nasıl hesaplanır</h2>
+<h2>Izgarada hangi nokta, nasıl hesaplanır?</h2>
 <div class="iki">
 <div class="kart vurgu"><ul>
 <li>Uzay <b>alt indis</b>: \(x\to i,\;y\to j,\;z\to k\). \(T_{i,j}\): \(x\)'te \(i\)'inci, \(y\)'de \(j\)'inci nokta.</li>
@@ -228,7 +228,7 @@ $$\boxed{T_{i+1,j}+T_{i-1,j}+T_{i,j+1}+T_{i,j-1}-4T_{i,j}=0}$$
 </section>
 
 <section id="laplace">
-<h2>Laplace denklemini bilgisayarda nasıl çözeriz</h2>
+<h2>Laplace denklemini bilgisayarda nasıl çözeriz?</h2>
 <p><b>Soru:</b> O noktanın sıcaklığını bilmiyoruz. Komşularını da bilmiyoruz. Nasıl bulunur? <b>Cevap:</b> Her iç nokta için aynı denklemi yazarız; \(N\) bilinmeyen → \(N\) denklem. Ya hepsini birden matrisle çözeriz ya da tahminle başlayıp düzelterek (iterasyon) ilerleriz.</p>
 <h3>Örnek (Chapra 29.1): 3×3 iç nokta, 9 bilinmeyen</h3>
 <p>Plaka: üst 100 °C, sol 75 °C, sağ 50 °C, alt 0 °C. \(T_{1,1}\) için (sol ve alt sınır komşu):</p>
@@ -256,7 +256,7 @@ $$T_{2,1}+\underbrace{T_{0,1}}_{75}+T_{1,2}+\underbrace{T_{1,0}}_{0}-4T_{1,1}=0\
 </section>
 
 <section id="sistem">
-<h2>Denklem sistemi kurmak ve bilinmeyen sınır</h2>
+<h2>Kaç bilinmeyen, kaç denklem; sınır bilinmiyorsa ne yaparız?</h2>
 <ol class="adim">
 <li><b>Say:</b> \(m\times n\) iç nokta → \(mn\) bilinmeyen → \(mn\) denklem. (3×3 → 9; 4×4 → 16.)</li>
 <li><b>Numarala:</b> satır satır \(p=i+(j-1)m\). Her denklemde en çok 5 bilinmeyen → matris seyrek, bantlı.</li>
@@ -272,7 +272,7 @@ Bilinmeyen sayısı ve denklem sayısı yine eşit.</li>
 </section>
 
 <section id="acik">
-<h2>İki temel yöntem: açık (explicit) ve kapalı (implicit)</h2>
+<h2>Açık mı kapalı mı: bilinmeyen eşitliğin neresinde?</h2>
 <p>Parabolik denklem \(\partial_tT=k\,\partial_{xx}T\). Zaman türevi ileri fark: \(\frac{T_i^{l+1}-T_i^{l}}{\Delta t}\). Fark: uzay türevini <b>hangi anda</b> yazdığımız. \(\lambda=k\Delta t/\Delta x^2\).</p>
 <div class="iki">
 <div class="kart vurgu"><p class="terim">Açık yöntem <span class="en">explicit (FTCS)</span></p>
@@ -297,7 +297,7 @@ $$-\lambda T_{i-1}^{l+1}+(1+2\lambda)T_i^{l+1}-\lambda T_{i+1}^{l+1}=T_i^{l}$$
 </section>
 
 <section id="thomas">
-<h2>Thomas algoritması — LU'nun özel durumu</h2>
+<h2>Thomas algoritması neden LU'nun özel hâli?</h2>
 <div class="kart ok"><ul>
 <li><b>Ne zaman?</b> Matris <b>üçlü köşegen</b> (<span class="en">tridiagonal</span>): her satırda yalnız alt (\(e\)), ana (\(f\)), üst (\(g\)) köşegen dolu. Kapalı ısı denklemi tam böyle.</li>
 <li><b>Neden özel LU?</b> Gauss eleme sıfırlarla uğraşmaz; yalnız üç köşegen saklanır. İşlem sayısı \(n^3\) yerine \(\sim8n\) → çok hızlı.</li>
@@ -317,7 +317,7 @@ $$-\lambda T_{i-1}^{l+1}+(1+2\lambda)T_i^{l+1}-\lambda T_{i+1}^{l+1}=T_i^{l}$$
 </section>
 
 <section id="rk">
-<h2>Runge-Kutta</h2>
+<h2>Runge-Kutta adımı nasıl atılır?</h2>
 <p>\(\frac{dy}{dt}=f(t,y)\) adi diferansiyel denklemini adım adım ilerletir. Fikir: bir adımın eğimini birkaç noktada ölçüp <b>ağırlıklı ortalama</b> almak. (WRF zamanı RK3 ile ilerletir.)</p>
 <div class="tk"><table>
 <tr><th>Yöntem</th><th>Formül</th><th>Mertebe</th></tr>
@@ -334,7 +334,7 @@ $$-\lambda T_{i-1}^{l+1}+(1+2\lambda)T_i^{l+1}-\lambda T_{i+1}^{l+1}=T_i^{l}$$
 </section>
 
 <section id="matlab">
-<h2>Hoffmann ödevi ve MATLAB kodları</h2>
+<h2>Ödevdeki yöntemler MATLAB'da nasıl yazılır?</h2>
 <p>Hoffmann cilt 1'de parabolik bölüm: FTCS (açık), DuFort-Frankel, Laasonen (kapalı), Crank-Nicolson; eliptik bölüm: noktasal Gauss-Seidel, SOR, satır iterasyonu (line Gauss-Seidel — her satır Thomas ile). Ödevler aynı kalıbı ister: ağı kur → yöntemi uygula → analitikle karşılaştır → kararlılığı yorumla.</p>
 <details><summary>Laplace — Gauss-Seidel + SOR</summary>
 <pre><code>% Chapra 29.1: ust 100, sol 75, sag 50, alt 0
@@ -388,7 +388,7 @@ end</code></pre></details>
 </section>
 
 <section id="brown">
-<h2>Brown kitabının terimleri (sınav dili)</h2>
+<h2>Sınavda hangi İngilizce terimler geçer?</h2>
 <div class="tk"><table>
 <tr><th>English</th><th>Türkçe</th><th>Kısa anlam</th></tr>
 <tr><td>continuity equation</td><td>süreklilik denklemi</td><td>kütle korunumu; sıkıştırılamazsa \(\nabla\cdot\vec V=0\)</td></tr>
@@ -409,7 +409,7 @@ end</code></pre></details>
 </section>
 
 <section id="uhem">
-<h2>UHeM hesabı ve OpenFOAM — rehber</h2>
+<h2>UHeM'de OpenFOAM nasıl koşulur?</h2>
 <ol class="adim">
 <li><b>Hesap başvurusu:</b> UHeM (İTÜ Ulusal Yüksek Başarımlı Hesaplama Merkezi) sitesinde kullanıcı / proje başvuru formu doldurulur; ders kapsamında dersin öğretim üyesinin açtığı projeye katılım istenir (proje adı ve sorumlu öğretim üyesi yazılır). Onay e-postasıyla kullanıcı adı gelir.</li>
 <li><b>Bağlantı:</b> Kampüs dışından önce İTÜ VPN; sonra terminalden <code>ssh kullaniciadi@&lt;UHeM giriş düğümü&gt;</code> (adres onay e-postasında). Windows'ta PowerShell <code>ssh</code> ya da MobaXterm; dosya için <code>scp</code> / WinSCP.</li>
@@ -422,7 +422,7 @@ end</code></pre></details>
 </section>
 
 <section id="video">
-<h2>İzle: dışarıdaki simülasyon videoları</h2>
+<h2>Bunlar canlı nasıl görünür?</h2>
 <ul>
 <li><a href="https://www.youtube.com/results?search_query=2D+heat+equation+finite+difference+simulation" target="_blank" rel="noopener">2B ısı denklemi sonlu fark simülasyonu</a> — parabolik yayılma</li>
 <li><a href="https://www.youtube.com/results?search_query=Laplace+equation+Gauss+Seidel+iteration+animation" target="_blank" rel="noopener">Laplace Gauss-Seidel iterasyon animasyonu</a> — eliptiğin dengeye oturması</li>
@@ -434,7 +434,7 @@ end</code></pre></details>
 </section>
 
 <section>
-<h2>Kendini dene</h2>
+<h2>Kendini dener misin?</h2>
 <div class="sss">
 <details><summary>Eliptik denklemin en önemli özelliği nedir?</summary><p>Zamandan bağımsızdır (steady state); sınır değer problemidir; her nokta tüm sınırdan etkilenir, bu yüzden bütün noktalar birlikte çözülür.</p></details>
 <details><summary>Isı denkleminde neden \(B^2-4AC=0\)?</summary><p>Zamana göre ikinci türev ve karışık türev yok: \(B=C=0\) → diskriminant 0 → parabolik.</p></details>
@@ -563,6 +563,8 @@ function hd(cv){const c=cv.getContext('2d');return c}
 })();
 })();
 </script>
+<div class="sa-kok" data-sa-src="sayisal-sa.json" hidden></div>
+<script src="../ortak/soru-anlat.js" defer></script>
 <script src="../ortak/ara-balon.js" defer></script>
 </body>
 </html>

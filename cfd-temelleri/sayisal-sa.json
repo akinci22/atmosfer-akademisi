@@ -1,0 +1,277 @@
+{
+ "v": 1,
+ "sayfa": "cfd-temelleri/sayisal",
+ "sorular": [
+  {
+   "id": "tur", "yer": "#tur", "tip": "mcq", "acil": true, "kapat": true,
+   "soru": "Isı iletim denklemi \\(\\partial_t T=k\\,\\partial_{xx}T\\) hangi türdür?",
+   "en": "Which type is the heat conduction equation?",
+   "secenek": ["Eliptik", "Parabolik", "Hiperbolik"], "dogru": 1,
+   "neden": "\\(A=k,\\;B=0,\\;C=0\\) → \\(B^2-4AC=0\\).",
+   "izle": [{ "ad": "2B ısı denklemi benzetimi", "url": "https://www.youtube.com/results?search_query=2D+heat+equation+finite+difference+simulation" }],
+   "adimlar": [
+    { "baslik": "Genel biçimi yaz", "kisa": "\\(Au_{xx}+Bu_{xy}+Cu_{yy}+D=0\\)", "en": "general second-order linear PDE", "pencere": { "tanim": "<p><b>Kolay:</b> Denklemin «karakterini» üç katsayı söyler; elips / parabol / hiperbol benzetmesi.</p><p><b>Akademik:</b> İkinci mertebe doğrusal PDE'nin türü diskriminant \\(B^2-4AC\\) ile belirlenir: \\(&lt;0\\) eliptik · \\(=0\\) parabolik · \\(&gt;0\\) hiperbolik.</p><p lang=\"en\"><i>The discriminant \\(B^2-4AC\\) classifies the PDE.</i></p>" } },
+    { "baslik": "Katsayıları oku", "kisa": "\\(x\\) ve \\(t\\) bağımsız; \\(t\\)'ye göre ikinci türev yok", "en": "read A, B, C", "alt": [
+      { "baslik": "\\(A=k\\)", "kisa": "\\(\\partial_{xx}\\) önündeki sayı" },
+      { "baslik": "\\(B=C=0\\)", "kisa": "karışık ve \\(\\partial_{tt}\\) terimi yok" }
+    ] },
+    { "baslik": "Diskriminant 0 → parabolik", "kisa": "yayılır, sönümlenir; zamanda yürür", "en": "diffusion: spreads and decays", "pencere": { "sim": "#simTur", "ispat": "<p>\\(B^2-4AC=0-4\\cdot k\\cdot 0=0\\). Dalga: \\(A=1,\\;C=-1/c^2\\) → \\(4/c^2&gt;0\\). Laplace: \\(A=C=1\\) → \\(-4&lt;0\\).</p>", "olay": "<p>Gündüz ısınan toprakta ısının derine yavaşça inmesi parabolik yayılmadır: dalga gibi geri gelmez, sönümlenir.</p><p lang=\"en\"><i>Soil heat diffusing downward during the day.</i></p>" } }
+   ]
+  },
+  {
+   "id": "tur-eliptik", "yer": "#tur", "tip": "dy", "acil": true,
+   "soru": "Eliptik denklemde çözüm zamanda adım adım ilerletilir.",
+   "en": "An elliptic equation is marched forward in time.",
+   "dogru": false,
+   "neden": "Eliptik = steady state; bütün noktalar birlikte çözülür.",
+   "adimlar": [
+    { "baslik": "Eliptik = denge (steady state)", "kisa": "zaman yok, sınır değer problemi", "en": "equilibrium, boundary value problem", "pencere": { "tanim": "<p><b>Kolay:</b> Yeterince bekledin, her şey yerine oturdu; her nokta komşularının ortalaması.</p><p><b>Akademik:</b> Zamandan bağımsız sınır değer problemi; çözüm tüm sınıra aynı anda bağlı, bir noktadaki bozulma her yeri etkiler.</p><p lang=\"en\"><i>Steady-state boundary value problem; every interior point feels the whole boundary.</i></p>", "sim": "#simTur", "olay": "<p>Tek bir andaki 500 hPa jeopotansiyel yükseklik haritasından akım alanı çıkarmak (Poisson/Laplace tipi tanı denklemi) eliptik bir problemdir.</p>" } },
+    { "baslik": "Nasıl çözülür?", "kisa": "denklem sistemi ya da iterasyon", "en": "all points together: matrix or iteration" }
+   ]
+  },
+  {
+   "id": "degisken", "yer": "#degisken", "tip": "dy", "acil": true, "kapat": true,
+   "soru": "Isı denklemi \\(T(x,t)\\)'de \\(T\\) bağımlı, \\(x\\) ve \\(t\\) bağımsız değişkendir.",
+   "en": "In the heat equation T is dependent; x and t are independent.",
+   "dogru": true,
+   "neden": "Bağımsız = biz seçeriz (nerede, ne zaman); bağımlı = aranan alan.",
+   "adimlar": [
+    { "baslik": "Bağımsız değişken", "kisa": "nerede, ne zaman: \\(x, y, z, t\\)", "en": "independent variable", "pencere": { "tanim": "<p><b>Kolay:</b> Biz seçeriz; «nerede, ne zaman?»</p><p><b>Akademik:</b> Fonksiyonun tanım kümesini kuran, değeri başka değişkene bağlı olmayan koordinatlar.</p><p lang=\"en\"><i>Coordinates we choose freely: space and time.</i></p>" } },
+    { "baslik": "Bağımlı değişken", "kisa": "\\(T(x,y,t)\\), \\(u\\), \\(y(x,t)\\)", "en": "dependent variable", "pencere": { "tanim": "<p><b>Kolay:</b> Aradığımız şey; «orada, o anda değeri ne?»</p><p><b>Akademik:</b> PDE'nin çözümü olan, bağımsızların fonksiyonu olan alan.</p><p lang=\"en\"><i>The unknown field we solve for.</i></p>" } },
+    { "baslik": "Parabolikte", "kisa": "bağımlı değişken uzay ve zamanda değişir; \\((x,t)\\) ızgarası zamanda ucu açık", "en": "varies in space and time" },
+    { "baslik": "Dalgada tuzak", "kisa": "\\(y\\) yer değiştirme (bağımlı); bağımsızlar \\(x\\), \\(t\\)", "en": "y is the displacement, not a coordinate" }
+   ]
+  },
+  {
+   "id": "tur-hiperbolik", "yer": "#degisken", "tip": "mcq", "acil": true,
+   "soru": "Hiperbolik denklemde bağımlı değişken nasıl davranır?",
+   "en": "How does the dependent variable behave in a hyperbolic equation?",
+   "secenek": ["Uzay ve zamanda değişir ve salınır", "Yalnız uzayda değişir", "Zamanla sönümlenip dengeye oturur"], "dogru": 0,
+   "izle": [{ "ad": "Gergin tel dalgası", "url": "https://www.youtube.com/results?search_query=wave+equation+string+simulation+finite+difference" }],
+   "adimlar": [
+    { "baslik": "Dalga denklemi", "kisa": "\\(\\partial_{xx}y=\\frac1{c^2}\\partial_{tt}y\\), \\(B^2-4AC=4/c^2&gt;0\\)", "en": "wave equation", "pencere": { "sim": "#simTur", "tanim": "<p><b>Kolay:</b> Tel çekilip bırakılınca sallanır; sönmez.</p><p><b>Akademik:</b> Bilgi karakteristikler boyunca sonlu hızla taşınır; çözüm salınımlıdır.</p><p lang=\"en\"><i>Information travels along characteristics; the solution oscillates.</i></p>", "ispat": "<p>Tel parçasına Newton: \\(\\tau\\,\\partial_{xx}y=\\mu\\,\\partial_{tt}y\\), \\(c^2=\\tau/\\mu\\).</p>", "olay": "<p>Atmosferde ses dalgaları ve yerçekimi dalgaları (dağ dalgaları) hiperbolik davranır.</p>" } },
+    { "baslik": "Üç tür yan yana", "kisa": "eliptik oturur · parabolik söner · hiperbolik salınır", "pencere": { "sim": "#simTur" } }
+   ]
+  },
+  {
+   "id": "dort-denklem", "yer": "#turetim", "tip": "mcq", "acil": true, "kapat": true,
+   "soru": "Dört denklemden hangisi «Laplace'ın sağ tarafına kaynak/kuyu eklenmiş» hâlidir?",
+   "en": "Which of the four equations is Laplace plus a source term?",
+   "secenek": ["Laplace", "Poisson", "Isı iletimi", "Dalga"], "dogru": 1,
+   "adimlar": [
+    { "baslik": "Dört denklem", "kisa": "Laplace \\(\\nabla^2T=0\\) · Poisson \\(\\nabla^2T=f\\) · ısı \\(\\partial_tT=k\\nabla^2T\\) · dalga \\(\\partial_{xx}y=\\frac1{c^2}\\partial_{tt}y\\)", "en": "Laplace, Poisson, heat, wave" },
+    { "baslik": "Türetimi istenen üçü", "kisa": "Laplace · ısı iletimi · Laplace fark denklemi (5 nokta)", "en": "three derivations" }
+   ]
+  },
+  {
+   "id": "turetim-laplace", "yer": "#turetim", "tip": "sira", "acil": true,
+   "soru": "Laplace denkleminin türetim adımlarını sırala.",
+   "en": "Order the steps of the Laplace derivation.",
+   "secenek": ["Denge: giren = çıkan (depolama yok) \\((1)\\)", "\\(\\Delta z\\Delta t\\) sadeleş, \\(\\Delta x\\Delta y\\)'ye böl \\((2)\\)", "Limit: \\(-\\partial_xq-\\partial_yq=0\\) \\((3)\\)", "Fourier: \\(q=-k'\\partial T/\\partial i\\) \\((4)\\)", "\\(\\partial_{xx}T+\\partial_{yy}T=0\\) \\((7)\\)"],
+   "dogru": [0, 1, 2, 3, 4],
+   "adimlar": [
+    { "baslik": "Kontrol hacmi, steady state", "kisa": "soldan/alttan girer, sağdan/üstten çıkar", "en": "control volume balance", "pencere": { "ispat": "<p>\\(q(x)\\Delta y\\Delta z\\Delta t+q(y)\\Delta x\\Delta z\\Delta t=q(x+\\Delta x)\\Delta y\\Delta z\\Delta t+q(y+\\Delta y)\\Delta x\\Delta z\\Delta t\\)</p>" } },
+    { "baslik": "Böl, limit al", "kisa": "pay «eski − yeni» → türevin eksisi", "pencere": { "ispat": "<p>\\(\\frac{q(x)-q(x+\\Delta x)}{\\Delta x}+\\frac{q(y)-q(y+\\Delta y)}{\\Delta y}=0\\;\\to\\;-\\partial_xq-\\partial_yq=0\\)</p>" } },
+    { "baslik": "Fourier'i koy, \\(k'\\) sadeleş", "kisa": "eksiler gider → Laplace", "en": "substitute Fourier's law", "pencere": { "ispat": "<p>\\(-\\partial_x(-k'\\partial_xT)-\\partial_y(-k'\\partial_yT)=0\\Rightarrow\\partial_{xx}T+\\partial_{yy}T=0\\)</p>", "olay": "<p>Kenarları farklı sıcaklıkta tutulan ince metal plakanın uzun süre sonraki sıcaklık dağılımı.</p>" } }
+   ]
+  },
+  {
+   "id": "turetim", "yer": "#turetim", "tip": "sira", "acil": true,
+   "soru": "Isı iletim denkleminin türetim adımlarını sırala.",
+   "en": "Order the steps of the heat-equation derivation.",
+   "secenek": ["Giren − çıkan = depolama \\((3)\\)", "\\(\\Delta x\\Delta y\\Delta z\\Delta t\\)'ye böl \\((4)\\)", "Limit al: \\(-\\partial_x q=\\rho C\\,\\partial_t T\\) \\((5)\\)", "Fourier'i yerine koy: \\(q=-k\\rho C\\,\\partial_x T\\)", "\\(\\rho C\\) sadeleşir: \\(\\partial_t T=k\\,\\partial_{xx}T\\) \\((6)\\)"],
+   "dogru": [0, 1, 2, 3, 4],
+   "adimlar": [
+    { "baslik": "Kontrol hacmi dengesi", "kisa": "giriş − çıkış = depolama, \\(\\Delta H=\\rho C V\\Delta T\\)", "en": "in − out = storage", "pencere": { "ispat": "<p>\\(q(x)\\Delta y\\Delta z\\Delta t-q(x+\\Delta x)\\Delta y\\Delta z\\Delta t=\\Delta x\\Delta y\\Delta z\\,\\rho C\\,\\Delta T\\)</p>" } },
+    { "baslik": "Böl ve limit al", "kisa": "\\(-\\partial_x q=\\rho C\\,\\partial_t T\\) (5)", "pencere": { "ispat": "<p>\\(\\frac{q(x)-q(x+\\Delta x)}{\\Delta x}=\\rho C\\frac{\\Delta T}{\\Delta t}\\;\\to\\;-\\frac{\\partial q}{\\partial x}=\\rho C\\frac{\\partial T}{\\partial t}\\)</p>" } },
+    { "baslik": "KRİTİK 5 → 6: Fourier", "kisa": "ısı sıcaktan soğuğa akar; eksi işaret bu", "en": "heat flows down the gradient", "pencere": { "tanim": "<p><b>Kolay:</b> Isı, sıcaktan soğuğa, eğim ne kadar dikse o kadar hızlı akar.</p><p><b>Akademik:</b> Fourier yasası \\(q=-k\\rho C\\,\\partial T/\\partial x\\); \\(k\\) ısıl yayınım [cm²/s], \\(k'=k\\rho C\\) ısıl iletkenlik.</p><p lang=\"en\"><i>Fourier's law: flux is proportional to minus the gradient.</i></p>", "ispat": "<p>\\(-\\partial_x(-k\\rho C\\,\\partial_x T)=\\rho C\\,\\partial_t T\\Rightarrow k\\rho C\\,\\partial_{xx}T=\\rho C\\,\\partial_t T\\Rightarrow \\partial_t T=k\\,\\partial_{xx}T\\)</p>", "olay": "<p>Kışın metal korkuluğa dokununca el çabuk soğur: büyük \\(k'\\), ısıyı elden hızla çeker.</p>" } },
+    { "baslik": "Fiziksel anlam: eğrilik", "kisa": "komşularından soğuk nokta ısınır; pürüz düzleşir", "en": "warming rate = diffusivity × curvature", "alt": [
+      { "baslik": "\\(\\partial_t T\\to 0\\)", "kisa": "uzun zamanda Laplace'a döner: parabolik olanın sonu eliptik" }
+    ] }
+   ]
+  },
+  {
+   "id": "indis", "yer": "#indis", "tip": "mcq", "acil": true, "kapat": true,
+   "soru": "\\(T_{i,j}\\)'nin 5 nokta şablonundaki komşuları hangileri?",
+   "en": "Which neighbours does the 5-point stencil use for \\(T_{i,j}\\)?",
+   "secenek": ["\\(T_{i\\pm1,j}\\) ve \\(T_{i,j\\pm1}\\)", "\\(T_{i\\pm1,j\\pm1}\\) (köşeler)", "Yalnız \\(T_{i+1,j}\\) ve \\(T_{i,j+1}\\)"], "dogru": 0,
+   "adimlar": [
+    { "baslik": "İndisler", "kisa": "\\(x\\to i\\), \\(y\\to j\\), zaman üst indis \\(l\\)", "en": "space subscripts, time superscript", "pencere": { "sim": "#simIndis", "tanim": "<p><b>Kolay:</b> \\(T_{i,j}\\): \\(x\\)'te \\(i\\)'inci, \\(y\\)'de \\(j\\)'inci nokta; \\(T_i^{l+1}\\): bir sonraki an.</p><p><b>Akademik:</b> \\(x_i=i\\Delta x\\), \\(t^l=l\\Delta t\\); sınırlar \\(i=0,m+1\\), iç noktalar \\(i=1..m,\\;j=1..n\\).</p>" } },
+    { "baslik": "İç nokta nasıl hesaplanır", "kisa": "kendi + sağ, sol, üst, alt", "pencere": { "sim": "#simIndis" } },
+    { "baslik": "Sınır noktası", "kisa": "Dirichlet: bilinen, sağa geçer · Neumann: bilinmeyen, hayalî nokta", "en": "Dirichlet vs Neumann" },
+    { "baslik": "Köşeler", "kisa": "5 nokta şablonunda hiç kullanılmaz" }
+   ]
+  },
+  {
+   "id": "laplace5", "yer": "#indis", "tip": "mcq", "acil": true,
+   "soru": "5 nokta Laplace fark denkleminde (\\(\\Delta x=\\Delta y\\)) \\(T_{i,j}\\) neye eşittir?",
+   "en": "In the 5-point Laplace difference equation, \\(T_{i,j}\\) equals…",
+   "secenek": ["Dört komşunun ortalaması", "Dört komşunun toplamı", "Sağ ve sol komşunun ortalaması"], "dogru": 0,
+   "adimlar": [
+    { "baslik": "Taylor iki yöne", "kisa": "\\(T_{i\\pm1}=T_i\\pm\\Delta x T'+\\tfrac{\\Delta x^2}{2}T''\\pm\\dots\\)", "en": "Taylor expansion both ways", "pencere": { "ispat": "<p>İkisini topla: tek dereceli terimler gider → \\(T''\\approx\\frac{T_{i+1}-2T_i+T_{i-1}}{\\Delta x^2}\\), hata \\(O(\\Delta x^2)\\).</p>" } },
+    { "baslik": "(8)+(9) → (7)", "kisa": "paydalar eşit, gider" },
+    { "baslik": "Sonuç", "kisa": "\\(T_{i+1,j}+T_{i-1,j}+T_{i,j+1}+T_{i,j-1}-4T_{i,j}=0\\)", "en": "each point = average of its 4 neighbours", "pencere": { "sim": "#simIndis" } }
+   ]
+  },
+  {
+   "id": "laplace", "yer": "#laplace", "tip": "mcq", "acil": true, "kapat": true,
+   "soru": "Gauss-Seidel'i Jacobi'den hızlı yapan nedir?",
+   "en": "What makes Gauss-Seidel faster than Jacobi?",
+   "secenek": ["Yeni hesaplanan değeri hemen kullanır", "Daha az bilinmeyen çözer", "Sınırları her taramada değiştirir"], "dogru": 0,
+   "izle": [{ "ad": "Laplace + Gauss-Seidel animasyonu", "url": "https://www.youtube.com/results?search_query=Laplace+equation+Gauss+Seidel+iteration+animation" }],
+   "adimlar": [
+    { "baslik": "Doğrudan mı iterasyon mu?", "kisa": "küçük ağda Gauss/LU; büyük ağda iterasyon", "en": "direct vs iterative" },
+    { "baslik": "Jacobi", "kisa": "hepsi eski taramadan; sonra birden güncelle", "en": "Jacobi iteration", "pencere": { "tanim": "<p><b>Kolay:</b> Herkes eski fotoğrafa bakarak yeni değerini hesaplar.</p><p><b>Akademik:</b> \\(T^{(k+1)}\\) yalnız \\(T^{(k)}\\)'dan; basit, paralel, yavaş.</p>" } },
+    { "baslik": "Gauss-Seidel (Liebmann)", "kisa": "yeni değer hemen kullanılır → ~2 kat hızlı", "en": "use new values immediately", "pencere": { "sim": "#simLap" } },
+    { "baslik": "SOR", "kisa": "\\(T^{yeni}=\\lambda T^{GS}+(1-\\lambda)T^{eski}\\), \\(1&lt;\\lambda&lt;2\\)", "en": "over-relaxation", "pencere": { "sim": "#simLap", "tanim": "<p>Aşırı gevşetme: GS adımını \\(\\lambda\\) kadar ileri iter (örnekte 1,5).</p>" } },
+    { "baslik": "Ne zaman dur?", "kisa": "\\(\\varepsilon_a=|\\frac{T^{yeni}-T^{eski}}{T^{yeni}}|\\cdot100\\%\\) eşiğin altında", "en": "stopping criterion" }
+   ]
+  },
+  {
+   "id": "laplace-t11", "yer": "#laplace", "tip": "sayi", "acil": true,
+   "soru": "Üst 100, sol 75, sağ 50, alt 0 °C plakada (3×3 iç nokta) yakınsamış \\(T_{1,1}\\) kaç °C?",
+   "en": "Plate with 3×3 interior nodes: converged \\(T_{1,1}\\)?",
+   "dogru": 42.86, "tol": 0.01, "birim": "°C",
+   "adimlar": [
+    { "baslik": "\\(T_{1,1}\\) denklemi", "kisa": "\\(4T_{1,1}-T_{2,1}-T_{1,2}=75\\)", "pencere": { "ispat": "<p>Sol komşu \\(T_{0,1}=75\\), alt komşu \\(T_{1,0}=0\\) sağa geçer.</p>" } },
+    { "baslik": "9 denklem birlikte", "kisa": "Gauss-Seidel'i yakınsayana kadar çalıştır", "pencere": { "sim": "#simLap" } }
+   ]
+  },
+  {
+   "id": "sistem", "yer": "#sistem", "tip": "sayi", "acil": true, "kapat": true,
+   "soru": "3×3 iç noktalı plakanın sol kenarı yalıtılmış (Neumann), diğerleri Dirichlet. Kaç bilinmeyen var?",
+   "en": "3×3 interior nodes, left edge insulated (Neumann): how many unknowns?",
+   "dogru": 12, "tol": 0,
+   "adimlar": [
+    { "baslik": "Say", "kisa": "\\(m\\times n\\) iç nokta → \\(mn\\) bilinmeyen = 9", "en": "count interior nodes" },
+    { "baslik": "Neumann kenarı ekle", "kisa": "sol kenarın 3 noktası da bilinmeyen → 12", "en": "Neumann boundary nodes become unknowns" },
+    { "baslik": "Denklem sayısı = bilinmeyen sayısı", "kisa": "her bilinmeyene bir 5 nokta denklemi; matris seyrek, bantlı", "pencere": { "tanim": "<p>Numaralama satır satır \\(p=i+(j-1)m\\); her satırda en çok 5 bilinmeyen.</p>" } }
+   ]
+  },
+  {
+   "id": "sistem-hayali", "yer": "#sistem", "tip": "mcq", "acil": true,
+   "soru": "Yalıtılmış kenarda (\\(\\partial T/\\partial x=0\\)) sınır noktası için ne yapılır?",
+   "en": "What do we do at an insulated (Neumann) boundary node?",
+   "secenek": ["Hayalî nokta \\(T_{-1,j}\\) açılır, merkezi farkla yok edilir", "Nokta denklemden atılır", "Değeri 0 alınır"], "dogru": 0,
+   "adimlar": [
+    { "baslik": "Sınır noktası bilinmeyen olur", "kisa": "değer değil türev verili", "en": "derivative given, value unknown" },
+    { "baslik": "Merkezi fark", "kisa": "\\(T_{-1,j}=T_{1,j}-2\\Delta x\\,\\partial T/\\partial x\\)", "en": "ghost node", "pencere": { "ispat": "<p>\\(\\frac{\\partial T}{\\partial x}\\big|_{0,j}\\approx\\frac{T_{1,j}-T_{-1,j}}{2\\Delta x}\\) → 5 nokta denklemine koy: \\(2T_{1,j}-2\\Delta x\\,\\partial_x T+T_{0,j+1}+T_{0,j-1}-4T_{0,j}=0\\).</p>", "tanim": "<p><b>Kolay:</b> Kenarın dışına hayalî bir nokta koyup türev koşulunu yazarız, sonra o noktayı yok ederiz.</p><p><b>Akademik:</b> Ghost node; merkezi farkla Neumann koşulu ikinci mertebe doğrulukta uygulanır.</p>" } }
+   ]
+  },
+  {
+   "id": "jacobian", "yer": "#sistem", "tip": "mcq", "acil": true,
+   "soru": "Jacobian matrisi nerede kullanılır?",
+   "en": "Where is the Jacobian matrix used?",
+   "secenek": ["Doğrusal olmayan sistemde Newton-Raphson adımında", "Jacobi iterasyonunda", "Dirichlet sınırını yazarken"], "dogru": 0,
+   "neden": "Jacobi ≠ Jacobian.",
+   "izle": [{ "ad": "Newton-Raphson ve Jacobian", "url": "https://www.youtube.com/results?search_query=Newton+Raphson+system+of+nonlinear+equations+Jacobian" }],
+   "adimlar": [
+    { "baslik": "Ne zaman gerekir?", "kisa": "\\(k\\) sıcaklığa bağlı, ışınım \\(T^4\\) → \\(\\{f(T)\\}=0\\) doğrusal değil", "en": "nonlinear system" },
+    { "baslik": "Kur", "kisa": "\\(J_{pq}=\\partial f_p/\\partial T_q\\)", "en": "partial derivatives matrix", "pencere": { "tanim": "<p><b>Kolay:</b> Her denklemin her bilinmeyene göre eğimini bir tabloya yaz.</p><p><b>Akademik:</b> \\(J_{pq}=\\partial f_p/\\partial T_q\\); Newton adımı \\([J]\\{\\Delta T\\}=-\\{f\\}\\), \\(T\\leftarrow T+\\Delta T\\).</p><p lang=\"en\"><i>Solve J ΔT = −f each Newton step.</i></p>" } },
+    { "baslik": "Döngü", "kisa": "\\(f\\)'leri yaz → türevle → \\([J]\\{\\Delta T\\}=-\\{f\\}\\) çöz → güncelle → yakınsayana dek" }
+   ]
+  },
+  {
+   "id": "acik", "yer": "#acik", "tip": "mcq", "acil": true, "kapat": true,
+   "soru": "Açık (explicit) yöntemde bilinmeyen eşitliğin neresindedir?",
+   "en": "In the explicit method, where is the unknown relative to the equals sign?",
+   "secenek": ["Solda tek başına; sağ taraf tümüyle bilinen", "Solda üç bilinmeyen birlikte", "Her iki tarafta da"], "dogru": 0,
+   "izle": [{ "ad": "Açık / kapalı kararlılık", "url": "https://www.youtube.com/results?search_query=explicit+vs+implicit+method+heat+equation+stability" }],
+   "adimlar": [
+    { "baslik": "Açık (FTCS)", "kisa": "\\(T_i^{l+1}=T_i^l+\\lambda(T_{i+1}^l-2T_i^l+T_{i-1}^l)\\)", "en": "one unknown, alone on the left", "pencere": { "sim": "#simAcik", "tanim": "<p><b>Kolay:</b> Bugünü biliyorsan yarını doğrudan hesaplarsın.</p><p><b>Akademik:</b> Uzay türevi bilinen \\(l\\) anında; koşullu kararlı, \\(\\lambda=k\\Delta t/\\Delta x^2\\le\\tfrac12\\).</p>" } },
+    { "baslik": "Kapalı (Laasonen)", "kisa": "\\(-\\lambda T_{i-1}^{l+1}+(1+2\\lambda)T_i^{l+1}-\\lambda T_{i+1}^{l+1}=T_i^l\\)", "en": "three unknowns together on the left", "pencere": { "sim": "#simAcik", "tanim": "<p>Uzay türevi \\(l+1\\) anında → her adım üçlü köşegen sistem → Thomas. Koşulsuz kararlı. Crank-Nicolson iki anın ortalaması.</p>" } },
+    { "baslik": "λ > ½ dene", "kisa": "sürgüyü 0,6 yap: açık taraf zikzaklaşıp patlar", "en": "explicit blows up", "pencere": { "sim": "#simAcik", "olay": "<p>Hava tahmin modellerinde zaman adımı ızgaraya göre fazla büyük seçilirse model birkaç adımda «patlar»; bu yüzden adım ızgaraya bağlanır.</p>" } }
+   ]
+  },
+  {
+   "id": "acik-lam", "yer": "#acik", "tip": "dy", "acil": true,
+   "soru": "Açık yöntemde \\(\\lambda=0{,}6\\) seçmek kararlıdır.",
+   "en": "Choosing λ = 0.6 in the explicit scheme is stable.",
+   "dogru": false, "neden": "Koşul \\(\\lambda\\le\\tfrac12\\).",
+   "adimlar": [ { "baslik": "Kapalıda her adım üçlü köşegen", "kisa": "\\(i-1,\\;i,\\;i+1\\) → tridiagonal → Thomas", "pencere": { "sim": "#simAcik" } } ]
+  },
+  {
+   "id": "thomas", "yer": "#thomas", "tip": "sira", "acil": true, "kapat": true,
+   "soru": "Thomas algoritmasının üç aşamasını sırala.",
+   "en": "Order the three stages of the Thomas algorithm.",
+   "secenek": ["Ayrıştırma: \\(e_k\\leftarrow e_k/f_{k-1}\\), \\(f_k\\leftarrow f_k-e_kg_{k-1}\\)", "İleri yerine koyma: \\(r_k\\leftarrow r_k-e_kr_{k-1}\\)", "Geri yerine koyma: \\(x_n=r_n/f_n\\), \\(x_k=(r_k-g_kx_{k+1})/f_k\\)"],
+   "dogru": [0, 1, 2],
+   "izle": [{ "ad": "Thomas algoritması", "url": "https://www.youtube.com/results?search_query=Thomas+algorithm+tridiagonal+matrix+explained" }],
+   "adimlar": [
+    { "baslik": "Neden LU'nun özel hâli?", "kisa": "L: yalnız alt köşegen çarpanları \\(e_k\\) · U: yeni \\(f_k\\) + \\(g_k\\)", "en": "LU of a tridiagonal matrix", "pencere": { "tanim": "<p><b>Kolay:</b> Matrisin yalnız üç çizgisi dolu; sıfırlarla uğraşmayız.</p><p><b>Akademik:</b> Tridiagonal matrisin LU'sunda L tek alt köşegen, U ana + üst köşegen; işlem \\(n^3\\) yerine ~\\(8n\\).</p><p lang=\"en\"><i>Only three diagonals are stored: O(n) work.</i></p>" } },
+    { "baslik": "Satır \\(k\\)", "kisa": "\\(e_kx_{k-1}+f_kx_k+g_kx_{k+1}=r_k\\)", "en": "row form" },
+    { "baslik": "Adım adım (4 bilinmeyen)", "kisa": "tablo: her adımda değişen hücre sarı", "pencere": { "sim": "#simTh", "olay": "<p>Kapalı ısı denkleminin her zaman adımı, satır iterasyonu (line Gauss-Seidel) ve ADI yöntemi tam bu sistemi çözer.</p>" } }
+   ]
+  },
+  {
+   "id": "thomas-x4", "yer": "#thomas", "tip": "sayi", "acil": true,
+   "soru": "Sistemde (\\(2.04x_1-x_2=40.8\\) … \\(-x_3+2.04x_4=200.8\\)) \\(x_4\\) kaçtır?",
+   "en": "Solve for \\(x_4\\).",
+   "dogru": 159.48, "tol": 0.01,
+   "adimlar": [ { "baslik": "Thomas'ı sonuna kadar yürüt", "kisa": "geri yerine koyma \\(x_4=r_4/f_4\\) ile başlar", "pencere": { "sim": "#simTh" } } ]
+  },
+  {
+   "id": "rk", "yer": "#rk", "tip": "sayi", "acil": true, "kapat": true,
+   "soru": "\\(y'=4e^{0.8t}-0.5y,\\;y(0)=2\\). Euler ile \\(h=1\\) tek adım: \\(y(1)\\approx\\)?",
+   "en": "Euler, one step h = 1: y(1)?",
+   "dogru": 5, "tol": 0.001,
+   "izle": [{ "ad": "Runge-Kutta 4", "url": "https://www.youtube.com/results?search_query=Runge+Kutta+4th+order+method+explained" }],
+   "adimlar": [
+    { "baslik": "Eğimi başta ölç", "kisa": "\\(f(0,2)=4-1=3\\)" },
+    { "baslik": "Bir adım at", "kisa": "\\(y_1=2+3\\cdot1=5\\) (gerçek 6,19)", "en": "Euler step", "pencere": { "sim": "#simRK", "tanim": "<p><b>Kolay:</b> Başlangıçtaki eğimle düz bir çizgi çek.</p><p><b>Akademik:</b> Euler (RK1): \\(y_{i+1}=y_i+f(t_i,y_i)h\\), birinci mertebe.</p>" } },
+    { "baslik": "Daha iyisi", "kisa": "Heun (RK2), RK4: birkaç eğimin ağırlıklı ortalaması", "en": "weighted average of slopes", "alt": [
+      { "baslik": "RK4", "kisa": "\\(y_{i+1}=y_i+\\frac h6(k_1+2k_2+2k_3+k_4)\\)", "pencere": { "sim": "#simRK", "olay": "<p>Sayısal hava tahmin modelleri (ör. WRF) zamanı üç aşamalı Runge-Kutta (RK3) ile ilerletir.</p>" } }
+    ] }
+   ]
+  },
+  {
+   "id": "rk-mertebe", "yer": "#rk", "tip": "mcq", "acil": true,
+   "soru": "Klasik RK4'ün mertebesi kaçtır?",
+   "en": "What is the order of classical RK4?",
+   "secenek": ["1", "2", "4"], "dogru": 2,
+   "adimlar": [ { "baslik": "Euler 1 · Heun 2 · RK4 4", "kisa": "adım yarıya inince RK4 hatası ~16 kat azalır", "en": "halve h → error /16" } ]
+  },
+  {
+   "id": "matlab", "yer": "#matlab", "tip": "mcq", "acil": true, "kapat": true,
+   "soru": "Ödevdeki FTCS MATLAB kodunda hangi koşul sağlanmazsa çözüm patlar?",
+   "en": "In the FTCS MATLAB code, which condition must hold?",
+   "secenek": ["lam = k*dt/dx^2 <= 0.5", "dx <= dt", "T(1) = T(end)"], "dogru": 0,
+   "adimlar": [
+    { "baslik": "Hoffmann cilt 1 kapsamı", "kisa": "FTCS, DuFort-Frankel, Laasonen, Crank-Nicolson · eliptikte GS, SOR, satır iterasyonu", "en": "parabolic and elliptic schemes" },
+    { "baslik": "Satır iterasyonu", "kisa": "her satır Thomas ile çözülür (line Gauss-Seidel)", "en": "line Gauss-Seidel uses Thomas per row" },
+    { "baslik": "Kodlar", "kisa": "Laplace GS+SOR · FTCS · kapalı + Thomas · RK4 (aşağıda, derin bölümde)" }
+   ]
+  },
+  {
+   "id": "brown", "yer": "#brown", "tip": "mcq", "acil": true, "kapat": true,
+   "soru": "«Closure problem» ne demektir?",
+   "en": "What is the closure problem?",
+   "secenek": ["Bilinmeyen sayısı denklem sayısından fazla", "Sınır koşulu eksik", "Matris tekil"], "dogru": 0,
+   "adimlar": [
+    { "baslik": "Reynolds ayrıştırması", "kisa": "\\(u=\\bar u+u'\\); ortalamada \\(\\overline{u'w'}\\) kalır", "en": "Reynolds decomposition" },
+    { "baslik": "Kapanış", "kisa": "girdap viskozitesi: \\(\\overline{u'w'}=-K\\,\\partial\\bar u/\\partial z\\)", "en": "eddy viscosity (K-theory)", "pencere": { "tanim": "<p><b>Kolay:</b> Türbülansı ortalayınca yeni bilinmeyenler çıkar; onları bilinenlerle tahmin ederiz.</p><p><b>Akademik:</b> Reynolds gerilmeleri ortalama gradyanlara \\(K\\) ile bağlanır.</p>", "olay": "<p>Gündüz karışık sınır tabakada rüzgâr ve sıcaklık profillerini kestirmek K-teorisiyle yapılır.</p>" } },
+    { "baslik": "Sınav dili", "kisa": "continuity · material derivative · advection · vorticity · Boussinesq · Ekman layer · Rossby/Richardson · Lax: tutarlı + kararlı ⇒ yakınsak", "en": "glossary" }
+   ]
+  },
+  {
+   "id": "brown-lax", "yer": "#brown", "tip": "dy",
+   "soru": "Lax denklik teoremine göre tutarlı ve kararlı bir şema yakınsaktır.",
+   "en": "Lax: consistent + stable ⇒ convergent.",
+   "dogru": true,
+   "adimlar": [ { "baslik": "Üç kavram", "kisa": "tutarlılık (kesme hatası → 0) · kararlılık (hata büyümez) · yakınsama", "en": "consistency, stability, convergence" } ]
+  },
+  {
+   "id": "uhem", "yer": "#uhem", "tip": "sira", "acil": true, "kapat": true,
+   "soru": "UHeM'de OpenFOAM koşma adımlarını sırala.",
+   "en": "Order the steps to run OpenFOAM on the cluster.",
+   "secenek": ["VPN + ssh ile bağlan", "module load ile OpenFOAM ortamını kur", "cavity örneğini ~/run'a kopyala", "blockMesh + icoFoam'u is.sh'e yaz, sbatch", "foamToVTK → ParaView"],
+   "dogru": [0, 1, 2, 3, 4],
+   "izle": [{ "ad": "OpenFOAM cavity", "url": "https://www.youtube.com/results?search_query=OpenFOAM+lid+driven+cavity+tutorial" }],
+   "adimlar": [
+    { "baslik": "Hesap", "kisa": "kullanıcı / proje başvurusu; onayla kullanıcı adı gelir", "en": "account application" },
+    { "baslik": "Giriş düğümünde çözücü koşulmaz", "kisa": "iş betiği (SLURM) ile kuyruğa: sbatch, squeue -u $USER", "en": "use the batch queue" },
+    { "baslik": "Güvenlik", "kisa": "parola kimseyle paylaşılmaz; düğüm / kuyruk adı güncel belgeden" }
+   ]
+  }
+ ]
+}

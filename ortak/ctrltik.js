@@ -81,7 +81,7 @@ html.abpn-kip .abpn-hedef.abpn-yer{position:relative!important;inset:auto!import
 
   // ---------- pencere (üst belgede) ----------
   let pnSoz = null;
-  const pnYukle = () => (window.AbPencere ? Promise.resolve(window.AbPencere) : (pnSoz = pnSoz || new Promise((coz) => { const s = d.createElement('script'); s.src = `${KOK}ortak/pencere.js?v=7a`; s.async = true; s.onload = () => coz(window.AbPencere || null); s.onerror = () => { pnSoz = null; coz(null); }; (d.head || H).appendChild(s); })));
+  const pnYukle = () => (window.AbPencere ? Promise.resolve(window.AbPencere) : (pnSoz = pnSoz || new Promise((coz) => { const s = d.createElement('script'); s.src = `${KOK}ortak/pencere.js?v=7c`; s.async = true; s.onload = () => coz(window.AbPencere || null); s.onerror = () => { pnSoz = null; coz(null); }; (d.head || H).appendChild(s); })));
   function durumAktar(kay, hed) {
     if (!kay || !hed || !kay.isConnected) return 0;
     const W = hed.ownerDocument.defaultView, A = [...kay.querySelectorAll('input, select, textarea')], B = [...hed.querySelectorAll('input, select, textarea')];

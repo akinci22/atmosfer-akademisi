@@ -35,6 +35,9 @@
 .abp-t[data-k=b]{left:14px;right:14px;bottom:0;height:8px;cursor:ns-resize}
 .abp-t[data-k=bl]{left:0;bottom:0;width:18px;height:18px;cursor:nesw-resize}.abp-t[data-k=br]{right:0;bottom:0;width:18px;height:18px;cursor:nwse-resize}
 .abp-t[data-k=br]::after{content:"";position:absolute;right:4px;bottom:4px;width:8px;height:8px;border-right:2px solid var(--cizgi,#c3c9d1);border-bottom:2px solid var(--cizgi,#c3c9d1);border-radius:0 0 3px 0}
+.abp-olc-p{position:absolute;right:6px;top:${KISA+4}px;z-index:3;display:flex;flex-wrap:wrap;gap:4px;max-width:calc(100% - 12px);padding:6px;border:1px solid var(--cizgi,#d6dbe1);border-radius:10px;background:var(--zemin,#fff);box-shadow:0 8px 24px rgba(10,20,40,.18);font:600 13px/1 system-ui,sans-serif}
+.abp-olc-p button{font:inherit;border:1px solid var(--cizgi,#d6dbe1);background:transparent;color:inherit;border-radius:999px;padding:6px 10px;cursor:pointer}
+.abp-olc-p button[aria-pressed=true]{background:color-mix(in srgb,var(--acc,#1d5fd6) 14%,transparent);border-color:var(--acc,#1d5fd6)}
 .abp-surukle,.abp-surukle *{user-select:none!important;-webkit-user-select:none!important}
 .abp-surukle iframe{pointer-events:none}
 @media (pointer:coarse){.abp-bas{height:40px}.abp-dug{width:40px;height:38px}.abp-t[data-k=l],.abp-t[data-k=r]{width:14px}.abp-t[data-k=b]{height:14px}.abp-t[data-k=bl],.abp-t[data-k=br]{width:26px;height:26px}}
@@ -63,6 +66,7 @@
     Object.assign(p.g, { x, y, w, h });
     Object.assign(p.el.style, { left: `${Math.round(x)}px`, top: `${Math.round(y)}px`, width: `${Math.round(w)}px`, height: `${Math.round(h)}px` });
     if (kalici) yaz(`abp:${p.anahtar}`, p.g);
+    olcUygula(p);
   }
   function ilkYer(o) {
     const k = oku(`abp:${o.anahtar}`); if (k && k.w) return k;
@@ -131,6 +135,49 @@
     p.el.querySelectorAll('.abp-t').forEach((t) => t.addEventListener('pointerdown', (e) => bas(e, t.dataset.k)));
     [bs, ...p.el.querySelectorAll('.abp-t')].forEach((t) => { t.addEventListener('pointermove', tasi); t.addEventListener('pointerup', bit); t.addEventListener('pointercancel', bit); });
   }
+  // F (2 Ara): PENCERE BÜYÜYÜNCE İÇERİK DE BÜYÜR. Ölçek = genişlik / açılış genişliği (0,6–2,5). Ne büyüyeceği seçilir
+  // (başlıktaki «Aa»): yazı · buton · şablon (bütün yerleşim, zoom) · pencere (başlık şeridi) · formül. Varsayılan hepsi; seçim
+  // localStorage abp:olcek (bütün pencereler). iframe'li pencerede aynı kurallar aynı kökenli belgeye enjekte edilir.
+  const OLC = [['yazi', 'Yazı'], ['buton', 'Buton'], ['sablon', 'Şablon'], ['pencere', 'Pencere'], ['formul', 'Formül']];
+  const olcSec = () => { const v = oku('abp:olcek'); return Array.isArray(v) ? v : OLC.map((x) => x[0]); };
+  const METIN = 'p,li,td,th,h1,h2,h3,h4,h5,h6,small,label,summary,dt,dd,figcaption,blockquote,pre';
+  function olcCss(k, s, S) {
+    const on = (x) => S.includes(x), R = [];
+    if (on('sablon')) R.push(`${k} > body, ${k} > :not(head):not(style){zoom:${s}}`);
+    else {
+      const metinDisi = on('yazi') ? `:not(:is(${METIN}) *)` : '';
+      if (on('yazi')) R.push(`${k} :is(${METIN}):not(:is(${METIN}) *){zoom:${s}}`);
+      if (on('buton')) R.push(`${k} :is(button,input,select,[role=tab],[role=button])${metinDisi}{zoom:${s}}`);
+      if (on('formul')) R.push(`${k} :is(.katex,mjx-container,.formul)${metinDisi}{zoom:${s}}`);
+    }
+    return R.join('\n');
+  }
+  function olcUygula(p) {
+    if (!p.w0) return;
+    const s = Math.round(sinir(p.g.w / p.w0, 0.6, 2.5) * 20) / 20, S = olcSec();
+    if (s === p.s && S.join() === (p.S || []).join()) return;
+    p.s = s; p.S = S;
+    p.el.style.setProperty('--abp-s', String(s));
+    const bas = p.el.querySelector('.abp-bas'); if (bas) bas.style.zoom = S.includes('pencere') ? String(Math.min(s, 1.6)) : '';
+    const css = s === 1 ? '' : olcCss(`.abp[data-abp="${CSS.escape(p.anahtar)}"] .abp-ic`, s, S);
+    let st = p.el.querySelector('style.abp-olc-st'); if (!st) { st = document.createElement('style'); st.className = 'abp-olc-st'; p.el.appendChild(st); }
+    st.textContent = css;
+    const f = p.el.querySelector('.abp-ic iframe');
+    if (f) { try { const d = f.contentDocument; if (d && d.head) { let t = d.getElementById('abp-olc-ic'); if (!t) { t = d.createElement('style'); t.id = 'abp-olc-ic'; d.head.appendChild(t); } t.textContent = s === 1 ? '' : olcCss('html', s, S); } } catch (e) { /* başka köken */ } }
+  }
+  function olcPanel(p, btn) {
+    let pn = p.el.querySelector('.abp-olc-p');
+    if (pn) { pn.remove(); btn.setAttribute('aria-expanded', 'false'); return; }
+    pn = document.createElement('div'); pn.className = 'abp-olc-p'; pn.setAttribute('role', 'group'); pn.setAttribute('aria-label', 'Pencere büyüyünce neler büyüsün');
+    const ciz = () => { const S = olcSec(); pn.innerHTML = OLC.map(([k, a]) => `<button type="button" data-o="${k}" aria-pressed="${S.includes(k)}">${a}</button>`).join('') + `<button type="button" data-o="*" aria-pressed="${S.length === OLC.length}">Tümü</button>`; };
+    pn.addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-o]'); if (!b) return;
+      let S = olcSec(); const k = b.dataset.o;
+      if (k === '*') S = S.length === OLC.length ? [] : OLC.map((x) => x[0]); else S = S.includes(k) ? S.filter((x) => x !== k) : S.concat(k);
+      yaz('abp:olcek', S); ciz(); L.forEach((x) => { x.S = null; olcUygula(x); });
+    });
+    ciz(); p.el.appendChild(pn); btn.setAttribute('aria-expanded', 'true');
+  }
   function ac(o) {
     stil();
     const anahtar = String(o.anahtar || `p${++sira}`);
@@ -140,11 +187,12 @@
     konumKoru();
     const el = document.createElement('section');
     el.className = 'abp'; el.dataset.abp = anahtar; el.tabIndex = -1; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', o.baslik || 'Pencere');
-    el.innerHTML = `<div class="abp-bas" title="Sürükle: taşı · çift tık: yerine"><span class="abp-ad"></span><button type="button" class="abp-dug abp-men" aria-label="Pencere seçenekleri" title="Seçenekler">${IK('<circle cx="5" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="19" cy="12" r="1.4" fill="currentColor"/>')}</button><button type="button" class="abp-dug abp-buy" aria-label="Büyüt" title="Büyüt" aria-pressed="false">${IK('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>')}</button><button type="button" class="abp-dug abp-x" aria-label="Kapat (Esc)" title="Kapat (Esc)">${IK('<path d="M6 6l12 12M18 6 6 18"/>')}</button></div><div class="abp-ic"></div><div class="abp-t" data-k="l"></div><div class="abp-t" data-k="r"></div><div class="abp-t" data-k="b"></div><div class="abp-t" data-k="bl"></div><div class="abp-t" data-k="br"></div>`;
+    el.innerHTML = `<div class="abp-bas" title="Sürükle: taşı · çift tık: yerine"><span class="abp-ad"></span><button type="button" class="abp-dug abp-men" aria-label="Pencere seçenekleri" title="Seçenekler">${IK('<circle cx="5" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="19" cy="12" r="1.4" fill="currentColor"/>')}</button><button type="button" class="abp-dug abp-olc" aria-label="Ölçek: neler büyüsün" title="Ölçek: pencere büyüyünce neler büyüsün" aria-expanded="false">${IK('<path d="M4 18 9 6l5 12M6 14h6M15 18l3-7 3 7M16 16h4"/>')}</button><button type="button" class="abp-dug abp-buy" aria-label="Büyüt" title="Büyüt" aria-pressed="false">${IK('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>')}</button><button type="button" class="abp-dug abp-x" aria-label="Kapat (Esc)" title="Kapat (Esc)">${IK('<path d="M6 6l12 12M18 6 6 18"/>')}</button></div><div class="abp-ic"></div><div class="abp-t" data-k="l"></div><div class="abp-t" data-k="r"></div><div class="abp-t" data-k="b"></div><div class="abp-t" data-k="bl"></div><div class="abp-t" data-k="br"></div>`;
     el.querySelector('.abp-ad').textContent = o.baslik || '';
     const p = { anahtar, baslik: o.baslik || '', el, g: {}, tutucu: null, kb: null, gizli: null, url: o.url || null };
     if (!AO()) el.querySelector('.abp-men').hidden = true;
     document.body.appendChild(el); L.push(p);
+    p.w0 = tel() ? W() - 16 : (o.w || Math.min(560, W() * 0.42));
     const g = ilkYer({ ...o, anahtar }); yerlestir(p, g.x, g.y, g.w, g.h, false); oneGetir(p);
     const ic = el.querySelector('.abp-ic');
     if (o.url) { ic.classList.add('abp-cerceve'); const f = document.createElement('iframe'); if (o.cerceveAd) f.name = o.cerceveAd; f.src = o.url; f.title = o.baslik || 'Pencere'; ic.appendChild(f); }
@@ -153,6 +201,8 @@
     el.addEventListener('focusin', () => odakOne(p));
     el.querySelector('.abp-x').addEventListener('click', () => kapat(p));
     el.querySelector('.abp-buy').addEventListener('click', () => buyut(p));
+    el.querySelector('.abp-olc').addEventListener('click', (e) => olcPanel(p, e.currentTarget));
+    { const f = el.querySelector('.abp-ic iframe'); if (f) f.addEventListener('load', () => { p.S = null; olcUygula(p); }); }
     el.querySelector('.abp-men').addEventListener('click', (e) => menuAc(p, e.currentTarget, e.detail === 0));
     el.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !e.defaultPrevented && !(AO() && AO().menuAcik())) { e.preventDefault(); e.stopPropagation(); kapat(p); } });
     surukleKur(p);
@@ -169,6 +219,6 @@
     kapat: (a) => { const p = L.find((x) => x.anahtar === a); if (p) kapat(p); return !!p; },
     hepsiniKapat: () => [...L].forEach(kapat),
     buyut: (a) => { const p = L.find((x) => x.anahtar === a); if (p) buyut(p); return !!(p && p.buyuk); },
-    ENCOK,
+    ENCOK, olcek: (a) => { const p = L.find((x) => x.anahtar === a); return p ? { s: p.s, S: p.S } : null; },
   };
 })();
