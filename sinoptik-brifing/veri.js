@@ -236,7 +236,7 @@
         { ad: 'İstanbul', m: ['İstanbul ve Marmara’da eko yok: yağış henüz bize ulaşmadı.', 'PPI: anten sabit açıyla (0,3°) 360° tarar; ekolar 700 hPa nemiyle birlikte okunur.'] },
       ],
       soyle: 'İstanbul radarının PPI görüntüsü, 12:12 UTC. PPI, antenin sabit bir açıyla, burada 0,3 derece, 360 derece taramasıdır. Batıda, Saros Körfezi, Gökçeada ve Kuzey Ege üzerinde yeşil ekolar var; 23 ile 34 dBZ, orta şiddette yağış, bize 200–300 km uzakta. Kuzeybatıda, Bulgaristan’da daha zayıf ekolar görülüyor. Batıya düz bir ışın gibi uzanan çizgi yağış değil, parazit. İstanbul ve Marmara’da eko yok; 700 hPa nem haritasında da İstanbul henüz kuru taraftaydı.',
-      neden: ['Menzil halkaları mesafeyi doğrudan okutur: «yağış 200–300 km batıda» cümlesi buradan çıkar.', 'Parazit ile yağışı ayırmak dinleyicinin güvenini kazandırır; hocalar sık sorar.'],
+      neden: ['Menzil halkaları mesafeyi doğrudan okutur: «yağış 200–300 km batıda» cümlesi buradan çıkar.', 'Parazit ile yağışı ayırmak dinleyicinin güvenini kazandırır; sık sorulur.'],
       oku: ['Merkez = radar. Kesikli halkalar 50 km’de bir.', 'Yağış ekoları yaygın ve düzensizdir; tek bir radyal düz çizgi parazittir.', 'Uzaklaştıkça ışın yükselir: uzak ekolar daha yüksek seviyeyi gösterir.'],
       soru: [['PPI nedir?', 'Plan Position Indicator: anten sabit yükseliş açısında 360° döner, sonuç haritaya yatay kesit gibi yansır.'], ['Düz çizgi neden yağış değil?', 'Yağış alanı yaygın ve düzensizdir. Radardan dışa doğru tek bir düz ışın, dış kaynaklı yayın parazitidir.']],
       nereden: { site: 'Resmî servisin radar sayfası → İstanbul → PPI', url: '', adim: ['Analiz saatine en yakın taramayı seç.', 'Halkalardan uzaklığı okuyup cümleye koy.'] },

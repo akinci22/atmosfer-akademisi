@@ -453,7 +453,7 @@
     const hk = h('div', 'hatalar'); hk.id = 'gun-hata'; hk.innerHTML = '<h3>Sık yapılan hatalar</h3>'; hk.appendChild(maddeler(V.HATALAR)); s.appendChild(hk);
     // soru kartları
     const kartlar = []; Object.entries(V.H).forEach(([id, v]) => v.soru.forEach(([q, a]) => kartlar.push({ id, rol: v.rol, q, a }))); Object.entries(V.ARAC).forEach(([id, v]) => v.soru.forEach(([q, a]) => kartlar.push({ id, rol: v.rol, q, a })));
-    const sk = h('div', 'soru-k'); sk.id = 'gun-kart'; sk.innerHTML = `<h3>Hoca sorabilir: ${kartlar.length} kart</h3><p class="bolum-kisa">Önce cevabı kendin söyle, sonra karta dokunup çevir. Kişiye göre süz.</p>`;
+    const sk = h('div', 'soru-k'); sk.id = 'gun-kart'; sk.innerHTML = `<h3>Sorulabilir: ${kartlar.length} kart</h3><p class="bolum-kisa">Önce cevabı kendin söyle, sonra karta dokunup çevir. Kişiye göre süz.</p>`;
     const suz = h('div', 'suz'); const izg = h('div', 'kart-izgara');
     const ciz = (r) => { izg.innerHTML = ''; kartlar.filter((x) => !r || x.rol === r).forEach((x) => { const c = btn('cevir', `<span class="cv-on"><em>${kac(ADIM_AD[x.id])}</em>${kac(x.q)}</span><span class="cv-arka">${kac(x.a)}</span>`); c.style.setProperty('--rol', V.ROL[x.rol].renk); c.setAttribute('aria-pressed', 'false'); c.addEventListener('click', () => c.setAttribute('aria-pressed', String(c.getAttribute('aria-pressed') !== 'true'))); izg.appendChild(c); }); };
     const sb = (ad, r) => { const b = btn('cip', ad, () => { suz.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); ciz(r); }); b.setAttribute('aria-pressed', r ? 'false' : 'true'); suz.appendChild(b); };
