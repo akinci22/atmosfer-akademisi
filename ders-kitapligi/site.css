@@ -9,13 +9,6 @@ body{margin:0;background:var(--zemin);color:var(--yazi);font:17px/1.65 Inter,sys
 @media(min-width:900px){body{font-size:18px}}
 a{color:var(--acc)}
 button{font:inherit;color:inherit}
-.ust{position:sticky;top:0;z-index:30;height:var(--ust-h);display:flex;align-items:center;gap:10px;padding:0 var(--kenar);background:color-mix(in srgb,var(--zemin) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--cizgi);font-size:15px}
-.ust a{text-decoration:none;color:var(--yazi);white-space:nowrap}
-.marka{font-weight:700}.ayrac{color:var(--ikincil)}.baslik{font-weight:600;overflow:hidden;text-overflow:ellipsis}
-.ust-bosluk{flex:1}
-.ust-bag{color:var(--ikincil)!important}
-@media(max-width:760px){.ust-bag{display:none}.marka{max-width:42vw;overflow:hidden;text-overflow:ellipsis}}
-.tema{border:1px solid var(--cizgi);background:var(--zemin);border-radius:999px;padding:4px 12px;cursor:pointer}
 main{max-width:1440px;margin:0 auto;padding:20px var(--kenar) 80px}
 h1{font-size:clamp(26px,3.4vw,38px);line-height:1.15;margin:.2em 0 .3em;text-wrap:balance}
 h2{font-size:24px;line-height:1.25;margin:0 0 .4em;text-wrap:balance}
@@ -34,7 +27,6 @@ h3{font-size:19px;margin:1.1em 0 .4em}
 .nasil ol{padding-left:1.2em;max-width:72ch}
 /* kitap görünümü */
 .kitap-yer{display:grid;grid-template-columns:minmax(0,1fr);gap:24px}
-@media(min-width:1000px){.kitap-yer{grid-template-columns:290px minmax(0,1fr)}}
 .dizin{font-size:15px}
 @media(min-width:1000px){.dizin{position:sticky;top:calc(var(--ust-h) + 12px);max-height:calc(100svh - var(--ust-h) - 24px);overflow:auto;padding-right:6px}}
 
@@ -45,11 +37,6 @@ h3{font-size:19px;margin:1.1em 0 .4em}
 .dizin a span.pdf{color:var(--ikincil);font-size:13px;white-space:nowrap}
 .dizin a.simdi{background:var(--acc-zemin);color:var(--acc);font-weight:600}
 .dizin a:hover{background:var(--yuzey)}
-.takip{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:var(--yuzey);border:1px solid var(--cizgi);border-radius:14px;padding:10px 14px;margin-bottom:16px;position:sticky;top:calc(var(--ust-h) + 8px);z-index:5}
-.takip label{font-weight:600;font-size:15px}
-.takip input{width:7.5em;font:inherit;padding:6px 10px;border:1px solid var(--cizgi);border-radius:8px;background:var(--zemin);color:var(--yazi)}
-.takip .bilgi{color:var(--ikincil);font-size:15px}
-.takip .sag{margin-left:auto;display:flex;gap:6px}
 .kucuk{border:1px solid var(--cizgi);background:var(--zemin);border-radius:8px;padding:5px 10px;cursor:pointer;font-size:15px}
 .soru-kart{max-width:860px}
 .soru-ust{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}
@@ -175,11 +162,7 @@ h3{margin:1.6em 0 .5em}
 .dizin .bl>summary{min-height:44px;font-size:13.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--ikincil);font-weight:600;line-height:1.35;padding:4px 0}
 .dizin .bl-ic{padding:0 0 8px 1em}
 .dizin a{min-height:44px;align-items:center;padding:6px 8px;line-height:1.35}
-@media(min-width:1000px){.kitap-yer:has(>.dizin .ic:not([open])){grid-template-columns:auto minmax(0,1fr)}.kitap-yer{column-gap:48px}}
-.takip{background:var(--zemin);border:0;border-bottom:1px solid var(--cizgi);border-radius:0;padding:8px 0;margin-bottom:22px}
 .kucuk{min-height:44px;display:inline-flex;align-items:center;text-decoration:none}
-.takip .sag{flex-wrap:wrap}
-.soru-kart{max-width:800px}
 .soru-govde{background:none;border:0;border-left:3px solid var(--cizgi);border-radius:0;padding:2px 0 2px 1.1em;margin:1em 0 1.4em}
 .pdf-etiket{border:0;padding:0}
 .yol{border:0;border-top:1px solid var(--cizgi);border-bottom:1px solid var(--cizgi);border-radius:0;background:none;padding:14px 0;margin:28px 0}
@@ -190,7 +173,7 @@ ol.adimlar>li p{margin:.5em 0}
 .bag button{border-color:var(--cizgi);min-height:36px}
 .tex-blok{margin:1.2em 0;padding:.4em 0;text-align:center}
 .yaz{border-width:1px}
-@media(max-width:600px){.takip label{width:100%}.tex-blok{text-align:left}}
+@media(max-width:600px){.tex-blok{text-align:left}}
 /* tam ekran: tek ince şerit; içerik ortada okunur genişlikte */
 .hud{position:fixed;z-index:40;top:0;left:0;right:0;display:flex;justify-content:center;padding:calc(4px + env(safe-area-inset-top,0px)) max(8px,env(safe-area-inset-right,0px)) 4px max(8px,env(safe-area-inset-left,0px));background:color-mix(in srgb,var(--zemin) 97%,transparent);border-bottom:1px solid var(--cizgi);font-size:15px;transition:background-color .3s,border-color .3s}
 .hud-ic{flex:1;min-width:0;display:flex;align-items:center;gap:6px;animation:hudAc .22s ease-out}
@@ -699,10 +682,6 @@ table.kz-t{width:100%;font-size:15px}
 @media(max-width:600px){.sn-uzun{display:none}.sn-kisa{display:inline}}
 
 /* ---- ETK Ö2–Ö4 + Ö6 (26 Kas): kitap akışı · katlanan bloklar · sınav kipi · akışta arama · kavram karşılaştırma ---- */
-.ust-dug{display:none;align-items:center;justify-content:center;gap:6px;min-height:44px;min-width:44px;padding:0 12px;border:1px solid var(--cizgi);border-radius:999px;background:var(--zemin);color:var(--yazi);cursor:pointer;font-size:15px}
-body.kitapta .ust-dug{display:inline-flex}
-.ust-dug:hover,.ust-dug:focus-visible{border-color:var(--acc);color:var(--acc)}
-@media(max-width:760px){.ust-et{display:none}.ust-dug{padding:0 8px}.ust{gap:6px}}
 kbd{font:600 13px/1 ui-monospace,Consolas,monospace;padding:2px 6px;border:1px solid var(--cizgi);border-bottom-width:2px;border-radius:5px;background:var(--yuzey)}
 .glif{width:1.05em;height:1.05em;vertical-align:-.16em;margin-right:.3em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .glif-en{display:inline-block;font-size:.72em;font-weight:700;letter-spacing:.04em;border:1px solid currentColor;border-radius:4px;padding:0 4px;vertical-align:1px}
@@ -806,27 +785,6 @@ figure.pdf-sekil .kat-sekil{margin-left:8px}
 @media(max-width:600px){.hs-g-sat .hs-sec{grid-column:1/-1;width:100%}}
 /* ETK-UI-2 (26 Kas): takip çubuğu — masada düğmeler eski sırasıyla tek satırda («⋯» listesi görünmez); telefonda tek satır:
    ‹ önceki · sonraki › · pusula · «⋯» (Sınava çalış, Strateji, Atlas, PDF, Tam ekran alt alta açılır) */
-.tk-dah,.tk-dah-ic,.sn-yer2{display:contents}
-.tk-dah-dug{display:none}
-.takip .sag .sn-yer>*{order:1}
-.takip .tk-once,.takip .tk-sonra{order:2}
-.takip .tk-dah-ic>.kucuk{order:3}
-.tk-dah-dug .ik{width:1.35em;height:1.35em}
-.tk-dah-dug circle{fill:currentColor}
-@media(max-width:600px){
-.takip .sag{flex-wrap:nowrap;align-items:center;width:100%;margin-left:0;min-width:0}
-.tk-dah{display:block;position:relative;order:4;margin-left:auto;flex:none}
-.tk-dah-dug{display:inline-flex;justify-content:center;min-width:44px;padding:5px 8px}
-.tk-dah.acik .tk-dah-dug{border-color:var(--acc);color:var(--acc);background:var(--acc-zemin)}
-.tk-dah-ic{display:none}
-.tk-dah.acik .tk-dah-ic{display:flex;flex-direction:column;align-items:stretch;gap:2px;position:absolute;z-index:25;right:0;top:calc(100% + 6px);width:max-content;min-width:200px;max-width:calc(100vw - 32px);padding:6px;background:var(--zemin);border:1px solid var(--cizgi);border-radius:12px;box-shadow:0 12px 32px #0003}
-.tk-dah-ic .kucuk{justify-content:flex-start;width:100%;border-color:transparent;font-size:16px}
-.tk-dah-ic .kucuk:hover,.tk-dah-ic .kucuk:focus-visible{border-color:var(--acc)}
-.tk-dah-ic .sn-dug[aria-pressed=true]{border-color:var(--tur)}
-.takip{gap:8px 10px}
-.takip label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
-.tk-uzun{display:none}
-}
 /* ETK-UI-2: bölüm şeridinde olasılık yerine işlev (ör. «Sınav öncesi son tekrar») */
 .sn-serit[data-islev]{--sn:var(--yesil)}
 .sn-islev{display:inline-flex;align-items:center;padding:2px 10px;border-radius:999px;background:var(--yesil-zemin);color:var(--yesil);font-size:14px;font-weight:700;line-height:1.5}
@@ -959,17 +917,6 @@ html[data-ckmod=yuzen] .cekmece:not([hidden]){animation:ck-yz-gir .16s ease-out}
 svg.mj-b[data-w]{max-width:100%!important;height:auto!important;min-width:calc(var(--w) * .72)}
 .tex-satir svg.mj-s[data-w]{max-width:100%!important;height:auto!important;min-width:calc(var(--w) * .82)}
 /* ---- ETK3 MOBIL: masada iki satıra taşan takip çubuğu → telefondaki «⋯» listesi ---- */
-.takip.tk-dar .sag{flex-wrap:nowrap;align-items:center;min-width:0}
-.takip.tk-dar .tk-dah{display:block;position:relative;order:4;margin-left:auto;flex:none}
-.takip.tk-dar .tk-dah-dug{display:inline-flex;justify-content:center;min-width:44px;padding:5px 8px}
-.takip.tk-dar .tk-dah.acik .tk-dah-dug{border-color:var(--acc);color:var(--acc);background:var(--acc-zemin)}
-.takip.tk-dar .tk-dah-ic{display:none}
-.takip.tk-dar .tk-dah.acik .tk-dah-ic{display:flex;flex-direction:column;align-items:stretch;gap:2px;position:absolute;z-index:25;right:0;top:calc(100% + 6px);width:max-content;min-width:200px;max-width:calc(100vw - 32px);padding:6px;background:var(--zemin);border:1px solid var(--cizgi);border-radius:12px;box-shadow:0 12px 32px #0003}
-.takip.tk-dar .tk-dah-ic .kucuk{justify-content:flex-start;width:100%;border-color:transparent;font-size:16px}
-.takip.tk-dar .tk-dah-ic .kucuk:hover,.takip.tk-dar .tk-dah-ic .kucuk:focus-visible{border-color:var(--acc)}
-.takip.tk-dar .tk-uzun{display:none}
-.takip.tk-dar .sn-uzun{display:none}.takip.tk-dar .sn-kisa{display:inline}
-.takip.tk-dar label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
 /* ---- ETK3 MOBIL: dokunma hedefleri ≥ 44 px (telefon / dokunmatik) ---- */
 @media (pointer:coarse),(max-width:600px){
 .bag button{min-height:44px}
@@ -1372,3 +1319,107 @@ html.etk6-sade .kirinti.acik>.kir-bur{color:var(--acc);border-color:var(--acc)}
 
 /* G (2 Ara): koyu temada dolu düğme yazısı koyu (açık mavi zemin üstünde beyaz 2.5:1 idi) */
 :root[data-theme=dark] .dugme:not(.ikincil){color:#0b1220!important}
+
+
+/* ================= ESZ KABUK (2 Ara 2026): tek ince çubuk · sol sütun yok · simge + gizli etiket =================
+   Üst çubuk ile takip çubuğu TEK yapışkan çubuk (48 px). Çubukta yazı yok: her düğme .ab-s (simge); adı .ab-et içinde durur,
+   imleç gelince / basılı tutunca ortak katman (AbEtiket) balonda gösterir; ortak katman yokken title ipucu çalışır.
+   Kardeş siteler, tema, tam ekran, PDF, kitap akışı → «⋯» listesi. İçindekiler → ortak sağ kenar çizgileri. */
+:root{--ust-h:48px}
+/* ortak etiket sözleşmesinin yereli (ortak/menu.js yüklenmese de etiket gizli kalır) */
+.ab-s .ab-et{position:absolute!important;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.ab-s[aria-selected=true] .ab-et,.ab-s.ab-acik .ab-et{position:static!important;width:auto;height:auto;margin:0;overflow:visible;clip-path:none}
+.ust{position:sticky;top:0;z-index:30;height:var(--ust-h);display:flex;align-items:center;gap:2px;padding:0 max(6px,calc(var(--kenar) - 10px));background:color-mix(in srgb,var(--zemin) 92%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--cizgi);font-size:15px;line-height:1.3}
+.ust.mn-acik{z-index:70}
+.us{flex:none;position:relative;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:40px;height:44px;padding:0;border:1px solid transparent;border-radius:10px;background:none;color:var(--ikincil);font:inherit;cursor:pointer;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.us .ik{width:21px;height:21px;margin:0;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.us:hover,.us:focus-visible{color:var(--acc);background:var(--acc-zemin)}
+.us[aria-current=page]{color:var(--yazi)}
+.us[aria-pressed=true]{color:var(--tur);background:var(--tur-zemin);border-color:color-mix(in srgb,var(--tur) 45%,transparent)}
+.us[aria-expanded=true]{color:var(--acc);background:var(--acc-zemin)}
+.us.tk-bos{opacity:.28;cursor:default}
+.us.tk-bos:hover{color:var(--ikincil);background:none}
+.takip{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:2px;position:static;margin:0;padding:0;border:0;background:none}
+.takip .tk-git{flex:0 1 6.4em;min-width:3.4em;width:6.4em;height:36px;box-sizing:border-box;margin:0 6px;padding:0 10px;border:1px solid var(--cizgi);border-radius:9px;background:var(--yuzey);color:var(--yazi);font:inherit;font-size:16px}
+.takip .tk-git::placeholder{color:var(--ikincil);opacity:.85}
+.takip .tk-git:focus-visible{outline:2px solid var(--acc);outline-offset:1px;background:var(--zemin)}
+.takip .bilgi{position:absolute;left:max(8px,var(--kenar));top:calc(100% + 6px);z-index:26;max-width:min(420px,calc(100vw - 16px));padding:7px 12px;border:1px solid var(--cizgi);border-radius:10px;background:var(--zemin);box-shadow:0 10px 28px #0002;color:var(--yazi);font-size:15px}
+.takip .bilgi:empty{display:none}
+.takip .sag{display:flex;align-items:center;gap:2px;flex:none;margin:0}
+.takip .sn-yer{display:contents}
+.ust-bosluk{flex:1 1 0;min-width:0}
+.tk-dah{position:relative;flex:none;display:block}
+.tk-dah-ic{display:none}
+.tk-dah.acik .tk-dah-ic{display:flex;flex-direction:column;align-items:stretch;gap:2px;position:absolute;z-index:25;right:0;top:calc(100% + 5px);box-sizing:border-box;width:max-content;min-width:230px;max-width:calc(100vw - 16px);max-height:calc(100dvh - var(--ust-h) - 24px);overflow:auto;padding:6px;background:var(--zemin);border:1px solid var(--cizgi);border-radius:12px;box-shadow:0 12px 32px #0003}
+.tk-dah-ic .kucuk,.tk-dah-ic .us{display:flex;justify-content:flex-start;align-items:center;gap:10px;box-sizing:border-box;width:100%;height:auto;min-height:44px;margin:0;padding:5px 12px;border:1px solid transparent;border-radius:8px;background:none;color:var(--yazi);font:inherit;font-size:16px;font-weight:400;text-align:left;text-decoration:none;white-space:nowrap;cursor:pointer}
+.tk-dah-ic .kucuk:hover,.tk-dah-ic .kucuk:focus-visible,.tk-dah-ic .us:hover,.tk-dah-ic .us:focus-visible{background:var(--acc-zemin);color:var(--acc)}
+.tk-dah-ic .us .ab-et{position:static!important;width:auto;height:auto;margin:0;overflow:visible;clip-path:none}
+.tk-dah-ic .us .ik{flex:none;color:var(--ikincil)}
+.tk-dah-ic [aria-pressed=true]{color:var(--tur);background:none;border-color:transparent;font-weight:600}
+.tk-dah-ic [aria-pressed=true]::after{content:"✓";margin-left:auto;padding-left:14px}
+.tk-dah-ic kbd{margin-left:auto}
+.tk-tasan,.tk-dah-ic .sn-yer2{display:contents}
+.tk-tasan:not(:empty)::after{content:"";display:block;height:1px;margin:4px 6px;background:var(--cizgi)}
+.tk-siteler{margin-top:4px;padding-top:4px;border-top:1px solid var(--cizgi)}
+.tk-siteler summary{list-style:none;color:var(--ikincil)}
+.tk-siteler summary::-webkit-details-marker{display:none}
+.tk-siteler summary::after{content:"›";margin-left:auto;padding-left:14px;font-size:19px;line-height:1;transition:transform .15s}
+.tk-siteler[open] summary::after{transform:rotate(90deg)}
+.tk-siteler a.kucuk{padding-left:26px}
+@media (prefers-reduced-motion:reduce){.tk-siteler summary::after{transition:none}}
+/* çekmece yanda (yerleşik) iken çubuk da ana akış kadar daralır: hiçbir düğme çekmecenin altında kalmaz */
+@media(min-width:1100px){
+  html:not([data-ckmod=yuzen]):not(.ck-kenarda) body.ck-acik .ust{margin-right:clamp(360px,var(--ck-gen),60vw)}
+  html[data-ckyon=sol][data-ckmod=genis]:not(.dk-gomulu):not(.ck-kenarda) body.ck-acik .ust{margin-right:0;margin-left:clamp(360px,var(--ck-gen),60vw)}
+}
+html[data-ckmod=yan]:not(.ck-kenarda) body.ck-acik .ust{margin-right:var(--ck-yan,50vw)}
+html[data-ckyon=sol][data-ckmod=yan]:not(.ck-kenarda) body.ck-acik .ust{margin-right:0;margin-left:var(--ck-yan,50vw)}
+/* içerik: tek sütun, sol sütun yok → okuma alanı büyür (çekmece yandayken kalan alanın tamamı) */
+.kitap-yer{display:block;max-width:1100px;margin:0 auto}
+.kitap-yer .soru-kart,.kitap-yer .konu-sayfa,.kitap-yer .ak-liste{max-width:none}
+/* geniş sütunda şekil bir ekranı kaplamasın: boy sınırı, ortalı */
+.kitap-yer figure.pdf-sekil>img{display:block;width:auto;height:auto;max-width:100%;max-height:min(68vh,640px);margin-inline:auto}
+@media(min-width:1100px){html:not([data-ckmod=yuzen]):not(.ck-kenarda) body.ck-acik .kitap-yer{max-width:none}}
+html[data-ckmod=yan]:not(.ck-kenarda) body.ck-acik .kitap-yer{max-width:none}
+html.tam .kitap-yer{max-width:none}
+.ky-cip{top:calc(var(--ust-h) + 8px)}
+/* çekmece sekmeleri: simge + gizli ad (seçili sekmenin adı görünür); «⋯» son görünen sekmenin hemen sağında; sıra sürüklenerek değişir */
+html.etk6-sade .ck-gezsat>.ck-sekme{flex:0 1 auto;min-width:0;flex-wrap:nowrap;overflow:hidden;gap:4px}
+.ck-sekme .sk{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:40px;touch-action:pan-y;-webkit-user-select:none;user-select:none}
+html.etk6-sade .ck-sekme .sk{padding:4px 9px}
+html.etk6-sade .ck-sekme .sk[aria-selected=true]{padding:4px 12px 4px 10px}
+.ck-sekme .sk .ik{flex:none;width:19px;height:19px;margin:0;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.ck-sekme .sk .ab-et{max-width:11em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ck-sekme .sk.ab-sira-tasiyor,.ck-sekme .sk.sk-tasi{opacity:.85;box-shadow:0 6px 18px #0003;z-index:2}
+html.etk6-sade .ck-gezsat>.ck-dah{flex:none;width:40px;min-width:40px;height:36px;padding:0;border:1px solid var(--cizgi);border-radius:999px;background:var(--zemin);color:var(--ikincil);cursor:pointer}
+html.etk6-sade .ck-gezsat>.ck-dah .ik{width:19px;height:19px;margin:0;fill:none;stroke:currentColor;stroke-width:1.9}
+html.etk6-sade .ck-gezsat>.ck-dah:hover,html.etk6-sade .ck-gezsat>.ck-dah:focus-visible{border-color:var(--acc);color:var(--acc)}
+html.etk6-sade .ck-gezsat>.ck-sira{margin-left:auto}
+@media (pointer:coarse){html.etk6-sade .ck-gezsat>.ck-dah{height:44px;width:44px;min-width:44px}}
+:root[data-theme=dark] .ck-sekme button[aria-selected=true]{color:#0b1220}
+/* tam ekran şeridi (3 Ara kuralı): hep aynı küçük hap; kaybolurken YALNIZ saydamlaşır (boy / ölçek değişmez), saydamken de tıklanır */
+.hud{background:transparent;border-bottom-color:transparent;pointer-events:none}
+.hud .hud-ic{flex:0 1 auto;max-width:min(620px,calc(100vw - 16px));gap:0;padding:1px 5px;pointer-events:auto;border:1px solid var(--cizgi);border-radius:999px;background:color-mix(in srgb,var(--zemin) 90%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 2px 12px rgb(0 0 0/.07);animation:none;transition:opacity .45s ease}
+.hud .he,.hud .hud-ders{display:none}
+.hud button,.hud a{min-height:32px;min-width:32px;padding:0 6px;border-radius:999px}
+.hud .hs{width:16px;height:16px;stroke-width:2.4}
+.hud .hud-ad{flex:0 1 auto;padding:0 6px;font-size:13px;font-weight:650;letter-spacing:.01em;color:var(--yazi)}
+.hud.sakin .hud-ic{opacity:.14;animation:none}
+.hud.sakin .hud-ic:hover,.hud.sakin .hud-ic:focus-within{opacity:1}
+@media (pointer:coarse){.hud button,.hud a,.hud.sakin button,.hud.sakin a{min-height:40px;min-width:40px}}
+@media (prefers-reduced-motion:reduce){.hud .hud-ic{transition:none}}
+/* çekmece yana yerleşikken tam ekran şeridi kalan alanda ortalanır (çekmecenin altında düğme kalmaz) */
+.hud{right:var(--ab-sag,0px)}
+@media(min-width:1100px){html[data-ckyon=sol][data-ckmod=genis]:not(.ck-kenarda) body.ck-acik .hud{left:clamp(360px,var(--ck-gen),60vw)}}
+html[data-ckyon=sol][data-ckmod=yan]:not(.ck-kenarda) body.ck-acik .hud{left:var(--ck-yan,50vw)}
+@media print{.ust{display:none}}
+/* açılır liste (çubuktaki «⋯», çekmecenin yedek «⋯» menüsü) açıkken yüzen küme (mavi ara balonu, kalem düğmesi, kenar kulağı) listenin
+   satırlarını örtmesin: liste kapanana dek saydam ve tıklanmaz (geçici yüzey; dışarı basış listeyi zaten kapatır) */
+html:has(.tk-dah.acik) :is(.ab-balon,.abi-dug,.ab-kulak),html:has(.etk6-mn) :is(.ab-balon,.abi-dug,.ab-kulak){opacity:0!important;pointer-events:none!important;transition:opacity .12s}
+/* ortak içindekiler paneli (sade.js .ab-ic) açıkken de küme geçici olarak saklanır: satır okları örtülmez, küme panelin arkasında yarım görünmez
+   (panel dışarı basışta / Esc'te / imleç ayrılınca kapanır, küme geri gelir) */
+html:has(.ab-ic.acik) :is(.ab-balon,.abi-dug,.ab-kulak){opacity:0!important;pointer-events:none!important;transition:opacity .12s}
+/* liste açıkken ortak içindekiler çizgileri de solar (listenin sağ kenarına binmesin; panel açıksa dokunulmaz) */
+html:has(.tk-dah.acik) .ab-ic:not(.acik),html:has(.etk6-mn) .ab-ic:not(.acik){opacity:0;transition:opacity .12s}
+/* dar şeritte seçili sekmenin adı kısa tutulur (tamamı imleçle / basılı tutunca): görünen sekme sayısı sabit kalır */
+@media (max-width:560px){.ck-sekme .sk .ab-et{max-width:6.5em}}

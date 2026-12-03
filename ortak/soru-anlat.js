@@ -84,6 +84,10 @@
     else if (S.tip === 'sira') govde = `<ol class="sa-sira">${S.secenek.map((s, i) => `<li data-i="${i}"><span>${s}</span><button type="button" data-y="-1" aria-label="Yukarı">↑</button><button type="button" data-y="1" aria-label="Aşağı">↓</button></li>`).join('')}</ol><button type="button" class="sa-sira-k">Kontrol</button>`;
     k.innerHTML = `<div class="sa-ust"><span class="sa-tip">${TIPAD[S.tip] || ''}</span>${S.acil && !kip ? '<span class="sa-acil-r" title="Acil kipte de çıkar">acil</span>' : ''}</div><p class="sa-soru">${S.soru}</p>${S.en ? `<p class="sa-en" lang="en">${S.en}</p>` : ''}${govde}<p class="sa-sonuc" role="status" hidden></p><div class="sa-coz" hidden>${adimlarHtml(S.adimlar || [], S.id)}<div class="sa-coz-ar"><button type="button" class="sa-sonraki">Sonraki adım ▶</button><button type="button" class="sa-hepsi">Hepsi</button></div>${S.izle && S.izle.length ? `<p class="sa-izle">İzle: ${S.izle.map((v) => `<a href="${esc(v.url)}" target="_blank" rel="noopener">${esc(v.ad)} ↗</a>`).join(' · ')}</p>` : ''}</div>`;
     const sonuc = k.querySelector('.sa-sonuc'), coz = k.querySelector('.sa-coz');
+    if (S.tip === 'sira') {   // «Sırala»: ↑ ↓ düğmelerine ek olarak sürükleyerek (mobilde basılı tutup) sıralanır — ortak/yuzen.js AbSira; sıra kalıcı değil (anahtar yok)
+      const ol = k.querySelector('.sa-sira'), sr = () => { try { if (window.AbSira && ol) window.AbSira.kur(ol, { oge: 'li', kimlik: (el) => el.dataset.i, yon: 'y' }); } catch (e) { /* ortak katman yoksa ↑ ↓ yeter */ } };
+      if (window.AbSira) sr(); else d.addEventListener('abyuzen-hazir', sr, { once: true });
+    }
     const ac = (dogru, dogruMetin) => {
       sonuc.hidden = false; sonuc.className = 'sa-sonuc ' + (dogru ? 'ok' : 'yok');
       sonuc.innerHTML = (dogru ? 'Doğru.' : 'Değil. Doğrusu: ' + dogruMetin) + (S.neden ? ' <span>' + S.neden + '</span>' : '');

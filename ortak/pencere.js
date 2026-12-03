@@ -2,7 +2,9 @@
    window.AbPencere.ac({ anahtar, baslik, ciz(kap) → { dur() }? | url (+ cerceveAd: iframe adı), w, h }) → pencere; .buyut(anahtar) (ETK7: başlıkta «Büyüt» düğmesi); .liste() · .odakla(anahtar) · .kapat(anahtar) · .hepsiniKapat()
    En temiz HUD: ince yarı saydam başlık şeridi (sürükle) · «⋯» (ortak menü: kenara gizle sağ / sol, boyu sıfırla, hepsini kapat) · ×;
    kenar ve köşe boyut tutamakları; en çok 4 pencere (beşincide en eski kapanır); odaklanan öne gelir; konum / boy anahtar başına hatırlanır
-   (localStorage abp:<anahtar>); Esc odaktaki pencereyi kapatır. Ortak menü ve kenar hapı ara-balon.js'in window.__abOrtak'ından (yoksa yalnız ×). */
+   (localStorage abp:<anahtar>); Esc odaktaki pencereyi kapatır. Ortak menü ve kenar hapı ara-balon.js'in window.__abOrtak'ından (yoksa yalnız ×).
+   ETK8 (2 Ara): C + sol sürükle = pencerenin her yerinden taşı, C + sağ sürükle = boyut (ortak/yuzen.js — AbYuzen'e «abp» türüyle tanıtılır; yuzen.js sonradan
+   yüklenirse «abyuzen-hazir» olayıyla). Boyut değişince «Aa» içerik ölçeği de güncellenir. Dış kancalar: .gizle(anahtar, 'sag'|'sol') · .sifirla(anahtar) · .bul(el). */
 (function () {
   'use strict';
   if (window.AbPencere) return;
@@ -102,10 +104,13 @@
       if (id === 'kapat') kapat(p);
       else if (id === 'hepsi') [...L].forEach(kapat);
       else if (id === 'buyut') buyut(p);
-      else if (id === 'sifir') { try { localStorage.removeItem(`abp:${p.anahtar}`); } catch (e) { /* */ } const g = ilkYer({ anahtar: '' }); yerlestir(p, g.x, g.y, g.w, g.h, false); }
-      else if (id === 'gizSag' || id === 'gizSol') { const kb = kenarKur(p); if (kb) { p.gizli = id === 'gizSag' ? 'sag' : 'sol'; kb.gizle(p.gizli); } }
+      else if (id === 'sifir') sifirla(p);
+      else if (id === 'gizSag' || id === 'gizSol') gizle(p, id === 'gizSag' ? 'sag' : 'sol');
     }, klavye, { ad: 'Pencere seçenekleri' });
   }
+  function sifirla(p) { try { localStorage.removeItem(`abp:${p.anahtar}`); } catch (e) { /* */ } buyukBirak(p); const g = ilkYer({ anahtar: '' }); yerlestir(p, g.x, g.y, g.w, g.h, false); }
+  function gizle(p, yan) { const kb = kenarKur(p); if (!kb) return false; p.gizli = yan === 'sol' ? 'sol' : 'sag'; kb.gizle(p.gizli); return true; }
+  function buyukBirak(p) { if (!p.buyuk) return; p.buyuk = null; p.el.classList.remove('abp-buyuk'); const b = p.el.querySelector('.abp-buy'); if (b) { b.setAttribute('aria-pressed', 'false'); b.title = 'Büyüt'; b.setAttribute('aria-label', 'Büyüt'); } }
   function buyut(p) { // ETK7: pencereyi ekrana yay / eski boyuna
     if (p.buyuk) { const g = p.buyuk; p.buyuk = null; yerlestir(p, g.x, g.y, g.w, g.h, true); }
     else { p.buyuk = { ...p.g }; if (p.kb && p.gizli) { p.kb.getir(false); p.gizli = null; } const m = tel() ? 4 : 8; yerlestir(p, m, m, W() - 2 * m, H() - 2 * m, false); }
@@ -117,7 +122,7 @@
     let s = null;
     const bas = (e, k) => {
       if (e.button) return;
-      if (p.buyuk) { p.buyuk = null; p.el.classList.remove('abp-buyuk'); const b = p.el.querySelector('.abp-buy'); if (b) { b.setAttribute('aria-pressed', 'false'); b.title = 'Büyüt'; b.setAttribute('aria-label', 'Büyüt'); } }
+      buyukBirak(p);
       s = { k, x0: e.clientX, y0: e.clientY, g: { ...p.g }, id: e.pointerId };
       e.currentTarget.setPointerCapture(e.pointerId); document.documentElement.classList.add('abp-surukle'); e.preventDefault();
     };
@@ -187,7 +192,7 @@
     konumKoru();
     const el = document.createElement('section');
     el.className = 'abp'; el.dataset.abp = anahtar; el.tabIndex = -1; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', o.baslik || 'Pencere');
-    el.innerHTML = `<div class="abp-bas" title="Sürükle: taşı · çift tık: yerine"><span class="abp-ad"></span><button type="button" class="abp-dug abp-men" aria-label="Pencere seçenekleri" title="Seçenekler">${IK('<circle cx="5" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="19" cy="12" r="1.4" fill="currentColor"/>')}</button><button type="button" class="abp-dug abp-olc" aria-label="Ölçek: neler büyüsün" title="Ölçek: pencere büyüyünce neler büyüsün" aria-expanded="false">${IK('<path d="M4 18 9 6l5 12M6 14h6M15 18l3-7 3 7M16 16h4"/>')}</button><button type="button" class="abp-dug abp-buy" aria-label="Büyüt" title="Büyüt" aria-pressed="false">${IK('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>')}</button><button type="button" class="abp-dug abp-x" aria-label="Kapat (Esc)" title="Kapat (Esc)">${IK('<path d="M6 6l12 12M18 6 6 18"/>')}</button></div><div class="abp-ic"></div><div class="abp-t" data-k="l"></div><div class="abp-t" data-k="r"></div><div class="abp-t" data-k="b"></div><div class="abp-t" data-k="bl"></div><div class="abp-t" data-k="br"></div>`;
+    el.innerHTML = `<div class="abp-bas" title="Sürükle: taşı · çift tık: yerine · C + sürükle: her yerinden taşı · C + sağ sürükle: boyut"><span class="abp-ad"></span><button type="button" class="abp-dug abp-men" aria-label="Pencere seçenekleri" title="Seçenekler">${IK('<circle cx="5" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="19" cy="12" r="1.4" fill="currentColor"/>')}</button><button type="button" class="abp-dug abp-olc" aria-label="Ölçek: neler büyüsün" title="Ölçek: pencere büyüyünce neler büyüsün" aria-expanded="false">${IK('<path d="M4 18 9 6l5 12M6 14h6M15 18l3-7 3 7M16 16h4"/>')}</button><button type="button" class="abp-dug abp-buy" aria-label="Büyüt" title="Büyüt" aria-pressed="false">${IK('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>')}</button><button type="button" class="abp-dug abp-x" aria-label="Kapat (Esc)" title="Kapat (Esc)">${IK('<path d="M6 6l12 12M18 6 6 18"/>')}</button></div><div class="abp-ic"></div><div class="abp-t" data-k="l"></div><div class="abp-t" data-k="r"></div><div class="abp-t" data-k="b"></div><div class="abp-t" data-k="bl"></div><div class="abp-t" data-k="br"></div>`;
     el.querySelector('.abp-ad').textContent = o.baslik || '';
     const p = { anahtar, baslik: o.baslik || '', el, g: {}, tutucu: null, kb: null, gizli: null, url: o.url || null };
     if (!AO()) el.querySelector('.abp-men').hidden = true;
@@ -211,6 +216,26 @@
     document.dispatchEvent(new CustomEvent('abpencere', { detail: { tur: 'ac', anahtar } }));
     return p;
   }
+  // ETK8: C + sürükle (ortak/yuzen.js). Taşı / boyut pencerenin kendi yerleştiricisinden geçer (sınırlar, «Aa» ölçeği); bırakınca yer saklanır.
+  const pBul = (el) => L.find((x) => x.el === el) || null;
+  let yzTamam = false;
+  function yuzenTanit() {
+    const Y = window.AbYuzen; if (yzTamam || !Y || typeof Y.ekle !== 'function') return;
+    yzTamam = true;
+    Y.ekle({
+      ad: 'abp', sec: '.abp', enAz: { w: 202, h: 142 },   // kutu ölçüsü (200×140 + 1 px kenarlık × 2)
+      kilitli: (el) => { const p = pBul(el); return !p || !!p.gizli; },
+      one: (el) => { const p = pBul(el); if (p) oneGetir(p); },
+      tasi: (el, x, y) => { const p = pBul(el); if (!p) return; buyukBirak(p); yerlestir(p, x, y, p.g.w, p.g.h, false); },
+      boyut: (el, w, h, x, y) => { const p = pBul(el); if (!p) return; buyukBirak(p); yerlestir(p, x, y, w - (el.offsetWidth - el.clientWidth), h - (el.offsetHeight - el.clientHeight), false); },   // AbYuzen kutu ölçüsü verir; pencere ölçüsü kenarlıksızdır
+      bitti: (el) => { const p = pBul(el); if (!p) return; yaz(`abp:${p.anahtar}`, p.g); document.dispatchEvent(new CustomEvent('abpencere', { detail: { tur: 'boy', anahtar: p.anahtar } })); },
+      kapat: (el) => { const p = pBul(el); if (p) kapat(p); },
+      gizle: (el, yan) => { const p = pBul(el); return p ? gizle(p, yan) : false; },
+      sifirla: (el) => { const p = pBul(el); if (p) sifirla(p); },
+      buyut: (el) => { const p = pBul(el); if (p) buyut(p); },
+    });
+  }
+  yuzenTanit(); document.addEventListener('abyuzen-hazir', yuzenTanit);
   addEventListener('resize', () => L.forEach((p) => { if (p.buyuk) { const m = tel() ? 4 : 8; yerlestir(p, m, m, W() - 2 * m, H() - 2 * m, false); } else yerlestir(p, p.g.x, p.g.y, p.g.w, p.g.h, false); }));
   window.AbPencere = {
     ac,
@@ -219,6 +244,9 @@
     kapat: (a) => { const p = L.find((x) => x.anahtar === a); if (p) kapat(p); return !!p; },
     hepsiniKapat: () => [...L].forEach(kapat),
     buyut: (a) => { const p = L.find((x) => x.anahtar === a); if (p) buyut(p); return !!(p && p.buyuk); },
+    gizle: (a, yan) => { const p = L.find((x) => x.anahtar === a); return p ? gizle(p, yan) : false; },
+    sifirla: (a) => { const p = L.find((x) => x.anahtar === a); if (p) sifirla(p); return !!p; },
+    bul: (el) => { const k = el && el.closest ? el.closest('.abp') : null, p = k && pBul(k); return p ? { anahtar: p.anahtar, baslik: p.baslik, el: p.el, gizli: !!p.gizli, buyuk: !!p.buyuk, g: { ...p.g } } : null; },
     ENCOK, olcek: (a) => { const p = L.find((x) => x.anahtar === a); return p ? { s: p.s, S: p.S } : null; },
   };
 })();

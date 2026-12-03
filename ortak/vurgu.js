@@ -11,7 +11,9 @@
      seçici (önek / tam / sonek; boşluk farkına dayanıklı). Metin vurgusu CSS Highlight API (sayfanın DOM'una dokunmaz); formül / şekil
      kutusu ve not iğnesi konumlu atanın içinde (yoksa sabit katmanda, gezen kutunun kenarında kırpılır).
    Depo (localStorage, try/catch): ab:vg {v:1, o:[…]} · ab:vgrenk (son renk) · ab:vurgusag ('0' = sağ tık basılı tut kapalı) ·
-   ab:nottik ('0' = tekerlek tıkı kapalı). Dış kanca: window.__abVurgu. Hareket: prefers-reduced-motion ve html[data-hareket=az]. */
+   ab:nottik ('0' = tekerlek tıkı kapalı). Dış kanca: window.__abVurgu. Hareket: prefers-reduced-motion ve html[data-hareket=az].
+   Sitenin bağlam menüsü (ortak/menu.js) için (8a): __abVurgu.secimden(aralık?) seçimi sözcüğe oturtup vurgular · ezber(öğe, metin?) «Ezber»
+   kategorisine not ekler (ab:vg-kat kategori listesi; Notlarım'da kendi başlığı altında) · notEkle(x, y) tıklanan yere not. */
 (function () {
   'use strict';
   if (window.__abVurgu) return;
@@ -19,6 +21,7 @@
   let UST = true; try { UST = window.self === window.top; } catch (e) { UST = false; }
   const BETIK = d.currentScript;
   const KOK = new URL('..', BETIK && BETIK.src ? BETIK.src : location.href).href;
+  const SV = (() => { try { return new URL(BETIK.src).searchParams.get('v') || '8a'; } catch (e) { return '8a'; } })(); // pencere.js bu dosyanın sürümüyle
   const NOT_ACIK = true;
   const oku = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const yaz = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); return true; } catch (e) { return false; } };
@@ -31,7 +34,7 @@
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const tek = (s) => String(s || '').replace(/\s+/g, ' ').trim();
   const yaziAlani = (el) => !!(el && el.closest && el.closest('input, textarea, select, [contenteditable=""], [contenteditable="true"]'));
-  const UI = '.abv-ui, .abi-ui, .abi-yuzey, .abi-sayfa, .abi-kat, .ab-balon, .ab-pencere, .ab-menu, .ab-cip, .ab-kulak, .ab-ipucu, .abp-bas, .abp-t, .t9kalem-yas, .t9kalem-uc, .t9klavye-menu, .t9klavye-perde';
+  const UI = '.abv-ui, .abi-ui, .abi-yuzey, .abi-sayfa, .abi-kat, .ab-balon, .ab-pencere, .ab-menu, .ab-cip, .ab-kulak, .ab-ipucu, .abp-bas, .abp-t, .t9kalem-yas, .t9kalem-uc, .t9klavye-menu, .t9klavye-perde, .abm, .abe';
   const kendi = (n) => { const e = n && (n.nodeType === 1 ? n : n.parentElement); return !!(e && e.closest && e.closest('.abv-ui')); };
   const kalemAcik = () => H.classList.contains('abi-kalemde') || !!d.querySelector('.t9kalem-yas, .t9kalem-ortu') || H.classList.contains('kalem-acik');
   const dokunmatik = () => !!(window.matchMedia && matchMedia('(hover: none), (pointer: coarse)').matches);
@@ -213,6 +216,9 @@
     if (!c1 && !c2) return null; if (!c1) c1 = c2; if (!c2) c2 = c1;
     const r = d.createRange();
     try { r.setStart(c1[0], c1[1]); r.collapse(true); if (r.comparePoint(c2[0], c2[1]) < 0) { r.setStart(c2[0], c2[1]); r.setEnd(c1[0], c1[1]); } else r.setEnd(c2[0], c2[1]); } catch (x) { return null; }
+    return araliktanOge(r);
+  }
+  function araliktanOge(r) { // metin aralığı (çizgiden ya da seçimden) → sözcüğe oturan vurgu öğesi
     sozcukSinir(r);
     if (r.collapsed || !tek(r.toString())) return null;
     const ca = r.commonAncestorContainer, cae = ca.nodeType === 1 ? ca : ca.parentElement;
@@ -549,13 +555,47 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
   function olustur(P) {
     let o = null; try { o = oturt(P); } catch (e) { o = null; }
     if (!o) { ipucu('Burada vurgulanacak metin, formül ya da şekil bulunamadı.'); return null; }
+    return ogeSakla(o, P[P.length - 2], P[P.length - 1]);
+  }
+  function ogeSakla(o, x, y) {
     const el = o._el; delete o._el;
     o.id = yeniKimlik(); o.c = renk;
     baglamEkle(o, el);
     DEPO.o.push(o); sakla(); bagla(true);
-    const c = CANLI.get(o.id), x = P[P.length - 2], y = P[P.length - 1];
+    const c = CANLI.get(o.id);
     if (c && !gecerli(c)) ipucu('Vurgu saklandı; bu görünümde yeniden bulunamadı.');
     kartAc(o.id, x, y, true);
+    return o;
+  }
+  function secimden(r0) { // seçili metni (ya da verilen aralığı) sözcük sınırına oturtup vurgula
+    let r = null;
+    try { if (r0 && r0.cloneRange) r = r0.cloneRange(); else { const s = getSelection(); if (s && s.rangeCount && !s.isCollapsed) r = s.getRangeAt(0).cloneRange(); } } catch (e) { r = null; }
+    if (!r || r.collapsed) { ipucu('Önce vurgulanacak metni seç.'); return null; }
+    let L = null; try { L = r.getClientRects(); } catch (e) { L = null; }
+    const q = L && L.length ? L[L.length - 1] : null;
+    let o = null; try { o = araliktanOge(r); } catch (e) { o = null; }
+    if (!o) { ipucu('Burada vurgulanacak metin bulunamadı.'); return null; }
+    try { const s = getSelection(); if (s) s.removeAllRanges(); } catch (e) { /* yok */ }
+    return ogeSakla(o, q ? q.right - 4 : innerWidth / 2, q ? q.top : innerHeight / 2);
+  }
+  // kategori listesi (Notlarım'da üst başlık): ab:vg-kat = ["Ezber", …]
+  function katEkle(ad) {
+    let L = []; try { L = JSON.parse(oku('ab:vg-kat') || '[]'); } catch (e) { L = []; }
+    if (!Array.isArray(L)) L = [];
+    if (!L.includes(ad)) { L.push(ad); yaz('ab:vg-kat', JSON.stringify(L)); }
+  }
+  function ezber(el, metin) { // bloğu «Ezber» kategorisine not olarak ekle (yerine bağlı; Notlarım → Ezber)
+    if (!el || el.nodeType !== 1 || !el.isConnected) { ipucu('Ezber listesine eklenecek blok bulunamadı.'); return null; }
+    const m = tek(metin || el.innerText || el.textContent).slice(0, 800);
+    if (!m) { ipucu('Bu blokta ezberlenecek yazı yok.'); return null; }
+    const var0 = DEPO.o.find((x) => x.t === 'n' && x.kat === 'Ezber' && x.m === m && x.s === sayfaAl(el));
+    if (var0) { ipucu('Bu blok zaten ezber listende.', 'Notlarım', () => panelAc('n')); return var0; }
+    const R = el.getBoundingClientRect(), x = R.left + 6, y = R.top + 6;
+    const kok = kimlikliAta(el), A = kok === d.body ? alanAl(sayfaAl(el)) : kok, AR = A.getBoundingClientRect();
+    const o = { t: 'n', id: yeniKimlik(), c: 0, m, kat: 'Ezber', k: 'x', kn: 'x', a: kokId(kok), r: [k3((x - AR.left) / Math.max(1, AR.width)), k3((y - AR.top) / Math.max(1, AR.height))], y: tek(el.textContent).slice(0, 120) };
+    baglamEkle(o, el);
+    DEPO.o.push(o); katEkle('Ezber'); stil(); azYaz(); sakla(); bagla(true);
+    ipucu('Ezber listene eklendi.', 'Notlarım', () => panelAc('n'));
     return o;
   }
   function renkVer(id, i) { const o = bul(id); if (!o) return; o.c = sinir(i, 0, RENK.length - 1); renk = o.c; yaz('ab:vgrenk', String(renk)); kipRenk(); sakla(); bagla(false); boya(); kutular(); }
@@ -855,7 +895,7 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
 
   // ---------- İşaretlerim penceresi ----------
   let PANEL = null, pnSoz = null;
-  const pnYukle = () => (window.AbPencere ? Promise.resolve(window.AbPencere) : (pnSoz = pnSoz || new Promise((coz) => { const s = d.createElement('script'); s.src = `${KOK}ortak/pencere.js?v=7c`; s.async = true; s.onload = () => coz(window.AbPencere || null); s.onerror = () => { pnSoz = null; coz(null); }; (d.head || H).appendChild(s); })));
+  const pnYukle = () => (window.AbPencere ? Promise.resolve(window.AbPencere) : (pnSoz = pnSoz || new Promise((coz) => { const s = d.createElement('script'); s.src = `${KOK}ortak/pencere.js?v=${SV}`; s.async = true; s.onload = () => coz(window.AbPencere || null); s.onerror = () => { pnSoz = null; coz(null); }; (d.head || H).appendChild(s); })));
   const GUN = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
   function tarih(z) {
     if (!z) return ''; const t = new Date(z), b = new Date(); const g = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
@@ -891,7 +931,7 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
       if (q) { const k = kucuk(q); L = L.filter((o) => kucuk([ozet(o), o.b, o.sb, o.d, o.p, o.y].join(' ')).includes(k)); }
       L.sort((a, b) => (b.z || 0) - (a.z || 0));
       const G = new Map();
-      for (const o of L) { const g = o.d || 'Genel'; if (!G.has(g)) G.set(g, new Map()); const A = G.get(g), a = baglamSatir(o) || o.p || 'Sayfa'; if (!A.has(a)) A.set(a, []); A.get(a).push(o); }
+      for (const o of L) { const g = (o.t === 'n' && o.kat) || o.d || 'Genel'; if (!G.has(g)) G.set(g, new Map()); const A = G.get(g), a = baglamSatir(o) || o.p || 'Sayfa'; if (!A.has(a)) A.set(a, []); A.get(a).push(o); }
       const satir = (o) => `<li data-id="${esc(o.id)}"><button type="button" class="abv-p-git" title="Yerine git"><span class="abv-cz" style="--r:${RENK[sinir(o.c || 0, 0, 4)][0]}"></span><span><b>${esc(ozet(o))}</b><small>${esc([o.t === 'n' ? TURAD[o.kn || o.k] || '' : '', o.t === 'n' && o.y ? '«' + tek(o.y).slice(0, 70) + '»' : ''].filter(Boolean).join(' · '))}</small></span></button>`
         + `<button type="button" class="abv-rn" data-a="renk" title="Rengi değiştir" aria-label="Rengi değiştir"><i style="--r:${RENK[sinir(o.c || 0, 0, 4)][0]}"></i></button><button type="button" data-a="sil" title="Sil" aria-label="Sil">${IK.sil}</button></li>`;
       const govde = L.length ? [...G].map(([g, A]) => `<details open><summary>${esc(g)} <small>${[...A.values()].reduce((s, x) => s + x.length, 0)}</small></summary>${[...A].map(([a, X]) => `<h4>${esc(a)}</h4><ul>${X.map(satir).join('')}</ul>`).join('')}</details>`).join('')
@@ -944,6 +984,7 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
     liste: () => DEPO.o.map((o) => ({ ...o })), sayfa: () => [...anahtarlar()],
     canli: () => [...CANLI.values()].map((c) => ({ id: c.o.id, t: c.o.t, bagli: gecerli(c), kutu: !!(c.kutu && !c.kutu.hidden), pin: !!(c.pin && !c.pin.hidden), sabit: !!c.sabit })),
     not: (x, y) => notYukle((N) => N.yeni(x, y)), _depo: () => DEPO,
+    secimden, ezber, notEkle: (x, y) => notYukle((N) => N.yeni(x, y)), kategoriler: () => { try { const L = JSON.parse(oku('ab:vg-kat') || '[]'); return Array.isArray(L) ? L : []; } catch (e) { return []; } },
   };
   const yenidenBagla = () => { depoOku(); for (const c of CANLI.values()) { const o = bul(c.o.id); if (o) c.o = o; } bagla(true); };
   addEventListener('hashchange', () => { for (const c of CANLI.values()) c.dene = 0; setTimeout(() => bagla(true), 60); });

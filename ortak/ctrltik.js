@@ -7,7 +7,11 @@
    · site içi bağ → o sayfa pencerede (Ders Kitaplığı çekmece görünümü gömülü kipte). Gerçek dış bağ (başka site), indirme: tarayıcının kendi Ctrl+tık'ı.
    iframe içinden (gömülü kitaplık, pencereler) gelen Ctrl+tık üst pencerede açılır. Pencere içindeki gömülü görünümde Esc → o pencere kapanır.
    Ctrl+Boşluk (yazı alanı dışı) → yeni, bağımsız arama paneli (ayrı pencere, en çok 3; dördüncüde en eskisi öne gelir).
-   Ayarlar (localStorage): ab:ctrltik, ab:ctrlbosluk ('0' = kapalı). Yalıtım kipi: iframe adı «abpn:<seçici>» (pencere.js cerceveAd). */
+   Ayarlar (localStorage): ab:ctrltik, ab:ctrlbosluk ('0' = kapalı). Yalıtım kipi: iframe adı «abpn:<seçici>» (pencere.js cerceveAd).
+   Dış kancalar (menu.js «Pencerede aç», iki parmakla dokunuş — dokunmatik de aynı yol): AbCtrl.ac(el, { buyut? }) → bool: site içi bağ → o sayfa,
+   [data-git] (rota) → o rota, [data-ck] (çekmece görünümü) → #<önek>/k/<ck>, yoksa blok (Ctrl + tık ile aynı); AbCtrl.acilir(el) → { tur, ad, url } | null.
+   Üçü de Ctrl+tık'ın ön elemesini uygular (eleme): dış bağ / indirme / araştırma içi bağ, yüzen yüzeylerin çubukları, yazı alanı → null / false.
+   AbCtrl.blok(el) → Element | null: el'in bloğu (menu.js h.blok yedeği; Ders Kitaplığı'nda .pn-kap / .pn-sar). */
 (function () {
   'use strict';
   if (window.AbCtrl) return;
@@ -26,6 +30,7 @@
   const BOSLUK = true; // ETK6-4 Ctrl+Boşluk açık
   const ust = () => { try { return UST ? window : window.top; } catch (e) { return window; } };
   const ustCtrl = () => { try { return ust().AbCtrl || null; } catch (e) { return null; } };
+  const SV = (() => { try { return new URL(SRC).searchParams.get('v') || '8a'; } catch (e) { return '8a'; } })(); // pencere.js bu dosyanın sürümüyle
 
   // ---------- seçici (kalem.js ile aynı kural: en yakın tekil kimlik / sınıf, yoksa sıra yolu) ----------
   const kimlikIyi = (id) => !!id && id.length < 64 && !/^(:|radix-|react-|headlessui-|mui-)/.test(id) && !/[0-9a-f]{10,}/i.test(id);
@@ -81,7 +86,7 @@ html.abpn-kip .abpn-hedef.abpn-yer{position:relative!important;inset:auto!import
 
   // ---------- pencere (üst belgede) ----------
   let pnSoz = null;
-  const pnYukle = () => (window.AbPencere ? Promise.resolve(window.AbPencere) : (pnSoz = pnSoz || new Promise((coz) => { const s = d.createElement('script'); s.src = `${KOK}ortak/pencere.js?v=7c`; s.async = true; s.onload = () => coz(window.AbPencere || null); s.onerror = () => { pnSoz = null; coz(null); }; (d.head || H).appendChild(s); })));
+  const pnYukle = () => (window.AbPencere ? Promise.resolve(window.AbPencere) : (pnSoz = pnSoz || new Promise((coz) => { const s = d.createElement('script'); s.src = `${KOK}ortak/pencere.js?v=${SV}`; s.async = true; s.onload = () => coz(window.AbPencere || null); s.onerror = () => { pnSoz = null; coz(null); }; (d.head || H).appendChild(s); })));
   function durumAktar(kay, hed) {
     if (!kay || !hed || !kay.isConnected) return 0;
     const W = hed.ownerDocument.defaultView, A = [...kay.querySelectorAll('input, select, textarea')], B = [...hed.querySelectorAll('input, select, textarea')];
@@ -102,6 +107,7 @@ html.abpn-kip .abpn-hedef.abpn-yer{position:relative!important;inset:auto!import
   async function pencere(o) {
     const AP = await pnYukle(); if (!AP) return null;
     const p = AP.ac({ anahtar: `${o.anahtar}#${++YENI}`, baslik: o.baslik, url: o.url, cerceveAd: o.cerceveAd, w: o.w, h: o.h, yer: o.yer, ciz: o.ciz });
+    if (o.buyut && p && AP.buyut && !p.buyuk) { try { AP.buyut(p.anahtar); } catch (e) { /* yok */ } }
     const f = p && p.el && p.el.querySelector('iframe');
     if (f && (o.kaynak || o.odak)) {
       let n = 0;
@@ -181,52 +187,108 @@ html.abpn-kip .abpn-hedef.abpn-yer{position:relative!important;inset:auto!import
 .abk-arapn iframe{flex:1;min-height:0;width:100%;border:0;display:block}`;
     (d.head || H).appendChild(s);
   }
-  function ac(B, olay) {
+  function ac(B, olay, o) {
     const T = ustCtrl(); if (!T) return false;
+    const by = !!(o && o.buyut);
     if (B.tur === 'dk') { B.b.click(); return true; }
     const el = B.el, r = el.getBoundingClientRect(), W = ust(), iw = W.innerWidth, ih = W.innerHeight;
     if (UST && (B.tur === 'formul' || B.tur === 'sekil' || B.tur === 'klon')) {
       stil();
       const k = B.tur === 'formul' ? 1.6 : 1.2;
-      T._pencere({ anahtar: `ab7k:${location.pathname}${location.hash}|${secici(el)}`, baslik: baslikBul(el, B.tur), w: sinir(r.width * k + 40, 320, iw - 16), h: sinir(r.height * k + 80, 200, ih * 0.86), ciz: klonCiz(el, B.tur) });
+      T._pencere({ anahtar: `ab7k:${location.pathname}${location.hash}|${secici(el)}`, baslik: baslikBul(el, B.tur), w: sinir(r.width * k + 40, 320, iw - 16), h: sinir(r.height * k + 80, 200, ih * 0.86), ciz: klonCiz(el, B.tur), buyut: by });
       return true;
     }
     // canlı (ya da iframe içinden): aynı sayfa pencerede, yalnız bu blok
     const u = new URL(location.href);
     if (d.getElementById('cekmece') && d.getElementById('ck-ara') && el.closest('#cekmece') && !u.searchParams.has('gomulu')) { u.searchParams.set('gomulu', '1'); u.searchParams.set('pn', '1'); }
     const sec = secici(el);
-    T._pencere({ anahtar: `ab7c:${u.pathname}${u.search}${u.hash}|${sec}`, baslik: baslikBul(el, B.tur === 'canli' ? 'canli' : B.tur), url: u.href, cerceveAd: 'abpn:' + sec, w: sinir(r.width + 44, 340, iw - 16), h: sinir(r.height + 84, 260, ih * 0.88), kaynak: el });
+    T._pencere({ anahtar: `ab7c:${u.pathname}${u.search}${u.hash}|${sec}`, baslik: baslikBul(el, B.tur === 'canli' ? 'canli' : B.tur), url: u.href, cerceveAd: 'abpn:' + sec, w: sinir(r.width + 44, 340, iw - 16), h: sinir(r.height + 84, 260, ih * 0.88), kaynak: el, buyut: by });
     return true;
   }
-  function bagAc(a) {
+  // site içi adres → pencereye uygun adres (Ders Kitaplığı çekmece görünümü gömülü kipte)
+  function pnUrl(href) {
+    const u = new URL(href, location.href);
+    try { if (u.href.startsWith(KOK + 'ders-kitapligi/') && /\/k\//.test(decodeURIComponent(u.hash))) { u.searchParams.set('gomulu', '1'); u.searchParams.set('pn', '1'); } } catch (e) { /* bozuk */ }
+    return u.href;
+  }
+  const adOf = (a) => { let ad = ((a.getAttribute && (a.getAttribute('data-et') || a.getAttribute('aria-label'))) || a.textContent || a.title || '').replace(/\s+/g, ' ').trim(); if (ad.length > 56) ad = ad.slice(0, 55) + '…'; return ad; };
+  function urlAc(url, ad, o) {
     const T = ustCtrl(); if (!T) return false;
-    const u = new URL(a.href, location.href);
-    let url = u.href; try { if (u.href.startsWith(KOK + 'ders-kitapligi/') && /\/k\//.test(decodeURIComponent(u.hash))) { u.searchParams.set('gomulu', '1'); u.searchParams.set('pn', '1'); url = u.href; } } catch (e) { /* bozuk */ }
     const W = ust();
-    let ad = (a.getAttribute('aria-label') || a.textContent || a.title || '').replace(/\s+/g, ' ').trim(); if (ad.length > 56) ad = ad.slice(0, 55) + '…';
-    T._pencere({ anahtar: 'ab7b:' + url, baslik: ad || 'Sayfa', url, w: Math.min(980, W.innerWidth * 0.62), h: W.innerHeight * 0.8 });
+    T._pencere({ anahtar: 'ab7b:' + url, baslik: ad || 'Sayfa', url, w: Math.min(980, W.innerWidth * 0.62), h: W.innerHeight * 0.8, buyut: !!(o && o.buyut) });
     return true;
   }
-
-  // ---------- Ctrl+tık ----------
+  function bagAc(a, o) { return urlAc(pnUrl(a.href), adOf(a), o); }
+  // bağ / rota / çekmece görünümü: pencerede açılacak adres (yoksa null → blok)
+  const siteIci = (u) => /^https?:$/.test(u.protocol) && u.href.startsWith(KOK);
+  function hedefUrl(el) {
+    const a = el.closest('a[href]');
+    if (a) {
+      const h = (a.getAttribute('href') || '').trim();
+      if (!/^(#|javascript:)?$/i.test(h)) {
+        let u = null; try { u = new URL(a.href, location.href); } catch (x) { return null; }
+        if (!siteIci(u) || a.hasAttribute('download') || /\.(zip|rar|7z|docx?|pptx?|xlsx?|csv|ipynb|apk)$/i.test(u.pathname)) return null;
+        return { tur: 'bag', ad: adOf(a), url: pnUrl(u.href), el: a };
+      }
+    }
+    const g = el.closest('[data-git]');
+    if (g && g.getAttribute('data-git')) {
+      const v = g.getAttribute('data-git').trim();
+      let u = null; try { u = new URL(v.startsWith('#') ? location.pathname + location.search + v : v, location.href); } catch (x) { u = null; }
+      if (u && siteIci(u)) return { tur: 'git', ad: adOf(g), url: pnUrl(u.href), el: g };
+    }
+    const c = el.closest('[data-ck]');
+    if (c && c.getAttribute('data-ck')) {
+      let h = ''; try { h = decodeURIComponent(location.hash.slice(1)); } catch (x) { h = location.hash.slice(1); }
+      const on = h.split('/k/')[0].replace(/\/+$/, '');
+      if (on) {
+        let u = null; try { u = new URL(location.pathname + location.search + '#' + on + '/k/' + c.getAttribute('data-ck'), location.href); } catch (x) { u = null; }
+        if (u && siteIci(u)) return { tur: 'ck', ad: adOf(c), url: pnUrl(u.href), el: c };
+      }
+    }
+    return null;
+  }
+  // ---------- ön eleme: Ctrl+tık, menü satırı «Pencerede aç» ve iki parmak AYNI kuralı uygular ----------
   // Araştırma sayfalarının kendi Ctrl+tık yan paneli (arastirma/ortak/ders-yan.js, yakalama evresi): onun ele aldığı / onun öğesi / araştırma içi bağ → dokunma
   const ARASTIRMA = location.href.startsWith(KOK + 'arastirma/');
   const YAN = '[data-yan], #ders-yan';
+  // null → açılabilir (site içi bağ ya da blok yolu); 'birak' → bu öğe pencerede açılmaz (dış bağ / indirme / araştırma içi bağ:
+  // tarayıcının ya da o sayfanın işi; yüzen yüzeylerin kendi çubukları; yazı alanı) — blok yoluna da düşmez
+  function eleme(t) {
+    if (t.closest(ABUI) || t.closest(YAN) || yaziAlani(t)) return 'birak'; // yüzen pencerenin içi de: Ctrl + tık yine yeni pencere (çerçevesi ABUI'de)
+    const a = t.closest('a[href]'); if (!a) return null;
+    const h = (a.getAttribute('href') || '').trim();
+    if (/^(#|javascript:)?$/i.test(h)) return null; // boş bağ: düğme gibi davranır → blok
+    let u = null; try { u = new URL(a.href, location.href); } catch (x) { return 'birak'; }
+    if (!/^https?:$/.test(u.protocol) || !u.href.startsWith(KOK) || a.hasAttribute('download') || /\.(zip|rar|7z|docx?|pptx?|xlsx?|csv|ipynb|apk)$/i.test(u.pathname)) return 'birak'; // dış bağ / indirme: tarayıcının işi
+    if (ARASTIRMA && u.href.startsWith(KOK + 'arastirma/')) return 'birak'; // araştırma içi bağ: o sayfaların yan paneli açar
+    return null;
+  }
+  function acilir(el) {
+    if (!el || el.nodeType !== 1 || !el.closest || eleme(el)) return null;
+    const hu = hedefUrl(el); if (hu) return { tur: hu.tur, ad: hu.ad, url: hu.url };
+    const B = blokBul(el); if (!B) return null;
+    return { tur: B.tur, ad: B.tur === 'dk' ? '' : baslikBul(B.el, B.tur), url: null };
+  }
+  function disAc(el, o) { // menu.js / iki parmak / site: dokunmatikten de aynı yol (pencere telefonda tam genişlik: pencere.js)
+    if (!el || el.nodeType !== 1 || !el.closest || eleme(el)) return false;
+    const hu = hedefUrl(el); if (hu) return urlAc(hu.url, hu.ad, o);
+    const B = blokBul(el); return B ? ac(B, null, o) : false;
+  }
+  // menu.js sözleşmesi h.blok: elenen öğede null; Ders Kitaplığı bloğunda kabı (.pn-kap / .pn-sar), yoksa blokBul'un bloğu
+  function blokEl(el) {
+    if (!el || el.nodeType !== 1 || !el.closest || el.closest(ABUI) || el.closest(YAN)) return null;
+    const B = blokBul(el); if (!B) return null;
+    return B.tur === 'dk' ? (B.b.closest('.pn-kap, .pn-sar') || null) : B.el;
+  }
+
+  // ---------- Ctrl+tık ----------
   addEventListener('click', (e) => {
     if (e.defaultPrevented || !(e.ctrlKey || e.metaKey) || e.button !== 0 || e.shiftKey || e.altKey || !acikMi('ctrltik')) return;
     const t = e.target; if (!t || !t.closest || H.classList.contains('abi-kalemde')) return;
-    if (t.closest(ABUI) || t.closest(YAN) || yaziAlani(t)) return; // yüzen pencerenin içi de: Ctrl + tık yine yeni pencere (çerçevesi ABUI'de)
+    if (eleme(t)) return;
     const a = t.closest('a[href]');
-    if (a) {
-      const h = a.getAttribute('href') || '';
-      if (/^(#|javascript:)?$/i.test(h.trim())) { /* boş bağ: düğme gibi davranır → blok */ }
-      else {
-        let u = null; try { u = new URL(a.href, location.href); } catch (x) { return; }
-        if (!/^https?:$/.test(u.protocol) || !u.href.startsWith(KOK) || a.hasAttribute('download') || /\.(zip|rar|7z|docx?|pptx?|xlsx?|csv|ipynb|apk)$/i.test(u.pathname)) return; // dış bağ / indirme: tarayıcının işi
-        if (ARASTIRMA && u.href.startsWith(KOK + 'arastirma/')) return; // araştırma içi bağ: o sayfaların yan paneli açar
-        e.preventDefault(); e.stopImmediatePropagation(); bagAc(a); return;
-      }
-    }
+    if (a && !/^(#|javascript:)?$/i.test((a.getAttribute('href') || '').trim())) { e.preventDefault(); e.stopImmediatePropagation(); bagAc(a); return; }
     const B = blokBul(t); if (!B) return;
     e.preventDefault(); e.stopImmediatePropagation();
     ac(B, e);
@@ -281,5 +343,5 @@ html.abpn-kip .abpn-hedef.abpn-yer{position:relative!important;inset:auto!import
     T.araAc();
   }, true);
 
-  window.AbCtrl = { _pencere: pencere, araAc, blokBul, ac: (el) => { const B = el && blokBul(el); return B ? ac(B) : false; }, durumAktar, secici, yalit: () => (YALIT ? { sec: YALIT, hazir: !!window.__abpnHazir } : null) };
+  window.AbCtrl = { _pencere: pencere, araAc, blokBul, blok: blokEl, ac: disAc, acilir, durumAktar, secici, surum: SV, yalit: () => (YALIT ? { sec: YALIT, hazir: !!window.__abpnHazir } : null) };
 })();

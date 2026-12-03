@@ -23,7 +23,7 @@
   let UST = true; try { UST = window.self === window.top; } catch (e) { UST = false; }
   const BETIK = document.currentScript;
   const KOK = new URL('..', BETIK && BETIK.src ? BETIK.src : location.href).href;
-  const SURUM = '7c';
+  const SURUM = '8a';
   const oku = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const yaz = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* özel pencere */ } };
   const okuJ = (k) => { try { const x = JSON.parse(oku(k) || 'null'); return x && typeof x === 'object' ? x : {}; } catch (e) { return {}; } };
@@ -103,11 +103,15 @@ ${SB_INCE}{scrollbar-width:auto}
   }
   window.__abKgYukle = kgYukle;
   // ---------- ETK7-B vurgu + not: ortak/vurgu.js boşta yüklenir (her belgede, gömülü kitaplık dahil) ----------
-  (function () { const yukle = () => { if (window.__abVurgu || document.getElementById('abv-betik')) return; const s = document.createElement('script'); s.id = 'abv-betik'; s.src = `${KOK}ortak/vurgu.js?v=1`; s.async = true; (document.head || document.documentElement).appendChild(s); }; const bos = window.requestIdleCallback || ((f) => setTimeout(f, 900)); const basla = () => bos(yukle, { timeout: 2500 }); if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', basla, { once: true }); else basla(); })();
+  (function () { const yukle = () => { if (window.__abVurgu || document.getElementById('abv-betik')) return; const s = document.createElement('script'); s.id = 'abv-betik'; s.src = `${KOK}ortak/vurgu.js?v=${SURUM}`; s.async = true; (document.head || document.documentElement).appendChild(s); }; const bos = window.requestIdleCallback || ((f) => setTimeout(f, 900)); const basla = () => bos(yukle, { timeout: 2500 }); if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', basla, { once: true }); else basla(); })();
 
   // ETK7 (A): kalem her yerde (ortak/kalem.js) · Ctrl+tık ayrı pencere + Ctrl+Boşluk (ortak/ctrltik.js) · telefonda tam ekran (ortak/tamekran.js) — tembel, boşta
   const etk7Yukle = (ad) => { const s = document.createElement('script'); s.src = `${KOK}ortak/${ad}?v=${SURUM}`; s.async = true; (document.head || document.documentElement).appendChild(s); };
-  { const ylt = /^abpn:/.test(window.name || ''), bos = window.requestIdleCallback || ((f) => setTimeout(f, 1200)); if (ylt) etk7Yukle('ctrltik.js'); bos(() => { if (!ylt) etk7Yukle('ctrltik.js'); if (UST) { etk7Yukle('kalem.js'); etk7Yukle('tamekran.js'); } }, { timeout: 4000 }); } // etk7a-yukle
+  // ETKİLEŞİM (8a): sitenin bağlam menüsü + ipucu (menu.js) · yüzen pencere taşı / boyut + sürükleyerek sırala (yuzen.js) · formül terimleri (terim.js; formül yoksa boşta bekler) — her belge, hemen
+  etk7Yukle('menu.js'); etk7Yukle('yuzen.js'); etk7Yukle('terim.js');
+  let kalemIstendi = false; // kalem.js tek kez yüklenir: boşta yükleyici de kalemin ilk dokunuşu da bunu çağırır
+  const kalemYukle = () => { if (kalemIstendi || window.AbKalem || !UST) return; kalemIstendi = true; etk7Yukle('kalem.js'); };
+  { const ylt = /^abpn:/.test(window.name || ''), bos = window.requestIdleCallback || ((f) => setTimeout(f, 1200)); if (ylt) etk7Yukle('ctrltik.js'); bos(() => { if (!ylt) etk7Yukle('ctrltik.js'); if (UST) { kalemYukle(); etk7Yukle('tamekran.js'); } }, { timeout: 4000 }); } // etk7a-yukle
   // SADE (2 Ara): çift tık koruması + ortak içindekiler (ortak/sade.js) — hemen (çift tık ilk etkileşimden önce kurulmalı)
   etk7Yukle('sade.js');
   // 2 Ara: seçenek kümesi küçült/aç (kume.js) her belgede; soru-güdümlü anlatım (soru-anlat.js) verisi olan her belgede (Akademi dahil)
@@ -160,6 +164,7 @@ ${SB_INCE}{scrollbar-width:auto}
   function dolumBitir() { if (UST && balon) balon.classList.remove('ab-dolum'); }
   // yakalama evresi: tutulan boşluğun tekrarlarını yut, Shift'i izle, kipe ve menüye tuşları önce ver
   addEventListener('keydown', (e) => {
+    { const M = window.AbMenu; if (M && M.__tus && M.__tus(e)) return; } // sitenin bağlam menüsü açıksa tuşlar önce ona (oklar, Enter, Esc, boşluk)
     if (e.key === 'Shift') { if (!shiftT) shiftT = performance.now(); return; }
     if (e.key === ' ') {
       if (tut) {
@@ -238,6 +243,39 @@ ${SB_INCE}{scrollbar-width:auto}
     try { P = window.parent && window.parent.AraBalon ? window.parent : null; } catch (e) { P = null; }
     if (P && kgAcik()) kgYukle((K) => K.ac(true));
     return;
+  }
+
+  // ---------- kalemin ilk dokunuşu: kalem.js henüz yoksa olaylar kuyruğa girer, kalem.js hemen yüklenir ve kuyruğu oynatır ----------
+  // window.__abKalemErken = [{x, y, t, pid, basinc, tus, tip: 'bas' | 'tasi' | 'bit' | 'iptal'}] (kalem.js erkenOynat ile aynı alanlar);
+  // kalem.js devralınca kuyruk { devralindi: true } olur ve buradaki işleyiciler susar.
+  {
+    const kalemOto = () => { try { const a = JSON.parse(oku('ab:kalem-ayar') || 'null'); return !(a && a.oto === false); } catch (e) { return true; } };
+    let izPid = null;
+    const kuyruk = () => {
+      let q = null; try { q = window.__abKalemErken; } catch (e) { q = null; }
+      if (q && q.devralindi) return null;
+      if (!Array.isArray(q)) { q = []; window.__abKalemErken = q; }
+      return q;
+    };
+    const koy = (e, tip) => {
+      const q = kuyruk(); if (!q) { izPid = null; return; }
+      if (tip === 'tasi' && q.length >= 800) return; // sınır: uzun bekleyişte bellek şişmesin (bitiş her zaman girer)
+      q.push({ x: e.clientX, y: e.clientY, t: e.timeStamp, pid: e.pointerId, basinc: e.pressure, tus: e.buttons, tip });
+    };
+    addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'pen' || window.AbKalem || !kalemOto() || yaziAlani(e.target)) return;
+      if (!kuyruk()) return;
+      izPid = e.pointerId; koy(e, 'bas'); kalemYukle();
+    }, { capture: true, passive: true });
+    addEventListener('pointermove', (e) => {
+      if (izPid == null || e.pointerId !== izPid) return;
+      if (window.AbKalem && !Array.isArray(window.__abKalemErken)) { izPid = null; return; }
+      let L = null; try { L = e.getCoalescedEvents ? e.getCoalescedEvents() : null; } catch (x) { L = null; }
+      if (L && L.length) L.forEach((c) => koy(c, 'tasi')); else koy(e, 'tasi');
+    }, { capture: true, passive: true });
+    const bit = (tip) => (e) => { if (izPid == null || e.pointerId !== izPid) return; izPid = null; koy(e, tip); };
+    addEventListener('pointerup', bit('bit'), { capture: true, passive: true });
+    addEventListener('pointercancel', bit('iptal'), { capture: true, passive: true });
   }
 
   const DK_YEREL = !!document.getElementById('cekmece') && !!document.getElementById('ck-ara'); // Ders Kitaplığı'nın kendi sayfası (yerel çekmece)
@@ -373,7 +411,7 @@ html.ab-bol.ab-dar .ab-pencere{border-radius:18px 18px 0 0;box-shadow:0 -10px 40
     balon.setAttribute('aria-label', 'Sitede ara (masada boşluğa basılı tut)'); balon.title = 'Ara · masada boşluğa basılı tut';
     if (oku('ab:gizli') === '1') balon.hidden = true;
     document.body.appendChild(balon);
-    balonOlay(); balonYerle(false);
+    balonOlay(); balonYerle(false); kumeIzle();
     if (DK_YEREL) { // Ders Kitaplığı: çekmece açıkken balon gizlenir (çekmece zaten arama paneli; içeriği örtmesin)
       const g = () => balon.classList.toggle('ab-gizle', document.body.classList.contains('ck-acik'));
       new MutationObserver(g).observe(document.body, { attributes: true, attributeFilter: ['class'] }); g();
@@ -386,16 +424,74 @@ html.ab-bol.ab-dar .ab-pencere{border-radius:18px 18px 0 0;box-shadow:0 -10px 40
 
   // ---------- balon: sürükle → kenara yapış; dokun → aç ----------
   const bBoy = () => (dar() ? 56 : 52);
+  // ---------- yüzen düğme kümesi (mavi ara balonu + kalem düğmesi) hiçbir düğmeyi örtmez ----------
+  // Sağ kenarda --ab-sag (html üstünde; sayfa verir: yana yerleşik çekmece genişliği) kadar içeri durur; kümenin altında etkileşimli
+  // bir öğe kalıyorsa dikeyde en yakın boş aralığa kayar (11 px adım, 3 sütun; kendi yüzeyleri ve sade.js çizgileri yok sayılır).
+  const KUME_YOK = '.ab-balon, .abi-dug, .ab-ic, .abm, .abe';
+  const KUME_ETK = 'a[href], button, input, select, textarea, summary, label, [role=button], [role=tab], [role=slider], [role=switch], [role=checkbox], [role=menuitem], [tabindex]:not([tabindex="-1"]), [onclick], .ab-kulak';
+  const sagPay = () => { let v = 0; try { v = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ab-sag')) || 0; } catch (e) { v = 0; } return Math.max(0, Math.min(v, genis() - 80)); };
+  function kumeKutu(y, B) { // kümenin dikey aralığı: balon + (varsa) 10 px üstündeki 40 px kalem düğmesi (üstte yer yoksa altında)
+    const dg = document.querySelector('.abi-dug');
+    let ust = y, alt = y + B;
+    if (dg && !dg.hidden && dg.getClientRects().length) { const dy = y - 50 < 60 ? y + B + 10 : y - 50; ust = Math.min(ust, dy); alt = Math.max(alt, dy + 40); }
+    return { ust, alt };
+  }
+  function etkAlt(x, y) { // (x, y) noktasında kümenin altında kalan en üstteki yabancı öğe etkileşimli mi
+    let L = []; try { L = document.elementsFromPoint(x, y); } catch (e) { return false; }
+    const W = genis(), H = innerHeight;
+    for (const el of L) {
+      if (el.closest(KUME_YOK)) continue;
+      const k = el.closest(KUME_ETK); if (!k) return false;
+      const r = k.getBoundingClientRect(); return r.width * r.height < W * H * 0.25; // sayfa boyu kaplar (gezinme kabı) düğme sayılmaz
+    }
+    return false;
+  }
+  function bosY(x, y0, B) {
+    const H = innerHeight, W = genis(), ADIM = 11, dolu = new Map();
+    const sut = [x + 8, x + B / 2, x + B - 8].map((v) => sinir(Math.round(v), 1, W - 2));
+    const satir = (i) => {
+      if (!dolu.has(i)) { const yy = i * ADIM + ADIM / 2; let v = false; if (yy > 0 && yy < H) { for (const xx of sut) if (etkAlt(xx, yy)) { v = true; break; } } dolu.set(i, v); }
+      return dolu.get(i);
+    };
+    const serbest = (y) => { const k = kumeKutu(y, B); for (let i = Math.floor((k.ust - 3) / ADIM); i <= Math.floor((k.alt + 3) / ADIM); i++) if (satir(i)) return false; return true; };
+    if (serbest(y0)) return y0;
+    const lo = 64, hi = H - B - 12;
+    for (let k = 1; k * ADIM <= H; k++) for (const y of [y0 + k * ADIM, y0 - k * ADIM]) if (y >= lo && y <= hi && serbest(y)) return y;
+    return y0; // boş aralık yok: kullanıcının yeri
+  }
   function balonYerle(anim) {
     if (!balon) return;
-    const B = bBoy(), W = genis(), H = innerHeight;
+    const B = bBoy(), W = genis(), H = innerHeight, sag = D.kenar === 'sol' ? 0 : sagPay();
     balon.style.setProperty('--ab-b', B + 'px');
-    const y = Math.round(Math.max(64, Math.min(H - B - 12, D.yo * H)));
-    const pay = D.gizli ? -Math.round(B * 0.42) : 12;
-    const x = D.kenar === 'sol' ? pay : W - B - pay;
-    balon.style.transition = anim && !azHareket() ? `transform .24s ${AKIS},opacity .2s` : 'opacity .2s';
+    let y = Math.round(Math.max(64, Math.min(H - B - 12, D.yo * H)));
+    const pay = D.gizli && !sag ? -Math.round(B * 0.42) : 12;
+    const x = D.kenar === 'sol' ? pay : W - sag - B - pay;
+    if (!balon.hidden && !acik && !balon.classList.contains('ab-tasiniyor')) y = bosY(x, y, B);
+    const o = balon._yer, degisti = !o || o.x !== x || o.y !== y;
+    balon._yer = { x, y };
+    const yumusak = !azHareket() && (anim === true || (anim === 'kume' && degisti && o));
+    balon.style.transition = yumusak ? `transform .24s ${AKIS},opacity .2s` : 'opacity .2s';
     balon.style.transform = `translate3d(${x}px,${y}px,0)`;
-    balon.dataset.kenar = D.kenar; balon.classList.toggle('ab-yari', !!D.gizli);
+    balon.dataset.kenar = D.kenar; balon.classList.toggle('ab-yari', !!D.gizli && !sag);
+  }
+  // yeniden hesap: gezinme bitince (scrollend / 200 ms sessizlik), boyut, rota, html style / class (--ab-sag), body class / çocuklar — 200 ms + 650 ms ikinci geçiş
+  let kumeZ1 = 0, kumeZ2 = 0;
+  function kumePlan(sifirla) {
+    if (!balon) return;
+    if (sifirla) { clearTimeout(kumeZ1); kumeZ1 = 0; }
+    if (!kumeZ1) kumeZ1 = setTimeout(() => { kumeZ1 = 0; balonYerle('kume'); }, 200);
+    clearTimeout(kumeZ2); kumeZ2 = setTimeout(() => balonYerle('kume'), 650);
+  }
+  function kumeIzle() {
+    addEventListener('scroll', () => kumePlan(true), { capture: true, passive: true });
+    addEventListener('scrollend', () => kumePlan(false), { capture: true, passive: true });
+    addEventListener('hashchange', () => kumePlan(false));
+    const g = () => kumePlan(false);
+    new MutationObserver(g).observe(document.documentElement, { attributes: true, attributeFilter: ['style', 'class'] });
+    new MutationObserver(g).observe(document.body, { attributes: true, attributeFilter: ['class'], childList: true });
+    // kalem düğmesi balonu izler (balonun o anki kutusundan): geçiş bitince bir dokunuş → düğme son konuma oturur
+    balon.addEventListener('transitionend', (e) => { if (e.target === balon && e.propertyName === 'transform') balon.classList.toggle('ab-otur'); });
+    kumePlan(false);
   }
   function balonOlay() {
     let s = null, raf = 0, sonSurukle = 0;

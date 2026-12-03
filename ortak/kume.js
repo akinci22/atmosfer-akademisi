@@ -1,7 +1,7 @@
 /* ortak/kume.js — SEÇENEK KÜMESİ KÜÇÜLT / AÇ (2 Ara 2026). ara-balon.js yükler (her belge, Akademi dahil).
    Düğme / seçenek kümeleri (araç satırı, sim düğmeleri, çipler, ayar grupları, [role=toolbar], [data-kume]) başında küçük «−» düğmesi:
    basınca küme tek satırlık «⋯ N seçenek» hapına iner, basınca geri açılır. Durum sayfa başına hatırlanır: localStorage ab:kume:<yol> = [anahtar…].
-   Soru blokları (.sa), pencere başlıkları, üst çubuk, menüler ve gezinme kümelenmez. Kapat: localStorage ab:kume = '0'. Sınama: window.__abKume. */
+   Soru blokları (.sa), pencere başlıkları, üst çubuk, menüler, gezinme ve sürükleyerek sıralanan şeritler ([data-absira]) kümelenmez. Kapat: localStorage ab:kume = '0'. Sınama: window.__abKume. */
 (function () {
   'use strict';
   if (window.__abKume) return;
@@ -10,7 +10,7 @@
   const yaz = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { /* kapalı */ } };
   if (oku('ab:kume') === '0') { window.__abKume = { kapali: true }; return; }
   const SEC = '[data-kume], [role=toolbar], .dug, .cips, .kb-kat, fieldset, [class*="kontrol"], [class*="controls"], [class*="ctrl"], [class*="secenek"], [class*="ayar-grup"], .wgt-row, .ak-not-grup';
-  const DIS = 'header, nav, [role=menu], [role=menubar], [role=tablist], [role=dialog]:not(.abp), .abp-bas, .abp-olc-p, .sa, .kb-ust, .ab-ic, [data-ab-ic], .abv-p, .abk-serit, .ak-not-serit, .ab-kume-d, form[role=search], .ust';
+  const DIS = 'header, nav, [role=menu], [role=menubar], [role=tablist], [role=dialog]:not(.abp), .abp-bas, .abp-olc-p, .sa, .kb-ust, .ab-ic, [data-ab-ic], .abv-p, .abk-serit, .ak-not-serit, .ab-kume-d, form[role=search], .ust, [data-absira]';
   const KONTROL = 'button, input:not([type=hidden]), select, [role=button], [role=tab], [role=slider], a.cip';
   const anahtarAd = () => 'ab:kume:' + location.pathname + (location.hash.startsWith('#/') ? location.hash.split('?')[0] : '');
   let KAPALI = new Set();

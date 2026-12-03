@@ -14,6 +14,7 @@
 .sa-sira{list-style:none;padding:0;margin:0 0 8px;display:grid;gap:6px}
 .sa-sira li{display:flex;align-items:center;gap:6px;border:1px solid var(--sa-cz);border-radius:10px;padding:6px 8px;background:#f8fafc}
 .sa-sira li span{flex:1;min-width:0}
+.sa-sira[data-absira] li{cursor:grab}.sa-sira[data-absira] li button{cursor:pointer}
 .sa-sira li button{flex:none;width:34px;height:34px;padding:0;border:1px solid var(--sa-cz);border-radius:8px;background:#fff;color:inherit;cursor:pointer;font-size:16px}
 .sa-sonuc{margin:10px 0 4px;font-weight:600}
 .sa-sonuc.ok{color:#15803d}.sa-sonuc.yok{color:#b91c1c}

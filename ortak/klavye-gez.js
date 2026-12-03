@@ -16,7 +16,7 @@
   const SEC = 'a[href],area[href],button,input:not([type=hidden]),select,textarea,summary,iframe.ab-if,[tabindex]:not([tabindex="-1"]),[role=button],[role=link],[role=tab],[role=menuitem],[role=menuitemradio],[role=menuitemcheckbox],[role=option],[role=checkbox],[role=radio],[role=switch],[role=slider],[contenteditable=""],[contenteditable=true],video[controls],audio[controls],label:has(> input[type=checkbox]),label:has(> input[type=radio])';
   const YON = { ArrowUp: 'yukari', ArrowDown: 'asagi', ArrowLeft: 'sol', ArrowRight: 'sag' };
   const azH = () => (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) || R.dataset.hareket === 'az';
-  const BIZ = '.kg-im,.kg-hud,.ab-kalkan,.ab-ipucu';
+  const BIZ = '.kg-im,.kg-hud,.ab-kalkan,.ab-ipucu,.abm,.abm *,.abe';
   let acik = false, cur = null, gor = false, im = null, hud = null, canli = null, hudZ = 0, raf = 0, aniZ = 0, sonGirdi = 'tus', shiftT = 0;
 
   const CSS = `
@@ -121,7 +121,7 @@ html.kg-acik [data-kg-odak]:focus,html.kg-acik [data-kg-odak]:focus-visible{outl
     const W = R.clientWidth, H = innerHeight; let y = 0;
     for (const x of [W * 0.2, W * 0.5, W * 0.8]) {
       let n = doc.elementFromPoint(x, alt ? H - 2 : 2);
-      if (n && n.closest('.ab-pencere,.ab-balon,.ab-kulak,.ab-menu,.kg-im,.kg-hud')) continue;
+      if (n && n.closest('.ab-pencere,.ab-balon,.ab-kulak,.ab-menu,.kg-im,.kg-hud,.abm,.abe')) continue;
       for (let i = 0; n && n !== doc.body && n !== R && i < 8; i++, n = n.parentElement) {
         const p = getComputedStyle(n).position;
         if (p === 'fixed' || p === 'sticky') { const r = n.getBoundingClientRect(); const v = alt ? H - r.top : r.bottom; if (v > 0 && v < H * 0.35) y = Math.max(y, v); break; }
@@ -188,7 +188,7 @@ html.kg-acik [data-kg-odak]:focus,html.kg-acik [data-kg-odak]:focus-visible{outl
     if (doc.activeElement !== el) { try { el.focus({ preventScroll: true, focusVisible: false }); } catch (e) { /* yok */ } }
     gorunurYap(el); goster();
     clearTimeout(el._kgZ1); clearTimeout(el._kgZ2); el._kgZ1 = setTimeout(yerle, 170); el._kgZ2 = setTimeout(yerle, 360); // odakla gelen geçişli büyüme / kayma bitince yeniden otur
-    const ad = (el.getAttribute('aria-label') || el.textContent || el.value || el.title || '').replace(/\s+/g, ' ').trim().slice(0, 80);
+    const ad = (el.getAttribute('aria-label') || el.textContent || el.value || el.getAttribute('data-et') || el.title || '').replace(/\s+/g, ' ').trim().slice(0, 80);
     if (canli && ad) canli.textContent = ad;
   }
 
