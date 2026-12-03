@@ -1,5 +1,6 @@
 /* ortak/pencere.js — ETK6 AYRI PENCERE (28 Kas 2026): küçük, ayrı yüzen pencereler (masa + telefon).
    window.AbPencere.ac({ anahtar, baslik, ciz(kap) → { dur() }? | url (+ cerceveAd: iframe adı), w, h, sabit? (çok pencerede ilk kapanan o olmaz) }) → pencere; .buyut(anahtar) (ETK7: başlıkta «Büyüt» düğmesi); .liste() · .odakla(anahtar) · .kapat(anahtar) · .hepsiniKapat()
+   F3 (aşama 4): başlıkta «•••»nin solunda mini ‹ Geri (pencere içi gezinti; .geri(anahtar) · .geriVar(anahtar) · .gezinti(anahtar)); Alt+← aynı işi yapar.
    En temiz HUD: ince yarı saydam başlık şeridi (sürükle) · «⋯» (ortak menü: kenara gizle sağ / sol, boyu sıfırla, hepsini kapat) · ×;
    kenar ve köşe boyut tutamakları; en çok 4 pencere (beşincide en eski kapanır); odaklanan öne gelir; konum / boy anahtar başına hatırlanır
    (localStorage abp:<anahtar>); Esc odaktaki pencereyi kapatır. Ortak menü ve kenar hapı ara-balon.js'in window.__abOrtak'ından (yoksa yalnız ×).
@@ -29,6 +30,8 @@
 .abp-dug:hover,.abp-dug:focus-visible{background:color-mix(in srgb,var(--acc,#1d5fd6) 12%,transparent);color:var(--yazi,#16181d)}
 .abp-dug[aria-pressed=true]{background:color-mix(in srgb,var(--acc,#1d5fd6) 14%,transparent);color:var(--yazi,#16181d)}
 .abp-dug svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.abp-dug.abp-geri{width:24px}.abp-dug.abp-geri svg{width:15px;height:15px;stroke-width:2.4}
+.abp-dug:disabled{opacity:.32;cursor:default;background:transparent!important;color:var(--ikincil,#5b6472)!important}
 .abp-ic{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:10px 12px}
 .abp-ic.abp-cerceve{padding:0;overflow:hidden}
 .abp-ic iframe{display:block;width:100%;height:100%;border:0;background:var(--zemin,#fff)}
@@ -42,7 +45,7 @@
 .abp-olc-p button[aria-pressed=true]{background:color-mix(in srgb,var(--acc,#1d5fd6) 14%,transparent);border-color:var(--acc,#1d5fd6)}
 .abp-surukle,.abp-surukle *{user-select:none!important;-webkit-user-select:none!important}
 .abp-surukle iframe{pointer-events:none}
-@media (pointer:coarse){.abp-bas{height:40px}.abp-dug{width:40px;height:38px}.abp-t[data-k=l],.abp-t[data-k=r]{width:14px}.abp-t[data-k=b]{height:14px}.abp-t[data-k=bl],.abp-t[data-k=br]{width:26px;height:26px}}
+@media (pointer:coarse){.abp-bas{height:40px}.abp-dug{width:40px;height:38px}.abp-dug.abp-geri{width:34px}.abp-t[data-k=l],.abp-t[data-k=r]{width:14px}.abp-t[data-k=b]{height:14px}.abp-t[data-k=bl],.abp-t[data-k=br]{width:26px;height:26px}}
 @media (prefers-reduced-motion:no-preference){.abp{transition:box-shadow .15s,border-color .15s}}`;
     document.head.appendChild(s);
   }
@@ -83,6 +86,7 @@
   function kapat(p) {
     const i = L.indexOf(p); if (i < 0) return;
     L.splice(i, 1);
+    if (p.gzZ) { clearInterval(p.gzZ); p.gzZ = 0; }
     try { if (p.tutucu && p.tutucu.dur) p.tutucu.dur(); } catch (e) { /* */ }
     if (p.kb) { try { p.kb.getir(true); const k = p.kb.hap(); if (k) k.remove(); } catch (e) { /* */ } }
     p.el.remove();
@@ -186,6 +190,112 @@
     });
     ciz(); p.el.appendChild(pn); btn.setAttribute('aria-expanded', 'true');
   }
+  // F3 (3 Ara, aşama 4): PENCERE İÇİ GERİ. Başlıkta «•••»nin hemen solunda mini ‹ (Alt+←; sağ tık menüsündeki «Geri» de bunu çağırır: menu.js).
+  // Pencere kendi gezinti yığınını tutar: iframe load + hashchange + popstate + pushState / replaceState + tık sonrası bakış (aynı köken; başka
+  // kökende düğme kapalı kalır). Yeni giriş mi, yerinde değişim mi: iframe history.length arttıysa yeni giriş (location.replace / replaceState → yerinde).
+  // Geri = yığındaki önceki adrese location.replace; history.back() KULLANILMAZ: iframe'in geçmişi üst sayfanınkiyle ortaktır (birleşik oturum
+  // geçmişi) — üst sayfa ya da başka bir pencere sonradan gezindiyse history.back() onu geri alırdı. Belge değişen dönüşte sürgü konumu geri gelir.
+  const gzCerceve = (p) => p.el.querySelector('.abp-ic iframe');
+  let GN = 0; const gnBak = () => { try { GN = history.length; } catch (e) { /* */ } };
+  gnBak(); addEventListener('hashchange', gnBak); addEventListener('popstate', gnBak);
+  const geriTusu = (e) => e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && (e.key === 'ArrowLeft' || e.key === 'Left');
+  function gzDugme(p) {
+    const b = p.el.querySelector('.abp-geri'); if (!b) return;
+    const v = p.gz.i > 0; if (b.disabled !== !v) b.disabled = !v;
+    document.dispatchEvent(new CustomEvent('abpencere', { detail: { tur: 'gezinti', anahtar: p.anahtar, geri: v } }));
+  }
+  // Bekçiler iframe'in load olayını BEKLEMEZ: ağır sayfada görseller inmeden (readyState loading / interactive) kullanıcı bir çapaya ya da
+  // bağa gidebilir. ac() sonrasında ve her belge ayrılışında (pagehide) 25 ms'lik kısa yoklama yeni belgeyi görür görmez bekçileri takar
+  // (belge başına bir kez: w.__abpGz); load yalnız konumu karşılaştırır + sürgü konumunu geri getirir. Yoklama en çok 20 sn, başka kökende durur.
+  function gzYokla(p, eski) {
+    if (p.gzZ) clearInterval(p.gzZ);
+    const t0 = performance.now();
+    const dur = () => { clearInterval(p.gzZ); p.gzZ = 0; };
+    p.gzZ = setInterval(() => {
+      const f = gzCerceve(p); let d = null;
+      if (!f || !L.includes(p) || performance.now() - t0 > 20000) { dur(); return; }
+      try { d = f.contentWindow.document; } catch (e) { dur(); return; }   // başka köken
+      if (!d || d === eski) return;                                       // ayrılan belge hâlâ yerinde
+      if (gzTak(p, f)) dur();
+    }, 25);
+  }
+  // bekçileri bu belgeye tak (yoksa) + konumu gör · → true: gerçek belge (about:blank değil, aynı köken)
+  function gzTak(p, f) {
+    let w = null, u = '';
+    try { w = f.contentWindow; u = w.location.href; } catch (e) { w = null; }   // başka köken: gezinti izlenmez
+    if (!w || !u || u === 'about:blank') return false;
+    if (w.__abpGz) { gzGor(p, f, ''); return true; }
+    w.__abpGz = true;
+    const d0 = w.document;
+    const izle = (ip) => () => { try { gzGor(p, f, ip); } catch (e) { /* */ } };
+    w.addEventListener('hashchange', izle(''));
+    w.addEventListener('popstate', () => setTimeout(izle(''), 0));
+    w.addEventListener('click', () => setTimeout(izle(''), 150), true);   // kancaların görmediği gezinti (önceden saklanmış pushState başvurusu)
+    try {
+      const Hs = w.history;
+      ['pushState', 'replaceState'].forEach((m) => { const o = Hs[m]; if (typeof o !== 'function') return; Hs[m] = function () { const r = o.apply(this, arguments); izle(m === 'pushState' ? 'y' : 'r')(); return r; }; });
+    } catch (e) { /* salt okunur */ }
+    w.addEventListener('pagehide', () => {
+      const G = p.gz;
+      if (!G.bekle && G.i >= 0 && G.S[G.i]) { try { G.S[G.i].x = w.scrollX; G.S[G.i].y = w.scrollY; } catch (e) { /* */ } }
+      gzYokla(p, d0);   // sıradaki belge load'dan önce izlensin
+    });
+    w.addEventListener('keydown', (e) => { if (geriTusu(e) && p.gz.i > 0 && L.includes(p)) { e.preventDefault(); e.stopPropagation(); geri(p); } }, true);
+    gzGor(p, f, 'yuk');
+    return true;
+  }
+  function gzYuk(p, f) {
+    if (!gzTak(p, f)) return;
+    if (p.gzZ) { clearInterval(p.gzZ); p.gzZ = 0; }
+    const G = p.gz, s = G.kay; G.kay = null;   // geri dönülen belgenin sürgü konumu: görseller inince (load) yerine
+    if (s && s === G.S[G.i] && s.y) setTimeout(() => { try { f.contentWindow.scrollTo(s.x || 0, s.y); } catch (e) { /* */ } }, 60);
+  }
+  function gzGor(p, f, ip) {
+    const G = p.gz; let w = null, u = '', n = 0, d = null;
+    try { w = f.contentWindow; u = w.location.href; n = w.history.length; d = w.document; } catch (e) { return; }
+    if (!u || u === 'about:blank') return;
+    const B = G.bekle;
+    if (B) {
+      if (B.u === u) { G.bekle = null; GN = n; const s = G.S[G.i]; if (ip === 'yuk' && s && s.y) G.kay = s; gzDugme(p); return; }
+      // kendi geri isteğimiz yolda: AYRILAN belgenin kuyruk olaylarını (ör. replaceState ile çapa izleme) sayma. Yeni belge başka bir adres
+      // gösteriyorsa olay atılmaz: hedef yerinde düzeltildi (aynı uzunluk) ya da varıştan sonra yeni giriş açıldı (uzunluk arttı).
+      if (d === B.d && !B.ayni && performance.now() - B.t < 15000) return;
+      G.bekle = null;
+      if (n <= GN) { G.S[G.i] = { u }; GN = n; gzDugme(p); return; }
+    }
+    if (G.i >= 0 && G.S[G.i] && G.S[G.i].u === u) { GN = n; return; }
+    // history.length üst sekmenin birleşik geçmişidir: taban (GN) bütün pencereler + üst belge için ortak tutulur. Arttıysa yeni giriş —
+    // replaceState bile olsa (yönlendirici, çapa değişiminin hemen içinde adresi yerinde düzeltebilir)
+    const komsu = (G.i > 0 && G.S[G.i - 1].u === u) || (G.i < G.S.length - 1 && G.S[G.i + 1].u === u);
+    const yeni = n > GN || (ip === 'yuk' && !komsu);   // yeni belge yüklendi (bağ): geçmiş budanınca uzunluk artmayabilir
+    if (G.i < 0) {
+      // ilk belge: çerçevenin kendi oturum geçmişi (Navigation API, aynı köken) bekçiler takılmadan önceki girişleri de verir
+      let S = [{ u }];
+      try {
+        const N = w.navigation, E = N && N.entries(), k = N && N.currentEntry ? N.currentEntry.index : -1;
+        if (E && k > 0 && E[k] && E[k].url === u && E.slice(0, k + 1).every((e) => e && e.url)) S = E.slice(Math.max(0, k - 59), k + 1).map((e) => ({ u: e.url }));
+      } catch (e) { /* desteklenmiyor */ }
+      G.S = S; G.i = S.length - 1;
+    }
+    else if (ip === 'y' || yeni) { G.S = G.S.slice(0, G.i + 1); G.S.push({ u }); G.i++; if (G.S.length > 60) { G.S.shift(); G.i--; } }
+    else if (ip === 'r') G.S[G.i] = { u };
+    else if (G.i > 0 && G.S[G.i - 1].u === u) G.i--;                                             // tarayıcının kendi geri hareketi
+    else if (G.i < G.S.length - 1 && G.S[G.i + 1].u === u) G.i++;                               // ileri
+    else if (n >= 50) { G.S = G.S.slice(0, G.i + 1); G.S.push({ u }); G.i++; }                 // tavanda uzunluk artmaz: yeni say
+    else G.S[G.i] = { u };                                                                       // location.replace (ör. kitaplık araması sorguyu yerinde yazar)
+    GN = n; gzDugme(p);
+  }
+  function geri(p) {
+    const G = p.gz; if (G.i <= 0) return false;
+    const f = gzCerceve(p); let w = null; try { w = f && f.contentWindow; void w.location.href; } catch (e) { w = null; }
+    if (!w) return false;
+    const h = G.S[G.i - 1];
+    try { const s = G.S[G.i]; s.x = w.scrollX; s.y = w.scrollY; } catch (e) { /* */ }
+    let d = null, ayni = false; try { d = w.document; ayni = w.location.href.split('#')[0] === h.u.split('#')[0] && h.u.includes('#'); } catch (e) { /* */ }
+    G.i--; G.bekle = { u: h.u, t: performance.now(), d, ayni }; gzDugme(p);   // ayni: yalnız çapa değişir (belge aynı kalır)
+    try { w.location.replace(h.u); } catch (e) { G.bekle = null; G.i++; gzDugme(p); return false; }
+    return true;
+  }
   function ac(o) {
     stil();
     const anahtar = String(o.anahtar || `p${++sira}`);
@@ -195,9 +305,9 @@
     konumKoru();
     const el = document.createElement('section');
     el.className = 'abp'; el.dataset.abp = anahtar; el.tabIndex = -1; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', o.baslik || 'Pencere');
-    el.innerHTML = `<div class="abp-bas" title="Sürükle: taşı · çift tık: yerine · C + sürükle: her yerinden taşı · C + sağ sürükle: boyut"><span class="abp-ad"></span><button type="button" class="abp-dug abp-men" aria-label="Pencere seçenekleri" title="Seçenekler">${IK('<circle cx="5" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="19" cy="12" r="1.4" fill="currentColor"/>')}</button><button type="button" class="abp-dug abp-olc" aria-label="Ölçek: neler büyüsün" title="Ölçek: pencere büyüyünce neler büyüsün" aria-expanded="false">${IK('<path d="M4 18 9 6l5 12M6 14h6M15 18l3-7 3 7M16 16h4"/>')}</button><button type="button" class="abp-dug abp-buy" aria-label="Büyüt" title="Büyüt" aria-pressed="false">${IK('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>')}</button><button type="button" class="abp-dug abp-x" aria-label="Kapat (Esc)" title="Kapat (Esc)">${IK('<path d="M6 6l12 12M18 6 6 18"/>')}</button></div><div class="abp-ic"></div><div class="abp-t" data-k="l"></div><div class="abp-t" data-k="r"></div><div class="abp-t" data-k="b"></div><div class="abp-t" data-k="bl"></div><div class="abp-t" data-k="br"></div>`;
+    el.innerHTML = `<div class="abp-bas" title="Sürükle: taşı · çift tık: yerine · C + sürükle: her yerinden taşı · C + sağ sürükle: boyut"><span class="abp-ad"></span><button type="button" class="abp-dug abp-geri" aria-label="Geri (Alt+←)" title="Geri (Alt+←)" disabled>${IK('<path d="M14.5 6 8.5 12l6 6"/>')}</button><button type="button" class="abp-dug abp-men" aria-label="Pencere seçenekleri" title="Seçenekler">${IK('<circle cx="5" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="19" cy="12" r="1.4" fill="currentColor"/>')}</button><button type="button" class="abp-dug abp-olc" aria-label="Ölçek: neler büyüsün" title="Ölçek: pencere büyüyünce neler büyüsün" aria-expanded="false">${IK('<path d="M4 18 9 6l5 12M6 14h6M15 18l3-7 3 7M16 16h4"/>')}</button><button type="button" class="abp-dug abp-buy" aria-label="Büyüt" title="Büyüt" aria-pressed="false">${IK('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>')}</button><button type="button" class="abp-dug abp-x" aria-label="Kapat (Esc)" title="Kapat (Esc)">${IK('<path d="M6 6l12 12M18 6 6 18"/>')}</button></div><div class="abp-ic"></div><div class="abp-t" data-k="l"></div><div class="abp-t" data-k="r"></div><div class="abp-t" data-k="b"></div><div class="abp-t" data-k="bl"></div><div class="abp-t" data-k="br"></div>`;
     el.querySelector('.abp-ad').textContent = o.baslik || '';
-    const p = { anahtar, baslik: o.baslik || '', el, g: {}, tutucu: null, kb: null, gizli: null, url: o.url || null, sabit: !!o.sabit };
+    const p = { anahtar, baslik: o.baslik || '', el, g: {}, tutucu: null, kb: null, gizli: null, url: o.url || null, sabit: !!o.sabit, gz: { S: [], i: -1, bekle: null } };
     if (!AO()) el.querySelector('.abp-men').hidden = true;
     document.body.appendChild(el); L.push(p);
     p.w0 = tel() ? W() - 16 : (o.w || Math.min(560, W() * 0.42));
@@ -212,8 +322,11 @@
     el.querySelector('.abp-olc').addEventListener('click', (e) => olcPanel(p, e.currentTarget));
     { const f = el.querySelector('.abp-ic iframe'); if (f) f.addEventListener('load', () => { p.S = null; olcUygula(p); }); }
     el.querySelector('.abp-men').addEventListener('click', (e) => menuAc(p, e.currentTarget, e.detail === 0));
-    el.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !e.defaultPrevented && !(AO() && AO().menuAcik())) { e.preventDefault(); e.stopPropagation(); kapat(p); } });
+    el.querySelector('.abp-geri').addEventListener('click', () => geri(p));
+    el.addEventListener('load', (e) => { if (e.target && e.target.tagName === 'IFRAME' && e.target === gzCerceve(p)) gzYuk(p, e.target); }, true); // F3: pencere içi gezinti
+    el.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !e.defaultPrevented && !(AO() && AO().menuAcik())) { e.preventDefault(); e.stopPropagation(); kapat(p); } else if (geriTusu(e) && p.gz.i > 0) { e.preventDefault(); e.stopPropagation(); geri(p); } });
     surukleKur(p);
+    if (gzCerceve(p)) gzYokla(p, null);   // F3: ilk belge load'dan önce izlenir
     sonAcilan = p; sonAcilis = performance.now(); oneGetir(p);
     el.focus({ preventScroll: true });
     document.dispatchEvent(new CustomEvent('abpencere', { detail: { tur: 'ac', anahtar } }));
@@ -249,7 +362,11 @@
     buyut: (a) => { const p = L.find((x) => x.anahtar === a); if (p) buyut(p); return !!(p && p.buyuk); },
     gizle: (a, yan) => { const p = L.find((x) => x.anahtar === a); return p ? gizle(p, yan) : false; },
     sifirla: (a) => { const p = L.find((x) => x.anahtar === a); if (p) sifirla(p); return !!p; },
-    bul: (el) => { const k = el && el.closest ? el.closest('.abp') : null, p = k && pBul(k); return p ? { anahtar: p.anahtar, baslik: p.baslik, el: p.el, gizli: !!p.gizli, buyuk: !!p.buyuk, g: { ...p.g } } : null; },
+    bul: (el) => { const k = el && el.closest ? el.closest('.abp') : null, p = k && pBul(k); return p ? { anahtar: p.anahtar, baslik: p.baslik, el: p.el, gizli: !!p.gizli, buyuk: !!p.buyuk, g: { ...p.g }, geri: p.gz.i > 0 } : null; },
+    // F3: pencere içi geri (mini ‹ düğmesi, Alt+←, menu.js «Geri» satırı) · geriVar(anahtar) → bool · gezinti(anahtar) → { i, S: [adres] } (sınama)
+    geri: (a) => { const p = L.find((x) => x.anahtar === a); return p ? geri(p) : false; },
+    geriVar: (a) => { const p = L.find((x) => x.anahtar === a); return !!(p && p.gz.i > 0); },
+    gezinti: (a) => { const p = L.find((x) => x.anahtar === a); return p ? { i: p.gz.i, S: p.gz.S.map((s) => s.u) } : null; },
     ENCOK, olcek: (a) => { const p = L.find((x) => x.anahtar === a); return p ? { s: p.s, S: p.S } : null; },
   };
 })();

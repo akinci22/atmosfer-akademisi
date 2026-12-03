@@ -1515,3 +1515,118 @@ p.mk-misal-sat{margin:.3em 0 .5em}
 .terim-kart .ftk-enc{font-size:15.5px}
 .terim-kart .ftk-tr>.ftk-et,.terim-kart .ftk-enc>.ftk-et{flex:none;align-self:flex-start;margin-top:2px;font-style:normal}
 .terim-kart .ftk-hd{text-decoration-thickness:2px;text-underline-offset:3px;text-decoration-color:var(--tur)}
+
+/* ESZ4 F7 + F4 (3 Ara): yazarak karşılaştır (app.js kyHTML / kySonucHTML) · arama sonucundan ekle (.ar-kr) · tepsi (.kyu-tepsi) */
+.kyu{display:grid;gap:8px;margin:12px 0 14px;padding:10px;border:1px solid var(--cizgi);border-radius:14px;background:var(--yuzey)}
+.kyu-yuvalar{display:flex;flex-wrap:wrap;align-items:stretch;gap:6px}
+.kyu-y{flex:1 1 180px;display:flex;align-items:center;gap:8px;min-width:0;min-height:44px;padding:4px 4px 4px 6px;border:1px solid var(--cizgi);border-radius:12px;background:var(--zemin)}
+.kyu-bos{border-style:dashed;color:var(--ikincil);font-size:14px}
+.kyu-rozet{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:7px;background:var(--acc-zemin);color:var(--acc);font-size:13px;font-weight:800;line-height:1}
+.kyu-y[data-y=B] .kyu-rozet,.kyu-bas[data-y=B] .kyu-rozet{background:var(--tur-zemin);color:var(--tur)}
+.kyu-ad{flex:1;min-width:0;font-size:14.5px;line-height:1.3;overflow-wrap:anywhere}
+.kyu-ad small{color:var(--ikincil);font-style:italic;font-size:12.5px}
+.kyu-tur{display:flex;align-items:center;gap:4px;margin-top:1px;font-size:11.5px;font-weight:500;color:var(--ikincil)}
+.kyu-tur .ik{flex:none;width:13px;height:13px}
+.kyu-sem{color:var(--acc)}
+.kyu-x{flex:none;display:grid;place-items:center;width:38px;height:38px;padding:0;border:0;border-radius:10px;background:none;color:var(--ikincil);cursor:pointer}
+.kyu-x:hover,.kyu-x:focus-visible{background:var(--acc-zemin);color:var(--yazi)}
+.kyu-x .ik{width:18px;height:18px}
+.kyu-ile{align-self:center;display:grid;place-items:center;color:var(--ikincil)}
+.kyu-ile .ik{width:18px;height:18px}
+.kyu-takas{width:38px;height:38px;padding:0;border:0;border-radius:10px;background:none;cursor:pointer}
+.kyu-takas:hover,.kyu-takas:focus-visible{background:var(--acc-zemin);color:var(--acc)}
+.kyu-ara{position:relative;display:flex;align-items:center}
+.kyu-ara>.ik{position:absolute;left:12px;width:18px;height:18px;color:var(--ikincil);pointer-events:none}
+.kyu-inp{width:100%;height:46px;margin:0;padding:0 12px 0 38px;border:1.5px solid var(--acc);border-radius:12px;background:var(--zemin);color:inherit;font:inherit;font-size:16px}
+.kyu-inp:focus{outline:2px solid color-mix(in srgb,var(--acc) 40%,transparent);outline-offset:1px}
+.kyu-l{list-style:none;margin:0;padding:4px;max-height:min(320px,46vh);overflow-y:auto;overscroll-behavior:contain;border:1px solid var(--cizgi);border-radius:12px;background:var(--zemin)}
+.kyu-o{display:flex;align-items:center;gap:10px;min-height:44px;padding:5px 8px;border-radius:9px;cursor:pointer;font-size:14.5px;line-height:1.3}
+.kyu-o>.ik{flex:none;width:18px;height:18px;color:var(--acc)}
+.kyu-o-ad{flex:1;min-width:0}
+.kyu-o-ad .a{display:block;font-weight:600;overflow-wrap:anywhere}
+.kyu-o-ad .b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px;color:var(--ikincil)}
+.kyu-o-tur{flex:none;max-width:38%;font-size:11.5px;line-height:1.25;color:var(--ikincil);text-align:right}
+.kyu-o:hover,.kyu-o.kyu-ak{background:var(--acc-zemin)}
+.kyu-secili{opacity:.62}
+.kyu-yok{padding:8px;font-size:14px;color:var(--ikincil)}
+.kyu-not{margin:6px 2px 0;font-size:14px;color:var(--acc)}
+.kyu-sonuc{container:kyu/inline-size}
+.kyu-sonuc:empty{display:none}
+.kyu-t{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:16px;font-size:15px;line-height:1.45}
+.kyu-c{min-width:0;padding:2px 0 8px;overflow-wrap:anywhere}
+.kyu-bas{padding:8px 0 6px;border-bottom:3px solid var(--acc)}
+.kyu-bas[data-y=B]{border-bottom-color:var(--tur)}
+.kyu-ad-bag{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;text-decoration:none}
+.kyu-ad-bag small{flex-basis:100%;color:var(--ikincil);font-style:italic;font-weight:500;font-size:12.5px}
+.kyu-bas .kyu-rozet{display:inline-grid;width:20px;height:20px;font-size:12px}
+.kyu-et{grid-column:1/-1;padding:9px 0 2px;border-top:1px solid var(--cizgi);font-size:12.5px;font-weight:700;letter-spacing:.02em;color:var(--ikincil)}
+.kyu-bas+.kyu-bas+.kyu-et{border-top:0}
+.kyu-fx{overflow-x:auto}
+.kyu-fx svg{max-width:100%;height:auto}
+.kyu-fm{display:block}
+.kyu-fm+.kyu-fm{margin-top:3px}
+.kyu-sq{display:flex;flex-wrap:wrap;gap:4px}
+.kyu-sec h4{margin:12px 0 4px;font-size:14px}
+@container kyu (max-width:460px){
+  .kyu-t{grid-template-columns:minmax(0,1fr)}
+  .kyu-c[data-y]:not(.kyu-bas)::before{content:attr(data-y);display:inline-grid;place-items:center;width:18px;height:18px;margin-right:6px;border-radius:5px;background:var(--acc-zemin);color:var(--acc);font-size:11px;font-weight:800;vertical-align:1px}
+  .kyu-c[data-y=B]:not(.kyu-bas)::before{background:var(--tur-zemin);color:var(--tur)}
+}
+/* F4: arama sonucundan «⇄ Karşılaştırmaya ekle» (satırın kendi tıkı aynen) + «Karşılaştır · n/2» tepsisi */
+.ar-o.ar-kv{display:flex;flex-wrap:wrap;align-items:flex-start}
+.ar-o.ar-kv>.ar-sat{flex:1 1 0;width:auto;min-width:0}
+.ar-o.ar-kv>.ar-bglr,.ar-o.ar-kv>.ar-on{flex:1 1 100%;min-width:0}
+.ar-kr{flex:none;display:grid;place-items:center;width:40px;height:40px;margin:4px 0 0 4px;padding:0;border:1px solid transparent;border-radius:10px;background:none;color:var(--ikincil);cursor:pointer}
+.ar-kr .ik{width:19px;height:19px}
+.ar-kr:hover,.ar-kr:focus-visible{border-color:var(--cizgi);background:var(--acc-zemin);color:var(--acc)}
+.ar-kr[aria-pressed=true]{background:var(--acc);color:var(--zemin)}
+@media (pointer:coarse){.ar-kr{width:44px;height:44px}}
+/* ⇄ geçiş düğmesi ve yuva düğmelerinde çift dokunuş sayfayı yakınlaştırmasın (700 ms içindeki ikinci dokunuşu ortak/sade.js zaten tek tık sayar) */
+.ar-kr,.kyu-x,.kyu-takas,.kyu-o{touch-action:manipulation}
+.kyu-tepsi{flex:1 1 100%;display:flex;align-items:center;gap:8px;min-width:0;min-height:40px;padding:4px 14px;border:1px solid var(--acc);border-radius:999px;background:var(--acc-zemin);color:var(--acc);text-decoration:none;font-size:14px;font-weight:650}
+.kyu-tepsi .ik{flex:none;width:17px;height:17px}
+.kyu-tepsi-n{flex:none}
+.kyu-tepsi-ad{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500;color:var(--yazi)}
+/* ESZ4 F6 (3 Ara): bağlama duyarlı düğmeler — süzülen görünümün şeridi, atlasta işaret, bağlamlı düğme noktası / alt satırı, ego ağı merkezi */
+.bag-serit{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0 0 12px;padding:8px 10px 8px 12px;border:1px solid var(--acc);border-radius:12px;background:var(--acc-zemin);font-size:14.5px;line-height:1.35}
+.bag-serit>.ik{flex:none;width:18px;height:18px;color:var(--acc)}
+.bag-serit>span{flex:1 1 12em;min-width:0;overflow-wrap:anywhere}
+.bag-tum{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:2px 12px;border:1px solid var(--cizgi);border-radius:999px;background:var(--zemin);color:var(--yazi);text-decoration:none;font-size:13.5px;font-weight:600}
+.bag-tum .ik{width:16px;height:16px;color:var(--ikincil)}
+.bag-tum:hover,.bag-tum:focus-visible{border-color:var(--acc);color:var(--acc)}
+@media (pointer:coarse){.bag-tum{min-height:44px}}
+.bag-on{border-radius:10px;background:var(--acc-zemin);box-shadow:inset 3px 0 0 var(--acc)}
+.soru-cip.bag-on,.soru-bag.bag-on{box-shadow:0 0 0 2px var(--acc)}
+.at-bol.bag-on{padding:4px 8px}
+.sk.bagli,.us.bagli{position:relative}
+.sk.bagli::after,.us.bagli::after{content:'';position:absolute;top:4px;right:4px;width:7px;height:7px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 2px var(--zemin);pointer-events:none}
+.bag-alt{display:block;max-width:16em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11.5px;font-weight:500;color:var(--ikincil)}
+.ka-cip .bag-alt{margin-left:2px}
+.ka-cip:has(.bag-alt){flex-wrap:wrap;row-gap:0;padding-block:4px}
+.ag-mrk .ag-n{stroke:var(--acc);stroke-width:4}
+.ag-mrk text{fill:var(--acc);font-weight:800}
+.ag-ego .ag-d text{font-size:17px}
+.ag-ego .ag-mrk text{font-size:19px}
+/* ---------- ESZ4 F10 (3 Ara): ders süzgeci — Ara sonuçlarının üstünde ders çipleri (sayılı, simgeli, sarılır; tek denetim) ---------- */
+.ar-ders{display:flex;flex-wrap:wrap;gap:6px;flex:1 1 100%;margin:0}
+.ar-dc{gap:6px;font-weight:600}
+.ar-dc .ik{width:18px;height:18px;color:var(--acc)}
+.ar-dc .say{font-size:12.5px;font-weight:600;opacity:.8;min-width:1.2em;text-align:center}
+.ar-dc.ar-dc-0{color:var(--ikincil)}
+.ar-dc.ar-dc-0 .ik{color:var(--ikincil)}
+.ar-ders .ar-dc[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.ar-ders .ar-dc[aria-pressed=true] .ik,.ar-ders .ar-dc[aria-pressed=true] .say{color:#fff;opacity:1}
+/* «Tüm derslerde ara» da simgeli (KURAL 27) */
+@media (max-width:520px){.ar-dc{padding:5px 9px;font-size:14.5px}.ar-dc .ik{width:16px;height:16px}}
+/* ---------- ESZ4 F2 (3 Ara): eş ifadeyle eşleşen sonuç — not satırı + en üstte küme ---------- */
+.ar-esn{flex-basis:100%;font-size:13.5px;font-style:italic;color:var(--acc)}
+.ar-es{border:1px solid color-mix(in srgb,var(--acc) 35%,var(--cizgi));border-radius:12px;padding:2px 10px 6px;margin-top:10px}
+/* ---------- ESZ4 D5 (3 Ara): site paleti çekmece arama kutusunun altında (tam genişlik satır; liste boşken ders çipleri ve not da gizli) ---------- */
+.ck-ust>#ck-sy,.ck-ust>.ab-sy-ders,.ck-ust>.ab-sy-not{order:4;flex:1 1 100%;min-width:0}
+.ck-ust>.ab-sy-ders:has(~ #ck-sy[hidden]),.ck-ust>.ab-sy-not:has(~ #ck-sy[hidden]){display:none!important}
+.ck-ust>#ck-sy{max-height:min(232px,34vh);background:var(--zemin);border:1px solid var(--cizgi);border-radius:12px;padding:4px}
+.ck-ust>.ab-sy-ders{padding:2px 0 0;border:0}
+/* ESZ4 F4 düzeltme: ⇄ düğmesi DOM'da satırın sonunda (.ar-sat → .ar-on kardeşliği korunur), görünüşte başlığın sağında */
+.ar-o.ar-kv>.ar-sat{order:0}
+.ar-o.ar-kv>.ar-kr{order:1}
+.ar-o.ar-kv>.ar-bglr,.ar-o.ar-kv>.ar-on{order:2}

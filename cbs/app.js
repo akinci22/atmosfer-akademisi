@@ -421,7 +421,7 @@
         { ad: 'Öbür siteler', sim: 'siteler', alt: [
           { ad: 'Atmosfer Akademisi', sim: 'ev', href: '../' },
           { ad: 'MTO 388 soru çözümleri', sim: 'cozum', href: '../soru-cozum/mto388/' },
-          { ad: 'HEC-HMS (MTO 316)', sim: 'damla', href: '../hec-hms/' },
+          { ad: 'HEC-HMS (MTO 351E)', sim: 'damla', href: '../hec-hms/' },
           { ad: 'Ders Kitaplığı', sim: 'kitap', href: '../ders-kitapligi/' }
         ] }
       ], { ad: 'Öbür seçenekler' }));

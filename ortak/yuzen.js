@@ -30,7 +30,8 @@
   const yazD = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { /* depolama kapalı */ } };
   const sinir = (v, a, b) => Math.max(a, Math.min(b, v));
   const azHareket = () => !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) || H.dataset.hareket === 'az' || oku('ab:hareket') === 'az';
-  const YAZI = 'input:not([type=button]):not([type=checkbox]):not([type=radio]):not([type=range]):not([type=submit]):not([type=reset]):not([type=color]):not([type=file]):not([type=image]), textarea, select, [contenteditable=""], [contenteditable="true"], [contenteditable="plaintext-only"]';
+  // yazı alanı: input / textarea / select / contenteditable / KaTeX-MathLive düzenleyicileri / role=textbox → «c» harf yazar, C kipi açılmaz
+  const YAZI = 'input:not([type=button]):not([type=checkbox]):not([type=radio]):not([type=range]):not([type=submit]):not([type=reset]):not([type=color]):not([type=file]):not([type=image]), textarea, select, [contenteditable]:not([contenteditable="false"]), [role=textbox], [role=searchbox], [role=combobox], math-field, .ML__container, .katex-girdi, [data-yazi]';
   const yaziAlani = (el) => !!(el && el.closest && el.closest(YAZI));
   const VW = () => H.clientWidth || innerWidth, VH = () => (window.visualViewport ? visualViewport.height : innerHeight);
   const simdi = () => performance.now();
@@ -137,7 +138,24 @@ html.aby-surukle iframe{pointer-events:none}
     cAyarla(true);
   }, true);
   addEventListener('keyup', (e) => { if (e.key === 'c' || e.key === 'C' || e.code === 'KeyC') cAyarla(false); }, true);
-  addEventListener('blur', () => cAyarla(false));
+  addEventListener('blur', () => { cAyarla(false); if (UST) setTimeout(icOdak, 0); });
+  // ESZ4 F5: odak aynı kökenli bir iframe'e (yüzen pencere, arama paneli, çekmece) geçince ya da iframe yeni belge yükleyince o belgeye
+  // C tuşu izleyicisi eklenir — iframe sayfası ortak katmanı (yuzen.js) yüklemese ya da henüz yüklemediyse de C üst belgede kipi açar.
+  // Belgenin kendi yuzen.js'i de iletir; cAyarla aynı değeri ikinci kez görünce bir şey yapmaz.
+  function icBagla(f) {
+    let w = null; try { w = f && f.contentWindow; if (!w || w.__abyC || !w.document) return; } catch (e) { return; }   // başka köken
+    w.__abyC = true;
+    const yz = (e) => { try { const a = w.document.activeElement; return yaziAlani(e.target) || yaziAlani(a); } catch (x) { return false; } };
+    w.addEventListener('keydown', (e) => { if ((e.key === 'c' || e.key === 'C') && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && !e.isComposing && !yz(e)) cAyarla(true, true); }, true);
+    w.addEventListener('keyup', (e) => { if (e.key === 'c' || e.key === 'C' || e.code === 'KeyC') cAyarla(false, true); }, true);
+    w.addEventListener('blur', () => cAyarla(false, true));
+    w.addEventListener('pagehide', () => cAyarla(false, true));
+  }
+  function icOdak() { const a = d.activeElement; if (a && a.tagName === 'IFRAME') icBagla(a); }
+  if (UST) {
+    d.addEventListener('load', (e) => { const t = e.target; if (t && t.tagName === 'IFRAME') icBagla(t); }, true);
+    d.addEventListener('focusin', icOdak);
+  }
   addEventListener('pagehide', () => cAyarla(false));
   d.addEventListener('visibilitychange', () => { if (d.hidden) cAyarla(false); });
 

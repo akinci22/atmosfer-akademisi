@@ -35,7 +35,7 @@
     // (Benzetim · Nasıl çalışır · Uygulamalar) simge (yazı imleçle); tema, PDF, öbür siteler tek «⋯» listesinde (../alt-ortak/cubuk.js).
     const IK = (d) => `<svg class="ab-ik" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
     const sbag = (href, ad, d) => `<a class="ab-s ust-s" href="${href}" aria-label="${ad}" title="${ad}">${IK(d)}<span class="ab-et">${ad}</span></a>`;
-    $('#ust').innerHTML = `<div class="ust-ic">${sbag('../', 'Atmosfer Akademisi', '<path d="M4 11.2 12 4.5l8 6.7"/><path d="M6.2 9.8v9.7h11.6V9.8"/>').replace('ab-s ust-s', 'ab-s ust-s ust-marka')}<span class="ust-ayrac" aria-hidden="true">/</span><h1 class="ust-baslik">HEC-HMS Okulu <span>MTO 316</span></h1><nav class="ust-nav" aria-label="Bu sayfada">${sbag('#benzetim', 'Benzetim', '<circle cx="12" cy="12" r="8.5"/><path d="m10 8.5 5.5 3.5-5.5 3.5z" fill="currentColor"/>')}${sbag('#nasil', 'Nasıl çalışır', '<circle cx="12" cy="12" r="3"/><path d="M12 3.5v2.2M12 18.3v2.2M3.5 12h2.2M18.3 12h2.2M6 6l1.6 1.6M16.4 16.4 18 18M6 18l1.6-1.6M16.4 7.6 18 6"/>')}${sbag('#uygulamalar', 'Uygulamalar', '<rect x="4" y="4" width="6.6" height="6.6" rx="1.4"/><rect x="13.4" y="4" width="6.6" height="6.6" rx="1.4"/><rect x="4" y="13.4" width="6.6" height="6.6" rx="1.4"/><rect x="13.4" y="13.4" width="6.6" height="6.6" rx="1.4"/>')}</nav><button type="button" class="ust-tema" id="tema" data-tema-dug></button></div>`;
+    $('#ust').innerHTML = `<div class="ust-ic">${sbag('../', 'Atmosfer Akademisi', '<path d="M4 11.2 12 4.5l8 6.7"/><path d="M6.2 9.8v9.7h11.6V9.8"/>').replace('ab-s ust-s', 'ab-s ust-s ust-marka')}<span class="ust-ayrac" aria-hidden="true">/</span><h1 class="ust-baslik">HEC-HMS Okulu <span>MTO 351E</span></h1><nav class="ust-nav" aria-label="Bu sayfada">${sbag('#benzetim', 'Benzetim', '<circle cx="12" cy="12" r="8.5"/><path d="m10 8.5 5.5 3.5-5.5 3.5z" fill="currentColor"/>')}${sbag('#nasil', 'Nasıl çalışır', '<circle cx="12" cy="12" r="3"/><path d="M12 3.5v2.2M12 18.3v2.2M3.5 12h2.2M18.3 12h2.2M6 6l1.6 1.6M16.4 16.4 18 18M6 18l1.6-1.6M16.4 7.6 18 6"/>')}${sbag('#uygulamalar', 'Uygulamalar', '<rect x="4" y="4" width="6.6" height="6.6" rx="1.4"/><rect x="13.4" y="4" width="6.6" height="6.6" rx="1.4"/><rect x="4" y="13.4" width="6.6" height="6.6" rx="1.4"/><rect x="13.4" y="13.4" width="6.6" height="6.6" rx="1.4"/>')}</nav><button type="button" class="ust-tema" id="tema" data-tema-dug></button></div>`;
     (window.__abAltOto = window.__abAltOto || []).push(['.pn-mods .pn-mod', 'sekme'], ['.pn-dugmeler .dugme, .pn-satir .pn-bas', 'yanina'], ['nav.bu-sayfada a.bs-c', 'yanina'], ['.sk', 'yanina'], ['.od-k ul.baglar > li > a', 'yanina', 'belge']);   // + resmî öğretici bağları (KURAL 27)
     const altKur = (A) => {
       const ic = $('#ust .ust-ic'), tb = $('#tema'); if (!ic || !tb) return;
@@ -46,7 +46,7 @@
         { ad: 'Soru çözümü (PDF)', sim: 'pdf', href: '../ders-kitapligi/#mto316' },
         { ad: 'Öbür siteler', sim: 'siteler', alt: [
           { ad: 'Atmosfer Akademisi', sim: 'ev', href: '../' },
-          { ad: 'MTO 316 soru çözümleri', sim: 'soru', href: '../soru-cozum/mto316/' },
+          { ad: 'MTO 351E soru çözümleri', sim: 'soru', href: '../soru-cozum/mto316/' },
           { ad: 'CBS rehberi', sim: 'katman', href: '../cbs/' },
         ] },
       ], { ad: 'Öbür seçenekler: tema, PDF, öbür siteler' }));
@@ -70,7 +70,7 @@
         <p class="gizli" id="iz-duyuru" aria-live="polite"></p>
       </section>
       <section id="nasil" class="bolum nasil" aria-labelledby="nasil-h">
-        <header class="bolum-bas"><p class="ust-eti">MTO 316 · Hidrometeoroloji</p><h2 id="nasil-h">HEC-HMS Okulu'nda ne yaparsın?</h2><p class="bolum-alt">HEC-HMS 4.14'ü tarayıcıda tıklayarak öğren. Dört yol var; her biri programı yukarıda açar.</p><p class="dk-ez"><a href="../ders-kitapligi/#mto316"><b>Soru çözümü, PDF ile eş zamanlı</b> · Ders Kitaplığı, MTO316 →</a><span>reMarkable'daki sayfa numarasını yaz, aynı soru açılır; her adımdan kavramın tanımına, formülüne, türetimine ve animasyonuna geç.</span></p></header>
+        <header class="bolum-bas"><p class="ust-eti">MTO 351E · Hidrometeoroloji</p><h2 id="nasil-h">HEC-HMS Okulu'nda ne yaparsın?</h2><p class="bolum-alt">HEC-HMS 4.14'ü tarayıcıda tıklayarak öğren. Dört yol var; her biri programı yukarıda açar.</p><p class="dk-ez"><a href="../ders-kitapligi/#mto316"><b>Soru çözümü, PDF ile eş zamanlı</b> · Ders Kitaplığı, MTO 351E →</a><span>reMarkable'daki sayfa numarasını yaz, aynı soru açılır; her adımdan kavramın tanımına, formülüne, türetimine ve animasyonuna geç.</span></p></header>
         <div class="mod-kartlar">
           ${modKart(1, 'Keşif', 'Programı tanı', [`<b>${KOGE.length} parça, ${KESIF.length} kategori:</b> menüler, araçlar, ağaç, harita, pencereler.`, '<b>Seç ya da bas:</b> program parçayı açar, işaretler ve anlatır.', '<b>Proje hazır:</b> iki anlatımın son hâli yüklü.'], 'Keşfe başla', 'kesif')}
           ${modKart(2, 'Havza modeli · rehberli', 'Havza modelini sen kur', [`<b>${t1.length} adım, ${tikSay(ODEV[0])} tık:</b> sıradaki yer mavi çerçeveyle işaretli.`, '<b>Takılırsan:</b> «Bu tıklamayı göster» ya da «Adımı benim yerime bitir».', '<b>Sonunda:</b> 3 alt havza, 1 kanal, 2 birleşim bağlı.'], 'Havza modeline başla', 'hw1')}
@@ -768,7 +768,7 @@
   function odevlerCiz() {
     const k = $('#uygulamalar');
     const nav = ODEV.map((o) => `<a class="bs-c ana" href="#${o.capa}" data-hedef="${o.capa}">${o.ad}</a>` + o.fazlar.map((f, fi) => `<a class="bs-c" href="#${o.capa}-f${fi + 1}" data-hedef="${o.capa}-f${fi + 1}">${kac(f.kisa)} <span>0/${f.son - f.bas}</span></a>`).join('')).join('');
-    k.innerHTML = `<header class="bolum-bas"><p class="ust-eti">MTO 316 · Hidrometeoroloji</p><h2 id="uygulamalar-h">Uygulamalı anlatımlar</h2><p class="bolum-alt">Üç model, adım adım: havza modeli, yağış–akış benzetimi, CBS ile alt havzalar. Değerler tabloda, program alan adları İngilizce.</p></header>
+    k.innerHTML = `<header class="bolum-bas"><p class="ust-eti">MTO 351E · Hidrometeoroloji</p><h2 id="uygulamalar-h">Uygulamalı anlatımlar</h2><p class="bolum-alt">Üç model, adım adım: havza modeli, yağış–akış benzetimi, CBS ile alt havzalar. Değerler tabloda, program alan adları İngilizce.</p></header>
       <nav class="bu-sayfada" aria-label="Uygulamalarda git"><span class="bs-et">Bu sayfada</span>${nav}</nav>` + ODEV.map((o) => {
       const kartlar = `<section class="od-k"><h4>Bu anlatımda öğrendiklerin</h4><ol class="istenen">${o.ogren.map((x) => `<li>${kac(x)}</li>`).join('')}</ol></section><section class="od-k"><h4>Resmî öğretici (İngilizce)</h4><ul class="baglar">${o.bag.map(([a, u]) => `<li><a href="${u}" target="_blank" rel="noopener">${kac(a)} ↗</a></li>`).join('')}</ul></section>${o.tuzak ? `<section class="od-k uyari"><h4>Labda görülen tuzaklar</h4>${liste(o.tuzak, 'dikkat')}</section>` : ''}`;
       const fazlar = o.fazlar.map((f, fi) => {

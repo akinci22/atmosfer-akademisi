@@ -237,11 +237,12 @@
     const yon = (x, sinif, simge, ad) => (x ? `<a class="ab-s us ${sinif}" href="#${K.id}/${x.id}" aria-label="${ad}: ${x.id} · ${kac(x.baslik)}" title="${ad}: ${x.id} · ${kac(x.baslik)}">${sim(simge)}<span class="ab-et">${ad}: ${x.id}</span></a>` : `<span class="us tk-bos" aria-hidden="true">${sim(simge)}</span>`);
     const nerede = K ? (q ? `Bu soru: PDF s. ${q.pdf_soru ?? '—'} · çözümü s. ${q.pdf_cozum ?? '—'}` : `${K.kod} · ${K.pdf_sayfa} sayfa`) : '';
     const takip = K ? `<label class="gizli" for="git">PDF sayfası ya da soru</label><input id="git" class="tk-git" inputmode="text" placeholder="${q ? kac(q.id) : '37 · S12'}" autocomplete="off" spellcheck="false" title="PDF sayfası ya da soru yaz (37 ya da S12), Enter · ${kac(nerede)}"><span class="bilgi" id="git-bilgi" role="status"></span>
-      <span class="sag">${q ? yon(o, 'tk-once', 'once', 'Önceki soru') + yon(s, 'tk-sonra', 'sonra', 'Sonraki soru') : ''}${puVar(K) ? `<a class="ab-s us pu-dug" href="#${kac(anaYol(K))}/k/_pusula" data-ckac="_pusula" aria-label="${kac(K.pusula.ad)} · ${kac(K.pusula.alt)}" title="${kac(K.pusula.ad)} · ${kac(K.pusula.alt)}">${sim('pusula')}<span class="ab-et">${kac(K.pusula.ad)}</span></a>` : ''}<span class="sn-yer"></span><button type="button" class="ab-s us atlas-dugme" data-ckac="_atlas" aria-label="Atlas: kavram atlası ve sözlük" title="Atlas: kavram atlası ve sözlük">${sim('atlas')}<span class="ab-et">Atlas</span></button></span>` : '';
+      <span class="sag">${q ? yon(o, 'tk-once', 'once', 'Önceki soru') + yon(s, 'tk-sonra', 'sonra', 'Sonraki soru') : ''}${puVar(K) ? `<a class="ab-s us pu-dug" href="#${kac(anaYol(K))}/k/_pusula" data-ckac="_pusula" data-bagk="_pusula" aria-label="${kac(K.pusula.ad)} · ${kac(K.pusula.alt)}" title="${kac(K.pusula.ad)} · ${kac(K.pusula.alt)}">${sim('pusula')}<span class="ab-et">${kac(K.pusula.ad)}</span></a>` : ''}<span class="sn-yer"></span><button type="button" class="ab-s us atlas-dugme" data-ckac="_atlas" data-bagk="_atlas" aria-label="Atlas: kavram atlası ve sözlük" title="Atlas: kavram atlası ve sözlük">${sim('atlas')}<span class="ab-et">Atlas</span></button></span>` : '';
     const liste = `<span class="tk-tasan"></span>${K ? `<button type="button" class="kucuk tk-ic" role="menuitem">${sim('ic')}İçindekiler</button><a class="kucuk tk-akis" role="menuitem" href="#${K.id}/akis">${sim('akis')}Kitap akışı · başlıklar</a><a class="kucuk tk-konu" role="menuitem" href="#${K.id}/kavram">${sim('atlas')}Konu atlası</a><span class="sn-yer sn-yer2"></span><button type="button" class="kucuk tam-ac" role="menuitem">${sim('tam')}Tam ekran<kbd>F</kbd></button><a class="kucuk tk-pdf" role="menuitem" href="${kac(K.pdf)}" target="_blank" rel="noopener">${sim('pdf')}PDF ↗</a>` : ''}<button type="button" class="kucuk tema" id="tema" data-tema-dug role="menuitem" aria-pressed="false">${sim('ay')}<span>Koyu tema</span></button><details class="tk-siteler"><summary class="kucuk" role="menuitem">${sim('dunya')}Öbür siteler</summary><a class="kucuk" role="menuitem" href="../">${sim('ev')}Atmosfer Akademisi</a><a class="kucuk" role="menuitem" href="../hec-hms/">${sim('su')}HEC-HMS Okulu</a><a class="kucuk" role="menuitem" href="../sinoptik-brifing/">${sim('harita')}Brifing Atölyesi</a></details>`;
     u.innerHTML = `<a class="ab-s us marka" href="../" aria-label="Atmosfer Akademisi" title="Atmosfer Akademisi">${sim('ev')}<span class="ab-et">Atmosfer Akademisi</span></a><a class="ab-s us baslik" href="#" aria-label="Ders Kitaplığı: kitap rafı" title="Ders Kitaplığı: kitap rafı"${K ? '' : ' aria-current="page"'}>${sim('raf')}<span class="ab-et">Ders Kitaplığı</span></a><div class="takip" id="takip">${takip}<span class="ust-bosluk"></span><span class="tk-dah"><button type="button" class="ab-s us tk-dah-dug" id="ust-dah" aria-haspopup="menu" aria-expanded="false" aria-controls="tk-dah-ic" aria-label="Öbür seçenekler" title="Öbür seçenekler">${sim('dah')}<span class="ab-et">Öbür seçenekler</span></button><span class="tk-dah-ic" id="tk-dah-ic" role="menu" aria-label="Öbür seçenekler">${liste}</span></span></div>`;
     u.classList.remove('mn-acik');
     temaYaz(); icSatirYaz(); ustSigdir();
+    try { bagDugYaz(); } catch (e) { /* ilk çizimde bağlam modülü henüz kurulmamış olabilir */ }
     try { kyCip(); } catch (e) { /* ilk çizimde KY henüz kurulmamış olabilir */ }
     if (odak) { const y = $(`.${odak}`, u); if (y && y.focus) y.focus({ preventScroll: true }); }
   }
@@ -814,10 +815,10 @@
   /* --- çekmece görünümleri --- */
   function kirintiYaz(K, parcalar) {
     // ETK6 SADE: ilk iki halka (kitap › bölüm) görünür; sonrakiler (başlık ve sekmede zaten yazan) .etk6-kir-ek → kırıntıya dokununca açılır
-    $('#kirinti').innerHTML = [[kac(K.kod), '_atlas'], ...parcalar].map(([ad, kp], i) => (i ? `<span class="ayrac${i >= 2 ? ' etk6-kir-ek' : ''}" aria-hidden="true">›</span> ` : '') + (kp ? ckBag(kp, ad, i >= 2 ? 'etk6-kir-ek' : '') : `<span${i >= 2 ? ' class="etk6-kir-ek"' : ''}>${ad}</span>`)).join(' ');
+    $('#kirinti').innerHTML = [[kac(K.kod), '_atlas'], ...parcalar].map(([ad, kp], i) => (i ? `<span class="ayrac${i >= 2 ? ' etk6-kir-ek' : ''}" aria-hidden="true">›</span> ` : '') + (kp ? ckBag(kp, ad, i >= 2 ? 'etk6-kir-ek' : '') : `<span${i >= 2 ? ' class="etk6-kir-ek"' : ''}>${ad}</span>`)).join(' ').replace('<a ', '<a data-bagk="_atlas" '); // ESZ4 F6: ilk halka = atlas (bağlamlı)
   }
   const siraHTML = (o, orta, s) => `${o ? ckBag(o[0], `‹ <span class="sira-ad">${o[1]}</span>`, 'sira-bag') : '<span class="sira-bos"></span>'}<span class="sira-orta yok">${orta}</span>${s ? ckBag(s[0], `<span class="sira-ad">${s[1]}</span> ›`, 'sira-bag sag') : '<span class="sira-bos"></span>'}`;
-  const ustSekme = (K, sec) => [['_atlas', 'Atlas', 'atlas'], ...(snVar(K) ? [[snHedef(K), 'Sınav', 'sinav']] : []), ...(puVar(K) ? [['_pusula', 'Vize pusulası', 'pusula']] : []), ...(kesinSay(K) ? [['_kesin', 'Kesin bil', 'kesin']] : []), ...((K.kavramlar || []).length > 1 ? [['_ag', 'Ağ', 'ag']] : []), ...(turlar(K).length ? [['_tur', 'Türler', 'tur']] : []), ...(tepkimeler(K).length ? [['_tepkime', 'Tepkimeler', 'tepkime']] : []), ...(donguler(K).length ? [['_dongu', 'Çevrimler', 'dongu']] : []), ...(HS(K).length ? [['_hesap', 'Hesap', 'hesap']] : []), ...((K.kavramlar || []).length > 1 || czKars(K).length ? [['_kars', 'Karşılaştır', 'kars']] : []), ...(terimVar(K) ? [['_terim', `Terimler (${K.terim.n || (K.terim.terim || []).length})`, 'terim']] : []), ['_sozluk', `Sözlük (${(K.sozluk || []).length})`, 'sozluk']].map(([kp, ad, id]) => skHTML(id, ad, sec === id, `data-ck="${kp}"`)).join('');
+  const ustSekme = (K, sec) => [['_atlas', 'Atlas', 'atlas'], ...(snVar(K) ? [[snHedef(K), 'Sınav', 'sinav']] : []), ...(puVar(K) ? [['_pusula', 'Vize pusulası', 'pusula']] : []), ...(kesinSay(K) ? [['_kesin', 'Kesin bil', 'kesin']] : []), ...((K.kavramlar || []).length > 1 ? [['_ag', 'Ağ', 'ag']] : []), ...(turlar(K).length ? [['_tur', 'Türler', 'tur']] : []), ...(tepkimeler(K).length ? [['_tepkime', 'Tepkimeler', 'tepkime']] : []), ...(donguler(K).length ? [['_dongu', 'Çevrimler', 'dongu']] : []), ...(HS(K).length ? [['_hesap', 'Hesap', 'hesap']] : []), ...((K.kavramlar || []).length > 1 || czKars(K).length ? [['_kars', 'Karşılaştır', 'kars']] : []), ...(terimVar(K) ? [['_terim', `Terimler (${K.terim.n || (K.terim.terim || []).length})`, 'terim']] : []), ['_sozluk', `Sözlük (${(K.sozluk || []).length})`, 'sozluk']].map(([kp, ad, id]) => { const b = id === 'sinav' ? '_sinav' : kp; return skHTML(id, ad, sec === id, `data-ck="${kac(bagKp(K, b))}" data-bagk="${b}"`); }).join(''); // ESZ4 F6: bağlam
   function soruCip(K, sid, uzun) {
     const q = K.sorular[sid]; if (!q) return '';
     const simdi = ckDurum && ckDurum.qid === sid, s = simdi ? ' simdi' : '', ac = simdi ? ' aria-current="page"' : '';
@@ -941,7 +942,7 @@
     ana.innerHTML = `<div class="kitap-yer"><div class="ka-sayfa">${takipHTML(K, null)}
       <h1>Konu atlası</h1><p class="ka-alt">${kac(K.kod)} · ${B.length} konu · ${L.length} kavram · ${Object.keys(K.sorular).length} soru</p>
       <ul class="ka-nasil"><li>Konu adına dokun: konu özeti ve formüller.</li><li>Kavrama dokun: yanda açılır (telefonda altta); bu sayfa yerinde kalır.</li></ul>
-      <nav class="ka-git" aria-label="Atlas görünümleri">${git.map(([kp, ad]) => `<a class="ka-cip" href="${on}${kp}">${sim(GIRIS_SIM[kp] || 'atlas')}${ad}</a>`).join('')}</nav>
+      <nav class="ka-git" aria-label="Atlas görünümleri">${git.map(([kp, ad]) => `<a class="ka-cip" href="${on}${kp}" data-bagk="${kp}">${sim(GIRIS_SIM[kp] || 'atlas')}${ad}</a>`).join('')}</nav>
       ${B.map((b) => { const kv = L.filter((k) => k.bolum === b.id), sq = bolumSorulari(K, b); return `<section class="at-bol ka-bol" data-bol="${kac(b.id)}"><h2><a href="#${K.id}/bol/${kac(b.id)}">${kac(bolumAd(K, b))}</a> <span class="say">${kv.length} kavram · ${sq.length} soru</span></h2>${kv.length ? `<ul class="kv-liste">${kv.map(satir).join('')}</ul>` : ''}${sq.length ? `<div class="soru-cipler"><span class="yok">Sorular:</span> ${sq.map((s) => soruCip(K, s)).join('')}</div>` : ''}</section>`; }).join('')}
     </div></div>`;
     ana.dataset.sayfa = 'kavram';
@@ -950,10 +951,11 @@
     sinavSusle(K);
   }
   // kavram ağı: liste görünümü (telefonda açık ve şeklin önünde; masada katlı, şeklin altında)
-  function agListeHTML(K, L, E, bolIds, renk, kisa, dar) {
+  function agListeHTML(K, L, E, bolIds, renk, kisa, dar, ic) {
     const komsu = L.map(() => []); E.forEach(([i, j]) => { komsu[i].push(j); komsu[j].push(i); });
     return `<details class="ag-liste"${dar ? ' open' : ''}><summary>Liste: kavram kavram bağlar</summary>${bolIds.map((bid) => {
-      const b = K.bolumler.find((x) => x.id === bid), I = L.map((k, i) => (k.bolum === bid ? i : -1)).filter((i) => i >= 0);
+      const b = K.bolumler.find((x) => x.id === bid), I = L.map((k, i) => (k.bolum === bid && (!ic || ic.has(i)) ? i : -1)).filter((i) => i >= 0);
+      if (!I.length) return '';
       return `<section class="ag-l-bol"><h4><span class="ag-l-nokta" style="background:${renk(bid)}"></span>${kac(b ? bolumAd(K, b) : bid)}</h4><ul>${I.map((i) => `<li>${ckBag(`${L[i].id}/tanim`, `<b>${kac(L[i].sembol)}</b> ${kac(L[i].ad)}`, 'ag-l-ad')}${komsu[i].length ? `<span class="ag-l-bag">${komsu[i].map((j) => ckBag(`${L[j].id}/tanim`, kac(kisa(L[j].ad)), 'ag-l-cip')).join('')}</span>` : ''}</li>`).join('')}</ul></section>`;
     }).join('')}</details>`;
   }
@@ -1505,7 +1507,7 @@
   }
   // atlasın üstünde giriş kutuları (yalnız kimya / hesap verisi olan kitapta)
   function atlasGirisHTML(K) {
-    const kutu = (kp, ad, n, alt, sinif = '') => ckBag(kp, `<b>${sim(kp === '_sinav' && (SN[K.id] || {}).d !== 'acik' ? 'kilit' : GIRIS_SIM[kp] || 'atlas')}${ad}</b><span class="say">${n}</span><span class="at-alt">${alt}</span>`, `at-kutu${sinif}`).replace('<a ', `<a aria-label="${kac(`${ad} · ${n} · ${alt}`)}" `); // ad: pencere başlığı + ekran okuyucu (parçalar ayraçsız birleşmesin)
+    const kutu = (kp, ad, n, alt, sinif = '') => ckBag(kp, `<b>${sim(kp === '_sinav' && (SN[K.id] || {}).d !== 'acik' ? 'kilit' : GIRIS_SIM[kp] || 'atlas')}${ad}</b><span class="say">${n}</span><span class="at-alt">${alt}</span>`, `at-kutu${sinif}`).replace('<a ', `<a data-bagk="${kp}" aria-label="${kac(`${ad} · ${n} · ${alt}`)}" `); // ad: pencere başlığı + ekran okuyucu (parçalar ayraçsız birleşmesin)
     const pu = puVar(K) ? kutu('_pusula', 'Vize pusulası', `${K.pusula.akis.length} akış`, 'el hesabı: verilenler → formül → adımlar → denetim', ' pu-kutu') : ''; // VIZE-316
     const sn = (snVar(K) ? kutu('_sinav', 'Sınav pusulası', SN[K.id].d === 'acik' ? 'açık' : 'kilitli', SN[K.id].d === 'acik' ? 'strateji · olasılık · son gün' : 'parolayla açılır', SN[K.id].d === 'acik' ? ' sn-kutu sn-acik' : ' sn-kutu') : '')
       + (czKars(K).length ? kutu('_kars', 'Karşılaştırmalar', czKars(K).length, 'karıştırılan kavramlar yan yana') : '') + (kesinSay(K) ? kutu('_kesin', 'Kesin bil', kesinSay(K).adim, 'kesin adımlar · hızlı tekrar', ' ks-kutu') : '');
@@ -1524,6 +1526,18 @@
   }
   /* --- kavram ağı (_ag, beş kitap): düğüm = kavram (bölüm rengi), çizgi = «bag»; dokun → kavram; imleç / odak → komşular parlar --- */
   const AG = new Map(), AG_RENK = ['--es0', '--es1', '--es2', '--es3', '--es4', '--es5', '--tur', '--yesil', '--acc'];
+  // ESZ4 F6: ego ağı — merkez (bağlamın kavramları, en çok 12) ortada ya da iç halkada, doğrudan komşuları dış halkada
+  function agEgo(L, Y) {
+    const { E, W, H, R } = Y, ix = new Map(L.map((k, i) => [k.id, i]));
+    const M = [...BAGF.kv].map((id) => ix.get(id)).filter((i) => i != null).slice(0, 12), Ms = new Set(M);
+    const N = [...new Set(E.filter(([a, b]) => Ms.has(a) || Ms.has(b)).flatMap(([a, b]) => [a, b]))].filter((i) => !Ms.has(i));
+    if (M.length > 1) { const I = [...M, ...N], Is = new Set(I); return { P: Y.P, E: E.filter(([a, b]) => Is.has(a) && Is.has(b)), R, r1: 0, M, Ms, N, I, cok: true }; } // çok merkez (soru / bölüm): halka yerleşimi, yalnız ilgili düğümler
+    const r1 = 0, P = [];
+    M.forEach((i, j) => { const a = -Math.PI / 2 + (2 * Math.PI * j) / M.length; P[i] = { x: W / 2 + r1 * Math.cos(a), y: H / 2 + r1 * Math.sin(a), a }; });
+    const R2 = Math.min(R, 170); // dış halka: yatay etiketlere yer
+    N.forEach((i, j) => { const a = -Math.PI / 2 + (2 * Math.PI * j) / Math.max(1, N.length) + (M.length > 1 ? Math.PI / Math.max(2, N.length) : 0); P[i] = { x: W / 2 + R2 * Math.cos(a), y: H / 2 + R2 * Math.sin(a), a }; });
+    return { P, E: E.filter(([a, b]) => P[a] && P[b]), R, r1, M, Ms, N, I: [...M, ...N] };
+  }
   function agYerlesim(K) {
     if (AG.has(K.id)) return AG.get(K.id);
     // bölüm halkası: kavramlar atlas sırasıyla çember üstünde (bölümler arasında bir boşluk), etiketler dışa doğru
@@ -1547,10 +1561,18 @@
     $('#ck-sira').innerHTML = ''; $('#ck-sekme').innerHTML = ustSekme(K, 'ag');
     if (ayni) return;
     if (L.length < 2) { ckIc.innerHTML = '<p class="yok">Bu kitabın kavram atlası hazırlanıyor.</p>'; return; }
-    const { P, E, bolIds, W, H, R } = agYerlesim(K), renk = (b) => `var(${AG_RENK[Math.max(0, bolIds.indexOf(b)) % AG_RENK.length]})`;
+    const Y = agYerlesim(K), { bolIds, W, H } = Y, renk = (b) => `var(${AG_RENK[Math.max(0, bolIds.indexOf(b)) % AG_RENK.length]})`;
     const kisa = (x) => { const t = String(x || '').replace(/\s*\(.*?\)\s*/g, ' ').trim(); return t.length > 17 ? `${t.slice(0, 16).trim()}…` : t; };
-    ckIc.innerHTML = `<p class="ck-not">Bir kavrama dokun: açılır. İmleci getir ya da sekmeyle odakla: bağlı kavramlar parlar.</p><div class="sekil-kap ag-kap" id="ck-sekil"><svg class="ag-svg" viewBox="0 0 ${W} ${H}" role="group" aria-label="Kavram ağı">${E.map(([i, j]) => { const mx = (P[i].x + P[j].x) / 2, my = (P[i].y + P[j].y) / 2, cx = W / 2 + (mx - W / 2) * 0.3, cy = H / 2 + (my - H / 2) * 0.3; return `<path class="ag-k" data-a="${i}" data-b="${j}" d="M${f1(P[i].x)} ${f1(P[i].y)} Q${f1(cx)} ${f1(cy)} ${f1(P[j].x)} ${f1(P[j].y)}"/>`; }).join('')}${L.map((k, i) => `<g class="ag-d" data-i="${i}" data-ck="${kac(k.id)}/tanim" role="link" tabindex="0" aria-label="${kac(`${k.ad} (kavram)`)}"><circle class="ag-vur" cx="${f1(P[i].x)}" cy="${f1(P[i].y)}" r="24"/><circle class="ag-n" cx="${f1(P[i].x)}" cy="${f1(P[i].y)}" r="9" style="fill:${renk(k.bolum)}"/>${agEtiket(P[i], R, W, H, kisa(k.ad))}</g>`).join('')}</svg></div><p class="ag-alt" aria-live="polite"></p><div class="ag-lejant">${bolIds.map((b) => { const bo = K.bolumler.find((x) => x.id === b); return `<span><i style="background:${renk(b)}"></i>${kac(bo ? bolumAd(K, bo) : b)}</span>`; }).join('')}</div>`;
-    { const dar = ckMod() !== 'genis', fig = $('#ck-sekil', ckIc), h = agListeHTML(K, L, E, bolIds, renk, kisa, dar); if (dar && fig) fig.insertAdjacentHTML('beforebegin', h); else ckIc.insertAdjacentHTML('beforeend', h); }
+    const ego = BAGF && BAGF.kv.size ? agEgo(L, Y) : null; // ESZ4 F6: bağlamdaki kavram(lar) merkezde
+    const { P, E, R } = ego || Y, I = ego ? ego.I : L.map((_, i) => i);
+    if (ego) $('#ck-baslik').innerHTML = `Kavram ağı · ${kac(bagAdi(BAGF, 40))}<small>${ego.M.length > 1 ? `${ego.M.length} kavram merkezde` : 'merkezde'} · ${ego.N.length} bağlı kavram · çizgi = ilgili kavram</small>`;
+    const yolD = (i, j) => { if (ego && !ego.cok && (ego.Ms.has(i) || ego.Ms.has(j))) return `M${f1(P[i].x)} ${f1(P[i].y)} L${f1(P[j].x)} ${f1(P[j].y)}`; const mx = (P[i].x + P[j].x) / 2, my = (P[i].y + P[j].y) / 2, cx = W / 2 + (mx - W / 2) * 0.3, cy = H / 2 + (my - H / 2) * 0.3; return `M${f1(P[i].x)} ${f1(P[i].y)} Q${f1(cx)} ${f1(cy)} ${f1(P[j].x)} ${f1(P[j].y)}`; };
+    // ego ağında etiketler yatay (az düğüm: okunur boy); tek merkezin adı altında
+    const kisa2 = (x) => { const t = String(x || '').replace(/\s*\(.*?\)\s*/g, ' ').trim(); return t.length > 26 ? `${t.slice(0, 25).trim()}…` : t; };
+    const yatay = (q, metin) => { const c = Math.cos(q.a), dik = Math.abs(c) < 0.25, dx = dik ? 0 : c > 0 ? 17 : -17, dy = dik ? (Math.sin(q.a) < 0 ? -20 : 21) : 0; return `<text x="${f1(q.x + dx)}" y="${f1(q.y + dy)}" text-anchor="${dik ? 'middle' : c > 0 ? 'start' : 'end'}" dominant-baseline="central">${kac(metin)}</text>`; };
+    const etk = (i) => (!ego || ego.cok ? agEtiket(P[i], R, W, H, kisa(L[i].ad)) : ego.Ms.has(i) && ego.M.length === 1 ? `<text x="${f1(P[i].x)}" y="${f1(P[i].y + 30)}" text-anchor="middle" dominant-baseline="central">${kac(kisa2(L[i].ad))}</text>` : yatay(P[i], kisa2(L[i].ad)));
+    ckIc.innerHTML = `<p class="ck-not">Bir kavrama dokun: açılır. İmleci getir ya da sekmeyle odakla: bağlı kavramlar parlar.</p><div class="sekil-kap ag-kap" id="ck-sekil"><svg class="ag-svg${ego && !ego.cok ? ' ag-ego' : ''}" viewBox="0 0 ${W} ${H}" role="group" aria-label="Kavram ağı">${E.map(([i, j]) => `<path class="ag-k" data-a="${i}" data-b="${j}" d="${yolD(i, j)}"/>`).join('')}${I.map((i) => { const k = L[i], m = !!ego && ego.Ms.has(i); return `<g class="ag-d${m ? ' ag-mrk' : ''}" data-i="${i}" data-ck="${kac(k.id)}/tanim" role="link" tabindex="0" aria-label="${kac(`${k.ad} (kavram${m ? ', merkez' : ''})`)}"><circle class="ag-vur" cx="${f1(P[i].x)}" cy="${f1(P[i].y)}" r="24"/><circle class="ag-n" cx="${f1(P[i].x)}" cy="${f1(P[i].y)}" r="${m ? 13 : 9}" style="fill:${renk(k.bolum)}"/>${etk(i)}</g>`; }).join('')}</svg></div><p class="ag-alt" aria-live="polite"></p><div class="ag-lejant">${bolIds.filter((b) => I.some((i) => L[i].bolum === b)).map((b) => { const bo = K.bolumler.find((x) => x.id === b); return `<span><i style="background:${renk(b)}"></i>${kac(bo ? bolumAd(K, bo) : b)}</span>`; }).join('')}</div>`;
+    { const dar = ckMod() !== 'genis', fig = $('#ck-sekil', ckIc), h = agListeHTML(K, L, E, bolIds, renk, kisa, dar, ego ? new Set(I) : null); if (dar && fig) fig.insertAdjacentHTML('beforebegin', h); else ckIc.insertAdjacentHTML('beforeend', h); }
     buyutDugmesi();
     const svg = $('.ag-svg', ckIc), alt = $('.ag-alt', ckIc);
     const yak = (i) => {
@@ -1997,7 +2019,10 @@
     $('.kz-sonraki', d).hidden = false;
   });
   function karsCk(K, ne, ayni) {
-    if (KS_YENI && String(ne || '').startsWith('+') && karsSecCk(K, String(ne).slice(1), ayni)) return; // ETK7-B: «Bunu neyle karşılaştıralım?»
+    if (KS_YENI && String(ne || '').startsWith('+')) { // ETK7-B: «Bunu neyle karşılaştıralım?» · ESZ4 F7: A yuvası bu kavram
+      if (!ayni) kyTohum(K, String(ne).slice(1).split('~')[0]);
+      if (karsSecCk(K, String(ne).slice(1), ayni)) { kyYerlestir(!ayni, false); return; }
+    }
     const L = czKars(K), x = String(ne || '').startsWith('=') ? L.find((y) => y.id === ne.slice(1)) : null;
     $('#ck-sekme').innerHTML = ustSekme(K, x ? '' : 'kars');
     if (x) {
@@ -2008,6 +2033,7 @@
       if (ayni) return;
       ckIc.innerHTML = karsHazirHTML(K, x);
       $$('.kz-dene', ckIc).forEach(kzDeneYaz);
+      kyYerlestir(false, true); // ESZ4 F7
       return;
     }
     const ids = String(ne || '').split('~').filter((id) => kavramBul(K, id)).slice(0, SEPET_EN);
@@ -2019,6 +2045,7 @@
       if (ayni) return;
       ckIc.innerHTML = KS_YENI ? ksSonucHTML(K, ids) : karsOzelHTML(K, ids);
       $$('.kz-dene', ckIc).forEach(kzDeneYaz); texDoldur(ckIc, K);
+      kyYerlestir(false, true); // ESZ4 F7
       return;
     }
     const sp = sepetOku(K.id).filter((id) => kavramBul(K, id));
@@ -2027,6 +2054,7 @@
     $('#ck-sira').innerHTML = '';
     if (ayni) return;
     ckIc.innerHTML = KS_YENI ? `<p class="ck-not">Bir kavramın yanındaki «＋» düğmesine ya da kavram çekmecesinde «⋯ → Karşılaştır…» seçeneğine dokun: «Bunu neyle karşılaştıralım?» kartı açılır, 1–3 kavram seçip yan yana görürsün.</p>${L.length ? `<h3>Hazır karşılaştırmalar</h3><ul class="kv-liste">${L.map((y) => `<li>${ckBag(`_kars/=${y.id}`, `<span class="ad">${kac(y.baslik)}</span><span class="say">${(y.sutun || []).map((x) => kac(sutunAd(x))).join(' · ')}</span>`, 'kv-sat')}</li>`).join('')}</ul>` : ''}<h3>Kavramlar</h3><ul class="kv-liste">${(K.kavramlar || []).map((k) => kavramSatir(K, k)).join('')}</ul>` : `<p class="ck-not">Kavramları yan yana görmek için atlasta ya da kavram çekmecesinde «＋» düğmesine dokun (2–4 kavram); seçtiklerin aşağıdaki sepette toplanır.</p>${sp.length >= 2 ? `<p>${ckBag(`_kars/${sp.join('~')}`, `Seçtiklerini yan yana gör (${sp.length})`, 'dugme')}</p>` : ''}${L.length ? `<h3>Hazır karşılaştırmalar</h3><ul class="kv-liste">${L.map((y) => `<li>${ckBag(`_kars/=${y.id}`, `<span class="ad">${kac(y.baslik)}</span><span class="say">${(y.sutun || []).map((x) => kac(sutunAd(x))).join(' · ')}</span>`, 'kv-sat')}</li>`).join('')}</ul>` : ''}<h3>Kavramlar</h3><ul class="kv-liste">${(K.kavramlar || []).map((k) => kavramSatir(K, k)).join('')}</ul>`;
+    kyYerlestir(true, false); // ESZ4 F7: iki yuva + yazarak öneri en üstte
   }
   // eklenti kancası (302E SYNOP çözücü gibi; modülü içerik ajanı yazar)
   const EKL = {}, EKV = {};
@@ -2287,7 +2315,7 @@
     return `<details class="isr-lejant" data-yer="${yer}"${acik ? ' open' : ''}><summary><span class="isr-lej-bas">İşaretler</span><span class="isr-lej-mini" aria-hidden="true">${ISR_SIRA.map((t) => isr(t, { kucuk: true })).join('')}</span></summary>
       <ul class="isr-lej-liste">${ISR_SIRA.map((t) => `<li>${isr(t)}<span>${ISR_ACIK[t]}</span></li>`).join('')}</ul>
       <p class="isr-lej-mk"><b>Mercekler</b> <span class="yok">· her parçada aynı konu başka gözle (simgeye dokun; basılı tut: adı)</span></p><ul class="mk-lej-liste mk-lej">${MK.map(([k, ad]) => `<li><span class="mk-lej-ik">${mkSvg(k)}</span><span>${ad}</span></li>`).join('')}</ul>
-      ${nk ? `<p class="isr-lej-dug"><button type="button" class="kucuk ks-dug" aria-pressed="${ksYal()}">${isr('kesin', { kucuk: true })}<span>Yalnız kesin bil</span></button><button type="button" class="kucuk ks-git" data-git="${kac(`#${anaOnEk(K)}/k/_kesin`)}">Kesin bil listesi · ${nk.adim} adım</button></p>` : ''}</details>`;
+      ${nk ? `<p class="isr-lej-dug"><button type="button" class="kucuk ks-dug" aria-pressed="${ksYal()}">${isr('kesin', { kucuk: true })}<span>Yalnız kesin bil</span></button><button type="button" class="kucuk ks-git" data-git="${kac(`#${anaOnEk(K)}/k/_kesin`)}" data-bagk="_kesin" title="Kesin bil listesi">${isr('kesin', { kucuk: true })}<span>Kesin bil listesi</span><span class="ks-git-n"> · ${nk.adim} adım</span></button></p>` : ''}</details>`;
   }
   document.addEventListener('toggle', (e) => { if (e.target.matches && e.target.matches('.isr-lejant')) sakla('dk:isrlej', e.target.open ? '1' : '0'); }, true);
   document.addEventListener('click', (e) => {
@@ -2309,17 +2337,28 @@
     const sat = (q, a, i) => `<li><a class="ks-sat" href="#${K.id}/${q.id}/o${i + 1}" data-ana="${q.id}/o${i + 1}"><span class="ks-no">${i + 1}</span><span class="ks-ne">${kac(a.ne || '')}${a.kesin_neden ? ` <small class="isr-neden">· ${kac(a.kesin_neden)}</small>` : ''}</span></a>${a.islem ? `<span class="ks-islem">${kac(kisalt(a.islem, 150))}</span>` : ''}${a.sonuc ? `<span class="ks-sonuc">${isr('sonuc', { kucuk: true })}<b>${kac(kisalt(a.sonuc, 110))}</b></span>` : ''}</li>`;
     let h = `<p class="ck-not">Puanın geldiği yerler, bölüm bölüm: her sorunun kesin adımları (ana formülün yerine konduğu adım ve kâğıda yazılacak sonuç)${V ? ', altında kavramların «Asıl bil» maddeleri' : ''}. Bir adıma dokun: soru o adımda açılır.</p>`;
     if (say) h += `<p class="isr-lej-dug"><button type="button" class="kucuk ks-dug" aria-pressed="${ksYal()}">${isr('kesin', { kucuk: true })}<span>Oynatıcıda yalnız kesin bil</span></button></p>`;
-    for (const b of K.bolumler) {
-      const qs = bolumSorulari(K, b).map((s) => K.sorular[s]).filter(Boolean);
-      const sq = qs.map((q) => {
-        const A = (czSoru(K, q.id) || {}).adim || [], L = A.map((a, i) => (a && a.kesin === true ? sat(q, a, i) : '')).filter(Boolean); if (!L.length) return '';
-        const S = V && (V.soru || {})[q.id];
-        return `<section class="ks-soru"><h4><a href="#${K.id}/${q.id}" data-soru="${q.id}"><b>${q.id}</b> ${kac(kisalt(q.baslik, 70))}</a>${S && snN(S.olasilik) === 3 ? isr('sik', { kucuk: true }) + snKil() : ''}${mkGrupHTML(K, `soru:${q.id}`, true)}</h4><ol class="ks-liste">${L.join('')}</ol></section>`;
-      }).join('');
-      const kv = V ? (K.kavramlar || []).filter((k) => k.bolum === b.id && (((V.kavram || {})[k.id] || {}).bil || []).length).map((k) => `<section class="ks-kv isr-k">${snCip(K, 'kavram:' + k.id, true)}${snUl(V.kavram[k.id].bil)}</section>`).join('') : '';
-      if (sq || kv) h += `<h3 class="ks-bol">${kac(bolumAd(K, b))}</h3>${sq}${kv ? `<p class="sn-alt ks-kv-bas" data-sn>${isr('kesin', { kucuk: true })}Asıl bil · kavramlar</p>${kv}` : ''}`;
-    }
-    ckIc.innerHTML = h;
+    const F = BAGF; let fq = F ? F.sq : null, fk = F ? F.kv : null; // ESZ4 F6: bağlam süzgeci (sorular · kavramlar)
+    const govde = () => {
+      let g = '', n = 0, m = 0;
+      for (const b of K.bolumler) {
+        const qs = bolumSorulari(K, b).map((s) => K.sorular[s]).filter((q) => q && (!fq || fq.has(q.id)));
+        const sq = qs.map((q) => {
+          const A = (czSoru(K, q.id) || {}).adim || [], L = A.map((a, i) => (a && a.kesin === true ? sat(q, a, i) : '')).filter(Boolean); if (!L.length) return '';
+          n += L.length;
+          const S = V && (V.soru || {})[q.id];
+          return `<section class="ks-soru"><h4><a href="#${K.id}/${q.id}" data-soru="${q.id}"><b>${q.id}</b> ${kac(kisalt(q.baslik, 70))}</a>${S && snN(S.olasilik) === 3 ? isr('sik', { kucuk: true }) + snKil() : ''}${mkGrupHTML(K, `soru:${q.id}`, true)}</h4><ol class="ks-liste">${L.join('')}</ol></section>`;
+        }).join('');
+        const kvL = V ? (K.kavramlar || []).filter((k) => k.bolum === b.id && (!fk || fk.has(k.id)) && (((V.kavram || {})[k.id] || {}).bil || []).length) : [];
+        m += kvL.length;
+        const kv = kvL.map((k) => `<section class="ks-kv isr-k">${snCip(K, 'kavram:' + k.id, true)}${snUl(V.kavram[k.id].bil)}</section>`).join('');
+        if (sq || kv) g += `<h3 class="ks-bol">${kac(bolumAd(K, b))}</h3>${sq}${kv ? `<p class="sn-alt ks-kv-bas" data-sn>${isr('kesin', { kucuk: true })}Asıl bil · kavramlar</p>${kv}` : ''}`;
+      }
+      return { g, n, m };
+    };
+    let R = govde(), genis = false;
+    if (F && !R.n && !R.m && F.tur !== 'bol') { fq = new Set(K.bolumler.filter((b) => F.bol.has(b.id)).flatMap((b) => bolumSorulari(K, b))); fk = new Set((K.kavramlar || []).filter((k) => F.bol.has(k.bolum)).map((k) => k.id)); R = govde(); genis = !!(R.n || R.m); }
+    BAGS = F ? { n: R.n, m: R.m, genis } : null;
+    ckIc.innerHTML = h + R.g;
   }
 
   /* ---------- ETK Ö3 (26 Kas): sınav kipi — «Sınava çalış» (kilit açıksa) ----------
@@ -2339,7 +2378,7 @@
   function snYolHTML(K, V) {
     const L = (V.strateji || {}).sira || []; if (!L.length) return '';
     const y = snYolOku(K.id), i = Math.max(0, Math.min(y.i, L.length - 1)), x = L[i], bit = L.filter((_, j) => y.b.has(j)).length;
-    return `<section class="sn-x sn-yol" aria-label="Sınav çalışma yolu"><div class="sn-yol-ust"><b>Çalışma yolu</b><span class="say">adım ${i + 1} / ${L.length} · bitti ${bit}</span>${kesinSay(K) ? `<button type="button" class="kucuk ks-git" data-git="${kac(`#${anaOnEk(K)}/k/_kesin`)}">${isr('kesin', { kucuk: true })}Kesin bil listesi</button>` : ''}<button type="button" class="kucuk sn-kipdug" aria-pressed="true">Kipten çık</button></div>
+    return `<section class="sn-x sn-yol" aria-label="Sınav çalışma yolu"><div class="sn-yol-ust"><b>Çalışma yolu</b><span class="say">adım ${i + 1} / ${L.length} · bitti ${bit}</span>${kesinSay(K) ? `<button type="button" class="kucuk ks-git" data-git="${kac(`#${anaOnEk(K)}/k/_kesin`)}" data-bagk="_kesin">${isr('kesin', { kucuk: true })}Kesin bil listesi</button>` : ''}<button type="button" class="kucuk sn-kipdug" aria-pressed="true">Kipten çık</button></div>
       <div class="sn-ilerle" role="progressbar" aria-label="Biten adımlar" aria-valuemin="0" aria-valuemax="${L.length}" aria-valuenow="${bit}"><i style="width:${Math.round((bit / L.length) * 100)}%"></i></div>
       <div class="sn-yol-adim"><span class="sn-yol-no">${i + 1}</span>${snCip(K, x.git)}${x.neden ? `<span class="sn-sneden">${kac(x.neden)}</span>` : ''}</div>
       <div class="sn-yol-dug"><button type="button" class="kucuk" data-yol="geri"${i ? '' : ' disabled'}>‹ Önceki</button><button type="button" class="kucuk sn-bitti" data-yol="bitti" aria-pressed="${y.b.has(i)}">${y.b.has(i) ? 'Bitti ✓' : 'Bitti olarak işaretle'}</button><button type="button" class="dugme" data-yol="ileri"${i < L.length - 1 ? '' : ' disabled'}>Sonraki ›</button></div></section>`;
@@ -2390,6 +2429,120 @@
   const ALAN_W = [3, 2, 1];
   const ARD = new Map();
   let arSon = null, arCapraz = false, arZaman = 0, arTur = '', arYokZaman = 0;
+  /* ESZ4 F10 (3 Ara): DERS SÜZGECİ — Ara sonuçlarının üstünde ders çipleri «Tüm dersler (n) · <ders> (n) …» (sayılı, simgeli,
+     sarılır; yatay şerit değil). Eski «Bu kitap / Tüm kitaplar» düğmeleri bu TEK denetime katıldı. Seçim oturumda hatırlanır:
+     sessionStorage dk:ders = {d, k} (d = 'tum' ya da kitap kimliği, k = seçildiği kitap; d === k «bulunduğum ders» demek → başka
+     kitaba geçince o kitabın kendisi olur). Kimlik ve görünen ad katalog.js'ten (dersAd); ders kodu elle yazılmaz.
+     SÖZLEŞME: ?ders=<kitapId|tum> ile açılır (ör. ?gomulu=1&ders=mto316#mto316/k/_ara/thiessen) · üst pencere
+     {ab:'dk-ders', ders:'<kitapId|tum>'} yollar → aynı süzgeç (geri bildirim yok) · kullanıcı seçimi değiştirince üst pencereye
+     {ab:'dk-ders-secildi', ders} gider (aynı köken). Sayılar: dizini kurulu kitaplar anında; öbürleri ince işaretçide (fare)
+     boşta arka planda yüklenip sayılır, dokunmatikte çipe basınca yüklenir («…» = henüz sayılmadı). */
+  const DERS_AN = 'dk:ders';
+  let DERSM = null, dersArkaS = null;
+  const dersGecerli = (d) => d === 'tum' || (window.DK_KATALOG || []).some((c) => c.id === d);
+  function dersAl(K) {
+    let x = DERSM;
+    if (!x) { try { x = JSON.parse(sessionStorage.getItem(DERS_AN) || 'null'); } catch (e) { x = null; } DERSM = x; }
+    if (!x || !dersGecerli(x.d)) return K ? K.id : '';
+    return x.d === 'tum' ? 'tum' : K && x.d === x.k ? K.id : x.d;
+  }
+  function dersKoy(d, kid) { DERSM = { d, k: kid || '' }; try { sessionStorage.setItem(DERS_AN, JSON.stringify(DERSM)); } catch (e) { /* depolama kapalı */ } }
+  try {
+    const d0 = new URLSearchParams(location.search).get('ders');
+    if (d0 && dersGecerli(d0)) { let h0 = location.hash.slice(1); try { h0 = decodeURIComponent(h0); } catch (e) { /* bozuk */ } dersKoy(d0, h0.split('/')[0]); }
+  } catch (e) { /* adres okunamadı */ }
+  const dersHazir = (id) => !!(window.DK && window.DK[id]) && ARD.has(id);
+  // kitapları sırayla yükle → terim dizini → boşta arama dizini; her kitap bitince her(id)
+  function dersHazirla(ids, her) {
+    const tek = (id) => yukle(id).then((K2) => terimYukle(K2).catch(() => null).then(() => new Promise((ok) => {
+      const f = () => { try { araDizin2(K2); } catch (e) { /* sonra kurulur */ } ok(); };
+      if (typeof requestIdleCallback === 'function') requestIdleCallback(f, { timeout: 1200 }); else setTimeout(f, 30);
+    }))).then(() => { if (her) her(id); }).catch(() => null);
+    return ids.reduce((pr, id) => pr.then(() => tek(id)), Promise.resolve());
+  }
+  // çip sayılarını yerinde güncelle (görünüm yeniden çizilmez: açık önizleme / odak bozulmaz)
+  function dersSayYaz() {
+    if (!arGorunum() || !arSon || !katla(arSon.q).trim()) return;
+    const kap = $('.ar-ders', ckIc); if (!kap) return;
+    let top = 0, eks = 0;
+    $$('.ar-dc', kap).forEach((b) => {
+      const id = b.dataset.ders; if (id === 'tum') return;
+      const K2 = (window.DK || {})[id];
+      if (!K2 || !(id === arSon.K.id || ARD.has(id))) { eks++; return; }
+      const nn = araBul2(K2, arSon.q).L.length; top += nn;
+      const sy = $('.say', b); if (sy) sy.textContent = String(nn);
+      b.classList.toggle('ar-dc-0', !nn); b.removeAttribute('title');
+    });
+    const t = $('.ar-dc[data-ders="tum"] .say', kap); if (t) t.textContent = eks ? `${top}+` : String(top);
+  }
+  function arDersSec(d, bildir) {
+    if (!dersGecerli(d)) return;
+    const K = (arSon && arSon.K) || simdiK;
+    dersKoy(d, K ? K.id : '');
+    arCapraz = d === 'tum';
+    if (bildir && window.parent !== window) { try { window.parent.postMessage({ ab: 'dk-ders-secildi', ders: d }, location.origin); } catch (e) { /* yok */ } }
+    if (K && arGorunum()) {
+      araTamYaz(K, araInp.value);
+      if (bildir) { const b = $(`.ar-dc[data-ders="${d}"]`, ckIc); if (b) b.focus({ preventScroll: true }); }
+    }
+    try { if (SYK && SYK.ders) SYK.ders(d, true); } catch (e) { /* palet yok */ } // ESZ4 D5: palet çipleri de aynı ders
+  }
+  window.addEventListener('message', (e) => {
+    const m = e.data;
+    if (!m || m.ab !== 'dk-ders' || window.parent === window || e.source !== window.parent || e.origin !== location.origin) return;
+    arDersSec(String(m.ders || ''), false);
+  });
+  window.__dkDers = { al: () => dersAl(simdiK), sec: (d) => arDersSec(d, true), hazir: (id) => dersHazir(id) }; // sınama kancası
+  /* ESZ4 F2 (3 Ara): EŞ İFADE KANALI — veri/<kitap>.slayt.js (eş ifade listesi; biçim: window.DK_SLAYT = window.DK_SLAYT || {};
+     DK_SLAYT['<kitap>'] = [{i:'…', tr:'…', hedef:{kavram:'<id>'} | {soru:'S12'} | {konu:'<bölüm kimliği ya da konu başlığı>'}}]).
+     Dosya yalnız katalog.js'te kitabın bayrağı varsa (slayt: true ya da sürüm dizgisi) tembel yüklenir: bayrak yoksa istek de yok (konsol 0).
+     Eşleşme: sorgunun bütün sözcükleri ifadede (önek / tekil-çoğul / Türkçe ek hoşgörülü) ve ifadenin en az %60'ı sorguda. Eşleşen
+     ifadenin hedefi öne alınır (Ara'da en üstte «Eş ifadeyle» kümesi), satırda «“…” ifadesiyle eşleşti» notu. Arayüzde ifadenin
+     nereden geldiği yazılmaz. */
+  const ESI = {}, ESI_DUR = new Set(['the', 'of', 'and', 'or', 'a', 'an', 'in', 'on', 'at', 'for', 'to', 'by', 'with', 'from', 'is', 'are', 've', 'ile', 'bir', 'bu', 'su', 'de', 'da', 'icin', 'gibi']);
+  const esiTok = (m) => [...new Set(toklar(m).filter((t) => !/[/·\-.,]/.test(t) && !ESI_DUR.has(t)))];
+  const esiEs = (t, w) => t === w || (t.length >= 4 && w.length >= 4 && (w.startsWith(t) || t.startsWith(w) || trKok(t) === trKok(w)));
+  function esiYukle(K) {
+    if (!K) return Promise.resolve(null);
+    if (ESI[K.id] !== undefined) return Promise.resolve(ESI[K.id]);
+    const c = (window.DK_KATALOG || []).find((x) => x.id === K.id);
+    if (!c || !c.slayt) { ESI[K.id] = null; return Promise.resolve(null); }
+    const a = `es:${K.id}`;
+    if (!bekleyen[a]) {
+      bekleyen[a] = betikYukle(`veri/${K.id}.slayt.js${typeof c.slayt === 'string' ? `?v=${encodeURIComponent(c.slayt)}` : ''}`).then(() => {
+        const L = (window.DK_SLAYT || {})[K.id];
+        ESI[K.id] = (Array.isArray(L) ? L : []).filter((x) => x && x.hedef && (x.i || x.tr))
+          .map((x) => ({ h: x.hedef, S: [x.i, x.tr].filter(Boolean).map((m) => [esiTok(m), String(m)]).filter(([T]) => T.length) })).filter((x) => x.S.length);
+        return ESI[K.id];
+      });
+    }
+    return bekleyen[a];
+  }
+  function esiHedef(IX, h) {
+    if (!h) return -1;
+    if (h.kavram) return IX.D.findIndex((o) => o.g === 'kavram' && o.kv === h.kavram);
+    if (h.soru) return IX.D.findIndex((o) => o.g === 'soru' && o.soru === h.soru);
+    if (h.konu) { const v = String(h.konu), kv = katla(v); return IX.D.findIndex((o) => o.g === 'konu' && (o.bol === v || o.ck === v || o.ana === v || katla(o.ad) === kv)); }
+    return -1;
+  }
+  function esiUygula(K, IX, q, R) {
+    const ES2 = ESI[K.id]; if (!ES2 || !ES2.length) return;
+    const Q = esiTok(q); if (!Q.length || Q.join('').length < 3) return;
+    let ust = 0; R.forEach((r) => { if (r.tam && r.p > ust) ust = r.p; });
+    const B = new Map();
+    for (const e of ES2) {
+      let en = null;
+      for (const [T, ham] of e.S) {
+        if (!Q.every((t) => T.some((w) => esiEs(t, w)))) continue;
+        const k = T.filter((w) => Q.some((t) => esiEs(t, w))).length / T.length;
+        if (k >= 0.6 && (!en || k > en[0])) en = [k, ham]; // ifadenin en az %60 sözcüğü (tek sözcük yalnız tek sözcüklü ifadeye)
+      }
+      if (!en) continue;
+      const d = esiHedef(IX, e.h); if (d < 0) continue;
+      const y = B.get(d); if (!y || en[0] > y[0]) B.set(d, en);
+    }
+    for (const [d, [k, ham]] of B) { const x = R.get(d); R.set(d, { d, o: IX.D[d], p: ust + 1 + k + (x ? x.p / 100 : 0), tam: true, n: x ? x.n : 1, esn: ham }); }
+  }
   // katlama: küçük harf (tr), şapka / nokta / Türkçe harf → ASCII; NFKD üst / alt simgeyi düz harfe indirir (m³ → m3, tᶜ → tc, P̄ → p)
   const katla = (s) => String(s ?? '').toLocaleLowerCase('tr').replace(/[çğıöşüâîû]/g, (c) => TRH[c]).normalize('NFKD').replace(/[̀-ͯ]/g, '');
   const TOK = /[\p{L}\p{N}]+(?:[/·\-.,][\p{L}\p{N}]+)*/gu;
@@ -2471,12 +2624,14 @@
     return G;
   }
   /* dizin: D = belgeler ({g, ad, alt, m: [ad, tanım, gövde], hedef…}), P = belirteç → [belge*3 + alan], V = sözcük dağarcığı, KK = belirteç → kökler */
+  // ESZ4 F8: ad karşılaştırması için norm — «Stefan–Boltzmann law» = «stefan-boltzmann law» = «stefan boltzmann law»
+  const adNorm = (a) => katla(a).replace(/[-‐‑‒–—_/]+/g, ' ').replace(/\s+/g, ' ').trim();
   function araDizin2(K) {
     const anah = `${(SN[K.id] || {}).d || ''}|${oku('dk:sinav')}|${K.cozum ? 1 : 0}|${TV[K.id] ? 1 : 0}`, x = ARD.get(K.id);
     if (x && x.anah === anah) return x.IX;
     const D = [], P = new Map();
     const ekle = (o, ad, tanim, govde, adlar) => {
-      const d = D.length; o.m = [metin(ad), metin(tanim), metin(govde)]; o.adlar = (adlar || [o.ad]).map((a) => katla(a).replace(/\s+/g, ' ').trim()).filter(Boolean); D.push(o);
+      const d = D.length; o.m = [metin(ad), metin(tanim), metin(govde)]; o.adlar = (adlar || [o.ad]).map(adNorm).filter(Boolean); o.adp = [...new Set(o.adlar.flatMap((a) => a.split(/\s*[,;·()]\s*/)).map((x) => x.trim()).filter((x) => x.length > 2))]; D.push(o);
       o.m.forEach((s, f) => { if (!s) return; for (const t of new Set(toklar(s))) { let L = P.get(t); if (!L) P.set(t, (L = [])); L.push(d * 3 + f); } });
     };
     const szEn = new Set(terimler(K).map((t) => enNorm(t.en)));
@@ -2514,7 +2669,7 @@
     HS(K).forEach((h) => {
       const a = iki(h.ad);
       ekle({ g: 'hesap', ad: a.tr, alt: h.formul || iki(h.aciklama).tr, ck: `_hesap/${h.id}`, hs: h.id }, [a.tr, a.en], [iki(h.aciklama).tr, h.formul], [iki(h.aciklama).en, (h.hazir || []).map((z) => z.ad)], [a.tr, a.en]);
-      [...(h.girdi || []), ...(h.cikti || [])].forEach((g) => ekle({ g: 'formul', ad: `${g.sembol || g.id} · ${iki(g.ad).tr}`, alt: `${a.tr}${g.birim ? ` · ${g.birim}` : ''}`, ck: `_hesap/${h.id}`, hs: h.id, sem: semKat(g.sembol || g.id), bg: a.tr, br: g.birim || '' }, [g.sembol || g.id, iki(g.ad).tr, iki(g.ad).en], [g.birim, iki(g.yorum).tr], [], [iki(g.ad).tr, iki(g.ad).en]));
+      [...(h.girdi || []), ...(h.cikti || [])].forEach((g) => ekle({ g: 'formul', ad: `${g.sembol || g.id} · ${iki(g.ad).tr}`, alt: `${a.tr}${g.birim ? ` · ${g.birim}` : ''}`, ck: `_hesap/${h.id}`, hs: h.id, gid: String(g.id), sem: semKat(g.sembol || g.id), bg: a.tr, br: g.birim || '' }, [g.sembol || g.id, iki(g.ad).tr, iki(g.ad).en], [g.birim, iki(g.yorum).tr], [], [iki(g.ad).tr, iki(g.ad).en]));
     });
     turlar(K).forEach((t) => ekle({ g: 'kimya', tl: 'Tür', ad: `${t.f} · ${iki(t.ad).tr}`, alt: iki(t.ad).en, ck: `_tur/${t.id}`, sem: semKat(t.f) }, [t.f, iki(t.ad).tr, iki(t.ad).en, t.ara], [iki(t.sinif).tr, iki(t.aciklama).tr], [iki(t.aciklama).en, iki(t.sinif).en], [iki(t.ad).tr, iki(t.ad).en]));
     tepkimeler(K).forEach((r) => ekle({ g: 'kimya', tl: 'Tepkime', ad: `${r.id} · ${r.denk}`, alt: iki(r.ad).tr, ck: `_tepkime/${r.id}` }, [r.denk, iki(r.ad).tr, iki(r.ad).en, r.id], [tipAd(r.tip), iki(r.aciklama).tr], [iki(r.aciklama).en], [iki(r.ad).tr]));
@@ -2557,12 +2712,12 @@
   function puanla(IX, M, q) {
     const N = M.length, S = new Map();
     M.forEach((m, i) => { for (const [v, k] of m) { const L = IX.P.get(v); if (!L) continue; for (const x of L) { const d = (x / 3) | 0, p = k * ALAN_W[x % 3]; let s = S.get(d); if (!s) S.set(d, (s = new Float32Array(N))); if (p > s[i]) s[i] = p; } } });
-    const qn = katla(q).replace(/\s+/g, ' ').trim(), qc = qn.replace(/\s+/g, ''), R = new Map();
+    const qn = adNorm(q), qc = katla(q).replace(/\s+/g, ''), R = new Map();
     for (const [d, s] of S) {
       let top = 0, n = 0; for (const v of s) if (v > 0) { n++; top += v; }
       const o = IX.D[d];
       let p = top;
-      if (o.adlar.some((a) => a === qn)) p += 5; else if (o.adlar.some((a) => a.startsWith(qn))) p += 2.5; else if (qn.length > 2 && o.adlar.some((a) => a.includes(qn))) p += 1.2;
+      if (o.adlar.some((a) => a === qn)) p += 5; else if (o.adp && o.adp.includes(qn)) p += 4; else if (o.adlar.some((a) => a.startsWith(qn))) p += 2.5; // ESZ4 F8: ad parçası tam («thickness, hypsometric equation») else if (qn.length > 2 && o.adlar.some((a) => a.includes(qn))) p += 1.2;
       if (o.sem && qc && (o.sem === qc || o.sem.split(/[=/·,()]/).includes(qc))) p += 6;
       p += GRUP_ON[o.g] || 0;
       R.set(d, { d, o, p: p * (n / N) ** 2, tam: n === N, n });
@@ -2583,16 +2738,48 @@
     return out;
   }
   function araBul2(K, q) {
-    const IX = araDizin2(K), qt = [...new Set(toklar(q))].slice(0, 8);
+    const IX = araDizin2(K); let qt = [...new Set(toklar(q))].slice(0, 8);
     if (!qt.length) return { L: [], E: new Set(), es: [], duz: [] };
     const esKull = new Set(), duz = [];
-    const M = qt.map((t) => {
+    const Mtek = (t, yan) => {
       const m = eslesen(IX, t, 1);
-      for (const a of esBul(IX, t)) if (!/\s/.test(a)) { const n0 = m.size; eslesen(IX, a, 0.85, m); if (m.size > n0) esKull.add(a); }
-      if (!m.size && t.length >= 4 && /\p{L}/u.test(t)) { const f = bulanik(IX, t); if (f.size) { for (const [v, k] of f) m.set(v, k); duz.push([t, [...f.entries()].sort((a, b) => b[1] - a[1] || (IX.P.get(b[0]) || []).length - (IX.P.get(a[0]) || []).length)[0][0]]); } }
+      for (const a of esBul(IX, t)) if (!/\s/.test(a)) { const n0 = m.size; eslesen(IX, a, 0.85, m); if (m.size > n0 && !yan) esKull.add(a); }
+      if (!yan && !m.size && t.length >= 4 && /\p{L}/u.test(t) && !/[/·\-.,]/.test(t)) { const f = bulanik(IX, t); if (f.size) { for (const [v, k] of f) m.set(v, k); duz.push([t, [...f.entries()].sort((a, b) => b[1] - a[1] || (IX.P.get(b[0]) || []).length - (IX.P.get(a[0]) || []).length)[0][0]]); } }
       return m;
-    });
+    };
+    let M = qt.map((t) => Mtek(t));
+    /* ESZ4 F8 (3 Ara): İngilizce (ve Türkçe) yazım biçimleri.
+       Tireli / bölülü belirteç (runge-kutta, stefan-boltzmann, mm/h) parçalarıyla da dizinde: parçaların hepsi eşleşiyorsa ya da bileşik hiç
+       eşleşmiyorsa bileşik zorunlu değil (eşleştiği belgeye küçük ek puan); bir parça eşleşmiyorsa o parça düşer, bileşik taşır.
+       Bitişik ↔ ayrık: zayıf eşleşen uzun sözcük iki dizin sözcüğüne bölünür (raingauges → rain gauges, doublemass → double mass);
+       yan yana iki sözcüğün bitişiği dizinde varsa (base flow → baseflow, jet streak → jetstreak) o da denenir. Büyük / küçük harf katla()'da. */
+    const bonus = [];
+    {
+      const at = new Set();
+      qt.forEach((t, i) => {
+        if (!/[/·\-.,]/.test(t)) return;
+        const J = t.split(/[/·\-.,]+/).filter(Boolean).map((x) => qt.indexOf(x)); if (!J.length || J.some((j) => j < 0)) return;
+        if (!M[i].size || J.every((j) => M[j].size)) { at.add(i); if (M[i].size) bonus.push(M[i]); } else J.forEach((j) => { if (!M[j].size) at.add(j); });
+      });
+      if (at.size && at.size < qt.length) { qt = qt.filter((_, i) => !at.has(i)); M = M.filter((_, i) => !at.has(i)); }
+    }
     const R = puanla(IX, M, q), Eek = new Set();
+    if (bonus.length) { const BD = new Set(); bonus.forEach((m) => m.forEach((k, v) => (IX.P.get(v) || []).forEach((x) => BD.add((x / 3) | 0)))); R.forEach((r, d) => { if (BD.has(d)) r.p += 1.5; }); }
+    {
+      const varMi = (x) => x.length >= 3 && (IX.P.has(x) || kokler(x).some((k) => k.length >= 3 && IX.P.has(k)));
+      const bol = (t) => { let en = null, s = 0; for (let k = 3; k <= t.length - 3; k++) { const a = t.slice(0, k), b = t.slice(k), m = Math.min(a.length, b.length); if (m > s && varMi(a) && varMi(b)) { s = m; en = [a, b]; } } return en; };
+      const alt = [];
+      // bölme: eşleşmesi yok / yalnız yakın / pek az belgede (en çok 2) geçen bitişik sözcük
+      const azMi = (m) => { const B = new Set(); for (const [v, k] of m) { if (k < 0.85) continue; for (const x of IX.P.get(v) || []) { B.add((x / 3) | 0); if (B.size > 2) return false; } } return true; };
+      qt.forEach((t, i) => { if (t.length < 7 || !/^[a-z]+$/.test(t) || !azMi(M[i])) return; const b = bol(t); if (b) alt.push([[...qt.slice(0, i), ...b, ...qt.slice(i + 1)], t, b.join(' ')]); });
+      for (let i = 0; i + 1 < qt.length; i++) { const j = qt[i] + qt[i + 1]; if (/^[a-z]+$/.test(j) && varMi(j)) alt.push([[...qt.slice(0, i), j, ...qt.slice(i + 2)], '', j]); }
+      for (const [T, eski, yeni] of alt.slice(0, 4)) {
+        const AM = T.map((t) => Mtek(t, true)); if (AM.some((m) => !m.size)) continue;
+        let kat = false;
+        for (const [d, r] of puanla(IX, AM, T.join(' '))) { if (!r.tam) continue; kat = true; const x = R.get(d); if (!x || !x.tam || x.p < r.p) R.set(d, r); }
+        if (kat) { AM.forEach((m) => m.forEach((k, v) => { if (k >= 0.6) Eek.add(v); })); if (eski) { const di = duz.findIndex(([a]) => a === eski); if (di >= 0) duz[di] = [eski, yeni]; else duz.push([eski, yeni]); } } // yalnız bölmede «raingauges → rain gauges» notu
+      }
+    }
     // bütün ifadenin eş anlamları (su bütçesi ↔ water balance; tek sözcükte yalnız çok sözcüklü karşılıklar)
     for (const a of esBul(IX, q).filter((x) => qt.length > 1 || /\s/.test(x)).slice(0, 4)) {
       const at = [...new Set(toklar(a))]; if (!at.length) continue;
@@ -2603,6 +2790,7 @@
     }
     // bitişik yazım (subutcesi, waterbalance): sonuç yoksa boşluksuz ad içinde ara
     if (!R.size) { const qc = katla(q).replace(/[^\p{L}\p{N}]+/gu, ''); if (qc.length >= 4) IX.D.forEach((o, d) => { if (o.adlar.some((a) => a.replace(/[^\p{L}\p{N}]+/gu, '').includes(qc))) R.set(d, { d, o, p: 2 + (GRUP_ON[o.g] || 0), tam: true, n: 1 }); }); }
+    esiUygula(K, IX, q, R); // ESZ4 F2: eş ifadenin hedefi öne
     const E = new Set(Eek); M.forEach((m) => m.forEach((_, v) => E.add(v)));
     const L = [...R.values()].sort((a, b) => (b.tam - a.tam) || b.p - a.p);
     const tam = L.filter((x) => x.tam);
@@ -2610,11 +2798,21 @@
   }
   // eski arayüzün çağırdığı ad (önizleme, sınamalar): yalnız belgeler
   const araBul = (K, q) => araBul2(K, q).L.map((x) => x.o);
+  // ESZ4 F8: sonucun bağlı olduğu kavram(lar) — sınama için (kavram, parça, formül terimi, terim kartı, sözlük, hesap, sınav notu)
+  function arKv(K, o) {
+    if (o.kv) return [o.kv];
+    if (o.tid) { const t = terimBul(K, o.tid); return ((t && t.bag) || {}).kavram || []; }
+    if (o.g === 'sozluk') { const s = szBul(K, o.en); const L = (s && s.kavram) || []; if (L.length) return L; const e = enNorm(o.en); return (K.kavramlar || []).filter((k) => enNorm(k.en) === e).map((k) => k.id); }
+    if (o.hs) { const h = hesapBul(K, o.hs); return (h && h.kavram) || []; }
+    if (o.ck && /^_pusula\//.test(o.ck)) { const a = puAkis(K, o.ck.split('/')[1]); return (a && a.kavram) || []; }
+    if (o.ck && !o.ck.startsWith('_')) return [o.ck.split('/')[0]];
+    return [];
+  }
   // sınama kancası (tools/dkm_test.cjs --o a): sorgu → ilk 10 sonuç özeti; dizin kurma süresi
   window.__dkAra = {
-    ara: (kid, q) => { const K = (window.DK || {})[kid]; if (!K) return null; const A = araBul2(K, q); return { n: A.L.length, kismi: A.L.some((x) => x.kismi), es: A.es, duz: A.duz, L: A.L.slice(0, 10).map((x) => ({ g: x.o.g, ad: x.o.ad, ck: x.o.ck || '', ana: x.o.ana || '', p: Math.round(x.p * 100) / 100 })) }; },
+    ara: (kid, q) => { const K = (window.DK || {})[kid]; if (!K) return null; const A = araBul2(K, q); return { n: A.L.length, kismi: A.L.some((x) => x.kismi), es: A.es, duz: A.duz, L: A.L.slice(0, 10).map((x) => ({ g: x.o.g, ad: x.o.ad, ck: x.o.ck || '', ana: x.o.ana || '', p: Math.round(x.p * 100) / 100, kv: arKv(K, x.o), es: x.esn || '' })) }; },
     dizin: (kid) => { const K = (window.DK || {})[kid]; if (!K) return null; ARD.delete(kid); const t = performance.now(); const IX = araDizin2(K); return { ms: Math.round(performance.now() - t), belge: IX.D.length, sozcuk: IX.V.length, es: IX.ES.size }; },
-    yukle: (kid) => yukle(kid).then((K) => terimYukle(K).then(() => terimTam(K))).then(() => true),
+    yukle: (kid) => yukle(kid).then((K) => terimYukle(K).then(() => terimTam(K)).then(() => esiYukle(K))).then(() => true),
     kopya: (kid) => { const K = (window.DK || {})[kid]; if (!K) return null; const L = araDizin2(K).D.map((o) => ({ o, p: 0 })), M = arBirlestir(L), F = M.filter((x) => x.bag && x.bag.length > 1); return { ham: L.length, birlesik: M.length, formulHam: L.filter((x) => x.o.g === 'formul').length, formulBirlesik: M.filter((x) => x.o.g === 'formul').length, cokBaglam: F.length, ornek: F.slice(0, 3).map((x) => `${x.o.ad} ×${x.bag.length}`) }; }, // ESZ3 E4
   };
   // vurgulu kesit: eşleşen sözcükler <mark>; ilk eşleşmenin çevresinden ~uz karakter
@@ -2636,6 +2834,7 @@
   const arYokOku = () => { try { const x = JSON.parse(oku('dk:arayok') || '[]'); return Array.isArray(x) ? x.filter((y) => y && typeof y.q === 'string').slice(0, 60) : []; } catch (e) { return []; } };
   const arYokYaz = (q, kid) => { const t = String(q || '').trim(); if (t.length < 3) return; const L = arYokOku(), i = L.findIndex((x) => katla(x.q) === katla(t) && x.k === kid); const x = i >= 0 ? L.splice(i, 1)[0] : { q: t, k: kid, n: 0 }; x.n++; x.t = Date.now(); sakla('dk:arayok', JSON.stringify([x, ...L].slice(0, 60))); };
   const arGorunum = () => !!ckDurum && /^_ara(\/|$)/.test(ckDurum.kPart || '');
+  const esiNot = (m) => `<span class="ar-esn">“${kac(kisalt(m, 90))}” ifadesiyle eşleşti</span>`; // ESZ4 F2
   function araSatir(x, i, E, kid) {
     const o = x.o, B = x.bag && x.bag.length > 1 ? x.bag : null;
     if (B) { // E4: tek başlık, bağlamlar altında ayrı bağ
@@ -2644,9 +2843,11 @@
       const ham = B.map((b) => `${b.o.bg || b.o.alt || ''}${b.o.hs ? ' · hesap aracı' : ''}`), say = {}, sira = {};
       ham.forEach((t) => { say[t] = (say[t] || 0) + 1; });
       const bagl = (b, j) => { const t = ham[j], n = say[t] > 1 ? ` (${(sira[t] = (sira[t] || 0) + 1)})` : '', ad = `${b.o.hs ? sim('hesap') : ''}${kesit(t, E, 70)}${n}`; return kid ? `<a class="ar-bg" href="#${kac(x.K.id)}/k/${kac(b.o.ck)}">${ad}</a>` : ckBag(b.o.ck, ad, 'ar-bg'); };
-      return `<li class="ar-o ar-coklu" data-bag="${B.length}"><button type="button" class="ar-sat" data-i="${i}" aria-expanded="false"><span class="ar-t">${kac(o.tl || GRUP_AD[o.g] || '')}${kid ? ` · ${kac(kid)}` : ''}</span><span class="a">${kesit(o.ad, E, 200)}</span><span class="b">${B.length} bağlamda${br.length === 1 && br[0] ? ` · ${kac(br[0])}` : ''}</span></button><p class="ar-bglr"><span class="yok">${B.length} bağlamda:</span> ${B.map(bagl).join('<span class="ar-ay" aria-hidden="true">·</span>')}</p><div class="ar-on" hidden></div></li>`;
+      const kb = kyEkleDug(x, i); // ESZ4 F4
+      return `<li class="ar-o ar-coklu${kb ? ' ar-kv' : ''}" data-bag="${B.length}"><button type="button" class="ar-sat" data-i="${i}" aria-expanded="false"><span class="ar-t">${kac(o.tl || GRUP_AD[o.g] || '')}${kid ? ` · ${kac(kid)}` : ''}</span><span class="a">${kesit(o.ad, E, 200)}</span>${x.esn ? esiNot(x.esn) : ''}<span class="b">${B.length} bağlamda${br.length === 1 && br[0] ? ` · ${kac(br[0])}` : ''}</span></button><p class="ar-bglr"><span class="yok">${B.length} bağlamda:</span> ${B.map(bagl).join('<span class="ar-ay" aria-hidden="true">·</span>')}</p><div class="ar-on" hidden></div>${kb}</li>`;
     }
-    return `<li class="ar-o"><button type="button" class="ar-sat" data-i="${i}" aria-expanded="false"><span class="ar-t">${kac(o.tl || GRUP_AD[o.g] || '')}${kid ? ` · ${kac(kid)}` : ''}${o.sn ? snKil() : ''}</span><span class="a">${kesit(o.ad, E, 200)}</span>${o.alt ? `<span class="b">${kesit(o.alt, E, 90)}</span>` : ''}<span class="ar-kesit">${kesitSec(o, E, 170)}</span></button><div class="ar-on" hidden></div></li>`;
+    const kb = kyEkleDug(x, i); // ESZ4 F4: «⇄ Karşılaştırmaya ekle»
+    return `<li class="ar-o${kb ? ' ar-kv' : ''}"><button type="button" class="ar-sat" data-i="${i}" aria-expanded="false"><span class="ar-t">${kac(o.tl || GRUP_AD[o.g] || '')}${kid ? ` · ${kac(kid)}` : ''}${o.sn ? snKil() : ''}</span><span class="a">${kesit(o.ad, E, 200)}</span>${x.esn ? esiNot(x.esn) : ''}${o.alt ? `<span class="b">${kesit(o.alt, E, 90)}</span>` : ''}<span class="ar-kesit">${kesitSec(o, E, 170)}</span></button><div class="ar-on" hidden></div>${kb}</li>`; // ⇄ düğmesi DOM'da sonda (.ar-sat'ın kardeşi .ar-on kalır: ara-balon.js E8 Ctrl + tık), CSS order ile sağ üstte
   }
   /* ---------- ETK4 SITE (27 Kas): arama sonuçlarında «Sitede» kümesi ----------
      ../ortak/ara-dizin.json (tools/ara_dizin.mjs): Akademi öğeleri (ders kartı, ispat, simülasyon, kavram, 3B şekil, canlı hava, araç),
@@ -2690,32 +2891,55 @@
       ckIc.innerHTML = `<p class="ck-not">${ipucu}</p>${son.length ? `<h3 class="ar-h">Son aramalar</h3><div class="ar-cipler">${son.map((x) => `<button type="button" class="kucuk ar-son" data-q="${kac(x)}">${kac(x)}</button>`).join('')}</div>` : ''}<h3 class="ar-h">Örnekler</h3><div class="ar-cipler">${[...(K.kavramlar || []).slice(0, 2).map((k) => k.ad), (K.kavramlar || [])[0] && K.kavramlar[0].en, (K.kavramlar || []).map((k) => k.sembol).find((s) => s && s.length <= 4), 'S1'].filter(Boolean).map((x) => `<button type="button" class="kucuk ar-son" data-q="${kac(x)}">${kac(x)}</button>`).join('')}</div>${yok.length ? `<details class="ar-yok"><summary>Bulunamayan aramaların · ${yok.length} <span class="yok">(yalnız bu cihazda)</span></summary><p class="yok">İçerik tamamlarken bakmak için tutulur; hiçbir yere gönderilmez.</p><ul>${yok.map((x) => `<li><button type="button" class="kucuk ar-son" data-q="${kac(x.q)}">${kac(x.q)}</button>${x.n > 1 ? ` <span class="yok">${x.n} kez</span>` : ''}</li>`).join('')}</ul><button type="button" class="kucuk ar-yok-sil">Listeyi temizle</button></details>` : ''}`;
       return;
     }
-    const A = araBul2(K, q), L = [];
-    const kat = (window.DK_KATALOG || []).map((k) => k.id).filter((id) => id !== K.id);
-    const obur = arCapraz ? kat.filter((id) => window.DK && window.DK[id]).map((id) => [window.DK[id], araBul2(window.DK[id], q)]) : [];
-    const RB = A.L.map((x) => ({ ...x, K })), RO = obur.flatMap(([K2, B]) => B.L.filter((x) => x.tam || !A.L.length).slice(0, 40).map((x) => ({ ...x, K: K2 }))).sort((a, b) => b.p - a.p);
+    // ESZ4 F10: seçili ders (bulunduğum kitap · başka ders · tüm dersler); sayılar dizini kurulu kitaplardan
+    const D = dersAl(K), KAT = [K.id, ...(window.DK_KATALOG || []).map((c) => c.id).filter((id) => id !== K.id)];
+    arCapraz = D === 'tum';
+    [K, D !== 'tum' && D !== K.id ? (window.DK || {})[D] : null].forEach((K2) => { // ESZ4 F2: eş ifadeler (bayraklı kitapta) gelince yeniden çiz
+      if (K2 && ESI[K2.id] === undefined) esiYukle(K2).then((Le) => { if (Le && Le.length && arGorunum() && arSon && arSon.K === K && arSon.q === q && !$('#ck-ic .ar-on:not([hidden])')) araTamYaz(K, q); });
+    });
+    const AB = new Map(), bul = (id) => { if (!AB.has(id)) AB.set(id, araBul2(id === K.id ? K : window.DK[id], q)); return AB.get(id); };
+    KAT.forEach((id) => { if (id === K.id || dersHazir(id)) bul(id); });
+    const KS = D === 'tum' ? K : D === K.id ? K : dersHazir(D) ? window.DK[D] : null;
+    const bos = { L: [], E: new Set(), es: [], duz: [], qt: [] }, A = KS ? bul(KS.id) : bos, L = [];
+    const RB = A.L.map((x) => ({ ...x, K: KS }));
+    const RO = D === 'tum' ? KAT.filter((id) => id !== K.id && AB.has(id)).flatMap((id) => AB.get(id).L.map((x) => ({ ...x, K: window.DK[id] }))).sort((a, b) => (!!a.kismi - !!b.kismi) || b.p - a.p) : [];
     const R = [...RB, ...RO];
     const say = {}; R.forEach((x) => { say[x.o.g] = (say[x.o.g] || 0) + 1; });
     if (arTur && !say[arTur]) arTur = '';
-    // kitap içi önce: tür grupları yalnız bu kitabın sonuçları; öbür kitaplar en sonda ayrı listede (kitap etiketiyle)
-    const gruplar = ARA_GRUP.filter(([g]) => (g !== 'sinav' || V) && RB.some((x) => x.o.g === g) && (!arTur || arTur === g)).map(([g, ad]) => [g, ad, RB.filter((x) => x.o.g === g).sort((a, b) => b.p - a.p)]);
+    const eksik = KAT.filter((id) => !AB.has(id)), top = [...AB.values()].reduce((t, a) => t + a.L.length, 0);
+    const etk = (x) => (x.K === K ? '' : dersAd(x.K.id));
+    const cip = (id, ad, nn, ik, ek) => `<button type="button" class="kucuk ar-dc ar-kap${nn === 0 ? ' ar-dc-0' : ''}" data-ders="${kac(id)}"${ek} aria-pressed="${D === id}"${nn == null ? ' title="Sayı, ders yüklenince görünür"' : ''}>${sim(ik)}<span class="ar-dc-ad">${kac(ad)}</span><span class="say">${nn == null ? '…' : nn}</span></button>`;
+    const cipler = `<div class="ar-ders" role="group" aria-label="Ders süzgeci">${cip('tum', 'Tüm dersler', eksik.length ? `${top}+` : top, 'raf', ' data-kap="tum"')}${KAT.map((id) => cip(id, dersAd(id), AB.has(id) ? AB.get(id).L.length : null, KITAP_SIM[id] || 'raf', id === K.id ? ' data-kap="bu"' : '')).join('')}</div>`;
+    // kitap içi önce: tür grupları yalnız seçili dersin sonuçları; tüm derslerde öbür dersler en sonda ayrı listede (ders etiketiyle)
+    const ESR = arTur ? [] : RB.filter((x) => x.esn).sort((a, b) => b.p - a.p), RBg = ESR.length ? RB.filter((x) => !x.esn) : RB; // ESZ4 F2
+    const gruplar = ARA_GRUP.filter(([g]) => (g !== 'sinav' || (KS && SV(KS))) && RBg.some((x) => x.o.g === g) && (!arTur || arTur === g)).map(([g, ad]) => [g, ad, RBg.filter((x) => x.o.g === g).sort((a, b) => b.p - a.p)]);
     const RO2 = RO.filter((x) => !arTur || x.o.g === arTur);
-    const E = new Set([...A.E, ...obur.flatMap(([, B]) => [...B.E])]);
-    let h = `<div class="ar-ust"><p class="ar-ozet"><b>${R.length}</b> sonuç${A.L.some((x) => x.kismi) ? ' <span class="yok">(kısmi eşleşme: sözcüklerin bir kısmı)</span>' : ''}</p>
-      <div class="ar-kapsam" role="group" aria-label="Kapsam"><button type="button" class="kucuk ar-kap" data-kap="bu" aria-pressed="${!arCapraz}">Bu kitap</button><button type="button" class="kucuk ar-kap" data-kap="tum" aria-pressed="${arCapraz}">Tüm kitaplar</button></div>
+    const E = new Set([...A.E, ...(D === 'tum' ? [...AB.entries()].filter(([id]) => id !== K.id).flatMap(([, B]) => [...B.E]) : [])]);
+    const yuk = D !== 'tum' && !KS ? D : '', bekle = D === 'tum' ? eksik : yuk ? [yuk] : [];
+    let h = `<div class="ar-ust">${kyTepsiHTML()}${cipler}<p class="ar-ozet">${yuk ? `<b>${kac(dersAd(yuk))}</b> yükleniyor…` : `<b>${R.length}</b> sonuç${D === 'tum' && eksik.length ? ' <span class="yok">(öbür dersler yükleniyor)</span>' : ''}${A.L.some((x) => x.kismi) ? ' <span class="yok">(kısmi eşleşme: sözcüklerin bir kısmı)</span>' : ''}`}</p>
       ${R.length ? `<div class="ar-suz" role="group" aria-label="Türe göre süz"><button type="button" class="kucuk" data-tur="" aria-pressed="${!arTur}">Tümü <span class="say">${R.length}</span></button>${ARA_GRUP.filter(([g]) => say[g]).map(([g, ad]) => `<button type="button" class="kucuk" data-tur="${g}" aria-pressed="${arTur === g}">${ad} <span class="say">${say[g]}</span></button>`).join('')}</div>` : ''}</div>`;
     if (A.es.length) h += `<p class="ar-bilgi">Eş anlamlarıyla da arandı: ${A.es.map((x) => `<b>${kac(x)}</b>`).join(' · ')}</p>`;
     if (A.duz.length && R.length) h += `<p class="ar-bilgi">Yazım hoşgörüsü: ${A.duz.map(([a, b]) => `«${kac(a)}» → <b>${kac(b)}</b>`).join(' · ')}</p>`;
-    h += gruplar.map(([g, ad, l]) => `<section class="ar-g" data-g="${g}"><h3 class="ar-h">${ad} <span class="say">${l.length}</span></h3><ul class="ar-l">${l.map((x, j) => { L.push(x); return j < (arTur ? 40 : 6) ? araSatir(x, L.length - 1, E, x.K === K ? '' : x.K.kod) : ''; }).join('')}</ul>${l.length > (arTur ? 40 : 6) ? `<button type="button" class="kucuk ar-daha" data-g="${g}">${l.length - (arTur ? 40 : 6)} sonuç daha</button>` : ''}</section>`).join('');
-    if (R.length && !RB.length) h += `<p class="ar-bilgi">«${kac(q)}» bu kitapta yok; öbür kitaplarda:</p>`;
-    if (arCapraz && RO2.length) h += `<section class="ar-g ar-obur" data-g="_obur"><h3 class="ar-h">Öbür kitaplarda <span class="say">${RO2.length}</span></h3><ul class="ar-l">${RO2.map((x, j) => { L.push(x); return j < 8 ? araSatir(x, L.length - 1, E, x.K.kod) : ''; }).join('')}</ul>${RO2.length > 8 ? `<button type="button" class="kucuk ar-daha" data-g="_obur">${RO2.length - 8} sonuç daha</button>` : ''}</section>`;
-    if (!R.length) {
-      const oneri = arOneri(K, q, A);
-      h += `<div class="ar-bos"><p><b>«${kac(q)}»</b> ${arCapraz ? 'hiçbir kitapta' : 'bu kitapta'} bulunamadı.</p>${oneri}${arCapraz ? '' : '<p><button type="button" class="kucuk ar-capraz">Öbür kitaplarda da ara</button></p>'}<p class="yok">Bu arama «bulunamayan aramalar» listesine eklenir (yalnız bu cihazda; içerik tamamlamak için).</p></div>`;
-      clearTimeout(arYokZaman); arYokZaman = setTimeout(() => { if (arGorunum() && araInp.value.trim() === String(q).trim()) arYokYaz(q, K.id); }, 1500);
-    } else if (!arCapraz) h += '<section class="ar-g ar-obur" data-g="obur"><h3 class="ar-h">Öbür kitaplar</h3><button type="button" class="kucuk ar-capraz">Öbür kitaplarda da ara</button></section>';
-    arSon = { K, q, L, E };
+    if (ESR.length) h += `<section class="ar-g ar-es" data-g="_es"><h3 class="ar-h">Eş ifadeyle <span class="say">${ESR.length}</span></h3><ul class="ar-l">${ESR.map((x) => { L.push(x); return araSatir(x, L.length - 1, E, etk(x)); }).join('')}</ul></section>`;
+    h += gruplar.map(([g, ad, l]) => `<section class="ar-g" data-g="${g}"><h3 class="ar-h">${ad} <span class="say">${l.length}</span></h3><ul class="ar-l">${l.map((x, j) => { L.push(x); return j < (arTur ? 40 : 6) ? araSatir(x, L.length - 1, E, etk(x)) : ''; }).join('')}</ul>${l.length > (arTur ? 40 : 6) ? `<button type="button" class="kucuk ar-daha" data-g="${g}">${l.length - (arTur ? 40 : 6)} sonuç daha</button>` : ''}</section>`).join('');
+    if (R.length && !RB.length) h += `<p class="ar-bilgi">«${kac(q)}» <b>${kac(dersAd((KS || K).id))}</b> kitabında yok; öbür kitaplarda:</p>`;
+    if (D === 'tum' && RO2.length) h += `<section class="ar-g ar-obur" data-g="_obur"><h3 class="ar-h">Öbür derslerde <span class="say">${RO2.length}</span></h3><ul class="ar-l">${RO2.map((x, j) => { L.push(x); return j < 8 ? araSatir(x, L.length - 1, E, etk(x)) : ''; }).join('')}</ul>${RO2.length > 8 ? `<button type="button" class="kucuk ar-daha" data-g="_obur">${RO2.length - 8} sonuç daha</button>` : ''}</section>`;
+    if (!R.length && !yuk && !(D === 'tum' && eksik.length)) {
+      const oneri = arOneri(KS || K, q, A);
+      h += `<div class="ar-bos"><p><b>«${kac(q)}»</b> ${D === 'tum' ? 'hiçbir kitapta' : `<b>${kac(dersAd((KS || K).id))}</b> kitabında`} bulunamadı.</p>${oneri}${D === 'tum' ? '' : `<p><button type="button" class="kucuk ar-dc ar-dc-tek" data-ders="tum">${sim('raf')}<span>Tüm derslerde ara</span></button></p>`}<p class="yok">Bu arama «bulunamayan aramalar» listesine eklenir (yalnız bu cihazda; içerik tamamlamak için).</p></div>`;
+      clearTimeout(arYokZaman); arYokZaman = setTimeout(() => { if (arGorunum() && araInp.value.trim() === String(q).trim()) arYokYaz(q, (KS || K).id); }, 1500);
+    }
+    // seçili ders / tüm dersler yüklenmemişse yükle → aynı arama hâlâ açıksa yeniden çiz; değilse sayılar arka planda
+    if (bekle.length) {
+      dersHazirla(bekle, () => dersSayYaz()).then(() => { if (arGorunum() && arSon && arSon.K === K && arSon.q === q && dersAl(K) === D && !$('#ck-ic .ar-on:not([hidden])')) araTamYaz(K, q); });
+    } else if (eksik.length && !dersArkaS && matchMedia('(pointer:fine)').matches && !((navigator.connection || {}).saveData)) {
+      // arama durulunca (1,5 sn) — yazarken yükleme / dizin kurma araya girmez
+      dersArkaS = new Promise((ok) => setTimeout(ok, 1500)).then(() => (arGorunum() ? dersHazirla(KAT.filter((id) => !dersHazir(id) && id !== K.id), () => dersSayYaz()) : null)).then(() => { dersArkaS = null; });
+    }
+    arSon = { K, KS: KS || K, q, L, E };
+    const odakD = document.activeElement && document.activeElement.matches && document.activeElement.matches('#ck-ic .ar-ders .ar-dc') ? document.activeElement.dataset.ders : null;
     ckIc.innerHTML = h;
+    if (odakD) { const b = $(`.ar-ders .ar-dc[data-ders="${odakD}"]`, ckIc); if (b) b.focus({ preventScroll: true }); } // yeniden çizimde odak çipte kalır
     siteEkle(q);
   }
   // sonuç yoksa: yazım düzeltmesi + adı en çok benzeyen kavram / terim / sözlük girdileri
@@ -2784,22 +3008,17 @@
   }
   document.addEventListener('click', (e) => {
     if (!arGorunum()) return;
-    const b = e.target.closest('#ck-ic .ar-sat, #ck-ic .ar-son, #ck-ic .ar-daha, #ck-ic .ar-capraz, #ck-ic .ar-eylem, #ck-ic .ar-kap, #ck-ic .ar-suz button, #ck-ic .ar-yok-sil'); if (!b || !arSon) return;
+    const b = e.target.closest('#ck-ic .ar-sat, #ck-ic .ar-son, #ck-ic .ar-daha, #ck-ic .ar-dc, #ck-ic .ar-eylem, #ck-ic .ar-suz button, #ck-ic .ar-yok-sil'); if (!b || !arSon) return;
     e.preventDefault(); e.stopPropagation();
     if (b.classList.contains('ar-son')) { araInp.value = b.dataset.q; araSuz(); if (ckMod() !== 'alt') araInp.focus(); return; }
     if (b.classList.contains('ar-yok-sil')) { sakla('dk:arayok', JSON.stringify(arYokOku().filter((x) => x.k !== arSon.K.id))); araTamYaz(arSon.K, ''); return; }
     if (b.closest('.ar-suz')) { arTur = b.dataset.tur || ''; araTamYaz(arSon.K, araInp.value); return; }
+    if (b.classList.contains('ar-dc')) { arDersSec(b.dataset.ders, true); return; } // ESZ4 F10
     if (b.classList.contains('ar-daha')) {
       const g = b.dataset.g, ul = $(`.ar-g[data-g="${g}"] .ar-l`, ckIc), var_ = $$('.ar-sat', ul).map((x) => +x.dataset.i);
-      ul.insertAdjacentHTML('beforeend', arSon.L.map((x, i) => [x, i]).filter(([x, i]) => (g === '_obur' ? x.K !== arSon.K : x.o.g === g && x.K === arSon.K) && !var_.includes(i)).map(([x, i]) => araSatir(x, i, arSon.E, x.K === arSon.K ? '' : x.K.kod)).join(''));
+      ul.insertAdjacentHTML('beforeend', arSon.L.map((x, i) => [x, i]).filter(([x, i]) => (g === '_obur' ? x.K !== arSon.KS : x.o.g === g && x.K === arSon.KS && !(x.esn && !arTur)) && !var_.includes(i)).map(([x, i]) => araSatir(x, i, arSon.E, x.K === arSon.K ? '' : dersAd(x.K.id))).join(''));
       b.hidden = true; return;
     }
-    if (b.classList.contains('ar-capraz') || (b.classList.contains('ar-kap') && b.dataset.kap === 'tum' && !arCapraz)) {
-      b.disabled = true; b.textContent = 'Kitaplar yükleniyor…';
-      Promise.all((window.DK_KATALOG || []).map((k) => yukle(k.id).then((K2) => terimYukle(K2)).catch(() => null))).then(() => { arCapraz = true; if (arGorunum()) araTamYaz(arSon.K, araInp.value); });
-      return;
-    }
-    if (b.classList.contains('ar-kap')) { arCapraz = b.dataset.kap === 'tum'; araTamYaz(arSon.K, araInp.value); return; }
     if (b.classList.contains('ar-sat')) {
       const x = arSon.L[+b.dataset.i], on = b.parentElement.querySelector(':scope > .ar-on'); if (!x || !on) return;
       const ac = on.hidden;
@@ -2818,7 +3037,7 @@
   }, true);
   function araCk(K, q, ayni) {
     kirintiYaz(K, [['Ara', null]]);
-    $('#ck-baslik').innerHTML = `Ara<small>kavram · soru · çözüm adımı · terim · formül · hesap${SV(K) ? ' · sınav notu' : ''} · öbür kitaplar</small>`;
+    $('#ck-baslik').innerHTML = `Ara<small>kavram · soru · çözüm adımı · terim · formül · hesap${SV(K) ? ' · sınav notu' : ''} · ders süzgeci</small>`;
     $('#ck-sira').innerHTML = ''; $('#ck-sekme').innerHTML = ustSekme(K, '');
     if (araInp.value !== q) araInp.value = q;
     araKapat();
@@ -2987,6 +3206,471 @@
       + (hazir.length ? `<section class="kz-hazir karn-hz"><h3>Hazır karşılaştırma: ${kac(hazir[0].baslik)}</h3>${karsHazirHTML(K, hazir[0])}${hazir.length > 1 ? `<p class="ilgili"><span class="yok">Öbür hazırlar:</span> ${hazir.slice(1, 4).map((x) => ckBag(`_kars/=${x.id}`, kac(x.baslik), 'soru-bag')).join('')}</p>` : ''}</section>` : '');
   }
   window.__dkKars = { durum: () => KS && { ana: KS.ana, sec: KS.sec.slice(), q: KS.q }, oneriler: (kid, id) => { const K = window.DK && window.DK[kid]; return K ? ksOneriler(K, id) : []; } };
+  /* ---------- ESZ4 F7 + F4 (3 Ara): KARŞILAŞTIR YAZARAK · arama sonucundan ekle ----------
+     Karşılaştır görünümü açılınca (_kars, _kars/+<kavram>, _kars/=<hazır>, _kars/a~b) en üstte iki yuva (A · B) ve odak alan kutu:
+     yazdıkça öneri (kavram, formül terimi, hesap girdisi, terim kartı, sözlük, hazır karşılaştırma ve onun sütunları; önce bu kitap,
+     sonra yüklü öbür kitaplar ders etiketiyle). ↑ ↓ Enter ya da tık seçer: boş ilk yuvaya girer; ikisi de doluysa eski B → A, yeni → B
+     (son seçilen iki öğe). × yuvayı boşaltır. İki yuva dolunca yan yana karşılaştırma (dar alanda alt alta): ad (TR + EN), tanım,
+     formül, birim, tipik değer, fark / ne zaman, ilgili sorular; iki yanda da verisi olmayan satır basılmaz. Seçim tek anahtarda
+     (dk:kars-yuva; depolama kapalıysa bellekte). F4: arama sonucundaki «⇄» düğmesi (kyEkle) aynı yuvalara ekler; arama başlığında
+     «Karşılaştır · 1/2» tepsisi; ikinci öğe karşılaştırmayı açar. Kanca window.__dkKy. */
+  SIM.kyEk = '<path d="M4 8h13M13.5 4.5 17 8l-3.5 3.5"/><path d="M20 16H7M10.5 12.5 7 16l3.5 3.5"/>';
+  SIM.kyX = '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>';
+  SIM.kyAra = '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>';
+  const KY_AN = 'dk:kars-yuva';
+  const KY_TUR = { kv: 'Kavram', ft: 'Formül terimi', hg: 'Hesap girdisi', tm: 'Terim kartı', sz: 'Sözlük', ks: 'Hazır karşılaştırmada', kz: 'Hazır karşılaştırma' };
+  const KY_SIM = { kv: 'tanim', ft: 'formul', hg: 'hesap', tm: 'terim', sz: 'sozluk', ks: 'kars', kz: 'kars' };
+  const dersAd = (kid) => { const c = (window.DK_KATALOG || []).find((x) => x.id === kid); return (c && (c.kisa || c.kod)) || ((window.DK || {})[kid] || {}).kod || kid; };
+  const kyAnah = (r) => (r ? `${r.k}|${r.t}|${r.id}|${r.s == null ? '' : r.s}|${r.i == null ? '' : r.i}` : '');
+  let KYM = null; // depolama kapalıysa bellek
+  function kyOku() {
+    const ok = (r) => (r && typeof r === 'object' && typeof r.k === 'string' && /^(kv|ft|hg|tm|sz|ks)$/.test(r.t) && r.id != null ? { k: r.k, t: r.t, id: String(r.id), ...(r.s != null ? { s: String(r.s) } : {}), ...(r.i != null ? { i: +r.i } : {}) } : null);
+    const ham = oku(KY_AN);
+    if (ham == null && KYM) return { A: KYM.A, B: KYM.B, z: KYM.z || '' };
+    try { const x = JSON.parse(ham || 'null') || {}; return { A: ok(x.A), B: ok(x.B), z: typeof x.z === 'string' ? x.z : '' }; } catch (e) { return { A: null, B: null, z: '' }; }
+  }
+  // z: bağlamın kendiliğinden koyduğu öğe (kyTohum); kullanıcı seçmediği için bir sonraki bağlam onun yerini alabilir
+  const kyYaz = (Y) => { KYM = { A: Y.A || null, B: Y.B || null }; if (Y.z && [kyAnah(KYM.A), kyAnah(KYM.B)].includes(Y.z)) KYM.z = Y.z; sakla(KY_AN, JSON.stringify(KYM)); };
+  function kyEkle(r, yer) {
+    const Y = kyOku(), a = kyAnah(r);
+    if (!r || kyAnah(Y.A) === a || kyAnah(Y.B) === a) return Y;
+    if (yer === 'A' || yer === 'B') Y[yer] = r;
+    else if (!Y.A) Y.A = r; else if (!Y.B) Y.B = r; else { Y.A = Y.B; Y.B = r; }
+    kyYaz(Y); return Y;
+  }
+  const kySay = (Y = kyOku()) => (Y.A ? 1 : 0) + (Y.B ? 1 : 0);
+  // arama belgesi → yuva başvurusu (kz = bütün hazır karşılaştırma: yuvaya girmez, kendisi açılır)
+  function kyRef(K, o) {
+    if (!K || !o) return null;
+    if (o.g === 'kavram' || o.g === 'parca' || (o.g === 'sinav' && o.kv)) return o.kv ? { k: K.id, t: 'kv', id: o.kv } : null;
+    if (o.g === 'formul') return o.kv && o.tsem ? { k: K.id, t: 'ft', id: o.kv, s: o.tsem } : o.hs && o.gid ? { k: K.id, t: 'hg', id: o.hs, s: o.gid } : null;
+    if (o.g === 'terim') return o.tid ? { k: K.id, t: 'tm', id: o.tid } : null;
+    if (o.g === 'sozluk') return o.en ? { k: K.id, t: 'sz', id: o.en } : null;
+    if (o.g === 'kars') return o.kz ? { k: K.id, t: 'kz', id: o.kz } : null;
+    return null;
+  }
+  const kyFx = (K, i) => { if (i == null || !K.svg) return ''; let v = K.svg[+i]; if (typeof v === 'number') v = K.svg[v]; return v || ''; };
+  // hazır karşılaştırma satırı adından ortak alan: tanım / formül / ne zaman / birim (gerisi «ek» satır olarak kendi adıyla)
+  const kyAlan = (ad) => { const a = katla(ad); return /^formul/.test(a) ? 'fx' : /^(ne yapar|nedir|tanim|ne olcer|hangi sorunu|ne\b)/.test(a) ? 'tanim' : /ne zaman|secilir|kosul/.test(a) ? 'ne' : /^birim/.test(a) ? 'birim' : ''; };
+  // bir öğenin karşılaştırma verisi (kitap yüklü değilse null)
+  function kyVeri(r) {
+    const K = r && (window.DK || {})[r.k]; if (!K) return null;
+    const o = { r, K, ad: '', en: '', sem: '', kp: '', tanim: '', fx: '', fxMetin: '', birim: '', tipik: '', ne: '', neKil: false, fark: [], ornek: '', sorular: [], ek: [], fT: null };
+    const sqKv = (L) => [...new Set((L || []).flatMap((id) => (kavramBul(K, id) || {}).sorular || []))];
+    if (r.t === 'kv' || r.t === 'ft') {
+      const k = kavramBul(K, r.id); if (!k) return null;
+      const P = (k.parcalar || {}).formul || {};
+      o.fx = kyFx(K, P.tex); o.sorular = (k.sorular || []).slice(); o.fT = (P.terimler || []).map((t) => t.sembol).filter(Boolean);
+      if (r.t === 'kv') {
+        const t = kvTerim(k);
+        Object.assign(o, { ad: k.ad, en: k.en || '', sem: k.sembol || '', kp: `${k.id}/tanim`, tanim: ilkMadde(k), birim: t && t.birim ? String(t.birim) : '', tipik: t && t.tipik ? duzMetin(t.tipik) : '', ne: neZaman(K, k), neKil: neZamanSn(K, k) });
+        return o;
+      }
+      const t = (P.terimler || []).find((x) => x.sembol === r.s); if (!t) return null;
+      const en = ftEn(K, k, t);
+      Object.assign(o, { ad: t.ad, en: en ? en.en : '', sem: t.sembol, kp: `${k.id}/formul`, tanim: duzMetin(t.anlam || ''), birim: t.birim || '', tipik: duzMetin(t.tipik || '') });
+      o.ek.push(['Geçtiği formül', `${kac(k.sembol)} · ${kac(k.ad)}`]);
+      return o;
+    }
+    if (r.t === 'hg') {
+      const h = hesapBul(K, r.id); if (!h) return null;
+      const g = [...(h.girdi || []), ...(h.cikti || [])].find((x) => String(x.id) === r.s); if (!g) return null;
+      const cikti = (h.cikti || []).includes(g);
+      Object.assign(o, { ad: iki(g.ad).tr, en: iki(g.ad).en, sem: g.sembol || g.id, kp: `_hesap/${h.id}`, fxMetin: h.formul || '', birim: g.birim || '', tipik: g.vars != null ? `${g.vars}${g.birim ? ` ${g.birim}` : ''}` : '', tanim: iki(g.yorum).tr || '', sorular: (h.soru || []).filter((s) => K.sorular[s]) });
+      o.ek.push([cikti ? 'Hesap aracının çıktısı' : 'Hesap aracının girdisi', kac(iki(h.ad).tr)]);
+      if (!o.sorular.length) o.sorular = sqKv(h.kavram);
+      return o;
+    }
+    if (r.t === 'tm') {
+      const tv = TV[K.id], t = terimBul(K, r.id); if (!t) return null;
+      const f = (t.formul || []).find((x) => x && x.s != null);
+      Object.assign(o, { ad: t.tr, en: t.en || '', sem: t.kisa || '', kp: `_terim/${t.id}`, tanim: (t.tanim || [])[0] || '', fx: f && tv ? tv.svg[f.s] || '' : '', birim: t.birim || '' });
+      (t.fark || []).slice(0, 2).forEach((x) => { const b = x.ile && terimBul(K, x.ile); o.fark.push(`${b ? `${b.tr} ile: ` : ''}${x.fark || ''}`); });
+      if (t.ornek && t.ornek.metin) o.ornek = kisalt(t.ornek.metin, 220);
+      const B = t.bag || {}; o.sorular = (B.soru || []).filter((s) => K.sorular[s]); if (!o.sorular.length) o.sorular = sqKv(B.kavram);
+      return o;
+    }
+    if (r.t === 'sz') {
+      const s = szBul(K, r.id); if (!s) return null;
+      const tk = terimler(K).find((x) => enNorm(x.en) === enNorm(s.en));
+      Object.assign(o, { ad: s.tr, en: s.en, kp: `_sozluk/${s.en}`, tanim: tk ? (tk.tanim || [])[0] || '' : '', sorular: sqKv(s.kavram) });
+      if (s.fark) o.fark.push(s.fark);
+      if (s.ornek && (s.ornek.en || s.ornek.tr)) o.ornek = `${s.ornek.en || ''}${s.ornek.tr ? ` · ${s.ornek.tr}` : ''}`;
+      return o;
+    }
+    if (r.t === 'ks') {
+      const x = czKars(K).find((y) => y.id === r.id), s = x && (x.sutun || [])[r.i]; if (!s) return null;
+      Object.assign(o, { ad: sutunAd(s), en: typeof s === 'object' ? s.en || '' : '', kp: `_kars/=${x.id}`, sorular: sqKv(x.kavram).slice(0, 8), hz: x });
+      (x.satir || []).forEach((row) => {
+        const h = (row.h || [])[r.i], en = (row.en || [])[r.i]; if (h == null || h === '') return;
+        const al = kyAlan(row.ad), v = `${h}${en ? ` · ${en}` : ''}`;
+        if (al === 'fx' && !o.fxMetin) o.fxMetin = v; else if (al === 'tanim' && !o.tanim) o.tanim = v; else if (al === 'ne' && !o.ne) o.ne = v; else if (al === 'birim' && !o.birim) o.birim = v; else o.ek.push([row.ad, kac(v)]);
+      });
+      o.ek.push(['Hazır karşılaştırma', kac(x.baslik)]);
+      return o;
+    }
+    return null;
+  }
+  // yüklü olmayan kitaptaki yuva: kitap (ve terim kartları) yüklenince yeniden çiz
+  const kyBekle = new Set();
+  function kyEksikYukle(Y) {
+    [Y.A, Y.B].filter(Boolean).forEach((r) => {
+      const K = (window.DK || {})[r.k], gerek = !K || (r.t === 'tm' && !TV[r.k]);
+      if (!gerek || kyBekle.has(r.k)) return;
+      kyBekle.add(r.k);
+      yukle(r.k).then((K2) => terimYukle(K2)).catch(() => null).then(() => { kyBekle.delete(r.k); kyGuncelle(); });
+    });
+  }
+  const kyBag = (v, ic, sinif) => (ckDurum && v.K === ckDurum.K ? ckBag(v.kp, ic, sinif) : `<a class="${sinif}" href="#${kac(v.K.id)}/k/${kac(v.kp)}">${ic}</a>`);
+  const kySoruHTML = (v) => v.sorular.slice(0, 8).map((s) => (ckDurum && v.K === ckDurum.K ? soruCip(v.K, s) : `<a class="soru-cip" href="#${kac(v.K.id)}/${kac(s)}" title="${kac(dersAd(v.K.id))} · ${kac((v.K.sorular[s] || {}).baslik || '')}">${kac(s)}</a>`)).join('');
+  function kySonucHTML(rA, rB) {
+    const A = kyVeri(rA), B = kyVeri(rB);
+    if (!A || !B) return '<p class="yok kyu-yuk">Karşılaştırma yükleniyor…</p>';
+    const V = [A, B], S = [];
+    const yok = '<span class="yok">—</span>';
+    const sat = (ad, f) => { const h = V.map(f); if (h.every((x) => x == null || x === '')) return; S.push([ad, h.map((x) => (x == null || x === '' ? yok : x))]); };
+    // fark: kavram / formül terimi formülünde yalnız birinde olan semboller + birim farkı (otomatik) + kaynağın kendi fark notu
+    const otoFark = (v, w) => { const p = [...v.fark.map(kac)]; if (v.fT && w.fT && kyAnah(v.r) !== kyAnah(w.r)) { const ob = new Set(w.fT), y = [...new Set(v.fT)].filter((s) => !ob.has(s)); if (y.length && y.length < v.fT.length + 1) p.push(`Formülünde yalnız bunda: ${y.slice(0, 5).map(kac).join(', ')}`); } if (v.birim && w.birim && v.birim !== w.birim) p.push(`Birimi farklı: ${kac(v.birim)}`); return p; };
+    sat('Tanım', (v) => (v.tanim ? kac(v.tanim) : ''));
+    sat('Formül', (v) => (v.fx ? `<div class="kyu-fx">${v.fx}</div>` : v.fxMetin ? `<span class="kyu-fxm">${kac(v.fxMetin)}</span>` : ''));
+    sat('Birim', (v) => (v.birim ? kac(v.birim) : ''));
+    sat('Tipik değer', (v) => (v.tipik ? kac(v.tipik) : ''));
+    // kaynağın kendi satırları (hazır karşılaştırma, geçtiği formül …): aynı adlılar aynı satırda
+    const ekAd = []; V.forEach((v) => v.ek.forEach(([ad]) => { if (!ekAd.some((x) => katla(x) === katla(ad))) ekAd.push(ad); }));
+    ekAd.forEach((ad) => sat(ad, (v) => { const x = v.ek.find(([a]) => katla(a) === katla(ad)); return x ? x[1] : ''; }));
+    const FK = [otoFark(A, B), otoFark(B, A)];
+    sat('Fark / ne zaman', (v, i) => { const p = [...(v.ne ? [`${kac(v.ne)}${v.neKil ? snKil() : ''}`] : []), ...FK[i]]; return p.map((x) => `<span class="kyu-fm">${x}</span>`).join(''); });
+    sat('Örnek', (v) => (v.ornek ? kac(v.ornek) : ''));
+    sat('İlgili sorular', (v) => (v.sorular.length ? `<span class="kyu-sq">${kySoruHTML(v)}</span>` : ''));
+    const ayniHz = A.hz && B.hz && A.hz === B.hz ? A.hz : null;
+    const bas = (v, y) => `<div class="kyu-c kyu-bas" data-y="${y}" role="columnheader">${kyBag(v, `<span class="kyu-rozet" aria-hidden="true">${y}</span><b>${v.sem && v.sem !== v.ad ? `<span class="kyu-sem">${kac(v.sem)}</span> ` : ''}${kac(v.ad)}</b>${v.en ? `<small lang="en">${kac(v.en)}</small>` : ''}`, 'kyu-ad-bag')}<span class="kyu-tur">${sim(KY_SIM[v.r.t])}${kac(KY_TUR[v.r.t])}${ckDurum && v.K !== ckDurum.K ? ` · ${kac(dersAd(v.K.id))}` : ''}</span></div>`;
+    return `<div class="kyu-t" role="table" aria-label="Karşılaştırma: ${kac(A.ad)} ile ${kac(B.ad)}">${bas(A, 'A')}${bas(B, 'B')}${S.map(([ad, h]) => `<div class="kyu-et" role="rowheader">${kac(ad)}</div>${h.map((x, i) => `<div class="kyu-c" role="cell" data-y="${i ? 'B' : 'A'}" data-et="${kac(ad)}">${x}</div>`).join('')}`).join('')}</div>`
+      + (ayniHz && (ayniHz.sec || []).length ? `<section class="kyu-sec"><h4>Ne zaman hangisi?</h4>${snUl(ayniHz.sec)}</section>` : '');
+  }
+  function kyYuvaHTML(y, r) {
+    if (!r) return `<div class="kyu-y kyu-bos" data-y="${y}"><span class="kyu-rozet" aria-hidden="true">${y}</span><span class="kyu-yer">${y === 'A' ? 'birinci öğe' : 'ikinci öğe'}</span></div>`;
+    const v = kyVeri(r), ad = v ? v.ad : '…';
+    return `<div class="kyu-y kyu-dolu" data-y="${y}"><span class="kyu-rozet" aria-hidden="true">${y}</span><span class="kyu-ad">${v ? `${v.sem && v.sem !== v.ad ? `<b class="kyu-sem">${kac(v.sem)}</b> ` : ''}${kac(v.ad)}${v.en ? ` <small lang="en">${kac(v.en)}</small>` : ''}` : '<span class="yok">yükleniyor…</span>'}<span class="kyu-tur">${sim(KY_SIM[r.t])}${kac(KY_TUR[r.t])}${ckDurum && r.k !== ckDurum.K.id ? ` · ${kac(dersAd(r.k))}` : ''}</span></span><button type="button" class="kyu-x ab-s" data-y="${y}" aria-label="${y} yuvasını boşalt: ${kac(ad)}" title="${y} yuvasını boşalt">${sim('kyX')}<span class="ab-et">Boşalt</span></button></div>`;
+  }
+  const kyYerTut = (Y) => (!Y.A ? 'A: yaz · kavram, formül, terim (TR ya da EN)' : !Y.B ? 'B: neyle karşılaştıralım? yaz' : 'Yeni öğe yaz: B olur, eski B A\'ya geçer');
+  const kyYuvalarHTML = (Y) => `${kyYuvaHTML('A', Y.A)}${Y.A && Y.B ? `<button type="button" class="kyu-ile kyu-takas ab-s" aria-label="A ile B'nin yerini değiştir" title="Yer değiştir">${sim('kyEk')}<span class="ab-et">Yer değiştir</span></button>` : `<span class="kyu-ile" aria-hidden="true">${sim('kyEk')}</span>`}${kyYuvaHTML('B', Y.B)}`;
+  function kyHTML(sonucYok) {
+    const Y = kyOku();
+    return `<section class="kyu" aria-label="Yazarak karşılaştır"><div class="kyu-yuvalar">${kyYuvalarHTML(Y)}</div>`
+      + `<div class="kyu-ara">${sim('kyAra')}<input class="kyu-inp" id="kyu-inp" type="search" placeholder="${kac(kyYerTut(Y))}" autocomplete="off" spellcheck="false" enterkeyhint="done" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="kyu-l" aria-label="Karşılaştırılacak öğeyi yaz: kavram, formül, terim, sözlük (TR ya da EN)"></div>`
+      + `<p class="kyu-not" role="status" aria-live="polite" hidden></p><ul class="kyu-l" id="kyu-l" role="listbox" aria-label="Öneriler" hidden></ul>`
+      + `<div class="kyu-sonuc" aria-live="polite"${sonucYok ? ' data-yok="1"' : ''}>${!sonucYok && Y.A && Y.B ? kySonucHTML(Y.A, Y.B) : ''}</div></section>`;
+  }
+  function kyGuncelle() {
+    const s = $('.kyu', ckIc); if (!s) return;
+    const Y = kyOku(), so = $('.kyu-sonuc', s), inp = $('.kyu-inp', s);
+    $('.kyu-yuvalar', s).innerHTML = kyYuvalarHTML(Y);
+    if (so.dataset.yok !== '1' || kyDegisti) { delete so.dataset.yok; so.innerHTML = Y.A && Y.B ? kySonucHTML(Y.A, Y.B) : ''; glifDuzelt(so); }
+    if (inp) inp.placeholder = kyYerTut(Y);
+    kyEksikYukle(Y);
+  }
+  let kyDegisti = false; // _kars/a~b sonucu varken yuvaya dokunulunca kendi karşılaştırması da çizilir
+  // öneriler: önce bu kitap (en çok 10), sonra yüklü öbür kitaplar (kitap başına 4) · hazır karşılaştırmanın sütunları adla eşleşir
+  function kySutunlar(K, q) {
+    const qk = katla(q).replace(/\s+/g, ' ').trim(); if (qk.length < 2) return [];
+    const rx = new RegExp(`(^|[^\\p{L}\\p{N}])${qk.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`, 'u'), R = [];
+    czKars(K).forEach((x) => (x.sutun || []).forEach((s, i) => {
+      const ad = sutunAd(s), en = s && typeof s === 'object' ? s.en || '' : ''; let p = 0;
+      for (const a of [katla(ad), katla(en)].filter(Boolean)) p = Math.max(p, a === qk ? 12 : a.startsWith(qk) ? 9 : rx.test(a) ? 7 : 0);
+      if (p) R.push({ r: { k: K.id, t: 'ks', id: x.id, i }, p, ad, alt: x.baslik, en });
+    }));
+    return R;
+  }
+  function kyAra(q) {
+    const K0 = ckDurum && ckDurum.K; if (!K0) return [];
+    const Y = kyOku(), sec = new Set([kyAnah(Y.A), kyAnah(Y.B)]), out = [], gor = new Set();
+    const KL = [K0, ...(window.DK_KATALOG || []).map((c) => (window.DK || {})[c.id]).filter((K) => K && K !== K0)];
+    KL.forEach((K, ki) => {
+      const A = araBul2(K, q), L = [];
+      A.L.forEach((x) => { const r = kyRef(K, x.o); if (r && (r.t !== 'kz' || !ki)) L.push({ r, p: x.p, ad: x.o.ad, alt: x.o.alt || '', E: A.E }); });
+      kySutunlar(K, q).forEach((y) => L.push({ ...y, E: A.E }));
+      L.sort((a, b) => b.p - a.p);
+      let n = 0;
+      for (const y of L) { const a = kyAnah(y.r); if (gor.has(a)) continue; gor.add(a); out.push({ ...y, K, obur: ki > 0, secili: sec.has(a) }); if (++n >= (ki ? 4 : 10)) break; }
+    });
+    return out; // puan sırası korunur: en iyi eşleşme zaten yuvadaysa Enter onu ikinci kez eklemez, «zaten … yuvasında» der (kySec)
+  }
+  // boş kutu: A dolu ve bu kitabın kavramıysa «Önerilen» (hazır karşılaştırmadaki eşleri, bağlı kavramlar)
+  function kyBosOneri() {
+    const Y = kyOku(), K = ckDurum && ckDurum.K; if (!K || !Y.A || Y.B || Y.A.k !== K.id || Y.A.t !== 'kv') return [];
+    const out = [];
+    czKars(K).filter((x) => (x.kavram || []).includes(Y.A.id)).forEach((x) => (x.sutun || []).forEach((s, i) => out.push({ r: { k: K.id, t: 'ks', id: x.id, i }, ad: sutunAd(s), alt: x.baslik, K, p: 0 })));
+    ksOneriler(K, Y.A.id).forEach(([id, nd]) => { const k = kavramBul(K, id); if (k) out.push({ r: { k: K.id, t: 'kv', id }, ad: `${k.sembol} · ${k.ad}`, alt: nd.join(' · '), K, p: 0 }); });
+    return out.slice(0, 8).map((y) => ({ ...y, oneri: true }));
+  }
+  let KYL = [], kyAk = -1, kyZaman = 0, kyQ = null;
+  function kyListeYaz(L) {
+    const l = $('#kyu-l', ckIc), inp = $('.kyu-inp', ckIc); if (!l || !inp) return;
+    KYL = L; kyAk = L.length ? 0 : -1;
+    l.innerHTML = L.map((y, i) => `<li class="kyu-o${y.secili ? ' kyu-secili' : ''}" role="option" id="kyu-o${i}" data-i="${i}" aria-selected="${i === kyAk}">${sim(KY_SIM[y.r.t])}<span class="kyu-o-ad"><span class="a">${y.E ? kesit(y.ad, y.E, 120) : kac(y.ad)}</span>${y.alt ? `<span class="b">${y.E ? kesit(y.alt, y.E, 80) : kac(y.alt)}</span>` : ''}</span><span class="kyu-o-tur">${kac(y.oneri ? 'önerilen' : KY_TUR[y.r.t])}${y.obur ? ` · ${kac(dersAd(y.K.id))}` : ''}${y.secili ? ' · seçili' : ''}</span></li>`).join('')
+      + (!L.length && inp.value.trim() ? '<li class="kyu-yok" role="presentation">Eşleşen yok: başka bir ad, sembol ya da İngilizcesini dene.</li>' : '');
+    l.hidden = !L.length && !inp.value.trim();
+    inp.setAttribute('aria-expanded', String(!l.hidden));
+    kyIsaretle();
+  }
+  function kyIsaretle() {
+    const l = $('#kyu-l', ckIc), inp = $('.kyu-inp', ckIc); if (!l || !inp) return;
+    $$('.kyu-o', l).forEach((e, i) => { const s = i === kyAk; e.setAttribute('aria-selected', String(s)); e.classList.toggle('kyu-ak', s); if (s) { const y = e.offsetTop - l.offsetTop; if (y < l.scrollTop) l.scrollTop = y; else if (y + e.offsetHeight > l.scrollTop + l.clientHeight) l.scrollTop = y + e.offsetHeight - l.clientHeight; } });
+    if (kyAk >= 0) inp.setAttribute('aria-activedescendant', `kyu-o${kyAk}`); else inp.removeAttribute('aria-activedescendant');
+  }
+  function kyListeKapat() { const l = $('#kyu-l', ckIc), inp = $('.kyu-inp', ckIc); KYL = []; kyAk = -1; if (l) { l.hidden = true; l.innerHTML = ''; } if (inp) { inp.setAttribute('aria-expanded', 'false'); inp.removeAttribute('aria-activedescendant'); } }
+  function kyOneriYaz() {
+    const inp = $('.kyu-inp', ckIc); if (!inp) return;
+    const q = inp.value.trim(); kyQ = q;
+    if (!q) { kyListeYaz(document.activeElement === inp ? kyBosOneri() : []); return; }
+    kyListeYaz(kyAra(q));
+    // bu kitapta az öneri varsa öbür kitaplar arka planda yüklenir (ders süzgeci tek kitaptaysa yalnız o)
+    if (q.length >= 3 && KYL.filter((y) => !y.obur).length < 3) kyObur().then((yeni) => { if (yeni && $('.kyu-inp', ckIc) === inp && inp.value.trim() === q) kyListeYaz(kyAra(q)); });
+  }
+  let kyOburS = null;
+  const kyObur = () => {
+    const eksik = (window.DK_KATALOG || []).filter((c) => !(window.DK || {})[c.id]);
+    if (!eksik.length) return Promise.resolve(false);
+    return kyOburS || (kyOburS = eksik.reduce((p, c) => p.then(() => yukle(c.id).catch(() => null)), Promise.resolve()).then(() => { kyOburS = null; return true; }));
+  };
+  function kySec(y) {
+    if (!y || !ckDurum) return;
+    const inp = $('.kyu-inp', ckIc);
+    if (y.r.t === 'kz') { location.hash = `#${ckDurum.onEk}/k/_kars/=${y.r.id}`; return; }
+    const Y0 = kyOku(), a = kyAnah(y.r), yer = kyAnah(Y0.A) === a ? 'A' : kyAnah(Y0.B) === a ? 'B' : '';
+    if (yer) { kyNot(`«${kisalt(duzMetin(y.ad), 50)}» zaten ${yer} yuvasında. Başka bir öğe için ↓ ile seç ya da yazmayı sürdür.`); if (inp) inp.focus({ preventScroll: true }); return; }
+    kyEkle(y.r); kyDegisti = true; kyNot('');
+    if (inp) inp.value = '';
+    kyListeKapat(); kyGuncelle();
+    if (inp) { inp.focus({ preventScroll: true }); if (kySay() < 2) kyOneriYaz(); }
+  }
+  function kyNot(m) { const n = $('.kyu-not', ckIc); if (!n) return; n.textContent = m || ''; n.hidden = !m; }
+  function kyBosalt(y) {
+    const Y = kyOku(); Y[y] = null; kyYaz(Y); kyDegisti = true; kyGuncelle();
+    const inp = $('.kyu-inp', ckIc); if (inp) inp.focus({ preventScroll: true });
+  }
+  ckIc.addEventListener('input', (e) => { if (!e.target.classList || !e.target.classList.contains('kyu-inp')) return; kyNot(''); clearTimeout(kyZaman); kyZaman = setTimeout(kyOneriYaz, 70); });
+  ckIc.addEventListener('focusin', (e) => { if (e.target.classList && e.target.classList.contains('kyu-inp') && !e.target.value.trim()) kyOneriYaz(); });
+  ckIc.addEventListener('focusout', (e) => { if (!e.target.classList || !e.target.classList.contains('kyu-inp')) return; setTimeout(() => { const a = document.activeElement; if (!a || !a.closest || !a.closest('.kyu')) { const inp = $('.kyu-inp', ckIc); if (!inp || !inp.value.trim()) kyListeKapat(); } }, 180); });
+  ckIc.addEventListener('keydown', (e) => {
+    if (!e.target.classList || !e.target.classList.contains('kyu-inp') || e.isComposing) return;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { if (!KYL.length) { if (e.key === 'ArrowDown') kyOneriYaz(); e.preventDefault(); return; } e.preventDefault(); kyAk = (kyAk + (e.key === 'ArrowDown' ? 1 : -1) + KYL.length) % KYL.length; kyIsaretle(); return; }
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      clearTimeout(kyZaman); if (e.target.value.trim() !== kyQ) kyOneriYaz(); // yazıp hemen Enter: önce bu yazının önerisi kurulur
+      if (KYL.length) kySec(KYL[Math.max(0, kyAk)]);
+      return;
+    }
+    if (e.key === 'Escape' && (e.target.value || KYL.length)) { e.preventDefault(); e.stopPropagation(); e.target.value = ''; kyNot(''); kyListeKapat(); }
+  });
+  ckIc.addEventListener('mousedown', (e) => { if (e.button === 0 && e.target.closest && e.target.closest('#kyu-l')) e.preventDefault(); });
+  ckIc.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse') return; const o = e.target.closest && e.target.closest('.kyu-o'); if (o && +o.dataset.i !== kyAk) { kyAk = +o.dataset.i; kyIsaretle(); } });
+  ckIc.addEventListener('click', (e) => {
+    const o = e.target.closest && e.target.closest('.kyu-o'); if (o) { e.preventDefault(); kySec(KYL[+o.dataset.i]); return; }
+    const x = e.target.closest && e.target.closest('.kyu-x'); if (x) { e.preventDefault(); kyBosalt(x.dataset.y); return; }
+    if (e.target.closest && e.target.closest('.kyu-takas')) { e.preventDefault(); const Y = kyOku(); kyYaz({ A: Y.B, B: Y.A, z: Y.z }); kyDegisti = true; kyGuncelle(); const t = $('.kyu-takas', ckIc); if (t) t.focus({ preventScroll: true }); }
+  });
+  // _kars/+<kavram>: A yuvası o kavram. Kullanıcının seçtiği öğe (⇄ ya da yazarak) SİLİNMEZ: B'ye geçer (ikisi de doluysa en son
+  // seçilen B'de kalır). Yalnız bir önceki bağlamın kendiliğinden koyduğu kavram (z) yerini bırakır.
+  function kyTohum(K, X) {
+    if (!kavramBul(K, X)) return;
+    const Y = kyOku(), r = { k: K.id, t: 'kv', id: X }, a = kyAnah(r);
+    if (kyAnah(Y.A) === a) return;
+    const L = [Y.A, Y.B].filter((y) => y && kyAnah(y) !== a && kyAnah(y) !== Y.z);
+    kyYaz({ A: r, B: L[L.length - 1] || null, z: kyAnah(Y.B) === a ? Y.z : a });
+  }
+  // görünüme yerleştir: karsCk çizdikten sonra (ayni değilse) en üste; odak kutuda (yalnız seçim görünümlerinde)
+  function kyYerlestir(odak, sonucYok) {
+    if ($('.kyu', ckIc)) return;
+    kyDegisti = false;
+    ckIc.insertAdjacentHTML('afterbegin', kyHTML(sonucYok));
+    const so = $('.kyu-sonuc', ckIc); if (so) glifDuzelt(so);
+    kyEksikYukle(kyOku());
+    if (odak) { const inp = $('.kyu-inp', ckIc); if (inp) inp.focus({ preventScroll: true }); }
+  }
+  // F4: arama sonucundaki «⇄» düğmesi
+  // geçiş düğmesi: basılıysa ikinci basış öğeyi yuvadan çıkarır; ad ve title durumu söyler
+  const kyDugEt = (r, ad) => { const Y = kyOku(), a = kyAnah(r), yer = kyAnah(Y.A) === a ? 'A' : kyAnah(Y.B) === a ? 'B' : ''; return { on: !!yer, et: yer ? `Karşılaştırmada (${yer}) · çıkar` : 'Karşılaştırmaya ekle', aria: yer ? `Karşılaştırmadan çıkar (${yer} yuvası): ${ad}` : `Karşılaştırmaya ekle: ${ad}` }; };
+  const kyEkleDug = (x, i) => { const r = kyRef(x.K, x.o); if (!r || r.t === 'kz') return ''; const d = kyDugEt(r, duzMetin(x.o.ad)); return `<button type="button" class="ar-kr ab-s" data-i="${i}" aria-pressed="${d.on}" aria-label="${kac(d.aria)}" title="${kac(d.et)}">${sim('kyEk')}<span class="ab-et">${kac(d.et)}</span></button>`; };
+  // Ara listesindeki bütün ⇄ düğmelerini yuvalarla eşle (aynı öğe birden çok satırda olabilir)
+  function kyDugTazele() {
+    if (!arSon) return;
+    $$('#ck-ic .ar-kr').forEach((b) => { const x = arSon.L[+b.dataset.i], r = x && kyRef(x.K, x.o); if (!r) return; const d = kyDugEt(r, duzMetin(x.o.ad)); b.setAttribute('aria-pressed', String(d.on)); b.setAttribute('aria-label', d.aria); b.title = d.et; const s = $('.ab-et', b); if (s) s.textContent = d.et; });
+  }
+  const kyTepsiHTML = () => { const Y = kyOku(), n = kySay(Y); if (!n || !ckDurum) return ''; const ad = [Y.A, Y.B].filter(Boolean).map((r) => { const v = kyVeri(r); return v ? v.ad : ''; }).filter(Boolean).join(' ⇄ '); return `<a class="kyu-tepsi" href="#${kac(ckDurum.onEk)}/k/_kars" data-ck="_kars" aria-label="Karşılaştır · ${n}/2${ad ? `: ${kac(ad)}` : ''}">${sim('kyEk')}<span class="kyu-tepsi-n">Karşılaştır · ${n}/2</span>${ad ? `<span class="kyu-tepsi-ad">${kac(kisalt(ad, 60))}</span>` : ''}</a>`; };
+  function kyTepsiYaz() { const u = $('.ar-ust', ckIc); if (!u) return; const t = $('.kyu-tepsi', u); const h = kyTepsiHTML(); if (t) t.outerHTML = h || ''; else if (h) u.insertAdjacentHTML('afterbegin', h); }
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest && e.target.closest('#ck-ic .ar-kr'); if (!b || !arSon) return;
+    e.preventDefault(); e.stopPropagation();
+    const x = arSon.L[+b.dataset.i], r = x && kyRef(x.K, x.o); if (!r) return;
+    const a = kyAnah(r), Y0 = kyOku();
+    if (kyAnah(Y0.A) === a || kyAnah(Y0.B) === a) { // basılı düğme: öğe yuvadan çıkar
+      Y0[kyAnah(Y0.A) === a ? 'A' : 'B'] = null; kyYaz(Y0); kyDegisti = true;
+      kyDugTazele(); kyTepsiYaz(); return;
+    }
+    const once = kySay(), Y = kyEkle(r);
+    kyDugTazele();
+    kyTepsiYaz();
+    if (kySay(Y) >= 2 && (once < 2 || kyAnah(Y.B) === a)) { kyDegisti = true; location.hash = `#${ckDurum.onEk}/k/_kars`; }
+  }, true);
+  window.__dkKy = { durum: () => kyOku(), ekle: (r, y) => kyEkle(r, y), bosalt: (y) => { const Y = kyOku(); Y[y] = null; kyYaz(Y); }, temizle: () => kyYaz({ A: null, B: null }), ara: (q) => kyAra(q).map((y) => ({ r: y.r, ad: y.ad, tur: KY_TUR[y.r.t], ders: y.K.id, p: Math.round((y.p || 0) * 100) / 100 })), veri: (r) => { const v = kyVeri(r); return v && { ad: v.ad, en: v.en, tanim: v.tanim, fx: !!(v.fx || v.fxMetin), birim: v.birim, tipik: v.tipik, sorular: v.sorular.length }; } };
+  /* ---------- ESZ4 F6 (3 Ara): bağlama duyarlı düğmeler ----------
+     Son girilen kavram / soru / bölüm (BAG, kitap başına; sessionStorage dk:bag) çekmece sekmelerine (ustSekme), üst çubuğun Atlas ve
+     Vize pusulası düğmelerine, atlas giriş kutularına, Konu atlası sayfasının çiplerine ve kırıntının ilk halkasına taşınır:
+     Atlas → o kavram işaretli ve görünür · Sınav → o kavramın notu (snHedef) · Kesin bil → o kavramın soruları ve «Asıl bil» maddeleri ·
+     Ağ → kavram merkezde, komşuları çevrede · Sözlük / Terimler → o kavramın terimleri · Hesap → o kavramın araçları (soru bağlamında o
+     sorunun) · Karşılaştır → A yuvası o kavram · Vize pusulası → o kavramın akışı. Görünümde son parça @<tür>:<id> süzgeçtir
+     (#…/k/_kesin/@kv:thiessen); süzülen görünümün tepesinde «… için» şeridi ve küçük «Tüm kitap» bağı. Kendi öğesi olmayan kavramda
+     aynı konu (bölüm) gösterilir. Yalnız kitaba girişte (henüz kavram / soru / bölüm açılmamışken) genel görünüm. Bağlam düğmenin
+     adında (title / aria-label: «Kesin bil · Thiessen…»), simgeli düğmede küçük nokta, yazılı düğmede alt satır. Kanca window.__dkBag. */
+  const BAG_AN = 'dk:bag';
+  const BAG_SIM = { kv: 'tanim', soru: 'sorular', bol: 'atlas' };
+  const BAG_SAY = { _sozluk: 'sözlük girdisi', _terim: 'terim kartı', _hesap: 'araç', _tur: 'tür', _tepkime: 'tepkime', _dongu: 'çevrim', _kesin: 'kesin adım' };
+  let BAGM = {}, BAGF = null, BAGS = null; // BAGM: bellekteki kopya · BAGF: o an çizilen görünümün süzgeci · BAGS: süzgeç sonucu {n, genis}
+  function bagHepsi() { try { const x = JSON.parse(sessionStorage.getItem(BAG_AN) || 'null'); if (x && typeof x === 'object') BAGM = x; } catch (e) { /* bellekteki */ } return BAGM; }
+  const bagGecerli = (K, B) => !!(K && B && (B.tur === 'kv' ? kavramBul(K, B.id) : B.tur === 'soru' ? K.sorular[B.id] : B.tur === 'bol' ? (K.bolumler || []).some((b) => b.id === B.id) : false));
+  function bagAl(K) { const B = K && bagHepsi()[K.id]; return B && bagGecerli(K, B) ? B : null; }
+  function bagKoy(K, tur, id) {
+    if (!K) return;
+    const H = { ...bagHepsi() }, eski = H[K.id];
+    if (tur) { if (!bagGecerli(K, { tur, id }) || (eski && eski.tur === tur && eski.id === id)) return; H[K.id] = { tur, id }; } else { if (!eski) return; delete H[K.id]; }
+    BAGM = H;
+    try { sessionStorage.setItem(BAG_AN, JSON.stringify(H)); } catch (e) { /* bellekte kalır */ }
+  }
+  // bağlamın kümeleri: kavramlar, sorular, bölümler
+  function bagKume(K, B) {
+    if (!bagGecerli(K, B)) return null;
+    const L = K.kavramlar || [];
+    if (B.tur === 'kv') { const k = kavramBul(K, B.id); return { tur: 'kv', id: k.id, ad: k.ad, kv: new Set([k.id]), sq: new Set(k.sorular || []), bol: new Set(k.bolum ? [k.bolum] : []) }; }
+    if (B.tur === 'soru') { const q = K.sorular[B.id]; return { tur: 'soru', id: B.id, ad: `${B.id}${q && q.baslik ? ` · ${q.baslik}` : ''}`, kv: new Set(L.filter((k) => (k.sorular || []).includes(B.id)).map((k) => k.id)), sq: new Set([B.id]), bol: new Set(K.bolumler.filter((b) => bolumSorulari(K, b).includes(B.id)).map((b) => b.id)) }; }
+    const b = K.bolumler.find((x) => x.id === B.id);
+    return { tur: 'bol', id: b.id, ad: bolumAd(K, b), kv: new Set(L.filter((k) => k.bolum === b.id).map((k) => k.id)), sq: new Set(bolumSorulari(K, b)), bol: new Set([b.id]) };
+  }
+  const bagAdi = (F, n = 34) => kisalt(F.ad, n);
+  function bagCoz(K, s) { const m = /^@(kv|soru|bol):(.+)$/.exec(String(s || '')); return m ? bagKume(K, { tur: m[1], id: m[2] }) : null; }
+  // düğmenin hedefi: taban görünüm (_kesin …) + bağlam
+  function bagKp(K, base, F = bagKume(K, bagAl(K))) {
+    if (!F) return base === '_sinav' ? snHedef(K) : base;
+    const kv1 = F.tur === 'kv' ? F.id : [...F.kv][0];
+    if (base === '_sinav') return snVar(K) ? snHedef(K, F.tur === 'kv' ? F.id : F.tur === 'soru' ? `_soru/${F.id}` : `_bol/${F.id}`) : base;
+    if (base === '_kars') return kv1 ? `_kars/+${kv1}` : base;
+    if (base === '_pusula') { const P = bagPuAkis(K, F); if (!P) return base; return P.yakin === 'kendi' ? `_pusula/${P.a.id}` : `_pusula/${P.a ? `${P.a.id}/` : ''}@${F.tur}:${F.id}`; }
+    return `${base}/@${F.tur}:${F.id}`;
+  }
+  // Vize pusulası: bağlamın kendi akışı; yoksa aynı bölümün akışı; o da yoksa bölüm sırasında en yakın akış (asla bağlamsız liste değil).
+  // yakin: 'kendi' | 'bolum' | 'komsu' | 'yok' (bölümü bilinmeyen bağlam: liste + şerit)
+  function bagPuAkis(K, F) {
+    if (!F || !puVar(K)) return null;
+    const L = K.pusula.akis || [];
+    const a = L.find((x) => (x.kavram || []).some((k) => F.kv.has(k)));
+    if (a) return { a, yakin: 'kendi' };
+    const BI = (K.bolumler || []).map((b) => b.id);
+    const bolI = (id) => { const k = kavramBul(K, id); return k && k.bolum ? BI.indexOf(k.bolum) : -1; };
+    const H = [...F.bol].map((b) => BI.indexOf(b)).filter((i) => i >= 0);
+    if (!H.length) F.kv.forEach((id) => { const i = bolI(id); if (i >= 0) H.push(i); });
+    let en = null, d0 = Infinity;
+    if (H.length) L.forEach((x) => (x.kavram || []).forEach((id) => { const i = bolI(id); if (i < 0) return; const d = Math.min(...H.map((h) => Math.abs(h - i))); if (d < d0) { d0 = d; en = x; } }));
+    return en ? { a: en, yakin: d0 === 0 ? 'bolum' : 'komsu' } : { a: null, yakin: 'yok' };
+  }
+  const bagPuNot = (P) => (P && P.yakin !== 'kendi' ? (P.a ? `kendi el hesabı akışı yok; ${P.yakin === 'bolum' ? 'aynı konudan' : 'en yakın'}: ${P.a.ad}` : 'kendi el hesabı akışı yok') : '');
+  // görünüm süzgeci: izinli satırlar (data-ck değerleri); genis = aynı bölümün kavramları
+  function bagIzin(K, bas, F, genis) {
+    const kv = genis ? new Set((K.kavramlar || []).filter((k) => F.bol.has(k.bolum)).map((k) => k.id)) : F.kv;
+    const sq = genis ? new Set(K.bolumler.filter((b) => F.bol.has(b.id)).flatMap((b) => bolumSorulari(K, b))) : F.sq;
+    const kvMi = (o) => (o.kavram || []).some((x) => kv.has(x)), sqMi = (o) => (o.soru || []).some((x) => sq.has(x)) || (o.hazir || []).some((z) => sq.has(z.soru));
+    if (bas === '_sozluk') {
+      const en = new Set();
+      (K.sozluk || []).forEach((s) => { if ((s.kavram || []).some((x) => kv.has(x))) en.add(enNorm(s.en)); });
+      kv.forEach((id) => { const k = kavramBul(K, id); if (k && k.en) en.add(enNorm(k.en)); kavramTerim(K, id).forEach((t) => { if (t.en) en.add(enNorm(t.en)); }); ((dilK(K, id) || {}).terim || []).forEach((t) => { if (t.en) en.add(enNorm(t.en)); }); });
+      return new Set((K.sozluk || []).filter((s) => en.has(enNorm(s.en))).map((s) => `_sozluk/${s.en}`));
+    }
+    if (bas === '_terim') return new Set([...kv].flatMap((id) => kavramTerim(K, id).map((t) => `_terim/${t.id}`)));
+    if (bas === '_hesap') return new Set(HS(K).filter((h) => (F.tur === 'soru' && !genis ? sqMi(h) || kvMi(h) : kvMi(h))).map((h) => `_hesap/${h.id}`));
+    const T = bas === '_tur' ? turlar(K) : bas === '_tepkime' ? tepkimeler(K) : bas === '_dongu' ? donguler(K) : [];
+    return new Set(T.filter((x) => kvMi(x) || sqMi(x)).map((x) => `${bas}/${x.id}`));
+  }
+  // liste görünümünde izinsiz satırları çıkarır; hiç yoksa aynı bölüme genişler
+  function bagSuzListe(K, bas, F) {
+    let izin = bagIzin(K, bas, F, false), genis = false;
+    if (!izin.size && F.tur !== 'bol') { izin = bagIzin(K, bas, F, true); genis = izin.size > 0; }
+    $$('li', ckIc).forEach((li) => { const a = li.querySelector(':scope > a[data-ck]'); if (a && !izin.has(a.dataset.ck)) li.remove(); });
+    $$('section', ckIc).forEach((s) => { if (s.querySelector('ul, ol') && !s.querySelector('li')) s.remove(); });
+    $$('ul, ol', ckIc).forEach((u) => { if (!u.children.length) u.remove(); });
+    return { n: izin.size, genis };
+  }
+  const bagSeritHTML = (base, F, metin) => `<p class="bag-serit" role="note">${sim(BAG_SIM[F.tur])}<span>${metin}</span>${ckBag(base, `${sim('raf')}Tüm kitap`, 'bag-tum').replace('<a ', '<a data-bagtum="1" title="Bağlamsız: bütün kitap" ')}</p>`;
+  // ckGoster çizdikten sonra: süzgeç + şerit + atlas işareti
+  function bagUygula(K, bas) {
+    const F = BAGF; if (!F) return;
+    const ad = `<b>${kac(bagAdi(F, 60))}</b>`;
+    let metin = '';
+    if (bas === '_atlas') {
+      const on = [];
+      if (F.tur === 'bol') { const h = $(`#ck-ic .at-bol h3 a[data-ck="_bol/${CSS.escape(F.id)}"]`); if (h) on.push(h.closest('.at-bol')); }
+      F.kv.forEach((id) => { const a = $(`#ck-ic .kv-li > a[data-ck="${CSS.escape(id)}/tanim"]`); if (a) on.push(a.closest('.kv-li')); });
+      if (F.tur === 'soru') $$(`#ck-ic [data-soru="${CSS.escape(F.id)}"]`).forEach((x) => on.push(x));
+      on.forEach((x) => x.classList.add('bag-on'));
+      metin = `${ad} atlasta işaretli${on.length > 1 ? ` · ${on.length} yer` : ''}`;
+      ckIc.insertAdjacentHTML('afterbegin', bagSeritHTML('_atlas', F, metin));
+      const ilk = on[0];
+      if (ilk) requestAnimationFrame(() => { const r = ilk.getBoundingClientRect(), c = ckIc.getBoundingClientRect(); ckIc.scrollTop += r.top - c.top - Math.min(120, c.height * 0.25); });
+      return;
+    }
+    if (bas === '_pusula') {
+      const P = bagPuAkis(K, F); if (!P) return;
+      metin = P.yakin === 'kendi' ? `${ad} için el hesabı akışı` : P.a ? `${ad} için kendi el hesabı akışı yok · ${P.yakin === 'bolum' ? 'aynı konudan' : 'en yakın'}: <b>${kac(P.a.ad)}</b>` : `${ad} için kendi el hesabı akışı yok · aşağıdaki akışlardan birini seç`;
+      ckIc.insertAdjacentHTML('afterbegin', bagSeritHTML('_pusula', F, metin));
+      return;
+    }
+    if (bas === '_ag') { const n = $$('#ck-ic .ag-d:not(.ag-mrk)').length; metin = `${ad} merkezde · ${n} bağlı kavram`; }
+    else if (bas === '_kesin') { const S = BAGS || { n: 0, m: 0 }; metin = S.n || S.m ? `${ad} · ${S.n} kesin adım${S.m ? ` · ${S.m} kavram notu` : ''}${S.genis ? ' (kendi sorusunda yok; aynı konudan)' : ''}` : `${ad} için işaretli kesin adım yok`; }
+    else if (BAG_SAY[bas]) { const S = bagSuzListe(K, bas, F); metin = S.n ? `${ad} · ${S.n} ${BAG_SAY[bas]}${S.genis ? ' (kendisinde yok; aynı konudan)' : ''}` : `${ad} için ${BAG_SAY[bas]} yok`; if (!S.n) ckIc.insertAdjacentHTML('beforeend', `<p class="yok">Bu bağlama bağlı ${BAG_SAY[bas]} bulunamadı. Bütün liste için «Tüm kitap».</p>`); }
+    else return;
+    ckIc.insertAdjacentHTML('afterbegin', bagSeritHTML(bas, F, metin));
+  }
+  // çekmece rotasından bağlam (görünümün kendi süzgeci öncelikli)
+  function bagCkKoy(K, bas, kalan, F) {
+    if (F) { bagKoy(K, F.tur, F.id); return; }
+    const x = kalan[0];
+    if (bas === '_soru' || bas === '_adim') { if (x) bagKoy(K, 'soru', x); }
+    else if (bas === '_bol') { if (x) bagKoy(K, 'bol', x); }
+    else if (bas === '_konu') { const o = x && ogeBul(K, x); if (o && o.b) bagKoy(K, 'bol', o.b.id); }
+    else if (bas === '_sinav') { if (x === 'kavram' && kalan[1]) bagKoy(K, 'kv', kalan[1]); else if (x === 'soru' && kalan[1]) bagKoy(K, 'soru', kalan[1]); else if (x === 'bol' && kalan[1]) { if (kalan[2]) bagKoy(K, 'kv', kalan[2]); else bagKoy(K, 'bol', kalan[1]); } }
+    else if (bas === '_terim') { const t = x && terimBul(K, x), kv = t && ((t.bag || {}).kavram || [])[0]; if (kv) bagKoy(K, 'kv', kv); }
+    else if (bas === '_hesap') { const h = x && hesapBul(K, x), kv = h && (h.kavram || [])[0]; if (kv) bagKoy(K, 'kv', kv); }
+    else if (bas === '_sozluk') { const s = x && szBul(K, kalan.join('/').split('~')[0]), kv = s && (s.kavram || [])[0]; if (kv) bagKoy(K, 'kv', kv); }
+    else if (bas && !bas.startsWith('_') && kavramBul(K, bas)) bagKoy(K, 'kv', bas);
+  }
+  // ana sayfa rotasından bağlam: soru / bölüm sayfası; kitabın köküne dışarıdan girişte bağlam sıfırlanır
+  function bagAnaKoy(K, parca, onceki) {
+    const x = parca[1];
+    if (x && /^S\d+$/.test(x) && K.sorular[x]) bagKoy(K, 'soru', x);
+    else if (x === 'bol' && parca[2]) bagKoy(K, 'bol', parca[2]);
+    else if (!x && String(onceki || '').split('/')[0] !== K.id) bagKoy(K, null);
+  }
+  // [data-bagk] düğmeleri: hedef + ad (+ yazılı düğmede alt satır)
+  function bagDugYaz() {
+    const K = simdiK; if (!K) return;
+    const F = bagKume(K, bagAl(K)), ad = F ? bagAdi(F) : '';
+    $$('[data-bagk]').forEach((el) => {
+      if (el.closest('[data-bagtum]')) return;
+      const base = el.dataset.bagk, kp = bagKp(K, base, F), bagli = !!F && kp !== base;
+      if (el.dataset.ck != null) { el.dataset.ck = kp; if (el.hasAttribute('href') && ckDurum) el.setAttribute('href', `#${ckDurum.onEk}/k/${kp}`); }
+      else if (el.dataset.ckac != null) { el.dataset.ckac = kp; if (el.hasAttribute('href')) el.setAttribute('href', `#${anaYol(K)}/k/${kp}`); }
+      else if (el.dataset.git != null) el.dataset.git = String(el.dataset.git).replace(/\/k\/.*$/, `/k/${kp}`);
+      else if (el.hasAttribute('href')) el.setAttribute('href', String(el.getAttribute('href')).replace(/\/k\/.*$/, `/k/${kp}`));
+      if (el.dataset.bagad == null) el.dataset.bagad = (el.getAttribute('title') || el.getAttribute('data-et') || el.getAttribute('aria-label') || el.textContent || '').replace(/\s+/g, ' ').trim();
+      let t = bagli ? `${el.dataset.bagad} · ${ad}` : el.dataset.bagad;
+      if (bagli && base === '_pusula') { const n = bagPuNot(bagPuAkis(K, F)); if (n) t += ` (${n})`; }
+      el.setAttribute('title', t);
+      if (el.matches('.ks-git')) { const n = $('.ks-git-n', el); if (n) { if (n.dataset.ilk == null) n.dataset.ilk = n.textContent; n.textContent = bagli ? ` · ${ad}` : n.dataset.ilk; } } // bağlamlıyken kitabın toplam adım sayısı değil, bağlamın adı
+      if (el.hasAttribute('data-et')) el.setAttribute('data-et', t);
+      if (el.hasAttribute('aria-label') || bagli) el.setAttribute('aria-label', t);
+      el.classList.toggle('bagli', bagli);
+      if (el.matches('.ka-cip, .at-kutu')) { let s = $('.bag-alt', el); if (bagli) { if (!s) { s = document.createElement('small'); s.className = 'bag-alt'; el.append(s); } s.textContent = ad; } else if (s) s.remove(); }
+    });
+  }
+  window.__dkBag = { al: () => bagAl(simdiK), kume: () => { const F = bagKume(simdiK, bagAl(simdiK)); return F && { tur: F.tur, id: F.id, ad: F.ad, kv: [...F.kv], sq: [...F.sq], bol: [...F.bol] }; }, kp: (b) => bagKp(simdiK, b), izin: (bas) => { const F = bagKume(simdiK, bagAl(simdiK)); return F ? [...bagIzin(simdiK, bas, F, false)] : null; }, sifirla: () => bagKoy(simdiK, null) };
   /* ---------- ETK7-B (ETK6-5) KAYBOLMA YOK: «Kaldığın yere dön» çipi + katlı «Buradasın» ----------
      Ana akışta başka bir sayfaya (soru / bölüm / akış / atlas) atlayınca okunan yer (ilk görünür bloğun imzası, sbImza) saklanır ve tepede
      küçük çip belirir: «Kaldığın yere dön · S10 · Thiessen…» (dokun → o sayfa, aynı blok aynı yerde; × kapatır; 14 sn sonra küçülür).
@@ -3768,6 +4452,8 @@
     sabitYaz();
     if (!ayni) { if (animTutucu && animTutucu.dur) animTutucu.dur(); animTutucu = null; ipKapat(); araKapat(); }
     const [bas, ...kalan] = kPart.split('/');
+    BAGF = kalan.length && /^@/.test(kalan[kalan.length - 1]) ? bagCoz(K, kalan.pop()) : null; BAGS = null; // ESZ4 F6: #…/k/_kesin/@kv:x
+    if (!ayni) bagCkKoy(K, bas, kalan, BAGF);
     if (bas === '_atlas') atlasCk(K, ayni);
     else if (bas === '_bol') bolumCk(K, kalan[0], ayni);
     else if (bas === '_sozluk') sozlukCk(K, kalan.join('/'), ayni);
@@ -3791,7 +4477,7 @@
     // arama dizini boşta önceden kurulur (ilk aramada bekleme olmasın; telefonda dizin kurmak ~0,1–0,5 sn)
     if (ilk && !ARD.has(K.id) && typeof requestIdleCallback === 'function') requestIdleCallback(() => { try { araDizin2(K); } catch (e) { /* sonra kurulur */ } }, { timeout: 5000 });
     sepetYazdir();
-    if (ayni) { $$('[data-soru]', ckIc).forEach((a) => { const on = a.dataset.soru === qid; a.classList.toggle('simdi', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }); snYolCk(); return; }
+    if (ayni) { $$('[data-soru]', ckIc).forEach((a) => { const on = a.dataset.soru === qid; a.classList.toggle('simdi', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }); snYolCk(); bagDugYaz(); return; }
     snYolCk();
     glifDuzelt(ckIc); isrSusle(ckIc);
     snCkIsaretle(); // ESZ3 E6
@@ -3799,6 +4485,7 @@
     ipucuEkle(ckIc, K);
     mkUygula(K);
     ckIc.scrollTop = 0; basUygula(); sekmeOrtala();
+    bagUygula(K, bas); bagDugYaz(); // ESZ4 F6
     if (ilk && ckMod() === 'alt') altGorunurTut();
     if (GOMULU) { /* odak üst pencerede kalır */ }
     else if (ilk) don.focus({ preventScroll: true });
@@ -4297,7 +4984,7 @@
       const P = PARCA.map(([p]) => p).filter((p) => k.parcalar && k.parcalar[p]), L = [];
       if (P.length) L.push({ id: 'pr', ad: 'Parçalar', simge: SIM.tanim, alt: P.map((p) => ({ id: `pr-${p}`, ad: PAD[p] || p, simge: SIM[p] || SIM.tanim, calistir: mnCk(`${k.id}/${p}`) })) });
       if ((k.sorular || []).length) L.push({ id: 'ks', ad: `Geçtiği sorular (${k.sorular.length})`, simge: SIM.sorular, alt: k.sorular.slice(0, 30).map((s) => ({ id: `ks-${s}`, ad: String(s), calistir: () => { location.hash = `#${simdiK.id}/${s}`; } })) });
-      if ((simdiK.kavramlar || []).length > 1 || czKars(simdiK).length) L.push({ id: 'kars', ad: 'Karşılaştır', simge: SIM.kars, calistir: mnCk('_kars') });
+      if ((simdiK.kavramlar || []).length > 1 || czKars(simdiK).length) L.push({ id: 'kars', ad: 'Karşılaştır', simge: SIM.kars, calistir: mnCk(`_kars/+${k.id}`) }); // ESZ4 F6
       mnSinav(k).forEach((x) => L.push(x));
       return { bas: { tur: 'Kavram', ad: `${k.sembol ? `${k.sembol} · ` : ''}${k.ad}` }, bolumler: [L], oncelik: 72 };
     }, 72], // ortak «bağ» sağlayıcısının (70) «Düğme» başlığı yerine «Kavram · …»; Aç / Pencerede aç satırları yine gelir
@@ -4546,6 +5233,33 @@
 
   /* --- süzgeç: yazdıkça süzer (Türkçe harf ve boşluk duyarsız; TR, EN, sembol); ↑ ↓ Enter; Esc temizler --- */
   const araInp = $('#ck-ara'), araSonuc = $('#ck-sonuc');
+  /* ESZ4 D5 (3 Ara): site paleti (../ortak/ara-balon.js window.__abSayfa) çekmece arama kutusunun altında (#ck-sy): sayfa / araç / içerik
+     satırları; ders çipleri F10 seçimiyle eş (sec + dersDegisti → arDersSec; kitaplıkta seçim değişince SYK.ders(d, sessiz)). Kutuya ilk
+     odakta tembel kurulur; yazdıkça SYK.yaz(q) (Ara görünümünde boş: orada ders çipleri ve «Sitede» kümesi var). Yakalayan keydown:
+     SYK.tus(e) işlerse olay durur; paletin son satırından ↓ kitaplık sonuçlarının ilk satırına iner (yazınca palete döner). Gömülü
+     kipte (iframe) palet yok. */
+  let SYK = null, syAlt = false;
+  function sykKur() {
+    if (SYK) return SYK;
+    const kap = $('#ck-sy'), A = window.__abSayfa;
+    if (!kap || !A || typeof A.kur !== 'function' || GOMULU) return null;
+    try {
+      SYK = A.kur(kap, araInp, {
+        ders: () => (ckDurum && ckDurum.K && ckDurum.K.id) || '',
+        sec: (ckDurum && dersAl(ckDurum.K)) || 'tum',
+        kapat: () => araKapat(),
+        dersDegisti: (g) => arDersSec(g, true),
+      });
+    } catch (e) { SYK = null; }
+    return SYK;
+  }
+  const syGor = () => { const k = $('#ck-sy'); return !!(SYK && k && !k.hidden && k.childElementCount); };
+  const sySecili = () => { try { return SYK.liste().some((r) => r.secili); } catch (e) { return false; } };
+  const syYaz = () => {
+    if (!SYK) return; syAlt = false;
+    try { SYK.yaz(arGorunum() ? '' : araInp.value); } catch (e) { /* palet */ }
+    setTimeout(() => { if (!syAlt && syGor() && sySecili() && !araSonuc.hidden) { araSec = -1; araYaz(); } }, 0); // tek vurgulu satır
+  };
   let araDizin = null, araKitap = null, araSec = 0, araListe = [];
   function araDizinKur(K) {
     if (araKitap === K && araDizin) return araDizin;
@@ -4573,7 +5287,7 @@
     soruSirasi(K).forEach((q) => ekle({ t: 'Soru', ad: `${q.id} · ${q.baslik}`, alt: `PDF s. ${q.pdf_soru ?? '—'}`, soru: q.id, n: `${q.id} ${q.baslik}` }));
     return araDizin;
   }
-  function araKapat() { if (!araSonuc) return; araSonuc.hidden = true; araInp.setAttribute('aria-expanded', 'false'); araInp.removeAttribute('aria-activedescendant'); araListe = []; }
+  function araKapat() { if (SYK) { try { SYK.yaz(''); } catch (e) { /* palet */ } } if (!araSonuc) return; araSonuc.hidden = true; araInp.setAttribute('aria-expanded', 'false'); araInp.removeAttribute('aria-activedescendant'); araListe = []; }
   function araYaz() {
     $$('.ck-s', araSonuc).forEach((x, i) => { x.setAttribute('aria-selected', String(i === araSec)); if (i === araSec) { araInp.setAttribute('aria-activedescendant', x.id); x.scrollIntoView({ block: 'nearest' }); } });
   }
@@ -4591,7 +5305,7 @@
     const NAV = new Set(['Atlas', 'Sözlük', 'Sınav', 'Bölüm', 'Kimya', 'Terimler']);
     const nav = araDizinKur(K).filter((o) => (NAV.has(o.t) || o.ck === '_hesap') && (o.n.startsWith(q) || o.n.includes(q))).slice(0, 3);
     const A = araBul2(K, q0);
-    const R = A.L.slice(0, 40), satir = (x) => ({ t: x.o.tl || GRUP_AD[x.o.g] || '', ad: x.o.ad, alt: x.o.alt, ck: x.o.ck, ana: x.o.ana, E: A.E });
+    const R = A.L.slice(0, 40), satir = (x) => ({ t: x.o.tl || GRUP_AD[x.o.g] || '', ad: x.o.ad, alt: x.esn ? `“${kisalt(x.esn, 70)}” ifadesiyle eşleşti` : x.o.alt, ck: x.o.ck, ana: x.o.ana, E: A.E });
     const onde = one ? R.filter((x) => String(x.o.ck || '').startsWith(one)) : [];
     const goruldu = new Set();
     // eski süzgeç (Türkçe harf ve boşluk duyarsız ad içinde) motorun bulamadığını tamamlar
@@ -4613,10 +5327,21 @@
     else if (o.ana || o.soru) anaGit(`#${ckDurum.K.id}/${o.ana || o.soru}`, true);
   }
   araInp.addEventListener('input', araSuz);
+  araInp.addEventListener('input', syYaz); // ESZ4 D5
+  araInp.addEventListener('keydown', (e) => {
+    if (!SYK || e.isComposing || arGorunum() || !syGor()) { syAlt = false; return; }
+    if (syAlt && (e.key === 'ArrowDown' || e.key === 'Enter')) return; // kitaplık sonuçlarında
+    if (syAlt && e.key === 'ArrowUp') { if (araSec > 0) return; e.preventDefault(); e.stopImmediatePropagation(); syAlt = false; araSec = -1; araYaz(); return; }
+    let isl = false; try { isl = SYK.tus(e); } catch (x) { isl = false; }
+    if (isl) { e.stopImmediatePropagation(); araSec = sySecili() ? -1 : 0; araYaz(); return; }
+    if (e.key === 'ArrowDown') { syAlt = true; araSec = -1; } // paletin son satırı → kitaplık işleyicisi ilk sonuca indirir
+  }, true);
   araInp.addEventListener('focus', () => {
     // telefonda (alttaki panel) klavye açılınca kutu ve sonuçlar görünür kalsın: panel geçici olarak tam boy
     if (ckMod() === 'alt' && ckDurum && ckBoy < 3) { if (ckBoyOnce === null) ckBoyOnce = ckBoy; ckBoy = 3; boyUygula(); }
     if (ckDurum && terimVar(ckDurum.K) && !(TV[ckDurum.K.id] && TV[ckDurum.K.id].tam)) terimTam(ckDurum.K).then(() => { if (document.activeElement === araInp && araInp.value) araSuz(); });
+    sykKur(); syYaz(); // ESZ4 D5: palet ilk odakta
+    if (ckDurum && ESI[ckDurum.K.id] === undefined) esiYukle(ckDurum.K).then((Le) => { if (Le && Le.length && document.activeElement === araInp && araInp.value) araSuz(); }); // ESZ4 F2
     if (araInp.value) araSuz();
   });
   araInp.addEventListener('blur', () => setTimeout(() => {
@@ -4748,7 +5473,7 @@
 
   /* ---------- yönlendirme ---------- */
   let sonSayfa = '';
-  async function yonlendir() { try { await yonlendirIc(); } finally { kabukSon(); } }
+  async function yonlendir() { try { await yonlendirIc(); } finally { kabukSon(); try { bagDugYaz(); } catch (e) { /* ilk çizim */ } } }
   function kabukSon() { icYenile(); } // ESZ KABUK: her rota sonunda ortak içindekiler ağacı tazelenir
   async function yonlendirIc() {
     const h = decodeURIComponent(location.hash.slice(1));
@@ -4763,11 +5488,12 @@
     try { K = await yukle(kitapId); } catch (e) { ana.innerHTML = `<p>Bu kitap bulunamadı. <a href="#">Kitaplığa dön</a></p>`; return; }
     simdiK = K;
     sinavYukle(K);
-    if (GOMULU) { sonSayfa = onEk; if (!kPart) { location.replace(`#${onEk}/k/_ara`); return; } ckGoster(K, kPart, onEk); gomuluBildir(); return; }
+    if (GOMULU) { if (!ckDurum || ckDurum.K !== K) bagKoy(K, null); sonSayfa = onEk; if (!kPart) { location.replace(`#${onEk}/k/_ara`); return; } ckGoster(K, kPart, onEk); gomuluBildir(); return; }
     const sayfa = onEk;
     const ayniSayfa = sayfa === sonSayfa;
     if (!ayniSayfa) { sabitBirak(); sbEkYaz(0); SB.son = null; }
     if (sayfa !== sonSayfa) {
+      bagAnaKoy(K, parca, sonSayfa); // ESZ4 F6
       sonSayfa = sayfa;
       if (parca[1] === 'kavram' || parca[1] === 'atlas') atlasSayfa(K);
       else if (parca[1] === 'bol') bolumGoster(K, parca[2]);

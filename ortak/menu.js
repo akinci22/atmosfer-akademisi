@@ -688,6 +688,9 @@ html.abm-dok :is(a[href],img,button,summary,[role=button],[role=tab],figure,canv
       let AP = null; try { AP = P.w.AbPencere; } catch (e) { AP = null; }
       const an = P.el.dataset.abp; ad = (P.el.querySelector('.abp-ad') || {}).textContent || P.el.getAttribute('aria-label') || '';
       if (AP && an) {
+        // F3 (aşama 4): pencere içi geri — başlıktaki mini ‹ ile aynı işlev (AbPencere.geri); sayfa sağlayıcısının «Geri»sini aynı kimlikle önceler
+        let gv = false; try { gv = !!(AP.geriVar && AP.geriVar(an)); } catch (e) { gv = false; }
+        if (gv) L.push({ id: 'sayfa-geri', ad: 'Geri', simge: IK.geri, tus: MAC ? '⌥ ←' : 'Alt + ←', calistir: () => AP.geri(an) });
         L.push({ id: 'pn-one', ad: 'Öne getir', simge: IK.one, calistir: () => AP.odakla(an) });
         if (AP.gizle) L.push({ id: 'pn-gizle', ad: 'Kenara gizle', simge: IK.gizle, calistir: () => { const r = P.el.getBoundingClientRect(); AP.gizle(an, r.left + r.width / 2 < (P.w.innerWidth || innerWidth) / 2 ? 'sol' : 'sag'); } });
         L.push({ id: 'pn-sifir', ad: 'Boyu sıfırla', simge: IK.sifir, calistir: () => { if (AP.sifirla) AP.sifirla(an); else { const bs = P.el.querySelector('.abp-bas'); if (bs) bs.dispatchEvent(new MouseEvent('dblclick', { bubbles: true })); } } });
@@ -708,8 +711,16 @@ html.abm-dok :is(a[href],img,button,summary,[role=button],[role=tab],figure,canv
     if (A && A.ac) L.push({ id: 'sayfa-ara', ad: 'Ara', simge: IK.ara, calistir: () => A.ac({ odak: true }) });
     let icVar = false; try { icVar = !!(S && (S.icEtkin !== false) && S.ic && S.ic.durum && S.ic.durum().var); } catch (e) { icVar = false; }
     if (icVar) L.push({ id: 'sayfa-ic', ad: 'İçindekiler', simge: IK.liste, calistir: () => (S.ac || S.ic.ac)() });
-    let gecmis = 0; try { gecmis = history.length; } catch (e) { gecmis = 0; }
-    if (gecmis > 1) L.push({ id: 'sayfa-geri', ad: 'Geri', simge: IK.geri, tus: MAC ? '⌘ ←' : 'Alt + ←', calistir: () => history.back() });
+    // yüzen pencerenin (AbPencere) içindeki belge: «Geri» = pencerenin kendi geri işlevi (iframe history.back() üst sayfanın birleşik geçmişini geri alabilir)
+    const PN = h._pn && h._pn.tur === 'abp' ? h._pn : null;
+    if (PN) {
+      let AP = null; try { AP = PN.w.AbPencere; } catch (e) { AP = null; }
+      const an = PN.el.dataset.abp; let gv = false; try { gv = !!(AP && AP.geriVar && AP.geriVar(an)); } catch (e) { gv = false; }
+      if (gv) L.push({ id: 'sayfa-geri', ad: 'Geri', simge: IK.geri, tus: MAC ? '⌥ ←' : 'Alt + ←', calistir: () => AP.geri(an) });
+    } else {
+      let gecmis = 0; try { gecmis = history.length; } catch (e) { gecmis = 0; }
+      if (gecmis > 1) L.push({ id: 'sayfa-geri', ad: 'Geri', simge: IK.geri, tus: MAC ? '⌘ ←' : 'Alt + ←', calistir: () => history.back() });
+    }
     let tam = null; try { tam = TE && TE.cevir && TE.durum ? TE.durum() : null; } catch (e) { tam = null; }
     if (tam && tam.destek) L.push({ id: 'sayfa-tam', ad: tam.tam ? 'Tam ekrandan çık' : 'Tam ekran', simge: IK.tam, calistir: () => TE.cevir() });
     const td = d.querySelector('#tema, [data-tema-dug]');

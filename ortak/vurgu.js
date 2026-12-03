@@ -70,14 +70,17 @@
 
   // ---------- bağlam: ders · site bölümü · başlık ----------
   const BOLUM = { '': 'Akademi', akademi: 'Akademi', 'ders-kitapligi': 'Ders Kitaplığı', 'harita-okulu': 'Harita Okulu', 'sinoptik-brifing': 'Brifing Atölyesi', 'hec-hms': 'HEC-HMS Okulu', 'soru-cozum': 'Sınav atölyesi', 'ders-notu': 'Ders notları', cbs: 'CBS rehberi', 'cfd-temelleri': 'CFD temelleri', 'bulut-fizigi-rehberi': 'Bulut fiziği rehberi', 'hava-analizi-proje-rehberi': 'Hava analizi rehberi', 'hidrometeoroloji-quiz': 'Hidrometeoroloji soruları', arastirma: 'Araştırma' };
-  const YOLDERS = { 'harita-okulu': 'MTO 302E', 'sinoptik-brifing': 'MTO 302E', 'hava-analizi-proje-rehberi': 'MTO 302E', 'hec-hms': 'MTO 316', 'hidrometeoroloji-quiz': 'MTO 316', 'cfd-temelleri': 'MTO 303E', 'bulut-fizigi-rehberi': 'MTO 342E' };
-  const AKDERS = { 'mto-351': 'MTO 316', 'mto-316': 'MTO 316', 'mto-302': 'MTO 302E', 'mto-344': 'MTO 302E', 'mto-229': 'MTO 342E', 'mto-342': 'MTO 342E', 'mto-303': 'MTO 303E', 'mto-323': 'MTO 323' };
+  // ESZ4 F9: hidrometeorolojinin görünür kodu tek: MTO 351E (kitap / çapa adı mto316 ve React ders adı mto-351 değişmez; eski kod yalnız arama eşi)
+  const YOLDERS = { 'harita-okulu': 'MTO 302E', 'sinoptik-brifing': 'MTO 302E', 'hava-analizi-proje-rehberi': 'MTO 302E', 'hec-hms': 'MTO 351E', 'hidrometeoroloji-quiz': 'MTO 351E', 'cfd-temelleri': 'MTO 303E', 'bulut-fizigi-rehberi': 'MTO 342E', cbs: 'MTO 388' };
+  const AKDERS = { 'mto-351': 'MTO 351E', 'mto-316': 'MTO 351E', 'mto-302': 'MTO 302E', 'mto-344': 'MTO 302E', 'mto-229': 'MTO 342E', 'mto-342': 'MTO 342E', 'mto-303': 'MTO 303E', 'mto-323': 'MTO 323', 'mto-388': 'MTO 388', 'eko-201': 'EKO 201E' };
+  const KOD_GOR = (k) => (/^MTO\s?316$/i.test(k || '') ? 'MTO 351E' : k); // eski işaretlerdeki etiket de yeni koda
+  const KOD_ES = { 'MTO 351E': 'MTO 316 mto316 316 351 351e hidrometeoroloji hydrometeorology su meteorolojisi' };
   const KITAP = /(mto(?:302e|303e|316|323|342e))/i;
   function bolumAl() { const s = yolAl().split('/')[0]; return BOLUM[s] || tek(d.title.split(/\s[·|–-]\s/)[0]) || 'Site'; }
   function dersAl() {
     const m = d.querySelector('meta[name="ara-kitap"]'), h = hashCoz();
     const r = KITAP.exec((m && m.content) || '') || KITAP.exec(yolAl() + ' ' + h);
-    if (r) return r[1].toUpperCase().replace(/^MTO/, 'MTO ');
+    if (r) return KOD_GOR(r[1].toUpperCase().replace(/^MTO/, 'MTO '));
     const s = /^\/ders\/([a-z]+-\d+[a-z]?)/i.exec(h); if (s) return AKDERS[s[1].toLowerCase()] || s[1].toUpperCase().replace('-', ' ');
     const y = YOLDERS[yolAl().split('/')[0]]; if (y) return y;
     const a = /\b(ING|MTO|MAT|FIZ|DNK|KIM)\s?(\d{3}[A-Z]?)\b/.exec(d.title); if (a) return a[1] + ' ' + a[2];
@@ -253,7 +256,7 @@
 
   // ---------- depo ----------
   let DEPO = { v: 1, o: [] };
-  function depoOku() { try { const v = JSON.parse(oku('ab:vg') || 'null'); DEPO = v && Array.isArray(v.o) ? v : { v: 1, o: [] }; } catch (e) { DEPO = { v: 1, o: [] }; } }
+  function depoOku() { try { const v = JSON.parse(oku('ab:vg') || 'null'); DEPO = v && Array.isArray(v.o) ? v : { v: 1, o: [] }; } catch (e) { DEPO = { v: 1, o: [] }; } DEPO.o.forEach((o) => { if (o && o.d) o.d = KOD_GOR(o.d); }); }
   function sakla() {
     let j = JSON.stringify(DEPO);
     while (j.length > 1500000 && DEPO.o.length > 1) { DEPO.o.shift(); j = JSON.stringify(DEPO); }
@@ -977,7 +980,7 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
       const K = anahtarlar();
       let L = (sek === 'n' ? N : V).slice();
       if (bu) L = L.filter((o) => K.has(o.s));
-      if (q) { const k = kucuk(q); L = L.filter((o) => kucuk([ozet(o), o.b, o.sb, o.d, o.p, o.y].join(' ')).includes(k)); }
+      if (q) { const k = kucuk(q); L = L.filter((o) => kucuk([ozet(o), o.b, o.sb, o.d, KOD_ES[o.d] || '', o.p, o.y].join(' ')).includes(k)); }
       L.sort((a, b) => (b.z || 0) - (a.z || 0));
       const G = new Map();
       for (const o of L) { const g = (o.t === 'n' && o.kat) || o.d || 'Genel'; if (!G.has(g)) G.set(g, new Map()); const A = G.get(g), a = baglamSatir(o) || o.p || 'Sayfa'; if (!A.has(a)) A.set(a, []); A.get(a).push(o); }
