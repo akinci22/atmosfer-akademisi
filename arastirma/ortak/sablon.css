@@ -456,3 +456,32 @@ html.dy-tek-kip .sayfa-bas,html.dy-tek-kip .duzen{display:none!important}
 .vg-tell{list-style:none;padding:0;margin:.4em 0;display:flex;flex-direction:column;gap:6px}
 .vg-tel{display:inline-block;max-width:100%;font-size:17px;padding:10px 14px;border-radius:12px;border:1px solid #f5b5b5;background:#fdeeee;color:#991b1b;text-decoration:none}
 .vg-serif{font-family:Georgia,'Times New Roman',serif;font-size:22px;line-height:1.5}.vg-serif p{margin:.35em 0}
+
+/* ESZ2 B3 (3 Ara 2026) · §7 + KURAL 27: çubukta simge düğmeler (.ab-s + .ab-et), ders şeridinde simge (etkin olanın yazısı görünür),
+   sol bölüm sütunu yerine ortak içindekiler (⋯ → İçindekiler; yedek: soldan çekmece html.ar-ic-acik). alt-ortak/cubuk.js ile aynı gizleme kuralı. */
+:where(.ab-s){position:relative}
+.ab-s .ab-et{position:absolute!important;left:0;top:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.ders-serit a.etkin .ab-et,.ders-serit .ds-yan[aria-pressed="true"] .ab-et{position:static!important;width:auto!important;height:auto!important;clip-path:none!important;overflow:visible!important}
+.kirinti a.ab-s{display:inline-flex;align-items:center;justify-content:center;flex:none;min-width:34px;min-height:34px;border-radius:9px}
+.kirinti a.ab-s:hover{background:var(--vurgu-zemin)}
+.kirinti a.ab-s .ab-ik{width:19px;height:19px}
+.ust-dugme.ab-s{width:38px;padding:0;justify-content:center}
+.ust-dugme.ab-s svg{width:19px;height:19px}
+.dil.ab-s[aria-pressed="true"]{background:var(--vurgu-zemin);border-color:var(--vurgu);color:var(--vurgu)}
+.defter-dugme.ab-s{gap:5px;padding:0 11px}
+.defter-dugme .dd-s{font-size:13.5px;font-variant-numeric:tabular-nums}
+.ust-ic .ab-dah{margin-left:2px}
+.ders-serit a.ab-s,.ders-serit .ds-yan.ab-s{display:inline-flex;align-items:center;gap:6px}
+.ders-serit .ab-ik{width:18px;height:18px}
+.vz-serit .ab-ik{width:17px;height:17px;margin-inline-end:.3em}
+.ders-hub a>.ab-ik,.buyuk-giris>.ab-ik{display:block;width:22px;height:22px;margin:0 0 4px;color:var(--vurgu)}
+.ders-hub a.dh-vize>.ab-ik{color:#7a4b00}
+html.ar-b3 .duzen{display:block}
+html.ar-b3 .duzen>.yan{display:none}
+html.ar-b3 .duzen>.icerik{margin-inline:auto}
+html.ar-b3.ar-ic-acik .duzen>.yan{display:block;position:fixed;left:0;top:calc(58px + env(safe-area-inset-top,0px));bottom:0;z-index:35;width:min(340px,86vw);max-height:none;margin:0;overflow:auto;
+  background:#fff;border:0;border-right:1px solid var(--cizgi);border-radius:0;padding:10px 18px 24px;box-shadow:0 12px 32px rgba(15,23,42,.16)}
+@media (max-width:600px){
+  .kirinti a.ab-s:first-of-type{display:inline-flex}
+  .defter-dugme.ab-s{padding:0 9px}
+}

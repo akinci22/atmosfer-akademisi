@@ -25,7 +25,14 @@
   if (dil) {
     try { if (localStorage.getItem('arastirma-dil') === 'en') kok.dataset.dil = 'en'; } catch (e) {}
     dil.hidden = false;
-    var yazDil = function () { var en = kok.dataset.dil === 'en'; dil.textContent = en ? 'TR' : 'EN'; dil.setAttribute('aria-pressed', en ? 'true' : 'false'); kok.lang = en ? 'en' : 'tr'; };
+    // ESZ2 B3: çubukta simge düğme (.ab-s): dil simgesi; yazı .ab-et içinde (imleç gelince görünür), basılıyken vurgulu
+    dil.classList.add('ab-s', 'ab-ik-simge');
+    dil.innerHTML = '<svg class="ab-ik" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h9M8.5 4.5V7M6 7c.5 3 2.6 5.3 5.5 6.5M11.5 7c-.6 3-2.9 5.5-6 6.6"/><path d="m13 19.5 3.5-8 3.5 8M14.3 16.8h4.4"/></svg><span class="ab-et"></span>';
+    var yazDil = function () {
+      var en = kok.dataset.dil === 'en', ad = en ? 'Türkçe göster' : 'İngilizce göster (EN)';
+      dil.querySelector('.ab-et').textContent = ad; dil.setAttribute('aria-label', ad);
+      dil.setAttribute('aria-pressed', en ? 'true' : 'false'); kok.lang = en ? 'en' : 'tr';
+    };
     yazDil();
     dil.addEventListener('click', function () { kok.dataset.dil = kok.dataset.dil === 'en' ? 'tr' : 'en'; yazDil(); try { localStorage.setItem('arastirma-dil', kok.dataset.dil); } catch (e) {} });
   }
@@ -76,6 +83,10 @@
 
   // ---------- Defter düğmesi ----------
   var dd = $('#defter-dugme');
+  if (dd) {   // ESZ2 B3: çubukta simge düğme; defter adı .ab-et'te (imleçte), sayfa numarası görünür
+    dd.classList.add('ab-s'); var ddy = dd.querySelector('span'); if (ddy) ddy.className = 'ab-et';
+    var dds = d.createElement('small'); dds.className = 'dd-s'; dd.appendChild(dds);
+  }
   var DOSYA = { 'Eşlik': ['ING201A_ESLIK_ARASTIRMA_v2.pdf', 'Eşlik'], 'Okuma': ['ING201A_MAKALE-OKUMA_v2.pdf', 'Okuma'], 'Proje': ['TUBITAK2209_PROJE-DEFTERI.pdf', 'Proje'] };
   var defterli = $$('[data-defter]');
   function defterYaz(b) {
@@ -86,7 +97,8 @@
     if (!el) { dd.hidden = true; return; }
     var p = el.dataset.defter.split(':'), f = DOSYA[p[0]]; if (!f) { dd.hidden = true; return; }
     dd.href = ORTAK + '../defterler/#pdf=' + f[0] + '&s=' + p[1];
-    dd.querySelector('span').textContent = f[1] + ' · s. ' + p[1] + ' ↗';
+    dd.querySelector('span').textContent = f[1] + ' defteri · s. ' + p[1] + ' ↗';
+    var ddk = dd.querySelector('.dd-s'); if (ddk) ddk.textContent = 's. ' + p[1];
     dd.setAttribute('aria-label', f[1] + ' defteri, sayfa ' + p[1] + ', yeni sekmede aç');
     dd.dataset.sayfa = p[1]; dd.hidden = false;
   }
@@ -176,12 +188,12 @@
     var bh = $('#bu-hafta'), kart = d.getElementById(ADIM[hafta]);
     if (bh && kart) {
       var yz = $('.yazacagin p', kart);
-      bh.innerHTML = '<b>Bu hafta: ' + ad + '</b> — <a href="#' + ADIM[hafta] + '"></a><br><span></span>';
+      bh.innerHTML = '<b>Bu hafta: ' + ad + '</b> — <a href="#' + ADIM[hafta] + '" data-ik="takvim">' + '</a><br><span></span>';   // ESZ2 B3: KURAL 27 simge (cubuk.js)
       bh.querySelector('a').textContent = $('h2 .tr', kart) ? $('h2 .tr', kart).textContent : $('h2', kart).textContent;
       bh.querySelector('span').textContent = yz ? 'Yazacağın: ' + yz.textContent : ''; bh.hidden = false;
       var ek = null; try { ek = JSON.parse(bh.dataset.ek || 'null'); } catch (e) {}
       if (ek && ek[hafta]) {   // o haftaya özel eş zamanlı sayfa (ör. W8 sayfa sayfa anlatım)
-        var eb = d.createElement('a'); eb.href = ek[hafta][0]; eb.textContent = ek[hafta][1]; eb.className = 'bu-hafta-ek';
+        var eb = d.createElement('a'); eb.href = ek[hafta][0]; eb.textContent = ek[hafta][1]; eb.className = 'bu-hafta-ek'; eb.setAttribute('data-ik', 'belge');
         bh.appendChild(d.createElement('br')); bh.appendChild(eb);
       }
     }
@@ -237,6 +249,50 @@
     var sv = d.querySelector('.ders-serit a[data-vz]'); if (!y || !sv || y.indexOf('/vize-gun-') < 0) return;
     var var0 = [].some.call(d.querySelectorAll('.ders-serit a'), function (x) { return x.pathname === y; }); if (var0) return;
     var a = d.createElement('a'); a.href = y; a.textContent = 'Vize günü'; a.setAttribute('data-vg', ''); sv.parentNode.insertBefore(a, sv.nextSibling);
+  })();
+  // ---------- ESZ2 B3 (3 Ara 2026): üst çubuk «⋯» + simgeler (alt-ortak/cubuk.js) + sol bölüm sütunu yerine ortak içindekiler ----------
+  (function () {
+    if (YAN) return;
+    kok.classList.add('ar-b3');
+    var IK = { '': 'ev', arastirma: 'deney', ing201a: 'kep', vize: 'kontrol', kaliplar: 'yapboz', makaleler: 'belge', terimler: 'etiket', defterler: 'defter', w8: 'takvim', podcast: 'mikrofon', proje: 'proje' };
+    var simgeAd = function (a) { var p = a.pathname.split('/').filter(Boolean), s = p[p.length - 1] || ''; return /^vize-gun/.test(s) ? 'saat' : (IK[s] || 'oto'); };
+    $$('.kirinti a').forEach(function (a) { a.setAttribute('data-ik', simgeAd(a)); a.setAttribute('data-ik-kip', 'simge'); });
+    $$('.ders-serit a').forEach(function (a) { a.setAttribute('data-ik', simgeAd(a)); a.setAttribute('data-ik-kip', 'sekme'); });
+    var HUB = { 'a-konu': 'takvim', yazacaklarin: 'kalem', kaliplar: 'yapboz' };   // KURAL 27: ders merkezi kartları + büyük girişler
+    $$('.ders-hub>a, .iki-giris>a.buyuk-giris').forEach(function (a) { var h = (a.getAttribute('href') || '').split('#')[1] || ''; a.setAttribute('data-ik', HUB[h] || simgeAd(a)); });
+    var OTO = [['.ust-ic>a.ust-dugme:not([href$="#ara"])', 'simge'], ['.ders-serit .ds-yan', 'sekme', 'cerceve'],
+      ['.vz-serit .vz-r-ks', 'yanina', 'hedef'], ['.vz-serit .vz-r-ad', 'yanina', 'ampul'], ['.vz-serit .vz-r-kn', 'yanina', 'kaynak'],
+      ['.vz-serit .vz-r-an', 'yanina', 'grafik'], ['.vz-serit .vz-r-sc', 'yanina', 'bayrak'],
+      // KURAL 27 (denetim düzeltmesi): defter sayfası rozetleri, makale kartı «Parça parça oku», iki dilli makale penceresi bağları
+      ['a.dbag', 'yanina', 'defter'], ['.makale-k > a.dugme', 'yanina', 'kitap'], ['a.vz-mkb', 'yanina', 'dil']];
+    window.__abAltOto = window.__abAltOto || [];
+    OTO.forEach(function (x) { window.__abAltOto.push(x); });
+    // içindekiler: ortak sade çizgileri; yoksa bölüm listesi soldan çekmece olarak açılır
+    var icAc = function () { var ic0 = $('.yan .ic'); if (!ic0) return false; kok.classList.add('ar-ic-acik'); ic0.open = true; var a = $('a', ic0); if (a) a.focus(); };
+    var icKapa = function () { kok.classList.toggle('ar-ic-acik', false); };
+    d.addEventListener('click', function (ev) {
+      if (!kok.classList.contains('ar-ic-acik') || ev.target.closest('.ab-dah, .ab-dah-ic')) return;
+      if (ev.target.closest('.yan .ic a') || !ev.target.closest('.yan')) icKapa();
+    });
+    d.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') icKapa(); });
+    function kur() {
+      var A = window.AbAltCubuk, ust = $('.ust-ic'); if (!A || !ust || $('.ab-dah', ust)) return;
+      A.tara(d);
+      var og = [], araB = $('.ust-ic>a.ust-dugme[href$="#ara"]');
+      if (araB) { var sp = $('span', araB); if (sp) sp.textContent = 'Araştırmada ara'; og.push({ el: araB }); }
+      og.push({ ad: 'İçindekiler', sim: 'liste', icYedek: !!$('.yan .ic'), tik: function () { A.icindekiler(icAc); } });
+      og.push('-');
+      og.push({ ad: 'Öbür siteler', sim: 'siteler', alt: [
+        { ad: 'Atmosfer Akademisi', sim: 'ev', href: ORTAK + '../../' },
+        { ad: 'Araştırma ana sayfası', sim: 'deney', href: ORTAK + '../' },
+        { ad: 'Ders Kitaplığı', sim: 'kitap', href: ORTAK + '../../ders-kitapligi/' },
+        { ad: 'Soru çözümleri', sim: 'cozum', href: ORTAK + '../../soru-cozum/' }
+      ] });
+      ust.appendChild(A.dah(og, { ad: 'Öbür seçenekler' }));
+    }
+    if (window.AbAltCubuk) { kur(); return; }
+    d.addEventListener('abaltcubuk-hazir', kur, { once: true });
+    if (!$('script[src*="alt-ortak/cubuk.js"]')) { var sc = d.createElement('script'); sc.src = ORTAK + '../../alt-ortak/cubuk.js?v=b3d'; sc.defer = true; d.head.appendChild(sc); }
   })();
   // ING201A yan paneli: şeridi ya da yan şablonu olan sayfada tembel yükle
   if (YAN || $('.ders-serit, [data-yan], template[id^="yan-adim-"]')) { var dy = d.createElement('script'); dy.src = ORTAK + 'ders-yan.js?v=1'; dy.async = true; d.head.appendChild(dy); }

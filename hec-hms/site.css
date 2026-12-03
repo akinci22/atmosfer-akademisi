@@ -562,3 +562,18 @@ table.deger { width: 100%; margin-top: 14px; border-collapse: collapse; font-siz
 .dk-ez a { font-size: 1.05em; }
 .dk-ez a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .dk-ez span { color: var(--ink2); }
+
+/* ESZ2 · İZ B3 (3 Ara 2026; ANA-KURALLAR 19 · 23 · 27): çubukta yazı yok — simge bağlar (yazı imleçle), tema / PDF / öbür siteler «⋯» listesinde */
+.ab-s .ab-et { position: absolute !important; left: 0; top: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.ust-s { display: inline-flex; align-items: center; justify-content: center; min-width: 40px; min-height: 40px; padding: 0 8px; border-radius: 10px; color: var(--ink2); }
+.ust-s:hover { background: var(--seg); color: var(--ink); text-decoration: none; }
+.ust-s .ab-ik { width: 22px; height: 22px; }
+.ust-marka.ust-s { color: var(--ink); }
+.ust-nav { gap: 4px; }
+.ust-nav a.ust-s { padding: 0 8px; }
+.ust-ic .ab-dah { flex: none; }
+@media (max-width: 1180px) { .ust-marka.ust-s { display: inline-flex; } }
+@media (max-width: 899px) { .ust-nav { display: flex; margin-left: 0; } .ust-baslik { margin-right: auto; } }
+@media (max-width: 480px) { .ust-nav { display: none; } }
+.ab-ik-on > .ab-ik { width: 18px; height: 18px; }
+.sk .ab-ik, .pn-mod .ab-ik { width: 17px; height: 17px; }

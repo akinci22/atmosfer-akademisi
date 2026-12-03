@@ -68,7 +68,7 @@ summary{cursor:pointer;font-weight:600}
 </head>
 <body>
 <header class="ust"><nav class="ust-ic">
-<a class="geri" href="./">← CFD temelleri</a>
+<a class="geri" href="./" aria-label="CFD temelleri">← CFD temelleri</a>
 <a href="#sinav">Sınav</a><a href="#degisken">Değişkenler</a><a href="#tur">PDE türleri</a><a href="#turetim">Türetimler</a><a href="#indis">İndisler</a><a href="#laplace">Laplace çözümü</a><a href="#sistem">Denklem sistemi</a><a href="#acik">Açık / kapalı</a><a href="#thomas">Thomas</a><a href="#rk">Runge-Kutta</a><a href="#matlab">MATLAB</a><a href="#brown">Brown terimleri</a><a href="#uhem">UHeM + OpenFOAM</a><a href="#video">Videolar</a>
 </nav></header>
 <main>
@@ -565,6 +565,17 @@ function hd(cv){const c=cv.getContext('2d');return c}
 </script>
 <div class="sa-kok" data-sa-src="sayisal-sa.json" hidden></div>
 <script src="../ortak/soru-anlat.js" defer></script>
+<script>/* ESZ2 B3 (3 Ara 2026): sayısal · §7: bölüm bağları «⋯ › Bölümler» listesinde (simgeli), geri bağı simge — alt-ortak/cubuk.js */
+window.__abAltOto=[['header.ust .ust-ic>a.geri','simge','geri']];
+(function(){var d=document;
+d.addEventListener('abaltcubuk-hazir',function(){var A=window.AbAltCubuk,u=d.querySelector('header.ust .ust-ic');if(!A||!u||u.querySelector('.ab-dah'))return;
+var IK={sinav:'hedef',degisken:'etiket',tur:'sekiller',turetim:'formul',indis:'izgara',laplace:'katman',sistem:'tablo',acik:'saat',thomas:'adim',rk:'grafik',matlab:'kod',brown:'kitap',uhem:'model',video:'video'};
+var bl=[].slice.call(u.querySelectorAll(':scope>a[href^="#"]')).map(function(a){return{el:a,sim:IK[a.getAttribute('href').slice(1)]||A.sec(a.textContent)||'liste'};});
+var o=[];if(bl.length)o.push({ad:'Bölümler',sim:'liste',alt:bl});
+o.push({ad:'İçindekiler',sim:'liste',tik:function(){A.icindekiler();}},'-',{ad:'Öbür siteler',sim:'siteler',alt:[{ad:'CFD temelleri',sim:'girdap',href:'./'},{ad:'Atmosfer Akademisi',sim:'ev',href:'../'},{ad:'MTO 303E soru çözümleri',sim:'cozum',href:'../soru-cozum/mto303e/'},{ad:'Ders Kitaplığı',sim:'kitap',href:'../ders-kitapligi/'}]});
+var sp=d.createElement('span');sp.className='ss-bosluk';sp.style.flex='1';u.appendChild(sp);u.appendChild(A.dah(o,{ad:'Öbür seçenekler'}));},{once:true});
+var s=d.createElement('script');s.src='../alt-ortak/cubuk.js?v=b3d';s.defer=true;d.head.appendChild(s);})();
+</script>
 <script src="../ortak/ara-balon.js" defer></script>
 </body>
 </html>

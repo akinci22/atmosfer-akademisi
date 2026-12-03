@@ -14,8 +14,9 @@
   function baglar(l) {
     if (!l || !l.length) return '';
     var ad = { kitap: 'Kitaplık', soru: 'Çözümlü soru', sinav: 'Sınav atölyesi', url: 'Akademi' };
+    var ik = { kitap: 'kitap', soru: 'cozum', sinav: 'hedef', url: 'ev' };   // KURAL 27: kart türünü temsil eden simge (alt-ortak/cubuk.js data-ik)
     return '<div class="baglar">' + l.map(function (b) {
-      return '<a class="bag bag-' + b.tur + '" href="' + esc(b.href) + '"><span class="bag-tur">' + esc(b.etiket || ad[b.tur]) +
+      return '<a class="bag bag-' + b.tur + '" href="' + esc(b.href) + '"><span class="bag-tur" data-ik="' + (ik[b.tur] || 'oto') + '">' + esc(b.etiket || ad[b.tur]) +
         '</span><span class="bag-ad">' + esc(b.ad) + '</span><span class="bag-ok" aria-hidden="true">→</span></a>';
     }).join('') + '</div>';
   }
@@ -127,4 +128,28 @@
     }, { rootMargin: '-30% 0px -60% 0px' });
     $$('[data-sid]').forEach(function (s) { io.observe(s); });
   }
+  // ---------- ESZ2 B3 (3 Ara 2026): §7 üst çubuk simgeleri + «⋯» (alt-ortak/cubuk.js) · KURAL 27 bölüm çiplerine simge ----------
+  (function () {
+    var ust = $('header.ust .ust-ic'); if (!ust) return;
+    var gs = $$('a.geri', ust);
+    if (gs[0]) { gs[0].textContent = 'Atmosfer Akademisi'; gs[0].setAttribute('data-ik', 'ev'); gs[0].setAttribute('data-ik-kip', 'simge'); }
+    if (gs[1]) { gs[1].setAttribute('data-ik', 'kitap'); gs[1].setAttribute('data-ik-kip', 'simge'); }
+    window.__abAltOto = window.__abAltOto || [];
+    window.__abAltOto.push(['nav.cipler a.cip-mh', 'yanina', 'hedef'], ['nav.cipler a.cip', 'yanina'],
+      // KURAL 27: bağ kartlarının tür rozetine türü temsil eden simge (sayfaya uret.py basar; burada çalışırken eklenir)
+      ['a.bag-kitap > .bag-tur', 'yanina', 'kitap'], ['a.bag-soru > .bag-tur', 'yanina', 'cozum'], ['a.bag-sinav > .bag-tur', 'yanina', 'hedef'], ['a.bag-url > .bag-tur', 'yanina', 'ev']);
+    var kod = (location.pathname.match(/(mto\d+e?)-w\d+/i) || [])[1] || '';
+    function kur() {
+      var A = window.AbAltCubuk; if (!A || ust.querySelector('.ab-dah')) return;
+      A.tara(document);
+      var alt = [{ ad: 'Atmosfer Akademisi', sim: 'ev', href: '../' }, { ad: 'Ders notları', sim: 'kitap', href: './' }];
+      if (kod) alt.push({ ad: kod.toUpperCase().replace('MTO', 'MTO ') + ' soru çözümleri', sim: 'cozum', href: '../soru-cozum/' + kod.toLowerCase() + '/' });
+      alt.push({ ad: 'Ders Kitaplığı', sim: 'kitap', href: '../ders-kitapligi/' });
+      ust.appendChild(A.dah([{ ad: 'İçindekiler', sim: 'liste', tik: function () { A.icindekiler(); } }, '-',
+        { ad: 'Öbür siteler', sim: 'siteler', alt: alt }], { ad: 'Öbür seçenekler' }));
+    }
+    if (window.AbAltCubuk) { kur(); return; }
+    document.addEventListener('abaltcubuk-hazir', kur, { once: true });
+    var s = document.createElement('script'); s.src = '../alt-ortak/cubuk.js?v=b3d'; s.defer = true; document.head.appendChild(s);
+  })();
 })();

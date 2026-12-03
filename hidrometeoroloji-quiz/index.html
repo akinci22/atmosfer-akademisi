@@ -88,14 +88,22 @@ footer{color:var(--ink2);font-size:15px;margin-top:80px;padding-top:22px;border-
 @media (max-width:900px){body{font-size:17px}.izgara{grid-template-columns:minmax(0,1fr);gap:0;padding-top:0}nav.toc{position:sticky;top:calc(65px + env(safe-area-inset-top,0px));z-index:15;background:rgba(255,255,255,.96);max-height:none;display:flex;gap:8px;overflow-x:auto;padding:10px var(--gut);margin:0 calc(-1 * var(--gut)) 24px;border-bottom:1px solid var(--line);scrollbar-width:none}nav.toc::-webkit-scrollbar{display:none}nav.toc b{display:none}nav.toc a{white-space:nowrap;border:1px solid var(--line);background:#fff;padding:8px 14px;border-radius:999px}.ara small,.ilerleme{display:none}.ust .dugme{padding:0 12px}section{margin-top:52px;padding-top:24px}.kg{columns:1;padding:4px 18px 18px}html{scroll-padding-top:136px}}
 @media (max-width:520px){.geri span{display:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* ESZ2 B3 (3 Ara 2026): not sayfası · §7: simge düğmeler, sol içindekiler sütunu yerine ortak içindekiler */
+:where(.ab-s){position:relative}.ab-s .ab-et{position:absolute!important;left:0;top:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.ab-ik{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.geri.ab-s{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;border-radius:12px;color:var(--ink)}.geri.ab-s:hover{background:var(--surface2)}
+.dugme.ab-s{display:inline-flex;align-items:center;justify-content:center;width:44px;padding:0}
+.izgara{grid-template-columns:minmax(0,1fr);max-width:1120px}nav.toc{display:none}
+html.toc-acik nav.toc{display:grid;align-content:start;position:fixed;left:0;top:calc(64px + env(safe-area-inset-top,0px));bottom:0;z-index:30;width:min(330px,86vw);max-height:none;margin:0;padding:16px;overflow:auto;background:#fff;border-right:1px solid var(--line);box-shadow:0 12px 32px rgba(15,23,42,.16)}
+html.toc-acik nav.toc b{display:block}html.toc-acik nav.toc a{white-space:normal;border:0;padding:8px 12px;border-radius:10px}
 </style>
 </head>
 <body>
 <header class="ust"><div class="ust-ic">
-  <a class="geri" href="../">‹<span> Atmosfer Akademisi</span></a>
+  <a class="geri ab-s" href="../" aria-label="Atmosfer Akademisi"><svg class="ab-ik" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.2 12 4.5l8 6.7"/><path d="M6.2 9.8v9.7h11.6V9.8"/></svg><span class="ab-et">Atmosfer Akademisi</span></a>
   <div class="ara"><input id="ara" type="search" placeholder="Bu sayfada ara" aria-label="Bu sayfada ara"><small id="say"></small></div>
   <span class="ilerleme" title="Okuduğun kartlar"><i><b id="ilerB"></b></i><span id="ilerS"></span></span>
-  <button class="dugme" id="hepsi" type="button">Hepsini aç</button>
+  <button class="dugme ab-s" id="hepsi" type="button" aria-label="Hepsini aç"><svg class="ab-ik" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/><path d="M5 5h14"/></svg><span class="ab-et">Hepsini aç</span></button>
 </div></header>
 <div class="izgara">
   <nav class="toc" aria-label="İçindekiler"><b>İçindekiler</b><a href="#bölüm-a-hec-hms-ile-model-kurma">BÖLÜM A — HEC-HMS ile model kurma</a><a href="#bölüm-b-quiz-konuları-haftalık">BÖLÜM B — Quiz Konuları (haftalık)</a><a href="#bölüm-c-olası-quiz-soruları">BÖLÜM C — Olası Quiz Soruları</a><a href="#bölüm-d-tek-sayfa-özet">BÖLÜM D — Tek Sayfa Özet</a></nav>
@@ -737,6 +745,16 @@ footer{color:var(--ink2);font-size:15px;margin-top:80px;padding-top:22px;border-
     <footer>Atmosfer Akademisi · dokununca açılan kartlar; «Hepsini aç» ile tümü; okuduğun kartı «Okudum» ile işaretle. <a href="../">Tüm dersler</a></footer>
   </main>
 </div>
+<script>/* ESZ2 B3 (3 Ara 2026): not sayfası · «⋯» listesi (içindekiler, öbür siteler) — alt-ortak/cubuk.js */
+(function(){var d=document,k=d.documentElement;
+function icAc(){k.classList.add('toc-acik');var a=d.querySelector('nav.toc a');if(a)a.focus();}
+function icKapa(){k.classList.toggle('toc-acik',false);}
+d.addEventListener('click',function(e){if(!k.classList.contains('toc-acik')||e.target.closest('.ab-dah,.ab-dah-ic'))return;if(e.target.closest('nav.toc a')||!e.target.closest('nav.toc'))icKapa();});
+d.addEventListener('keydown',function(e){if(e.key==='Escape')icKapa();});
+d.addEventListener('abaltcubuk-hazir',function(){var A=window.AbAltCubuk,u=d.querySelector('.ust-ic');if(!A||!u||u.querySelector('.ab-dah'))return;
+u.appendChild(A.dah([{ad:'İçindekiler',sim:'liste',tik:function(){A.icindekiler(icAc);}},'-',{ad:'Öbür siteler',sim:'siteler',alt:[{ad:'Atmosfer Akademisi',sim:'ev',href:'../'},{ad:'Ders Kitaplığı',sim:'kitap',href:'../ders-kitapligi/'},{ad:'Soru çözümleri',sim:'cozum',href:'../soru-cozum/'},{ad:'HEC-HMS',sim:'damla',href:'../hec-hms/'}]}],{ad:'Öbür seçenekler'}));},{once:true});
+var s=d.createElement('script');s.src='../alt-ortak/cubuk.js?v=b3d';s.defer=true;d.head.appendChild(s);})();
+</script>
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script>
 (function(){
@@ -757,7 +775,7 @@ footer{color:var(--ink2);font-size:15px;margin-top:80px;padding-top:22px;border-
   });
   const hepsi=document.getElementById('hepsi');
   const tum=()=>$$('details');
-  const guncelle=()=>{ hepsi.textContent = tum().every(d=>d.open) ? 'Hepsini kapat' : 'Hepsini aç'; };
+  const guncelle=()=>{ const y = tum().every(d=>d.open) ? 'Hepsini kapat' : 'Hepsini aç'; hepsi.querySelector('.ab-et').textContent = y; hepsi.setAttribute('aria-label', y); };
   hepsi.onclick=()=>{ const ac=!tum().every(d=>d.open); tum().forEach(d=>d.open=ac); guncelle(); };
   document.addEventListener('toggle', e=>{ guncelle(); const d=e.target; if(d.open && d.classList && d.classList.contains('kart')){ const r=d.getBoundingClientRect(); if(r.top<64||r.top>innerHeight*.6) window.scrollBy({top:r.top-76,behavior:'smooth'}); } }, true);
   // içindekiler: görünür bölüm

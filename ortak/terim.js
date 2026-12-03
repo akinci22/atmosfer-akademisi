@@ -605,14 +605,26 @@
     if (b.ders) veriAl(b.ders);
     return { id: b.id || b.sinif || `sembol:${sade(b.key)}`, ders: b.ders, el: e };
   }
+  // kimlik biçimleri (hepsi aynı terime çözülür): «kavram/terim» (veri anahtarı) · «t-<veri anahtarı>» (AbTerim.sar sınıfı) · «t-X» (formül sınıfı → kavram eşlemesi)
+  // · «X» (öneksiz sınıf adı / sembol) · «sembol:<anahtar>» (veri yüklenmeden verilen geçici kimlik)
   function geciciCoz(id, ders) {
-    const V = VERI[dersNorm(ders)]; if (!V || !id) return null;
+    const V = VERI[dersNorm(ders)]; if (!V || id == null || id === '') return null;
+    id = String(id);
     if (V.terim[id]) return id;
-    if (/^t-/.test(id)) { for (const o of Object.values(V.kv || {})) if (o.s && o.s[id]) return o.s[id]; return null; }
+    const kv = V.kv || {};
+    if (/^t-/.test(id)) {
+      if (V.terim[id.slice(2)]) return id.slice(2);
+      for (const o of Object.values(kv)) if (o.s && o.s[id]) return o.s[id];
+      return null;
+    }
     if (/^sembol:/.test(id)) { const L = V.sembol[sade(id.slice(7))]; return L && L[0] ? L[0] : null; }
-    return null;
+    const m = /^([^/]+)\/(.+)$/.exec(id);
+    if (m && kv[m[1]]) { const o = kv[m[1]], y = (o.s && o.s[`t-${m[2]}`]) || (o.m && o.m[sade(m[2])]); if (y && V.terim[y]) return y; }
+    for (const o of Object.values(kv)) if (o.s && o.s[`t-${id}`]) return o.s[`t-${id}`];
+    const L = V.sembol[sade(id)]; return L && L[0] ? L[0] : null;
   }
-  function ad(id, ders) { const V = VERI[dersNorm(ders)]; const k = geciciCoz(id, ders); return V && k && V.terim[k] ? V.terim[k].tr || '' : ''; }
+  // ad: veri henüz yüklenmediyse yükleme başlar ('' döner; menü bir sonraki açılışta adı gösterir — formül bağlanınca veri zaten boşta yüklenir)
+  function ad(id, ders) { const dn = dersNorm(ders) || dersBul(null), V = VERI[dn]; if (!V) { if (dn) veriAl(dn); return ''; } const k = geciciCoz(id, dn); return k && V.terim[k] ? V.terim[k].tr || '' : ''; }
   function liste(kap) {
     if (!kap) return [];
     tara(kap);
@@ -622,7 +634,7 @@
       const g = e.getAttribute('data-abg'); if (g) { if (gor.has('g' + g)) continue; gor.add('g' + g); }
       const r = bul(e); if (!r) continue;
       const k = r.ders + '|' + r.id; if (gor.has(k)) continue; gor.add(k);
-      const V = VERI[r.ders], t = V && V.terim[r.id];
+      const V = VERI[r.ders], kk = V ? geciciCoz(r.id, r.ders) : null, t = kk && V.terim[kk];
       const sem = (e.textContent || '').trim() || (e.getAttribute('data-abk') || '');
       O.push({ id: r.id, ders: r.ders, el: e, ad: t ? `${sem && sem.length <= 14 ? sem + ' · ' : ''}${t.tr}` : `${sem || r.id}` });
     }

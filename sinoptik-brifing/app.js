@@ -116,17 +116,55 @@
   }
 
   // ───────── üst çubuk + içindekiler
+  // ESZ2 · İZ B3 (3 Ara 2026; ETKILESIM-TASARIM §7, ANA-KURALLAR 19 · 23 · 24 · 27): çubukta yazı yok — marka = ev simgesi (yazı imleçle);
+  // kardeş siteler, tema, içindekiler, çalışma ilerlemesi → tek «⋯» listesi (../alt-ortak/cubuk.js AbAltCubuk). Sol içindekiler sütunu yok:
+  // içindekiler ortak sağ kenar çizgileri (sade.js kaynak ağacı); ilerleme çekmecesi «⋯» içinden. Sekme / kategori / bölüm girişleri simgeli.
+  const ALT_YOL = '../alt-ortak/cubuk.js?v=b3d';
+  const altCubuk = (fn) => {
+    if (window.AbAltCubuk) { fn(window.AbAltCubuk); return; }
+    document.addEventListener('abaltcubuk-hazir', () => fn(window.AbAltCubuk), { once: true });
+    if (!document.getElementById('ab-alt-cubuk')) { const s = document.createElement('script'); s.id = 'ab-alt-cubuk'; s.src = ALT_YOL; s.onerror = () => fn(null); document.head.appendChild(s); }
+  };
+  (window.__abAltOto = window.__abAltOto || []).push(['.sekme-bar .sekme-b', 'sekme'], ['nav.bu-bolumde a.cip', 'yanina'],
+    // KURAL 27: giriş düğmeleri, akış kartları, kanıt zinciri halkaları, meteogram kartları, prova çipleri
+    ['.hero-d a.dugme:not(.ikincil)', 'yanina', 'oynat'], ['.hero-d a.dugme.ikincil', 'yanina', 'harita'],
+    ['#giris-akis a.akis-k[href="#yer"]', 'yanina', 'basinc'], ['#giris-akis a.akis-k[href="#ustsev"]', 'yanina', 'katman'], ['#giris-akis a.akis-k[href="#dinamik"]', 'yanina', 'ruzgar'],
+    ['#giris-akis a.akis-k[href="#gozlem"]', 'yanina', 'uydu'], ['#giris-akis a.akis-k[href="#istanbul"]', 'yanina', 'yer'],
+    ['.zincir-h>a', 'yanina'], ['.mg-kartlar .mg-kart', 'yanina'], ['.o1-ilerle a.cip', 'yanina']);
   function ustCubuk() {
     const u = $('#ust');
-    u.innerHTML = `<div class="ust-ic"><a class="ust-marka" href="../">Atmosfer Akademisi</a><span class="ust-ayrac">/</span><span class="ust-ders">MTO 302E · Brifing Atölyesi</span><nav class="ust-nav"><a href="../ders-kitapligi/#mto302e">Soru çözümü (PDF)</a><a href="../harita-okulu/">Harita Okulu</a><a href="../hava-analizi-proje-rehberi/">Proje Rehberi</a><a class="ust-portfoy" href="https://akinci22.github.io/hakkimda/" target="_blank" rel="noopener" aria-label="akinci22 (yeni sekmede açılır)">akinci22 ↗</a></nav></div>`;
-    const ic = u.querySelector('.ust-ic'); const tb = btn('ust-toc', 'İçindekiler', () => document.body.classList.toggle('toc-acik')); ic.insertBefore(tb, ic.querySelector('.ust-nav'));
-    // tema: varsayılan açık; koyu yalnız bu düğmeyle (seçim tarayıcıda kalır, sistem ayarı izlenmez)
+    const EV = '<svg class="ab-ik" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11.2 12 4.5l8 6.7"/><path d="M6.2 9.8v9.7h11.6V9.8"/></svg>';
+    u.innerHTML = `<div class="ust-ic"><a class="ust-marka ab-s" href="../" aria-label="Atmosfer Akademisi" title="Atmosfer Akademisi">${EV}<span class="ab-et">Atmosfer Akademisi</span></a><span class="ust-ayrac" aria-hidden="true">/</span><span class="ust-ders">MTO 302E · Brifing Atölyesi</span><span class="ust-bosluk"></span></div>`;
+    const ic = u.querySelector('.ust-ic');
+    // tema: varsayılan açık; koyu yalnız bu düğmeyle (seçim tarayıcıda kalır, sistem ayarı izlenmez) — düğme «⋯» listesinde
     const AY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5Z"/></svg>';
     const GUNES = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
-    const tema = btn('tema-d'); ic.appendChild(tema);
-    const temaKoy = (t, sakla) => { const k = t === 'koyu'; if (k) document.documentElement.dataset.theme = 'dark'; else delete document.documentElement.dataset.theme; tema.innerHTML = k ? `${GUNES}<span>Açık</span>` : `${AY}<span>Koyu</span>`; tema.setAttribute('aria-label', k ? 'Açık temaya geç' : 'Koyu temaya geç'); if (sakla) { try { localStorage.setItem('sb:tema', t); } catch (e) { /* izin yok */ } } };
+    const tema = btn('tema-d'); tema.id = 'tema'; tema.setAttribute('data-tema-dug', '');
+    const temaKoy = (t, sakla) => { const k = t === 'koyu'; if (k) document.documentElement.dataset.theme = 'dark'; else delete document.documentElement.dataset.theme; tema.innerHTML = k ? `${GUNES}<span>Açık tema</span>` : `${AY}<span>Koyu tema</span>`; tema.setAttribute('aria-label', k ? 'Açık temaya geç' : 'Koyu temaya geç'); tema.setAttribute('aria-pressed', String(k)); if (sakla) { try { localStorage.setItem('sb:tema', t); } catch (e) { /* izin yok */ } } };
     temaKoy(document.documentElement.dataset.theme === 'dark' ? 'koyu' : 'acik');
     tema.addEventListener('click', () => temaKoy(document.documentElement.dataset.theme === 'dark' ? 'acik' : 'koyu', true));
+    const tocAc = () => document.body.classList.add('toc-acik');
+    altCubuk((A) => {
+      if (!A) { // yardımcı yüklenemedi: eski düzen (yazılı bağlar + tema düğmesi çubukta)
+        const nav = h('nav', 'ust-nav', '<a href="../ders-kitapligi/#mto302e">Soru çözümü (PDF)</a><a href="../harita-okulu/">Harita Okulu</a><a href="../hava-analizi-proje-rehberi/">Proje Rehberi</a>');
+        const tb = btn('ust-toc', 'İçindekiler', () => document.body.classList.toggle('toc-acik')); ic.append(tb, nav, tema); return;
+      }
+      const dah = A.dah([
+        { ad: 'İçindekiler', sim: 'liste', sinif: 'ust-toc', tik: () => A.icindekiler(tocAc) },
+        { ad: 'Çalışma ilerlemesi', sim: 'tik', sinif: 'ust-toc', tik: tocAc },
+        { el: tema },
+        '-',
+        { ad: 'Soru çözümü (PDF)', sim: 'pdf', href: '../ders-kitapligi/#mto302e' },
+        { ad: 'Öbür siteler', sim: 'siteler', alt: [
+          { ad: 'Atmosfer Akademisi', sim: 'ev', href: '../' },
+          { ad: 'Harita Okulu', sim: 'harita', href: '../harita-okulu/' },
+          { ad: 'Proje Rehberi', sim: 'proje', href: '../hava-analizi-proje-rehberi/' },
+          { ad: 'Soru çözümleri', sim: 'soru', href: '../soru-cozum/mto302e/' },
+          { ad: 'Hakkımda', sim: 'dis', href: 'https://akinci22.github.io/hakkimda/', yeni: true },
+        ] },
+      ], { ad: 'Öbür seçenekler: içindekiler, tema, öbür siteler' });
+      ic.appendChild(dah);
+    });
     const ilerleme = h('div', 'ust-ilerleme'); u.appendChild(ilerleme);
     addEventListener('scroll', () => { const d = document.documentElement; ilerleme.style.transform = `scaleX(${Math.min(1, d.scrollTop / (d.scrollHeight - d.clientHeight || 1))})`; }, { passive: true });
   }
@@ -142,6 +180,9 @@
     t.appendChild(ol);
     t.addEventListener('click', (e) => { if (e.target.closest('a')) document.body.classList.remove('toc-acik'); });
     tocSay();
+    // ortak sağ kenar çizgileri (sade.js): bölüm → adım ağacı; bulunulan bölüm açık gelir (ETKILESIM-TASARIM §2.3)
+    const sadeKaynak = () => { const sd = window.__abSade; if (!sd || typeof sd.kaynak !== 'function') return; sd.kaynak(() => { const ak = t.querySelector('a.aktif'), ah = ak ? ak.getAttribute('href') : ''; return BOLUM.map((b) => ({ ad: `${b.no === '?' ? '' : b.no + ' · '}${b.ad}`, url: '#' + b.id, simdi: ah === '#' + b.id || !!(b.adim && b.adim.some((x) => ah === '#' + x)), alt: b.adim ? b.adim.map((x) => ({ ad: ADIM_AD[x] + (bitti.has(x) ? ' ✓' : ''), url: '#' + x, simdi: ah === '#' + x })) : undefined })); }); if (typeof sd.yenile === 'function') sd.yenile(); };
+    if (window.__abSade) sadeKaynak(); else document.addEventListener('absade-hazir', sadeKaynak, { once: true });
     // görünür bölümü işaretle
     const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { t.querySelectorAll('a.aktif').forEach((x) => x.classList.remove('aktif')); const a = t.querySelector(`a[href="#${e.target.id}"]`); if (a) a.classList.add('aktif'); } }), { rootMargin: '-45% 0px -50% 0px' });
     document.querySelectorAll('section[id], article[id]').forEach((s) => io.observe(s));
@@ -455,8 +496,9 @@
     const kartlar = []; Object.entries(V.H).forEach(([id, v]) => v.soru.forEach(([q, a]) => kartlar.push({ id, rol: v.rol, q, a }))); Object.entries(V.ARAC).forEach(([id, v]) => v.soru.forEach(([q, a]) => kartlar.push({ id, rol: v.rol, q, a })));
     const sk = h('div', 'soru-k'); sk.id = 'gun-kart'; sk.innerHTML = `<h3>Sorulabilir: ${kartlar.length} kart</h3><p class="bolum-kisa">Önce cevabı kendin söyle, sonra karta dokunup çevir. Kişiye göre süz.</p>`;
     const suz = h('div', 'suz'); const izg = h('div', 'kart-izgara');
+    const ROL_IK = { 1: 'basinc', 2: 'katman', 3: 'ruzgar', 4: 'uydu', 5: 'yer' };   // kişi süzgeci simgeleri = giriş akışıyla aynı (KURAL 27)
     const ciz = (r) => { izg.innerHTML = ''; kartlar.filter((x) => !r || x.rol === r).forEach((x) => { const c = btn('cevir', `<span class="cv-on"><em>${kac(ADIM_AD[x.id])}</em>${kac(x.q)}</span><span class="cv-arka">${kac(x.a)}</span>`); c.style.setProperty('--rol', V.ROL[x.rol].renk); c.setAttribute('aria-pressed', 'false'); c.addEventListener('click', () => c.setAttribute('aria-pressed', String(c.getAttribute('aria-pressed') !== 'true'))); izg.appendChild(c); }); };
-    const sb = (ad, r) => { const b = btn('cip', ad, () => { suz.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); ciz(r); }); b.setAttribute('aria-pressed', r ? 'false' : 'true'); suz.appendChild(b); };
+    const sb = (ad, r) => { const b = btn('cip', ad, () => { suz.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); ciz(r); }); b.setAttribute('aria-pressed', r ? 'false' : 'true'); b.dataset.ik = r ? (ROL_IK[r] || 'oto') : 'kisiler'; suz.appendChild(b); };
     sb('Hepsi', 0); Object.entries(V.ROL).forEach(([r, o]) => sb(`${o.ad} · ${o.is}`, +r));
     ciz(0); sk.append(suz, izg); s.appendChild(sk);
     // sınav
@@ -492,7 +534,8 @@
     const duz = (x) => x.replace(/<[^>]+>/g, '');
     const DENE = 'Önce kendin dene: şekli kâğıda çiz, sonra «Çözümü aç».';
     let S = null, cz = null, adim = -1, ref = null, ilkYuk = true;
-    const ks = window.Araclar.katSecim(KATS.map((k) => ({ ad: k.ad, baslik: k.baslik, ogeler: k.idx.map((i) => ({ ad: `<span class="b-no">${D.S[i].no}</span>${kac(D.S[i].ad)}`, baslik: duz(D.S[i].ne) })) })), (k, i) => { if (i >= 0) sec(KATS[k].idx[i], ilkYuk); }, { ad: 'Soru konuları' });
+    const KAT_IK = { yer: 'basinc', ust: 'ruzgar', adv: 'sicaklik', dusey: 'katman' };   // KURAL 27: konu başına ayrı simge
+    const ks = window.Araclar.katSecim(KATS.map((k) => ({ ad: k.ad, baslik: k.baslik, ik: KAT_IK[k.id], ogeler: k.idx.map((i) => ({ ad: `<span class="b-no">${D.S[i].no}</span>${kac(D.S[i].ad)}`, baslik: duz(D.S[i].ne) })) })), (k, i) => { if (i >= 0) sec(KATS[k].idx[i], ilkYuk); }, { ad: 'Soru konuları' });
     ic.append(ks.serit, govde, ks.gez);
     const liste = (arr) => `<ul class="madde">${arr.map((x) => `<li>${x}</li>`).join('')}</ul>`;
     function katman() { // adıma kadar açılan katmanlar görünür; bu adımınki turuncu (.yan), öncekiler mavi (.eski)

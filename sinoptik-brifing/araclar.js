@@ -31,14 +31,14 @@
     kats.forEach((k, j) => {
       const n = k.n != null ? k.n : k.ogeler.length;
       const b = dugme('sekme-b kat-b', `<span>${k.ad}</span>${n ? `<span class="kat-n">${n}</span>` : ''}`, () => git(j, se.ilk ? se.ilk(j) : (kats[j].ogeler.length ? 0 : -1)));
-      b.setAttribute('role', 'tab'); if (k.baslik) b.title = k.baslik; bar.appendChild(b);
+      b.setAttribute('role', 'tab'); if (k.baslik) b.title = k.baslik; if (k.ik) { b.dataset.ik = k.ik; b.dataset.ikKip = 'sekme'; } bar.appendChild(b);   // KURAL 27: ayırt eden simge (alt-ortak/cubuk.js)
     });
     const ciz = () => {
       [...bar.children].forEach((b, j) => { b.setAttribute('aria-selected', String(j === K)); b.tabIndex = j === K ? 0 : -1; });
       const k = kats[K], n = k.ogeler.length;
       if (cizilen !== K) {
         cizilen = K; oge.innerHTML = '';
-        if (n) k.ogeler.forEach((o, i) => { const b = dugme(se.ogeCls || 'oge-b', o.ad, () => git(K, I === i && se.kapanir ? -1 : i)); if (o.baslik) b.title = o.baslik; oge.appendChild(b); });
+        if (n) k.ogeler.forEach((o, i) => { const b = dugme(se.ogeCls || 'oge-b', o.ad, () => git(K, I === i && se.kapanir ? -1 : i)); if (o.baslik) b.title = o.baslik; if (o.ik) b.dataset.ik = o.ik; oge.appendChild(b); });
         else oge.appendChild(h('span', 'oge-bos', se.bos ? se.bos(K) : 'Açıklama aşağıda'));
         oge.scrollLeft = 0;
       }
@@ -106,7 +106,8 @@
     };
     // kategoriler = mesajın kendi kısımları (0, 1, 3); öğeler = o kısmın grupları
     const KAT = []; SYNOP.forEach((s, i) => { if (s.k) KAT.push({ ad: s.k, baslik: SYN_KISIM[s.k], idx: [] }); KAT[KAT.length - 1].idx.push(i); });
-    const ks = katSecim(KAT.map((k) => ({ ad: k.ad, baslik: k.baslik, ogeler: k.idx.map((i) => ({ ad: SYNOP[i].g, baslik: SYNOP[i].ad })) })), (k, i) => goster(i < 0 ? -1 : KAT[k].idx[i]), { ogeCls: 'syn-g', ad: 'SYNOP kısımları' });
+    const SYN_IK = { 'Kısım 0': 'etiket', 'Kısım 1': 'istasyon', 'Kısım 3': 'katman' };   // kimlik · ana gözlem · ek gruplar
+    const ks = katSecim(KAT.map((k) => ({ ad: k.ad, baslik: k.baslik, ik: SYN_IK[k.ad], ogeler: k.idx.map((i) => ({ ad: SYNOP[i].g, baslik: SYNOP[i].ad })) })), (k, i) => goster(i < 0 ? -1 : KAT[k].idx[i]), { ogeCls: 'syn-g', ad: 'SYNOP kısımları' });
     const tum = dugme('dugme ikincil syn-tum', 'Hepsini sırayla oynat');
     let t = null; const dur = () => { clearInterval(t); t = null; tum.textContent = 'Hepsini sırayla oynat'; };
     tum.addEventListener('click', () => { if (t) { dur(); return; } ks.git(0, 0); tum.textContent = 'Durdur'; t = setInterval(() => { if (ks.sonda()) { dur(); return; } ks.ileri(); }, 2200); });
@@ -168,9 +169,9 @@
     // seçim: Tabakalar (inversiyonlar, kuru tabaka) · Seviyeler (standart seviyeler) · İndisler — her öğe diyagramda bir bandı yakar
     const bantKoy = (p0, p1) => { const y0 = Y(p0), y1 = Y(p1), tek = p0 === p1; bant.setAttribute('y', Math.min(y0, y1) - (tek ? 6 : 2)); bant.setAttribute('height', Math.abs(y1 - y0) + (tek ? 12 : 4)); };
     const KAT = [
-      { ad: 'Tabakalar', baslik: 'İnversiyonlar ve kuru tabaka', ogeler: ODAK.slice(0, 3).map((o) => ({ ad: o.ad, o })) },
-      { ad: 'Seviyeler', baslik: 'Standart basınç seviyeleri', ogeler: ODAK.slice(3).map((o) => ({ ad: o.ad, o })) },
-      { ad: 'İndisler', baslik: 'Kararlılık ve nem indisleri', ogeler: INDIS.map(([a, v, m], i) => ({ ad: `${a.replace(/ \(.*\)/, '')} <b>${v}</b>`, baslik: a, o: { ad: a, v, m, p: INDIS_P[i] } })) },
+      { ad: 'Tabakalar', baslik: 'İnversiyonlar ve kuru tabaka', ogeler: ODAK.slice(0, 3).map((o, i) => ({ ad: o.ad, o, ik: ['ay', 'indir', 'katman'][i] })) },   // ışınım (gece) · çökme (aşağı) · kuru tabaka
+      { ad: 'Seviyeler', baslik: 'Standart basınç seviyeleri', ogeler: ODAK.slice(3).map((o) => ({ ad: o.ad, o, ik: 'basinc' })) },
+      { ad: 'İndisler', baslik: 'Kararlılık ve nem indisleri', ogeler: INDIS.map(([a, v, m], i) => ({ ad: `${a.replace(/ \(.*\)/, '')} <b>${v}</b>`, baslik: a, ik: 'olcer', o: { ad: a, v, m, p: INDIS_P[i] } })) },
     ];
     const aciklama = h('p', 'skt-aciklama', 'Önce kategoriyi, sonra tabakayı seç: diyagramda yanar, açıklaması burada çıkar.');
     const ks = katSecim(KAT, (k, i) => {

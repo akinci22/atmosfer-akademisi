@@ -36,7 +36,14 @@
   const yaziAlani = (el) => !!(el && el.closest && el.closest('input, textarea, select, [contenteditable=""], [contenteditable="true"]'));
   const UI = '.abv-ui, .abi-ui, .abi-yuzey, .abi-sayfa, .abi-kat, .ab-balon, .ab-pencere, .ab-menu, .ab-cip, .ab-kulak, .ab-ipucu, .abp-bas, .abp-t, .t9kalem-yas, .t9kalem-uc, .t9klavye-menu, .t9klavye-perde, .abm, .abe';
   const kendi = (n) => { const e = n && (n.nodeType === 1 ? n : n.parentElement); return !!(e && e.closest && e.closest('.abv-ui')); };
-  const kalemAcik = () => H.classList.contains('abi-kalemde') || !!d.querySelector('.t9kalem-yas, .t9kalem-ortu') || H.classList.contains('kalem-acik');
+  // kalem «açık» = kipli oturum ya da süren çizgi; kalem-yalnız oturum (html.abi-oto / kalem-oto / t9kalem-oto: parmak ve fare serbest) açık sayılmaz
+  const kalemAcik = () => {
+    const c = H.classList;
+    if (c.contains('abi-ciziyor') || c.contains('kalem-ciziyor') || c.contains('t9kalem-ciziyor')) return true;
+    if (c.contains('abi-kalemde') || c.contains('kalem-acik') || c.contains('t9kalem-tahta')) return true;
+    if (c.contains('t9kalem-acik')) return !c.contains('t9kalem-oto');
+    return !!d.querySelector('.abi-yuzey, .t9kalem-ortu');
+  };
   const dokunmatik = () => !!(window.matchMedia && matchMedia('(hover: none), (pointer: coarse)').matches);
 
   // ---------- renkler ----------

@@ -184,6 +184,10 @@ ${acil ? `<h3>Kendini dene</h3><p class="hz-tur-soru">${acil.soru}</p>` : ''}
     kok = d.getElementById('hz-kok'); if (!kok) return;
     fetch(new URL(kok.dataset.src || 'veri.json', location.href)).then((r) => r.json()).then(kur).catch((e) => { kok.innerHTML = '<p>Veri yüklenemedi.</p>'; console.warn('hazirlik:', e); });
   }
+  // ESZ2 · İZ B3 (3 Ara 2026; ANA-KURALLAR 19 · 27): üstteki «… soru çözümleri» dönüş bağı geri simgesi (yazı imleçle); alt site ortak
+  // yardımcısı ../alt-ortak/cubuk.js (AbAltCubuk) yüklenir. Yoksa bağ olduğu gibi kalır.
+  (window.__abAltOto = window.__abAltOto || []).push(['header.ust>.geri', 'simge', 'geri']);
+  if (!window.AbAltCubuk && !d.getElementById('ab-alt-cubuk')) { const s = d.createElement('script'); s.id = 'ab-alt-cubuk'; s.src = KOK + 'alt-ortak/cubuk.js?v=b3d'; (d.head || H).appendChild(s); }
   window.AbHazirlik = { get veri() { return V; }, durum: () => V && V.konular.map((k) => [k.id, konuDurum(k)]), sifirla: () => { D = { s: {}, b: {}, g: {} }; yaz(); ozetCiz(); } };
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', basla, { once: true }); else basla();
 })();

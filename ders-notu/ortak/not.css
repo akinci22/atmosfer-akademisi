@@ -92,6 +92,8 @@ h1 { font-size: clamp(32px, 4vw, 48px); line-height: 1.15; margin: 8px 0 6px; te
 .bag-soru .bag-tur { background: #e7f5ec; color: #177245; }
 .bag-sinav .bag-tur { background: #fde9e7; color: #b3261e; }
 .bag-ok { color: var(--vurgu); font-weight: 700; }
+.bag-tur { display: inline-flex; align-items: center; }
+.bag-tur > .ab-ik { width: 15px; height: 15px; margin-inline-end: 5px; }
 
 .mihenk { background: linear-gradient(var(--mihenk-zemin), var(--zemin) 220px); }
 .mh-etiket { margin: 0; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--mihenk); font-size: 14px; }
@@ -161,3 +163,19 @@ h1 { font-size: clamp(32px, 4vw, 48px); line-height: 1.15; margin: 8px 0 6px; te
   .f-tex { font-size: 18px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* ESZ2 B3 (3 Ara 2026) · §7 + KURAL 27: çubukta simge düğmeler (.ab-s + .ab-et; alt-ortak/cubuk.js ile aynı gizleme), çip simgeleri,
+   not kartlarında ders simgesi (::before maske; dizin sayfası betiksiz) */
+:where(.ab-s) { position: relative; }
+.ab-s .ab-et { position: absolute !important; left: 0; top: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.geri.ab-s { display: inline-flex; align-items: center; justify-content: center; min-width: 40px; min-height: 40px; border-radius: 10px; color: var(--metin); }
+.geri.ab-s:hover { background: var(--vurgu-zemin); }
+.geri.ab-s .ab-ik { width: 21px; height: 21px; }
+.cip.ab-ik-on { display: inline-flex; align-items: center; gap: 6px; }
+.cip .ab-ik { width: 17px; height: 17px; }
+.not-kart::before { content: ""; display: block; width: 30px; height: 30px; background: var(--vurgu); -webkit-mask: var(--nk-ik) center / contain no-repeat; mask: var(--nk-ik) center / contain no-repeat;
+  --nk-ik: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 5.5c2.8-1 5.3-.8 7.5.8v13c-2.2-1.6-4.7-1.8-7.5-.8z'/%3E%3Cpath d='M19.5 5.5c-2.8-1-5.3-.8-7.5.8v13c2.2-1.6 4.7-1.8 7.5-.8z'/%3E%3C/svg%3E"); }
+.not-kart[href^="mto303e"]::before { --nk-ik: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M3 8c3-3 6 3 9 0s6 3 9 0M3 13c3-3 6 3 9 0s6 3 9 0M3 18c3-3 6 3 9 0s6 3 9 0'/%3E%3C/svg%3E"); }
+.not-kart[href^="mto316"]::before { --nk-ik: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linejoin='round'%3E%3Cpath d='M12 3.5c3.2 4 5.5 7.2 5.5 10.2a5.5 5.5 0 0 1-11 0c0-3 2.3-6.2 5.5-10.2z'/%3E%3C/svg%3E"); }
+.not-kart[href^="mto323"]::before { --nk-ik: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black'%3E%3Ccircle cx='6' cy='8' r='1.6'/%3E%3Ccircle cx='12' cy='5.5' r='1.2'/%3E%3Ccircle cx='17.5' cy='9' r='2'/%3E%3Ccircle cx='9' cy='14' r='2.2'/%3E%3Ccircle cx='15.5' cy='16' r='1.4'/%3E%3Ccircle cx='5' cy='18.5' r='1.1'/%3E%3Ccircle cx='19' cy='19' r='1'/%3E%3C/svg%3E"); }
+.not-kart[href^="mto342e"]::before { --nk-ik: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 17.5h10a4 4 0 0 0 .6-7.95A5.5 5.5 0 0 0 7.1 9.1 4.2 4.2 0 0 0 7 17.5z'/%3E%3Cpath d='M9 20.5v.5M12 20v1M15 20.5v.5'/%3E%3C/svg%3E"); }

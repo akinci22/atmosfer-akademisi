@@ -49,15 +49,18 @@
   // SADE (2 Ara): SON AÇILAN EN ÜSTTE — yeni pencere açıldıktan sonraki 1,5 sn'de eski pencerelerin iframe'i yüklenip odak alırsa (focusin) öne
   // gelmez; öne yalnız kullanıcının tıkı / dokunuşu / klavyesi getirir. Açılışta üst belgenin konumu korunur (gömülü sayfa scrollIntoView
   // ile üst belgeyi oynatmasın — Ctrl+Boşluk arama paneli «sayfa zıplıyor» kusuru).
-  let sonAcilan = null, sonAcilis = -1e9, elle = -1e9;
-  addEventListener('pointerdown', () => { elle = performance.now(); }, true);
-  addEventListener('keydown', () => { elle = performance.now(); }, true);
-  addEventListener('wheel', () => { elle = performance.now(); }, { capture: true, passive: true });
-  addEventListener('touchmove', () => { elle = performance.now(); }, { capture: true, passive: true });
+  // kul = kullanıcının KENDİ öteleme niyeti (tekerlek, parmak sürüklemesi, öteleme tuşu, sürgü çubuğuna basma). Açılıştan sonra bu görülürse
+  // koruma biter: akıcı gezinmenin kuyruğu (~360 ms) ya da uzun sürgü sürüklemesi «programın ötelemesi» sanılıp geri alınmasın (ESZ2 A-ortak).
+  let sonAcilan = null, sonAcilis = -1e9, elle = -1e9, kul = -1e9;
+  const OTUS = /^(PageUp|PageDown|Home|End|ArrowUp|ArrowDown|ArrowLeft|ArrowRight| |Spacebar)$/;
+  addEventListener('pointerdown', (e) => { elle = performance.now(); const d = document.documentElement; if (e.clientX >= d.clientWidth || e.clientY >= d.clientHeight) kul = elle; }, true);
+  addEventListener('keydown', (e) => { elle = performance.now(); const h = e.target; if (OTUS.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey && !(h && (h.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(h.tagName || '')))) kul = elle; }, true);
+  addEventListener('wheel', () => { elle = kul = performance.now(); }, { capture: true, passive: true });
+  addEventListener('touchmove', () => { elle = kul = performance.now(); }, { capture: true, passive: true });
   function odakOne(p) { const t = performance.now(); if (sonAcilan && p !== sonAcilan && t - sonAcilis < 1500 && t - elle > 250) return; oneGetir(p); }
   function konumKoru() {
     const x = scrollX, y = scrollY, t0 = performance.now();
-    const k = () => { if (performance.now() - t0 > 1800) { removeEventListener('scroll', k, true); return; } if (performance.now() - elle > 300 && (scrollX !== x || scrollY !== y)) scrollTo(x, y); };
+    const k = () => { if (kul > t0 || performance.now() - t0 > 1800) { removeEventListener('scroll', k, true); return; } if (performance.now() - elle > 300 && (scrollX !== x || scrollY !== y)) scrollTo(x, y); };
     addEventListener('scroll', k, true); setTimeout(() => removeEventListener('scroll', k, true), 1900);
   }
   function oneGetir(p) { if (p.el.style.zIndex !== String(Z)) p.el.style.zIndex = String(++Z); L.forEach((x) => x.el.classList.toggle('abp-on', x === p)); }

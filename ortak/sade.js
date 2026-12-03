@@ -213,7 +213,7 @@ html.${AD}-var .ak-ic-serit{display:none!important}`;
     pn.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { clearTimeout(kapaZ); kapaZ = setTimeout(kapat, 260); } });
     pn.addEventListener('pointerenter', () => clearTimeout(kapaZ));
     pn.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') { e.stopPropagation(); kapat(); return; }
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); kapat(); return; }   // preventDefault: sayfa «Esc yalnız içindekileri kapattı»yı okur
       if (!/^Arrow(Up|Down|Left|Right)$/.test(e.key) || e.altKey || e.ctrlKey || e.metaKey) return;
       const S = [...pn.querySelectorAll('a, .' + AD + '-ad')].filter((x) => x.offsetParent !== null), o = d.activeElement;
       const sat = o && o.closest ? o.closest('.' + AD + '-sat') : null, i = S.indexOf(sat ? sat.querySelector('.' + AD + '-ad') : o);
@@ -410,17 +410,44 @@ html.${AD}-var .ak-ic-serit{display:none!important}`;
     [...cz.children].forEach((x, j) => x.classList.toggle('on', j === i));
     [...pn.children].forEach((x, j) => x.classList.toggle('on', j === i));
   }
+  // panel ara-balon kümesinin (balon + kalem düğmesi + kenar hapı; sağ altta ~110 px) dikey aralığına düşmez: önce kümenin üstüne / altına kayar,
+  // ikisine de sığmazsa büyük boşlukta boyu kısalır (liste kendi içinde kayar). Küme panele yatayda değmiyorsa (sol kenarda) bir şey yapılmaz.
+  function kumeAralik(r) {
+    let ust = Infinity, alt = -Infinity;
+    for (const el of d.querySelectorAll('.ab-balon, .abi-dug, .ab-kulak')) {
+      if (el.hidden || !el.getClientRects().length) continue;
+      const q = el.getBoundingClientRect(); if (!q.width || !q.height || q.right < r.left - 4 || q.left > r.right + 4) continue;
+      ust = Math.min(ust, q.top); alt = Math.max(alt, q.bottom);
+    }
+    return ust === Infinity ? null : { ust: ust - 8, alt: alt + 8 };
+  }
   function pnYer() {
-    const r = pn.getBoundingClientRect(), vh = innerHeight;
-    pn.style.top = Math.max(8, Math.min(vh - r.height - 8, (yer ? yer.y + yer.boy / 2 : vh / 2) - r.height / 2)) + 'px';
+    pn.style.maxHeight = '';
+    const r = pn.getBoundingClientRect(), vh = innerHeight, h = r.height;
+    let top = Math.max(8, Math.min(vh - h - 8, (yer ? yer.y + yer.boy / 2 : vh / 2) - h / 2));
+    const K = kumeAralik(r);
+    if (K && top < K.alt && top + h > K.ust) {
+      const yukari = K.ust - h, asagi = K.alt, L = [];
+      if (yukari >= 8) L.push(yukari);
+      if (asagi + h <= vh - 8) L.push(asagi);
+      if (L.length) top = L.reduce((a, b) => (Math.abs(b - top) < Math.abs(a - top) ? b : a));
+      else {   // iki yana da sığmıyor: büyük boşlukta kısalır
+        const ustBos = K.ust - 8, altBos = vh - 8 - K.alt;
+        if (ustBos >= altBos) { top = 8; pn.style.maxHeight = Math.max(120, ustBos) + 'px'; }
+        else { top = K.alt; pn.style.maxHeight = Math.max(120, altBos) + 'px'; }
+      }
+    }
+    pn.style.top = Math.round(top) + 'px';
   }
   function ac(o) {
     if (!kok || kok.hidden) return false;
-    if (!acik) { koyuAyarla(); acik = true; kok.classList.add('acik'); pnYer(); simdiGoster(); }
+    if (!acik) { koyuAyarla(); acik = true; kok.classList.add('acik'); pnYer(); simdiGoster(); bildirAc(true); }
     if (o && o.odak) { const h = pn.querySelector('.' + AD + '-sat.on .' + AD + '-ad, a.on') || pn.querySelector('a, .' + AD + '-ad'); if (h) { try { h.focus({ preventScroll: true }); } catch (e) { /* */ } } }
     return true;
   }
-  function kapat() { clearTimeout(kapaZ); if (!acik) return false; acik = false; kok.classList.remove('acik'); if (pn.contains(d.activeElement)) { try { d.activeElement.blur(); } catch (e) { /* */ } } return true; }
+  function kapat() { clearTimeout(kapaZ); if (!acik) return false; acik = false; kok.classList.remove('acik'); if (pn.contains(d.activeElement)) { try { d.activeElement.blur(); } catch (e) { /* */ } } bildirAc(false); return true; }
+  // açıldı / kapandı olayı: ara-balon kümesi panel üstüne düşüyorsa solar (ortak/ara-balon.js «abic»)
+  function bildirAc(v) { try { d.dispatchEvent(new CustomEvent('abic', { detail: { acik: v } })); } catch (e) { /* yok */ } }
   // açılma kuralı: imleç sağ kenar şeridinde VE altındaki öğe etkileşimli değil
   const serit = (x, y, kaba) => { if (!(kok && !kok.hidden && yer) || sagDar) return false; const k = kenar(); return x >= k - (kaba ? 22 : 16) && (!sag || x <= k + 2) && y >= yer.y - 12 && y <= yer.y + yer.boy + 12; };
   const altEtk = (x, y) => { const st = d.elementsFromPoint(x, y).filter((el) => !kok.contains(el)); return !!(st[0] && st[0].closest && st[0].closest(ETK)); };
@@ -445,7 +472,7 @@ html.${AD}-var .ak-ic-serit{display:none!important}`;
     if (dx > 28 && dy < 60) ac();                                                   // kenardan çekme
     else if (!b.etk && Math.abs(dx) < 8 && dy < 8 && serit(b.x, b.y, true) && performance.now() - b.t < 400) ac(); // çizgilere dokunma
   }, { capture: true, passive: true });
-  addEventListener('keydown', (e) => { if (e.key === 'Escape' && acik) kapat(); }, true);
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && acik && kapat()) e.preventDefault(); }, true);
   // yeniden çizim: DOM değişimi (SPA), adres, boyut; sayfa hareketinde etkin madde + yer. Kaynak kipinde DOM değişimi yalnız yeri tazeler
   // (ağacı site verir: rota değişince __abSade.yenile()); adres değişimi her iki kipte de yeniden çizer.
   // İkinci geçiş: ara-balon'un yüzen kümesi (balon + kalem düğmesi) sayfa hareketinden 200 + 650 ms sonra (+ 0,24 s geçiş) yerine oturur →

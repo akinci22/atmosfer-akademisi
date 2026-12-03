@@ -23,7 +23,7 @@
   function temaUygula() {
     document.documentElement.setAttribute('data-theme', tema === 'koyu' ? 'dark' : 'light');
     const b = $('#tema'); if (!b) return;
-    b.innerHTML = `${tema === 'koyu' ? AY : GUNES}<span>${tema === 'koyu' ? 'Koyu' : 'Açık'}</span>`;
+    b.innerHTML = `${tema === 'koyu' ? AY : GUNES}<span>${tema === 'koyu' ? 'Koyu tema' : 'Açık tema'}</span>`;
     b.setAttribute('aria-pressed', String(tema === 'koyu')); b.setAttribute('aria-label', `Tema: ${tema === 'koyu' ? 'koyu' : 'açık'}. Değiştirmek için bas.`);
   }
 
@@ -31,7 +31,29 @@
   const IMLEC = '<svg viewBox="0 0 20 24" aria-hidden="true"><path d="M2.5 1.8v17.6l4.3-4.1 3 6.6 3.1-1.4-3-6.5h6z" fill="#fff" stroke="#111" stroke-width="1.4" stroke-linejoin="round"/></svg>';
   function iskelet() {
     /* sayfa başlığı üst çubukta: program sahnesi açılışta çubuğun hemen altında, tümüyle ekranda; giriş içeriği sahnenin altında («Nasıl çalışır») */
-    $('#ust').innerHTML = `<div class="ust-ic"><a class="ust-marka" href="../">Atmosfer Akademisi</a><span class="ust-ayrac" aria-hidden="true">/</span><h1 class="ust-baslik">HEC-HMS Okulu <span>MTO 316</span></h1><nav class="ust-nav" aria-label="Bu sayfada"><a href="#benzetim">Benzetim</a><a href="#nasil">Nasıl çalışır</a><a href="#uygulamalar">Uygulamalar</a><a href="../ders-kitapligi/#mto316">Soru çözümü (PDF)</a></nav><button type="button" class="ust-tema" id="tema"></button><a class="ust-don" href="../"><span class="ust-don-u">Atmosfer Akademisi'ne dön</span><span class="ust-don-k">‹ Akademi</span></a></div>`;
+    // ESZ2 · İZ B3 (3 Ara 2026; ETKILESIM-TASARIM §7, ANA-KURALLAR 19 · 23 · 27): çubukta yazı yok — marka ev simgesi; bölüm bağları
+    // (Benzetim · Nasıl çalışır · Uygulamalar) simge (yazı imleçle); tema, PDF, öbür siteler tek «⋯» listesinde (../alt-ortak/cubuk.js).
+    const IK = (d) => `<svg class="ab-ik" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+    const sbag = (href, ad, d) => `<a class="ab-s ust-s" href="${href}" aria-label="${ad}" title="${ad}">${IK(d)}<span class="ab-et">${ad}</span></a>`;
+    $('#ust').innerHTML = `<div class="ust-ic">${sbag('../', 'Atmosfer Akademisi', '<path d="M4 11.2 12 4.5l8 6.7"/><path d="M6.2 9.8v9.7h11.6V9.8"/>').replace('ab-s ust-s', 'ab-s ust-s ust-marka')}<span class="ust-ayrac" aria-hidden="true">/</span><h1 class="ust-baslik">HEC-HMS Okulu <span>MTO 316</span></h1><nav class="ust-nav" aria-label="Bu sayfada">${sbag('#benzetim', 'Benzetim', '<circle cx="12" cy="12" r="8.5"/><path d="m10 8.5 5.5 3.5-5.5 3.5z" fill="currentColor"/>')}${sbag('#nasil', 'Nasıl çalışır', '<circle cx="12" cy="12" r="3"/><path d="M12 3.5v2.2M12 18.3v2.2M3.5 12h2.2M18.3 12h2.2M6 6l1.6 1.6M16.4 16.4 18 18M6 18l1.6-1.6M16.4 7.6 18 6"/>')}${sbag('#uygulamalar', 'Uygulamalar', '<rect x="4" y="4" width="6.6" height="6.6" rx="1.4"/><rect x="13.4" y="4" width="6.6" height="6.6" rx="1.4"/><rect x="4" y="13.4" width="6.6" height="6.6" rx="1.4"/><rect x="13.4" y="13.4" width="6.6" height="6.6" rx="1.4"/>')}</nav><button type="button" class="ust-tema" id="tema" data-tema-dug></button></div>`;
+    (window.__abAltOto = window.__abAltOto || []).push(['.pn-mods .pn-mod', 'sekme'], ['.pn-dugmeler .dugme, .pn-satir .pn-bas', 'yanina'], ['nav.bu-sayfada a.bs-c', 'yanina'], ['.sk', 'yanina'], ['.od-k ul.baglar > li > a', 'yanina', 'belge']);   // + resmî öğretici bağları (KURAL 27)
+    const altKur = (A) => {
+      const ic = $('#ust .ust-ic'), tb = $('#tema'); if (!ic || !tb) return;
+      tb.hidden = false; if (!A) return; // yardımcı yoksa tema düğmesi çubukta kalır
+      ic.appendChild(A.dah([
+        { el: tb },
+        '-',
+        { ad: 'Soru çözümü (PDF)', sim: 'pdf', href: '../ders-kitapligi/#mto316' },
+        { ad: 'Öbür siteler', sim: 'siteler', alt: [
+          { ad: 'Atmosfer Akademisi', sim: 'ev', href: '../' },
+          { ad: 'MTO 316 soru çözümleri', sim: 'soru', href: '../soru-cozum/mto316/' },
+          { ad: 'CBS rehberi', sim: 'katman', href: '../cbs/' },
+        ] },
+      ], { ad: 'Öbür seçenekler: tema, PDF, öbür siteler' }));
+    };
+    $('#tema').hidden = true;
+    if (window.AbAltCubuk) altKur(window.AbAltCubuk);
+    else { document.addEventListener('abaltcubuk-hazir', () => altKur(window.AbAltCubuk), { once: true }); if (!document.getElementById('ab-alt-cubuk')) { const s = document.createElement('script'); s.id = 'ab-alt-cubuk'; s.src = '../alt-ortak/cubuk.js?v=b3d'; s.onerror = () => altKur(null); document.head.appendChild(s); } }
     $('#tema').addEventListener('click', () => { tema = tema === 'koyu' ? 'acik' : 'koyu'; try { localStorage.setItem('hms-tema', tema); } catch (e) { /* yok */ } temaUygula(); });
     temaUygula();
     const t1 = ODEV[0].adimlar, t2 = ODEV[1].adimlar, tikSay = (o) => o.adimlar.reduce((n, a) => n + a.mikro.length, 0);

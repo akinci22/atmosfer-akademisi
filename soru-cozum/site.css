@@ -105,3 +105,27 @@ html.tam .soru:target>header{margin-left:-14px}
 @media(max-width:640px){.hud .he,.hud .hud-ders{display:none}}
 @media(max-width:480px){.hud-ic{gap:2px}.hud .dug{padding:0 8px;font-size:14px}.hud-ad{font-size:13px}}
 .hud .dug:disabled{opacity:.35;cursor:default}
+/* ESZ2 · İZ B3 (3 Ara 2026; ANA-KURALLAR 19 · 23 · 24 · 27): sol içindekiler sütunu yok (ortak sağ kenar çizgileri + «⋯» › İçindekiler çekmecesi);
+   «⋯» üst satırda; simge düğmelerinde yazı imleçle (.ab-s .ab-et) */
+.ab-s .ab-et{position:absolute!important;left:0;top:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.duzen{grid-template-areas:"ust" "ana" "alt"}
+.duzen>.yan{grid-area:auto;display:none}
+html.tam .duzen>.yan,html.sc-ic-cekmece .duzen>.yan{display:block}
+html.sc-ic-cekmece:not(.tam) .yan .araclar,html.sc-ic-cekmece:not(.tam) .ic:not([open]){display:none}
+html.sc-ic-cekmece:not(.tam) .ic[open]{position:fixed;z-index:40;top:0;left:0;bottom:0;width:min(380px,88vw);overflow:auto;background:#fff;border:0;border-right:1px solid var(--c);box-shadow:0 0 0 100vmax rgba(15,23,42,.18);padding:calc(14px + env(safe-area-inset-top,0px)) 14px 24px}
+@media(min-width:1100px){
+  .duzen{max-width:880px;grid-template-columns:minmax(0,780px);grid-template-areas:"ust" "ana" "alt"}
+  .yan{position:static;max-height:none;overflow:visible;padding:0}
+}
+.sc-ustsat{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px}
+.geri.ab-s{justify-content:center;min-width:44px;border-radius:10px;color:var(--y)}
+.geri.ab-s:before{content:none}
+.geri.ab-s:hover{background:var(--ince)}
+.geri .ab-ik{width:22px;height:22px}
+.atolye-bag{display:flex;flex-wrap:wrap;gap:10px}
+.atolye-bag .dug.ab-s{min-width:48px;min-height:48px;padding:0;border-radius:12px;color:var(--m)}
+.atolye-bag .dug .ab-ik{width:24px;height:24px}
+.kisimlar a .ab-ik{width:17px;height:17px}
+.dersler .ab-ik{width:22px;height:22px;color:var(--m)}
+.dersler .ders>a:first-child{display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:start}
+.dersler .ders>a:first-child>.ab-ik{grid-row:span 2;margin:4px 0 0}

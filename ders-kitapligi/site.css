@@ -1423,3 +1423,28 @@ html:has(.ab-ic.acik) :is(.ab-balon,.abi-dug,.ab-kulak){opacity:0!important;poin
 html:has(.tk-dah.acik) .ab-ic:not(.acik),html:has(.etk6-mn) .ab-ic:not(.acik){opacity:0;transition:opacity .12s}
 /* dar şeritte seçili sekmenin adı kısa tutulur (tamamı imleçle / basılı tutunca): görünen sekme sayısı sabit kalır */
 @media (max-width:560px){.ck-sekme .sk .ab-et{max-width:6.5em}}
+/* ESZ2 · KURAL 27 (hiçbir sekme yalnız yazı olamaz): «⋯» listesi satırları, raf kitap kartları, konu atlası çipleri, atlas giriş kutuları ve
+   çekmecenin «⋯» listesi simgeli. Simge ikincil renkte, satıra dokunma alanı değişmez. */
+.tk-dah-ic .kucuk>.ik{flex:none;width:20px;height:20px;color:var(--ikincil)}
+.tk-dah-ic .kucuk:hover>.ik,.tk-dah-ic .kucuk:focus-visible>.ik{color:var(--acc)}
+.tk-siteler a.kucuk{padding-left:18px}
+.kitap .kod{display:flex;align-items:center;gap:10px}
+.kitap-ik{display:inline-grid;place-items:center;flex:none;width:34px;height:34px;border-radius:10px;background:var(--acc-zemin);color:var(--acc)}
+.kitap-ik .ik{width:21px;height:21px}
+.kitap .dugme .ik{width:18px;height:18px}
+.ka-cip{gap:8px}
+.ka-cip .ik{width:18px;height:18px}
+.at-kutu b{display:flex;align-items:center;gap:8px}
+.at-kutu b .ik{width:19px;height:19px;flex:none}
+.etk6-mn button{display:flex;align-items:center;gap:10px}
+.etk6-mn button svg{flex:none;width:20px;height:20px;color:var(--ikincil)}
+/* ESZ2: «Kaldığın yere dön» çubukta tek simge (eski yüzen çip içerik düğmelerini örtüyordu); yeni belirince kısa bir halka, sonra sakin */
+.us.ky-dug{color:var(--acc)}
+.us.ky-dug.ky-yeni{box-shadow:0 0 0 2px var(--acc);border-radius:10px;transition:box-shadow .6s}
+@media (prefers-reduced-motion:reduce){.us.ky-dug.ky-yeni{transition:none}}
+html[data-hareket=az] .us.ky-dug.ky-yeni{transition:none}
+/* ESZ2 düzeltme: açık yüzen pencere (ortak .abp, z ≥ 2147481950) varken açılan geçici listeler pencerenin altında kalmasın.
+   Çubuğun «⋯» listesi açıkken çubuk, terim kartı, mercek ipucu ve yedek çekmece listesi pencerelerin üstüne, ortak menünün (.abm 2147483600) altına çıkar. */
+.ust.mn-acik{z-index:2147483500}
+.ip-kart,.etk6-mn{z-index:2147483500}
+.mk-ip{z-index:2147483510}

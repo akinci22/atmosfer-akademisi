@@ -165,3 +165,20 @@ h3{font-size:clamp(20px,1.7vw,24px);line-height:1.25;margin:3px 0 0}
   .uyg-sec a{padding:5px 8px;font-size:13px}
   .ust-ders{display:none}
 }
+
+/* ESZ2 B3 (3 Ara 2026) · §7 + KURAL 27: çubukta simge düğmeler (.ab-s + .ab-et), çip / uygulama simgeleri; alt-ortak/cubuk.js ile aynı kurallar
+   (yardımcı yüklenmese de yazı gizli kalır, etkin çipte / açık sayfada görünür) */
+:where(.ab-s){position:relative}
+.ab-s .ab-et{position:absolute!important;left:0;top:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.cip.etkin .ab-et,.uyg-sec a[aria-current] .ab-et{position:static!important;width:auto!important;height:auto!important;clip-path:none!important;overflow:visible!important}
+.geri.ab-s{padding:8px;gap:0;min-width:40px;min-height:40px;justify-content:center}
+.geri.ab-s svg{width:21px;height:21px}
+.uyg-sec a.ab-s{display:inline-flex;align-items:center;gap:6px;min-height:34px}
+.uyg-sec a .ab-ik{width:18px;height:18px}
+.cip.ab-s{gap:6px}
+.cip .ab-ik{width:19px;height:19px;color:var(--soluk)}
+.cip.etkin .ab-ik{color:var(--odak)}
+.ust-ic .ab-dah{margin-left:4px}
+@media (max-width:560px){
+  .ust-ic .ab-dah-dug{min-width:36px;padding:0 4px}
+}

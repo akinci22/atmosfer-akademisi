@@ -1,3 +1,49 @@
+// ESZ2 · İZ B3 (3 Ara 2026; ETKILESIM-TASARIM §7, ANA-KURALLAR 19 · 23 · 24 · 27): sol içindekiler sütunu yok → ortak sağ kenar
+// çizgileri (sade.js; bölüm → soru ağacı); içindekiler · tam ekran · PDF · öbür siteler → üst satırdaki tek «⋯» listesi; giriş / atölye /
+// kısım düğmelerinde temsil eden simge (yazı imleçle). Yardımcı: ../alt-ortak/cubuk.js (AbAltCubuk). Yoksa sayfa olduğu gibi çalışır.
+(() => {
+  'use strict';
+  const d = document, h = d.documentElement, me = d.currentScript && d.currentScript.src;
+  const ust = d.querySelector('header.ust'), ic = d.getElementById('ic');
+  if (!ust || !me) return;
+  const geri = ust.querySelector(':scope>.geri');
+  (window.__abAltOto = window.__abAltOto || []).push(['header.ust>.geri', 'simge', ic ? 'geri' : 'ev'], ['.atolye-bag a', 'simge'], ['nav.kisimlar a', 'yanina', 'cozum']);
+  const kur = (A) => {
+    if (!A || !ic || ust.querySelector('.ab-dah')) return;
+    const bls = [...ic.querySelectorAll('details.bl')];
+    const tamAc = d.querySelector('.yan .tam-ac'), pdf = d.querySelector('.yan .araclar a[href]');
+    const cekmeceAc = () => { h.classList.add('sc-ic-cekmece'); ic.open = true; const a = ic.querySelector('a[aria-current]') || ic.querySelector('a[href^="#"]'); if (a) a.focus({ preventScroll: true }); };
+    const dah = A.dah([
+      { ad: 'İçindekiler', sim: 'liste', tus: 'T', tik: () => A.icindekiler(cekmeceAc) },
+      tamAc ? { el: tamAc, sim: 'tam' } : null,
+      pdf ? { el: pdf, sim: 'pdf' } : null,
+      '-',
+      { ad: 'Öbür siteler', sim: 'siteler', alt: [
+        { ad: 'Atmosfer Akademisi', sim: 'ev', href: '../../' },
+        { ad: 'Soru çözümleri', sim: 'soru', href: '../' },
+        { ad: 'Ders Kitaplığı', sim: 'kitap', href: '../../ders-kitapligi/' },
+      ] },
+    ], { ad: 'Öbür seçenekler: içindekiler, tam ekran, PDF, öbür siteler' });
+    const sat = d.createElement('div'); sat.className = 'sc-ustsat';
+    if (geri) { geri.before(sat); sat.appendChild(geri); } else ust.prepend(sat);
+    sat.appendChild(dah);
+    ic.addEventListener('toggle', () => { if (!ic.open) h.classList.remove('sc-ic-cekmece'); });
+    ic.addEventListener('click', (e) => { if (h.classList.contains('sc-ic-cekmece') && e.target.closest('a[href^="#"]')) ic.open = false; });
+    d.addEventListener('click', (e) => { if (h.classList.contains('sc-ic-cekmece') && ic.open && !ic.contains(e.target) && !e.target.closest('.ab-dah, .ab-dah-ic')) ic.open = false; });
+    addEventListener('keydown', (e) => { if (e.key === 'Escape' && h.classList.contains('sc-ic-cekmece') && ic.open) { ic.open = false; } });
+    // ortak sağ kenar çizgileri: bölüm → soru ağacı (bulunulan soru açık gelir)
+    const kaynak = () => { const s = window.__abSade; if (!s || typeof s.kaynak !== 'function') return; s.kaynak(() => bls.map((b) => {
+      const sm = b.querySelector('summary'), ad = sm ? (sm.firstChild && sm.firstChild.textContent || sm.textContent).trim() : '';
+      return { ad, alt: [...b.querySelectorAll('a[href^="#s"]')].map((a) => ({ ad: a.textContent.replace(/\s+/g, ' ').trim(), url: a.getAttribute('href'), simdi: a.hasAttribute('aria-current') })) };
+    })); if (typeof s.yenile === 'function') s.yenile(); };
+    if (window.__abSade) kaynak(); else d.addEventListener('absade-hazir', kaynak, { once: true });
+  };
+  if (window.AbAltCubuk) kur(window.AbAltCubuk);
+  else {
+    d.addEventListener('abaltcubuk-hazir', () => kur(window.AbAltCubuk), { once: true });
+    if (!d.getElementById('ab-alt-cubuk')) { const s = d.createElement('script'); s.id = 'ab-alt-cubuk'; s.src = new URL('../alt-ortak/cubuk.js?v=b3d', me).href; (d.head || h).appendChild(s); }
+  }
+})();
 // Soru çözümleri: içindekiler durumunu hatırla + tam ekran okuma (sade HUD). Betik yoksa sayfa yine eksiksiz çalışır.
 (() => {
   'use strict';

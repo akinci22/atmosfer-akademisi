@@ -4,6 +4,11 @@
   'use strict';
   const d = document, nav = d.getElementById('dersler');
   if (!nav) return;
+  // ESZ2 · İZ B3 (3 Ara 2026; ANA-KURALLAR 19 · 27): ders kartı ve atölye bağı temsil eden simgeyle; «Atmosfer Akademisi» bağı ev simgesi
+  // (yazı imleçle). Yardımcı: ../alt-ortak/cubuk.js (AbAltCubuk; sonradan eklenen kartları da doldurur).
+  (window.__abAltOto = window.__abAltOto || []).push(['header.ust>.geri', 'simge', 'ev'], ['.dersler .ders>a:first-child', 'yanina'], ['.dersler a.atolye', 'yanina', 'hedef']);
+  const me = d.currentScript && d.currentScript.src;
+  if (me && !window.AbAltCubuk && !d.getElementById('ab-alt-cubuk')) { const s = d.createElement('script'); s.id = 'ab-alt-cubuk'; s.src = new URL('../../alt-ortak/cubuk.js?v=b3d', me).href; (d.head || d.documentElement).appendChild(s); }
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   fetch('ortak/atolye.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).then((j) => {
     if (!j || !Array.isArray(j.dersler)) return;

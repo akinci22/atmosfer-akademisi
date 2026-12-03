@@ -60,9 +60,16 @@
   var TOPLAM = no;
   $('#adim-sayi').textContent = TOPLAM;
 
+  /* çipler (B3 · KURAL 27): her adım çipinde temsil eden simge (alt-ortak/cubuk.js data-ik); yazı .ab-et içinde, yalnız etkin çipte görünür */
+  var CIP_IK = { 'Veri': 'veri', 'Harita': 'harita', 'Baskı düzeni': 'yazici', 'İç harita': 'cerceve', 'Öğeler': 'sekiller', 'Dışa aktar': 'indir',
+    'CSV': 'tablo', 'Temel stil': 'palet', 'Üç sınıf': 'katman', 'Boyut': 'boyut', 'Sonuç': 'yildiz' };
+  function cip(href, id, no, ad, ik, say) {
+    return '<a class="cip ab-s" href="' + href + '" data-cip="' + id + '" data-ik="' + (ik || 'oto') + '" data-ik-kip="sekme" aria-label="' + e(no + ' · ' + ad) + '">' +
+      '<b>' + no + '</b><span class="ab-et">' + e(ad) + '</span>' + (say ? ' <small></small>' : '') + '</a>';
+  }
   $('#cipler').innerHTML = V.asamalar.map(function (a, i) {
-    return '<a class="cip" href="#' + ON + '-' + a.id + '" data-cip="' + a.id + '"><b>' + (i + 1) + '</b>' + e(a.ad) + ' <small></small></a>';
-  }).join('') + '<a class="cip" href="#hatalar" data-cip="hatalar"><b>?</b>Hatalar</a><a class="cip" href="#bitmis" data-cip="bitmis"><b>✓</b>Bitmiş harita</a>';
+    return cip('#' + ON + '-' + a.id, a.id, i + 1, a.ad, CIP_IK[a.ad], true);
+  }).join('') + cip('#hatalar', 'hatalar', '?', 'Hatalar', 'uyari') + cip('#bitmis', 'bitmis', '✓', 'Bitmiş harita', 'tik');
 
   $('#hata-liste').innerHTML = V.hatalar.map(function (h) {
     return '<details class="hata"><summary>' + e(h.h) + '</summary><p>' + e(h.c) + '</p></details>';
@@ -127,6 +134,7 @@
 
   /* etkin çip */
   var cipKap = $('#cipler');
+  var dipte = function () { return Math.ceil(scrollY + innerHeight) >= document.documentElement.scrollHeight - 2; };
   function etkin(id) {
     cipKap.querySelectorAll('.cip').forEach(function (c) {
       var b = c.dataset.cip === id;
@@ -141,6 +149,7 @@
     var gorunen = {};
     var io = new IntersectionObserver(function (gs) {
       gs.forEach(function (g) { gorunen[g.target.dataset.asama || g.target.id] = g.isIntersecting; });
+      if (dipte()) { etkin('bitmis'); return; }   // dipte gözlemci geç gelse de son çip kalır (sayfa sürgüsü olayıyla yarışmasın)
       var sira = V.asamalar.map(function (a) { return a.id; }).concat(['hatalar', 'bitmis']);
       for (var i = 0; i < sira.length; i++) if (gorunen[sira[i]]) { etkin(sira[i]); return; }
     }, { rootMargin: '-130px 0px -55% 0px' });
@@ -148,7 +157,7 @@
   }
   /* sayfa dibinde son bölüm kısa kalırsa gözlemci ondan önceki bölümü seçer; dipte son çip etkin */
   window.addEventListener('scroll', function () {
-    if (Math.ceil(scrollY + innerHeight) >= document.documentElement.scrollHeight - 2) etkin('bitmis');
+    if (dipte()) etkin('bitmis');
   }, { passive: true });
 
   /* ---------- büyütme ---------- */
@@ -399,6 +408,30 @@
     }
   };
   document.querySelectorAll('[data-arac]').forEach(function (k) { ARAC[k.dataset.arac](k); });
+
+  /* ESZ2 B3 (3 Ara 2026): ortak çubuk yardımcısı (alt-ortak/cubuk.js) — çip / uygulama seçici simgeleri + «⋯» (içindekiler, öbür siteler) */
+  (function altCubuk() {
+    var ust = $('#ust .ust-ic');
+    function kur() {
+      var A = window.AbAltCubuk; if (!A || !ust || ust.querySelector('.ab-dah')) return;
+      A.tara(document);
+      ust.appendChild(A.dah([
+        { ad: 'İçindekiler', sim: 'liste', tik: function () { A.icindekiler(); } },   /* sade yoksa cubuk.js sayfa başlıklarından liste açar */
+        '-',
+        { ad: 'Öbür siteler', sim: 'siteler', alt: [
+          { ad: 'Atmosfer Akademisi', sim: 'ev', href: '../' },
+          { ad: 'MTO 388 soru çözümleri', sim: 'cozum', href: '../soru-cozum/mto388/' },
+          { ad: 'HEC-HMS (MTO 316)', sim: 'damla', href: '../hec-hms/' },
+          { ad: 'Ders Kitaplığı', sim: 'kitap', href: '../ders-kitapligi/' }
+        ] }
+      ], { ad: 'Öbür seçenekler' }));
+    }
+    if (window.AbAltCubuk) { kur(); return; }
+    document.addEventListener('abaltcubuk-hazir', kur, { once: true });
+    if (!document.querySelector('script[src*="alt-ortak/cubuk.js"]')) {
+      var s = document.createElement('script'); s.src = '../alt-ortak/cubuk.js?v=b3d'; s.defer = true; document.head.appendChild(s);
+    }
+  })();
 
   /* çapa ile gelindiyse görseller yüklenince yeniden hizala */
   if (location.hash.length > 1) {

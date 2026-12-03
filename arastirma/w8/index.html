@@ -90,7 +90,7 @@
 </article>
 </div>
 </main>
-<nav class="gezgin" aria-label="Sayfa değiştir"><button type="button" id="onc">← Önceki</button><span id="sayac">1 / 35</span><button type="button" id="snr">Sonraki →</button></nav>
+<nav class="gezgin" aria-label="Sayfa değiştir"><button type="button" id="onc"><svg class="ab-ik" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" style="vertical-align:-.2em"><path d="M10 6 4 12l6 6"/><path d="M4.5 12h15"/></svg> Önceki</button><span id="sayac">1 / 35</span><button type="button" id="snr">Sonraki <svg class="ab-ik" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" style="vertical-align:-.2em"><path d="m14 6 6 6-6 6"/><path d="M19.5 12h-15"/></svg></button></nav>
 <script src="anlati.js"></script>
 <script>
 (function () {
@@ -173,6 +173,11 @@
   goster(hashNo());
 })();
 </script>
+<script>/* ESZ2 B3 (3 Ara 2026): çubuk simgeleri (.ab-s + .ab-et) + «⋯» listesi; KURAL 27 bölüm simgeleri */
+window.__abAltOto=[['.kirinti a[href="../../"]','simge','ev'],['.kirinti a[href="../"]','simge','deney'],['.ust-ic>a.ust-dugme','simge','pdf'],['.bolumler .bol[data-b="1"]','yanina','takvim'],['.bolumler .bol[data-b="2"]','yanina','proje'],['.bolumler .bol[data-b="3"]','yanina','dil'],['.bolumler .bol[data-b="4"]','yanina','saat'],['.bolumler .bol[data-b="5"]','yanina','kalem'],['.bolumler .bol','yanina']];
+document.addEventListener('abaltcubuk-hazir',function(){var A=window.AbAltCubuk,u=document.querySelector('.ust-ic');if(!A||!u||u.querySelector('.ab-dah'))return;var o=[];o.push({ad:'İçindekiler',sim:'liste',tik:function(){A.icindekiler();}},'-',{ad:'Öbür siteler',sim:'siteler',alt:[{ad:'Atmosfer Akademisi',sim:'ev',href:'../../'},{ad:'Araştırma ana sayfası',sim:'deney',href:'../'},{ad:'Ders Kitaplığı',sim:'kitap',href:'../../ders-kitapligi/'},{ad:'Soru çözümleri',sim:'cozum',href:'../../soru-cozum/'}]});u.appendChild(A.dah(o,{ad:'Öbür seçenekler'}));},{once:true});
+</script>
+<script src="../../alt-ortak/cubuk.js?v=b3d" defer></script>
 <script src="../../ortak/ara-balon.js" defer></script>
 </body>
 </html>

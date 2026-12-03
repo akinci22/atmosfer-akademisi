@@ -2,6 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
+  <link rel="icon" href="data:,">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gizlilik Politikası · Privacy Policy — Atmosfer Akademisi</title>
 <meta name="description" content="Atmosfer Akademisi uygulamasının gizlilik politikası: kişisel veri toplanmaz, hesap, reklam ve izleme yoktur. Privacy policy of the Atmosfer Akademisi app.">
@@ -28,14 +29,18 @@
   a { color: var(--vurgu); }
   footer { margin-top: 48px; color: var(--ikincil); font-size: 16px; border-top: 1px solid var(--cizgi); padding-top: 16px; }
   @media (max-width: 480px) { h1 { font-size: 26px; } h2 { font-size: 20px; } }
+  /* ESZ2 B3 (3 Ara 2026) · §7: geri bağı ev simgesi (.ab-s + .ab-et) */
+  :where(.ab-s) { position: relative; }
+  .ab-s .ab-et { position: absolute !important; left: 0; top: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .ust a.site.ab-s { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; border-radius: 12px; }
 </style>
 </head>
 <body>
 <main>
   <header>
     <div class="ust">
-      <a class="site" href="../">← Atmosfer Akademisi</a>
-      <nav class="dil" aria-label="Dil / Language"><a href="#tr" hreflang="tr">Türkçe</a><a href="#en" hreflang="en">English</a></nav>
+      <a class="site ab-s" href="../" aria-label="Atmosfer Akademisi" title="Atmosfer Akademisi"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.2 12 4.5l8 6.7"/><path d="M6.2 9.8v9.7h11.6V9.8"/></svg><span class="ab-et">Atmosfer Akademisi</span></a>
+      <nav class="dil" aria-label="Dil / Language"><a href="#tr" hreflang="tr"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:6px"><path d="M4 7h9M8.5 4.5V7M6 7c.5 3 2.6 5.3 5.5 6.5M11.5 7c-.6 3-2.9 5.5-6 6.6"/><path d="m13 19.5 3.5-8 3.5 8M14.3 16.8h4.4"/></svg>Türkçe</a><a href="#en" hreflang="en"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:6px"><path d="M4 7h9M8.5 4.5V7M6 7c.5 3 2.6 5.3 5.5 6.5M11.5 7c-.6 3-2.9 5.5-6 6.6"/><path d="m13 19.5 3.5-8 3.5 8M14.3 16.8h4.4"/></svg>English</a></nav>
     </div>
   </header>
 

@@ -40,7 +40,7 @@
 (function () {
   'use strict';
   if (window.AbMenu) return;
-  const d = document, H = d.documentElement, SURUM = '8a';
+  const d = document, H = d.documentElement, SURUM = '8b';
   let UST = true; try { UST = window.self === window.top; } catch (e) { UST = false; }
   const BETIK = d.currentScript;
   const KOK = new URL('..', BETIK && BETIK.src ? BETIK.src : location.href).href;
@@ -63,7 +63,14 @@
   // React Akademi kökü: orada t9klavye kendi sağ tık / basılı tut menüsünü yönetir (tur9-klavye.ts «html.t9klavye» sınıfını sagTikKur() ile birlikte koyar)
   const reactKok = () => window.__t9sagtik === true || H.classList.contains('t9klavye');
   const menuKapali = () => oku('ab:menu') === '0';
-  const kalemAcik = () => H.classList.contains('abi-kalemde') || H.classList.contains('kalem-acik') || !!d.querySelector('.abi-yuzey, .t9kalem-yas, .t9kalem-ortu');
+  // kalem «açık» = kipli oturum ya da süren çizgi; kalem-yalnız oturum (html.abi-oto / kalem-oto / t9kalem-oto: parmak ve fare serbest) açık sayılmaz
+  const kalemAcik = () => {
+    const c = H.classList;
+    if (c.contains('abi-ciziyor') || c.contains('kalem-ciziyor') || c.contains('t9kalem-ciziyor')) return true;
+    if (c.contains('abi-kalemde') || c.contains('kalem-acik') || c.contains('t9kalem-tahta')) return true;
+    if (c.contains('t9kalem-acik')) return !c.contains('t9kalem-oto');
+    return !!d.querySelector('.abi-yuzey, .t9kalem-ortu');
+  };
   const titret = () => { try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) { /* yok */ } };
   function koyuMu() {
     const t = H.dataset.theme || H.dataset.tema || '';
@@ -118,6 +125,7 @@
     blok: '<rect x="4" y="4" width="16" height="16" rx="2.5"/><path d="M8 9h8M8 13h8M8 17h4"/>',
     sayfa: 'M6 3.5h8l4 4v13H6zM14 3.5v4h4',
     bilgi: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.6h.01"/>',
+    akici: 'M4 7c3-3 5 3 8 0s5-3 8 0M4 12c3-3 5 3 8 0s5-3 8 0M4 17c3-3 5 3 8 0s5-3 8 0',
   };
   const svg = (s) => (!s ? '' : /^\s*<svg/i.test(s) ? s : `<svg viewBox="0 0 24 24" aria-hidden="true">${/^\s*</.test(s) ? s : `<path d="${String(s).replace(/"/g, '')}"/>`}</svg>`);
 
@@ -708,6 +716,8 @@ html.abm-dok :is(a[href],img,button,summary,[role=button],[role=tab],figure,canv
     if (td) { const koyu = koyuMu(); L.push({ id: 'sayfa-tema', ad: koyu ? 'Tema: Açık yap' : 'Tema: Koyu yap', simge: koyu ? IK.gunes : IK.ay, calistir: () => td.click() }); }
     if (K && K.ac) L.push({ id: 'sayfa-kalem', ad: 'Kalem', simge: IK.kalem, tus: 'N', calistir: () => K.ac('kalem') });
     if (V && V.panel) L.push({ id: 'sayfa-not', ad: 'Notlarım', simge: IK.isaret, calistir: () => V.panel('n') });
+    const AK = ustAl('AbAkici');   // akıcı gezinme (ortak/akici.js): satır durumu gösterir, basınca açar / kapatır
+    if (AK && AK.acik) { let on = false; try { on = !!AK.acik(); } catch (e) { on = false; } L.push({ id: 'sayfa-akici', ad: on ? 'Akıcı gezinme: açık' : 'Akıcı gezinme: kapalı', simge: IK.akici, calistir: () => { try { if (AK.acik()) AK.kapat(); else AK.ac(); bildir(AK.acik() ? 'Akıcı gezinme açık' : 'Akıcı gezinme kapalı'); } catch (e) { /* yok */ } } }); }
     if (!L.length) return null;
     return { bas: { tur: 'Sayfa', ad: kisalt(d.title.replace(/\s*[·|–-]\s*Atmosfer Akademisi\s*$/i, ''), 60), simge: IK.sayfa }, bolumler: [L], oncelik: 0 };
   }, { oncelik: 0 });
@@ -813,6 +823,7 @@ html.abm-dok :is(a[href],img,button,summary,[role=button],[role=tab],figure,canv
     IKI = null;
     if (I.P.size !== 2 || I.bozuk || simdi() - I.t0 > 320) return;
     if (oku('ab:ikiparmak') === '0' || kalemAcik() || !I.el || !I.el.isConnected || yaziAlani(I.el) || I.el.closest(KABUK) || I.el.closest('[data-abmenu="yok"]') || kendiHareketi(I.el)) return;
+    for (let n = I.el; n && n.nodeType === 1; n = n.parentElement) if (n.__abSira) return; // sıralanan sekmeler (AbSira): basılı tut gibi iki parmak da onlara karışmaz
     const C = window.AbCtrl; if (!C || !C.ac) return;
     hepsiniKapat('iki'); tutIptal();
     let ok = false; try { ok = !!C.ac(I.el); } catch (x) { ok = false; }
@@ -863,8 +874,8 @@ html.abm-dok :is(a[href],img,button,summary,[role=button],[role=tab],figure,canv
     const z = simdi(), klv = z - menuTusu < 700, tur = e.pointerType || (klv ? 'klavye' : sonTur);
     if (klv && z - sonAcilis < 700 && herhangiAcik()) { e.preventDefault(); return; }   // tuşla az önce açtık
     if (!klv && e.shiftKey) return;                                                     // Shift + sağ tık: tarayıcının menüsü
+    if (tur === 'pen') { e.preventDefault(); return; }                                   // kalem tuşu silgidir: menü yok (yazı alanında da; §4.2 «her zaman»)
     if (yaziAlani(t) || t.closest('[data-abmenu="yok"]')) return;
-    if (tur === 'pen') { e.preventDefault(); return; }                                   // kalem tuşu silgidir: menü yok
     if (tur === 'touch') {
       if (z - ikiSon < 900) { e.preventDefault(); return; }
       if (z - sonAcilis < 1500 && herhangiAcik()) { e.preventDefault(); return; }        // kendi sayacımız bu dokunuşta açtı
