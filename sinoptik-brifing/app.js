@@ -512,7 +512,7 @@
     qk.appendChild(skor); s.appendChild(qk);
   }
 
-  // ───────── soru çözümleri (sınıftaki harita alıştırmaları): «önce kendin dene → çözümü aç», çözüm adım adım.
+  // ───────── soru çözümleri (harita alıştırmaları): «önce kendin dene → çözümü aç», çözüm adım adım.
   // Sahne = sorunun şekli (sorular.js, kendi SVG'miz); panel = konu → soru seçimi, soru, deneme, adımlar, cevap.
   // Adıma dokununca o adımın katmanı şekilde turuncu yanar, öncekiler mavi kalır; açıklama panelde (telefonda şeklin altında).
   function soruCozum(s) {
@@ -524,7 +524,7 @@
     kh.insertAdjacentHTML('beforeend', `<p class="sc-ez"><a href="../ders-kitapligi/#mto302e"><b>PDF ile eş zamanlı çöz</b> · Ders Kitaplığı, MTO302E →</a><span>reMarkable'daki sayfa numarasını yaz, aynı soru açılır; her çözüm adımından kavramın tanımına, formülündeki terimlere, türetimine ve animasyonuna geç.</span></p>`);
     s.appendChild(kh);
     const a = h('article', 'adim adim-arac'); a.id = 'soru-cozum-sahne';
-    a.innerHTML = `<header class="adim-bas"><p class="adim-etiket">9 soru · 4 konu · numaralar sınıftaki setle aynı (4. soru bu sette yok)</p><h3>Önce kendin dene, sonra adım adım aç<a class="capa" href="#soru-cozum-sahne" aria-label="Bu adımın bağlantısı" title="Bu adımın bağlantısı">#</a></h3><p class="adim-kisa">Konuyu, sonra soruyu seç. Şekli kâğıda çiz; «Çözümü aç» de ve adımlara tek tek dokun.</p></header>`;
+    a.innerHTML = `<header class="adim-bas"><p class="adim-etiket">9 soru · 4 konu · numaralar çalışma setiyle aynı (4. soru bu sette yok)</p><h3>Önce kendin dene, sonra adım adım aç<a class="capa" href="#soru-cozum-sahne" aria-label="Bu adımın bağlantısı" title="Bu adımın bağlantısı">#</a></h3><p class="adim-kisa">Konuyu, sonra soruyu seç. Şekli kâğıda çiz; «Çözümü aç» de ve adımlara tek tek dokun.</p></header>`;
     const kart = h('figure', 'arac-kart sahne sahne-arac sahne-soru'); kart.tabIndex = -1;
     const ust = h('figcaption', 'harita-ust'), gorsel = h('div', 'sahne-gorsel'), cer = h('div', 'sahne-cer'), oku = h('p', 'sahne-oku');
     oku.setAttribute('aria-live', 'polite'); gorsel.append(cer, oku);

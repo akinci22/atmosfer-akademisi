@@ -34,7 +34,7 @@
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const tek = (s) => String(s || '').replace(/\s+/g, ' ').trim();
   const yaziAlani = (el) => !!(el && el.closest && el.closest('input, textarea, select, [contenteditable=""], [contenteditable="true"]'));
-  const UI = '.abv-ui, .abi-ui, .abi-yuzey, .abi-sayfa, .abi-kat, .ab-balon, .ab-pencere, .ab-menu, .ab-cip, .ab-kulak, .ab-ipucu, .abp-bas, .abp-t, .t9kalem-yas, .t9kalem-uc, .t9klavye-menu, .t9klavye-perde, .abm, .abe';
+  const UI = '.abv-ui, .abv-p, .abi-ui, .abi-yuzey, .abi-sayfa, .abi-kat, .ab-balon, .ab-pencere, .ab-menu, .ab-cip, .ab-kulak, .ab-ipucu, .abp-bas, .abp-t, .t9kalem-yas, .t9kalem-uc, .t9klavye-menu, .t9klavye-perde, .abm, .abe';
   const kendi = (n) => { const e = n && (n.nodeType === 1 ? n : n.parentElement); return !!(e && e.closest && e.closest('.abv-ui')); };
   // kalem «açık» = kipli oturum ya da süren çizgi; kalem-yalnız oturum (html.abi-oto / kalem-oto / t9kalem-oto: parmak ve fare serbest) açık sayılmaz
   const kalemAcik = () => {
@@ -447,7 +447,14 @@
     setTimeout(() => { kutular(); const k = c.kutu || c.pin; if (k) { k.classList.remove('abv-parla'); void k.offsetWidth; k.classList.add('abv-parla'); setTimeout(() => k.classList.remove('abv-parla'), 1700); } }, azHareket() ? 30 : 380);
     return true;
   }
+  // E7 (3 Ara): İşaretlerim'den yüzen pencerede açılan sayfa (iframe adı «abvg:<id>») işareti bulunca parlatır (not ise kutusunu açar)
+  let PN_GIT = null, pnZ = 0; try { if (!UST && /^abvg:/.test(window.name || '')) PN_GIT = window.name.slice(5); } catch (e) { PN_GIT = null; }
   function gitBak() {
+    if (PN_GIT) {
+      const c = CANLI.get(PN_GIT);
+      if (c && gecerli(c)) { const pid = PN_GIT; PN_GIT = null; clearTimeout(pnZ); setTimeout(() => { parlat(c); if (c.o.t === 'n' && NOT) NOT.ac(pid); }, 250); }
+      else if (!pnZ) pnZ = setTimeout(() => { if (PN_GIT) { PN_GIT = null; ipucu('Bu işaret sayfada bulunamadı (içerik değişmiş olabilir).'); gozcu(); } }, 9000);
+    }
     const id = okuS('ab:vg-git'); if (!id) return;
     const c = CANLI.get(id);
     if (c && gecerli(c)) { yazS('ab:vg-git', null); clearTimeout(gitZ); setTimeout(() => { parlat(c); if (c.o.t === 'n' && NOT) NOT.ac(c.o.id); }, 250); return; }
@@ -474,6 +481,8 @@
     sil: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>',
     x: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>',
     git: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>',
+    pn: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="13" height="11" rx="1.5"/><path d="M8 19.5h11.5a1 1 0 0 0 1-1V9"/><path d="M3.5 9h13"/></svg>',
+    renk: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.2 0 1.8-.7 1.8-1.6 0-1.2-1-1.5-1-2.6 0-1 .8-1.6 1.9-1.6h2.1a3.7 3.7 0 0 0 3.7-3.7C20.5 6.8 16.7 3.5 12 3.5z"/><circle cx="7.6" cy="11" r="1"/><circle cx="10.5" cy="7.4" r="1"/><circle cx="15" cy="7.6" r="1"/></svg>',
   };
   const CSS_ = `
 ${RENK.map((r, i) => `::highlight(abv-${i}){background-color:rgba(${r[2]},.46)}`).join('\n')}
@@ -924,9 +933,42 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
     pnYukle().then((AP) => {
       if (!AP) { ipucu('İşaretlerim penceresi açılamadı.'); return; }
       if (PANEL && PANEL.var()) { if (sek) PANEL.sekme(sek); AP.odakla('abv:liste'); return; }
-      AP.ac({ anahtar: 'abv:liste', baslik: 'İşaretlerim', w: 440, h: Math.min(620, Math.round(innerHeight * 0.78)), yer: 'sol', ciz: (kap) => panelCiz(kap, sek || 'v') });
+      AP.ac({ anahtar: 'abv:liste', sabit: true, baslik: 'İşaretlerim', w: 440, h: Math.min(620, Math.round(innerHeight * 0.78)), yer: 'sol', ciz: (kap) => panelCiz(kap, sek || 'v') });
     });
   }
+  // E7 (3 Ara): işaretin kaynağı yüzen pencerede (ortak/pencere.js — Ctrl + tık'ın açtığı pencereyle aynı tür); iframe adı «abvg:<id>»
+  // (oradaki vurgu.js işareti bulup parlatır). İşaretlerim paneli açık kalır; yeni pencere panelin öbür yanında açılır.
+  const MAC = /Mac|iPhone|iPad|iPod/.test(navigator.platform || '');
+  // her istek YENİ pencere (aynı işarete ikinci tık da) — ctrltik.js Ctrl + tık kuralıyla aynı (30 Kas); sınır pencere.js ENCOK, İşaretlerim «sabit»
+  let PNS = 0;
+  function pencereAc(id) {
+    const o = bul(id); if (!o) return false;
+    if (!UST) { try { return window.top.__abVurgu.pencere(id); } catch (e) { /* üst yok */ } }
+    let hedef = ''; try { hedef = new URL(o.u || o.s, KOK).href; } catch (e) { return false; }
+    let ad = baglamSatir(o) || o.p || ozet(o) || 'İşaret'; if (ad.length > 60) ad = ad.slice(0, 59) + '…';
+    pnYukle().then((AP) => {
+      if (!AP) { ipucu('Pencere açılamadı.'); return; }
+      AP.ac({ anahtar: `abv:pn#${++PNS}`, baslik: ad, url: hedef, cerceveAd: 'abvg:' + id, w: Math.min(900, Math.round(innerWidth * 0.58)), h: Math.round(innerHeight * 0.8), yer: 'sag' });
+    });
+    return true;
+  }
+  // sitenin menüsünde (sağ tık / basılı tut) İşaretlerim satırı: Yerine git · Yüzen pencerede aç · Rengi değiştir
+  const menuBagla = () => {
+    const M = window.AbMenu, ek = M && (M.ekle || M['kay' + 'det']); if (!ek) return false; if (M.__abv) return true;
+    M.__abv = true;
+    ek.call(M, 'abv-satir', (h) => {
+      const li = h && h.el && h.el.closest ? h.el.closest('.abv-p li[data-id]') : null; if (!li) return null;
+      const id = li.dataset.id, o = bul(id); if (!o) return null;
+      let ad = ozet(o); if (ad.length > 64) ad = ad.slice(0, 63) + '…';
+      return { bas: { tur: o.t === 'n' ? 'Not' : 'Vurgu', ad, simge: o.t === 'n' ? IK.not : IK.vurgu }, bolumler: [[
+        { id: 'abv-git', ad: 'Yerine git', simge: IK.git, calistir: () => git(id) },
+        { id: 'abv-pn', ad: 'Yüzen pencerede aç', simge: IK.pn, tus: (MAC ? '⌘' : 'Ctrl') + ' + tık', calistir: () => pencereAc(id) },
+        { id: 'abv-renk', ad: 'Rengi değiştir', simge: IK.renk, calistir: () => renkVer(id, ((o.c || 0) + 1) % RENK.length) },
+      ]] };
+    }, { oncelik: 95 });
+    return true;
+  };
+  if (!menuBagla()) d.addEventListener('abmenu-hazir', menuBagla, { once: true });
   function panelCiz(kap, sek0) {
     let sek = sek0, q = '', bu = false;
     kap.classList.add('abv-p');
@@ -939,7 +981,7 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
       L.sort((a, b) => (b.z || 0) - (a.z || 0));
       const G = new Map();
       for (const o of L) { const g = (o.t === 'n' && o.kat) || o.d || 'Genel'; if (!G.has(g)) G.set(g, new Map()); const A = G.get(g), a = baglamSatir(o) || o.p || 'Sayfa'; if (!A.has(a)) A.set(a, []); A.get(a).push(o); }
-      const satir = (o) => `<li data-id="${esc(o.id)}"><button type="button" class="abv-p-git" title="Yerine git"><span class="abv-cz" style="--r:${RENK[sinir(o.c || 0, 0, 4)][0]}"></span><span><b>${esc(ozet(o))}</b><small>${esc([o.t === 'n' ? TURAD[o.kn || o.k] || '' : '', o.t === 'n' && o.y ? '«' + tek(o.y).slice(0, 70) + '»' : ''].filter(Boolean).join(' · '))}</small></span></button>`
+      const satir = (o) => `<li data-id="${esc(o.id)}"><button type="button" class="abv-p-git" title="Yerine git · ${MAC ? '⌘' : 'Ctrl'} + tık, ${MAC ? '⌘' : 'Ctrl'} + Enter ya da orta tık: yüzen pencerede"><span class="abv-cz" style="--r:${RENK[sinir(o.c || 0, 0, 4)][0]}"></span><span><b>${esc(ozet(o))}</b><small>${esc([o.t === 'n' ? TURAD[o.kn || o.k] || '' : '', o.t === 'n' && o.y ? '«' + tek(o.y).slice(0, 70) + '»' : ''].filter(Boolean).join(' · '))}</small></span></button>`
         + `<button type="button" class="abv-rn" data-a="renk" title="Rengi değiştir" aria-label="Rengi değiştir"><i style="--r:${RENK[sinir(o.c || 0, 0, 4)][0]}"></i></button><button type="button" data-a="sil" title="Sil" aria-label="Sil">${IK.sil}</button></li>`;
       const govde = L.length ? [...G].map(([g, A]) => `<details open><summary>${esc(g)} <small>${[...A.values()].reduce((s, x) => s + x.length, 0)}</small></summary>${[...A].map(([a, X]) => `<h4>${esc(a)}</h4><ul>${X.map(satir).join('')}</ul>`).join('')}</details>`).join('')
         : `<p class="abv-p-bos">${q || bu ? 'Bu süzgeçle eşleşen yok.' : sek === 'n' ? '<b>Henüz not yok.</b><br>Masada tekerleğe (orta tuşa) tıkla: tıkladığın yere not kutusu açılır. Telefonda araç düğmesi → «Not».' : '<b>Henüz vurgu yok.</b><br>Masada sağ tuşu basılı tut (~0,4 sn) ve sürükle; bırakınca metne, formüle ya da şekle oturur. Telefonda araç düğmesi → «Vurgula».'}</p>`;
@@ -952,7 +994,16 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
       if (!a) return;
       if (a.dataset.a === 'sil') { sil(id); return; }
       if (a.dataset.a === 'renk') { const o = bul(id); if (o) renkVer(id, ((o.c || 0) + 1) % RENK.length); return; }
-      if (a.classList.contains('abv-p-git')) git(id);
+      if (a.classList.contains('abv-p-git')) { if (e.ctrlKey || e.metaKey) { e.preventDefault(); pencereAc(id); } else git(id); }
+    });
+    // E7: orta tık (tekerlek) → yüzen pencere; otomatik gezinme başlamasın
+    kap.addEventListener('mousedown', (e) => { if (e.button === 1 && e.target.closest('.abv-p-git')) e.preventDefault(); });
+    kap.addEventListener('auxclick', (e) => { if (e.button !== 1) return; const b = e.target.closest('.abv-p-git'), li = b && b.closest('li[data-id]'); if (!li) return; e.preventDefault(); e.stopPropagation(); pencereAc(li.dataset.id); });
+    // klavye: satırda Ctrl / ⌘ + Enter → yüzen pencere (tarayıcı bu tuşta düğmeye «click» üretmez); düz Enter eskisi gibi yerine gider
+    kap.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' || !(e.ctrlKey || e.metaKey) || e.altKey || e.isComposing) return;
+      const b = e.target.closest && e.target.closest('.abv-p-git'), li = b && b.closest('li[data-id]'); if (!li) return;
+      e.preventDefault(); e.stopPropagation(); pencereAc(li.dataset.id);
     });
     kap.addEventListener('input', (e) => { if (e.target.classList.contains('abv-p-ara')) { q = e.target.value; const p = e.target.selectionStart; yazF(); const g = kap.querySelector('.abv-p-ara'); if (g) { g.focus(); try { g.setSelectionRange(p, p); } catch (x) { /* yok */ } } } });
     kap.addEventListener('change', (e) => { if (e.target.closest('.abv-p-bu')) { bu = e.target.checked; yazF(); } });
@@ -987,7 +1038,7 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
   // ---------- başlangıç ----------
   depoOku();
   window.__abVurgu = {
-    surum: '1', olustur, oturt, sil, renkVer, git, panel: panelAc, yeniden: () => bagla(true),
+    surum: '1', olustur, oturt, sil, renkVer, git, panel: panelAc, pencere: pencereAc, yeniden: () => bagla(true),
     liste: () => DEPO.o.map((o) => ({ ...o })), sayfa: () => [...anahtarlar()],
     canli: () => [...CANLI.values()].map((c) => ({ id: c.o.id, t: c.o.t, bagli: gecerli(c), kutu: !!(c.kutu && !c.kutu.hidden), pin: !!(c.pin && !c.pin.hidden), sabit: !!c.sabit })),
     not: (x, y) => notYukle((N) => N.yeni(x, y)), _depo: () => DEPO,

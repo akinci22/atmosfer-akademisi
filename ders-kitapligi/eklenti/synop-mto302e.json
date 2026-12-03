@@ -1,6 +1,6 @@
 {
  "surum": 1,
- "kaynak": "WMO-No. 306 (FM 12 SYNOP) kod tabloları; yalnız kitapta ve derste geçen gruplar. Tam tablolar sınavda veriliyor.",
+ "kaynak": "WMO-No. 306 (FM 12 SYNOP) kod tabloları; yalnız kitapta ve ders içeriğinde geçen gruplar. Tam tablolar sınavda genellikle verilir (öngörü).",
  "ornek": [
   {"ad": "Kitaptaki ileti (İstanbul, 12 UTC)", "ileti": "AAXX 09124 17064 12960 32002 10139 21003 30246 40268 57020 60001 80004 333 83070 90760 91106="},
   {"ad": "Alıştırma: Zonguldak, 12 UTC", "ileti": "AAXX 14124 17022 12670 73603 10192 20130 30022 40184 58003 60001 82108 333 82834 87270="},

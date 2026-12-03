@@ -1,5 +1,5 @@
 /* ortak/pencere.js — ETK6 AYRI PENCERE (28 Kas 2026): küçük, ayrı yüzen pencereler (masa + telefon).
-   window.AbPencere.ac({ anahtar, baslik, ciz(kap) → { dur() }? | url (+ cerceveAd: iframe adı), w, h }) → pencere; .buyut(anahtar) (ETK7: başlıkta «Büyüt» düğmesi); .liste() · .odakla(anahtar) · .kapat(anahtar) · .hepsiniKapat()
+   window.AbPencere.ac({ anahtar, baslik, ciz(kap) → { dur() }? | url (+ cerceveAd: iframe adı), w, h, sabit? (çok pencerede ilk kapanan o olmaz) }) → pencere; .buyut(anahtar) (ETK7: başlıkta «Büyüt» düğmesi); .liste() · .odakla(anahtar) · .kapat(anahtar) · .hepsiniKapat()
    En temiz HUD: ince yarı saydam başlık şeridi (sürükle) · «⋯» (ortak menü: kenara gizle sağ / sol, boyu sıfırla, hepsini kapat) · ×;
    kenar ve köşe boyut tutamakları; en çok 4 pencere (beşincide en eski kapanır); odaklanan öne gelir; konum / boy anahtar başına hatırlanır
    (localStorage abp:<anahtar>); Esc odaktaki pencereyi kapatır. Ortak menü ve kenar hapı ara-balon.js'in window.__abOrtak'ından (yoksa yalnız ×).
@@ -191,13 +191,13 @@
     const anahtar = String(o.anahtar || `p${++sira}`);
     const var0 = L.find((x) => x.anahtar === anahtar);
     if (var0) { if (var0.kb && var0.gizli) var0.kb.getir(false), var0.gizli = null; oneGetir(var0); var0.el.focus({ preventScroll: true }); return var0; }
-    while (L.length >= ENCOK) kapat(L[0]);
+    while (L.length >= ENCOK) kapat(L.find((x) => !x.sabit) || L[0]); // sabit (İşaretlerim gibi) pencere en son kapanır
     konumKoru();
     const el = document.createElement('section');
     el.className = 'abp'; el.dataset.abp = anahtar; el.tabIndex = -1; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', o.baslik || 'Pencere');
     el.innerHTML = `<div class="abp-bas" title="Sürükle: taşı · çift tık: yerine · C + sürükle: her yerinden taşı · C + sağ sürükle: boyut"><span class="abp-ad"></span><button type="button" class="abp-dug abp-men" aria-label="Pencere seçenekleri" title="Seçenekler">${IK('<circle cx="5" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="19" cy="12" r="1.4" fill="currentColor"/>')}</button><button type="button" class="abp-dug abp-olc" aria-label="Ölçek: neler büyüsün" title="Ölçek: pencere büyüyünce neler büyüsün" aria-expanded="false">${IK('<path d="M4 18 9 6l5 12M6 14h6M15 18l3-7 3 7M16 16h4"/>')}</button><button type="button" class="abp-dug abp-buy" aria-label="Büyüt" title="Büyüt" aria-pressed="false">${IK('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>')}</button><button type="button" class="abp-dug abp-x" aria-label="Kapat (Esc)" title="Kapat (Esc)">${IK('<path d="M6 6l12 12M18 6 6 18"/>')}</button></div><div class="abp-ic"></div><div class="abp-t" data-k="l"></div><div class="abp-t" data-k="r"></div><div class="abp-t" data-k="b"></div><div class="abp-t" data-k="bl"></div><div class="abp-t" data-k="br"></div>`;
     el.querySelector('.abp-ad').textContent = o.baslik || '';
-    const p = { anahtar, baslik: o.baslik || '', el, g: {}, tutucu: null, kb: null, gizli: null, url: o.url || null };
+    const p = { anahtar, baslik: o.baslik || '', el, g: {}, tutucu: null, kb: null, gizli: null, url: o.url || null, sabit: !!o.sabit };
     if (!AO()) el.querySelector('.abp-men').hidden = true;
     document.body.appendChild(el); L.push(p);
     p.w0 = tel() ? W() - 16 : (o.w || Math.min(560, W() * 0.42));

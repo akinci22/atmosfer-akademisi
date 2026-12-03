@@ -184,7 +184,8 @@ html.abpn-kip .abpn-hedef.abpn-yer{position:relative!important;inset:auto!import
 .abp-ic.abk-arapn{display:flex;flex-direction:column;padding:0;overflow:hidden}
 .abk-arapn .abk-girdi{flex:none;margin:8px 10px 6px;padding:8px 12px;border:1px solid #cfd8e3;border-radius:10px;background:#fff;color:#111827;font:15px/1.3 system-ui,-apple-system,"Segoe UI",sans-serif;outline:none}
 .abk-arapn .abk-girdi:focus{border-color:#1d5fd6;box-shadow:0 0 0 3px rgba(29,95,214,.18)}
-.abk-arapn iframe{flex:1;min-height:0;width:100%;border:0;display:block}`;
+.abk-arapn iframe{flex:1;min-height:0;width:100%;border:0;display:block}
+:root[data-theme=dark] .abk-arapn .abk-girdi,:root.dark .abk-arapn .abk-girdi,:root[data-tema=koyu] .abk-arapn .abk-girdi{background:#0e131b;border-color:#3a475c;color:#e8edf4}`;
     (d.head || H).appendChild(s);
   }
   function ac(B, olay, o) {
@@ -254,8 +255,11 @@ html.abpn-kip .abpn-hedef.abpn-yer{position:relative!important;inset:auto!import
   const YAN = '[data-yan], #ders-yan';
   // null → açılabilir (site içi bağ ya da blok yolu); 'birak' → bu öğe pencerede açılmaz (dış bağ / indirme / araştırma içi bağ:
   // tarayıcının ya da o sayfanın işi; yüzen yüzeylerin kendi çubukları; yazı alanı) — blok yoluna da düşmez
+  // E7/E9 (3 Ara): arama panellerindeki sayfa / araç satırı (.ab-sy-s) bağ gibi açılır (menünün «Pencerede aç»ı dahil; Ctrl + tık'ı satırın kendisi yönetir);
+  // İşaretlerim paneli (.abv-p) kendi Ctrl + tık / orta tık / menü satırını yönetir → blok olarak açılmaz
   function eleme(t) {
-    if (t.closest(ABUI) || t.closest(YAN) || yaziAlani(t)) return 'birak'; // yüzen pencerenin içi de: Ctrl + tık yine yeni pencere (çerçevesi ABUI'de)
+    if (t.closest('.abv-p')) return 'birak';
+    if ((!t.closest('.ab-sy-s') && t.closest(ABUI)) || t.closest(YAN) || yaziAlani(t)) return 'birak'; // yüzen pencerenin içi de: Ctrl + tık yine yeni pencere (çerçevesi ABUI'de)
     const a = t.closest('a[href]'); if (!a) return null;
     const h = (a.getAttribute('href') || '').trim();
     if (/^(#|javascript:)?$/i.test(h)) return null; // boş bağ: düğme gibi davranır → blok
@@ -286,9 +290,12 @@ html.abpn-kip .abpn-hedef.abpn-yer{position:relative!important;inset:auto!import
   addEventListener('click', (e) => {
     if (e.defaultPrevented || !(e.ctrlKey || e.metaKey) || e.button !== 0 || e.shiftKey || e.altKey || !acikMi('ctrltik')) return;
     const t = e.target; if (!t || !t.closest || H.classList.contains('abi-kalemde')) return;
-    if (eleme(t)) return;
+    if (t.closest('.ab-sy, .abv-p') || eleme(t)) return; // sayfa / araç satırları ve İşaretlerim: kendi Ctrl + tık'ları (yüzen pencere)
     const a = t.closest('a[href]');
-    if (a && !/^(#|javascript:)?$/i.test((a.getAttribute('href') || '').trim())) { e.preventDefault(); e.stopImmediatePropagation(); bagAc(a); return; }
+    if (a && !/^(#|javascript:)?$/i.test((a.getAttribute('href') || '').trim())) {
+      if (!UST) return; // E8 (3 Ara): pencere içi sayfada bağa Ctrl + tık = yeni tarayıcı sekmesi (ara-balon.js, yakalama evresinde önce çalışır)
+      e.preventDefault(); e.stopImmediatePropagation(); bagAc(a); return;
+    }
     const B = blokBul(t); if (!B) return;
     e.preventDefault(); e.stopImmediatePropagation();
     ac(B, e);
@@ -317,15 +324,20 @@ html.abpn-kip .abpn-hedef.abpn-yer{position:relative!important;inset:auto!import
       anahtar, baslik: `Arama ${n}`, w: Math.min(480, W.innerWidth - 16), h: Math.min(640, W.innerHeight * 0.8), yer: n % 2 ? 'sol' : 'sag',
       ciz: (kap) => {
         kap.classList.add('abk-arapn');
-        kap.innerHTML = '<input class="abk-girdi" type="search" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="Ara: kavram, terim, formül, soru" aria-label="Ara: kavram, terim, formül, soru"><iframe title="Ders Kitaplığı: arama" referrerpolicy="same-origin"></iframe>';
+        kap.innerHTML = '<input class="abk-girdi" type="search" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="Ara: kavram, formül, soru, sayfa, araç" aria-label="Ara: kavram, terim, formül, soru, sayfa, araç"><div class="abk-sy"></div><iframe title="Ders Kitaplığı: arama" referrerpolicy="same-origin"></iframe>';
         const i = kap.querySelector('input'), f = kap.querySelector('iframe');
+        // E9 (3 Ara): sayfa + araç satırları (formül atlası, pusulalar, yanlışlarım, deneme, hazırlık, kitap sekmeleri, İşaretlerim, ayarlar, alt siteler)
+        // motor ara-balon.js window.__abSayfa; veri ara-sayfa.json bu panel açılınca tembel yüklenir
+        let SA = null; try { SA = ust().__abSayfa || window.__abSayfa || null; } catch (x) { SA = window.__abSayfa || null; }
+        const SYK = SA && SA.kur ? SA.kur(kap.querySelector('.abk-sy'), i, { kapat: () => AP.kapat(anahtar) }) : null;
         f.src = url;
         const G = () => { try { return f.contentWindow.__dkGomulu || null; } catch (e) { return null; } };
         let z = 0, bekleyen = null;
         const ara = (q) => { const g = G(); if (g) g.ara(q); else bekleyen = q; };
         f.addEventListener('load', () => { if (bekleyen != null) { const q = bekleyen; bekleyen = null; setTimeout(() => ara(q), 150); } });
-        i.addEventListener('input', () => { clearTimeout(z); z = setTimeout(() => ara(i.value.trim()), 110); });
+        i.addEventListener('input', () => { clearTimeout(z); z = setTimeout(() => ara(i.value.trim()), 110); if (SYK) SYK.yaz(i.value); });
         i.addEventListener('keydown', (e) => {
+          if (SYK && SYK.tus(e)) return;
           if (e.key === 'Enter') { e.preventDefault(); clearTimeout(z); ara(i.value.trim()); setTimeout(() => { const g = G(); if (g) g.ilk(); }, 160); }
           else if (e.key === 'ArrowDown') { const g = G(); if (g && g.odak()) { e.preventDefault(); } }
           else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (i.value) { i.value = ''; ara(''); } else AP.kapat(anahtar); }

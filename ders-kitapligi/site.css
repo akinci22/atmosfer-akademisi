@@ -1448,3 +1448,70 @@ html[data-hareket=az] .us.ky-dug.ky-yeni{transition:none}
 .ust.mn-acik{z-index:2147483500}
 .ip-kart,.etk6-mn{z-index:2147483500}
 .mk-ip{z-index:2147483510}
+/* ESZ3 E6: parolalı katmandan gelen her blok görünür işaretli — kilit rozeti «Parolalı katman · bu tarayıcıda açık» + «Kilitle» */
+.sn-pr{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;width:fit-content;max-width:100%;margin:2px 0 8px;padding:2px 3px 2px 9px;border:1px dashed color-mix(in srgb,var(--tur) 60%,var(--cizgi));border-radius:12px;background:var(--zemin);color:var(--ikincil);font-size:12.5px;font-weight:500;line-height:1.35;font-style:normal;letter-spacing:0;text-transform:none}
+.sn-pr>.ik{width:14px;height:14px;color:var(--tur)}
+.sn-pr-ad{min-width:0}
+.sn-kilitle{display:inline-flex;align-items:center;gap:5px;min-height:30px;padding:2px 11px;border:1px solid var(--cizgi);border-radius:999px;background:var(--yuzey);color:var(--yazi);font-size:13px;font-weight:600;cursor:pointer}
+.sn-kilitle .ik{width:14px;height:14px}
+.sn-kilitle:hover,.sn-kilitle:focus-visible{border-color:var(--tur);color:var(--tur)}
+@media (pointer:coarse){.sn-kilitle{min-height:36px}}
+.sn-pr-ck{margin:0 0 10px}
+.sn-kil{display:inline-flex;align-items:center;vertical-align:-2px;margin-left:5px;color:var(--tur)}
+.sn-kil .ik{width:14px;height:14px}
+.sn-akis>div>.sn-pr{margin-top:4px}
+/* düzeltme turu: kapalı <details> özetinde rozet (her zaman görünür) · sayfa başında tek rozet (kitap akışı) */
+summary>.sn-pr-oz{margin:0;flex:0 1 auto;cursor:default}
+.sn-pr-sayfa{margin:4px 0 12px}
+/* ESZ3 E1: Sınav merceği bloğu varsayılan kapalı — tek satırlık çubuk (simge + «Sınav notu · N madde» + ok); tık / Enter / Boşluk açar, tercih dk:snblok */
+.mk-blok.mk-kat{margin:6px 0 12px;padding:0}
+.mk-cubuk{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:4px 12px 4px 6px;border:0;border-radius:10px;background:transparent;color:var(--yazi);font-size:15px;font-weight:600;line-height:1.3;text-align:left;cursor:pointer}
+.mk-cubuk .mk-bas{width:30px;height:30px;margin:0;flex:none}
+.mk-cubuk .mk-bas .mk-ik{width:19px;height:19px}
+.mk-ozet{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mk-cubuk .mk-ok{margin-left:auto;width:18px;height:18px;color:var(--ikincil);transition:transform .15s}
+.mk-cubuk[aria-expanded=true] .mk-ok{transform:rotate(90deg)}
+.mk-cubuk:hover .mk-ozet{color:var(--mk-renk)}
+.mk-cubuk:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+.mk-govde{padding:2px 14px 6px}
+@media (prefers-reduced-motion:reduce){.mk-cubuk .mk-ok{transition:none}}
+html[data-hareket=az] .mk-cubuk .mk-ok{transition:none}
+/* ESZ3 E3: çözüm adımı yan panelde (_adim) — plan bağı sayfayı ötelemez */
+.yol .plan .pl-a{text-underline-offset:3px}
+.yol .plan .pl-a:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:4px}
+.ck-adim{margin:4px 0 12px;padding:10px 14px 6px;border:1px solid var(--cizgi);border-left:4px solid var(--acc);border-radius:12px;background:var(--yuzey)}
+.ck-adim.isr-k{border-left-color:var(--tur)}
+.ck-adim .adim-bas{margin:0 0 .3em;font-size:18px}
+.ck-adim-soru{margin:0 0 10px;border:1px solid var(--cizgi);border-radius:12px;background:var(--zemin)}
+.ck-adim-soru>summary{display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 12px;cursor:pointer;font-weight:600;font-size:15px}
+.ck-adim-soru>summary .ik{color:var(--acc)}
+.ck-adim-soru .soru-govde{padding:0 14px 8px}
+.ck-adim-dip{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}
+.ck-adim-dip .soru-bag{font-size:15px}
+.ck-adim-dip .soru-bag .ik{width:18px;height:18px;color:var(--acc)}
+/* E2: «Misal: S11 · adım 2 →» bağı (sınav bloğunda soruya / çözüme değinen maddede) */
+.mk-misal{display:inline-flex;align-items:center;gap:4px;margin-left:6px;padding:1px 9px;min-height:28px;border:1px solid color-mix(in srgb,var(--acc) 45%,var(--cizgi));border-radius:999px;background:var(--acc-zemin);color:var(--acc);font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap;vertical-align:baseline}
+.mk-misal .ik{width:15px;height:15px}
+.mk-misal:hover,.mk-misal:focus-visible{border-color:var(--acc)}
+@media (pointer:coarse){.mk-misal{min-height:36px}}
+p.mk-misal-sat{margin:.3em 0 .5em}
+/* ESZ3 E4: «Formül · sembol» sonucunda aynı sembol + ad tek satır, bağlamlar altında ayrı bağ */
+.ar-coklu>.ar-sat{padding-bottom:2px}
+.ar-bglr{display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;margin:0 0 8px;padding:0 6px;font-size:14px;line-height:1.35}
+.ar-bglr .ar-bg{display:inline-block;box-sizing:border-box;min-height:30px;padding:5px 4px;border-radius:6px;text-underline-offset:3px}
+.ar-bglr .ar-bg:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.ar-bglr .ar-ay{color:var(--ikincil)}
+.ar-bglr .ar-bg .ik{width:14px;height:14px;margin-right:4px;vertical-align:-2px}
+@media (pointer:coarse){.ar-bglr .ar-bg{min-height:40px;padding-block:10px}}
+/* ESZ3 E5: formül terim kartı — İngilizce ad + «Soruda nasıl geçer» (TR küçük ve eğik, EN altında; eşleşen ifade iki dilde de altı çizili) */
+.terim-kart .ftk-en{margin:4px 0 6px;font-size:16px;line-height:1.4}
+.terim-kart .ftk-ipa{color:var(--ikincil);font-size:13.5px}
+.terim-kart .ftk-et{display:inline-block;min-width:26px;margin-right:6px;padding:0 5px;border-radius:5px;border:1px solid var(--cizgi, rgba(127,127,127,.35));font:600 11px/1.6 system-ui,sans-serif;letter-spacing:.04em;text-align:center;color:var(--ikincil);vertical-align:1px}
+.terim-kart .ftk-soru{margin:8px 0 2px;padding-top:8px;border-top:1px dashed var(--cizgi, rgba(127,127,127,.35))}
+.terim-kart .ftk-sb{display:flex;align-items:center;gap:6px;margin:0 0 4px;font-weight:600;font-size:14px;color:var(--ikincil)}
+.terim-kart .ftk-sb .ik{width:16px;height:16px;flex:none}
+.terim-kart .ftk-tr,.terim-kart .ftk-enc{display:flex;gap:2px;margin:2px 0;line-height:1.45}
+.terim-kart .ftk-tr{font-size:14px;font-style:italic}
+.terim-kart .ftk-enc{font-size:15.5px}
+.terim-kart .ftk-tr>.ftk-et,.terim-kart .ftk-enc>.ftk-et{flex:none;align-self:flex-start;margin-top:2px;font-style:normal}
+.terim-kart .ftk-hd{text-decoration-thickness:2px;text-underline-offset:3px;text-decoration-color:var(--tur)}
