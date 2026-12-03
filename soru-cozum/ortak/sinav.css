@@ -344,3 +344,8 @@ kbd{font:12px/1 ui-monospace,Consolas,monospace;color:var(--s);border:1px solid 
   .sv-dd-d{font-size:14px}
 }
 @media (prefers-reduced-motion:reduce){.sv-dd-o,.sv-grup>summary:before{transition:none}}
+
+/* 3 Ara 2026: soru şekli (testbankası grafikleri; gri tonlu, beyaz zeminde kalır) */
+.sv-gorsel{margin:0 0 14px;text-align:center}
+.sv-gorsel img{display:inline-block;max-width:min(100%,560px);height:auto;background:#fff;border:1px solid rgba(127,127,127,.35);border-radius:8px;padding:6px}
+.sv-gorsel figcaption{font-size:13px;opacity:.7;margin-top:4px}

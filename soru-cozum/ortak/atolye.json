@@ -13,5 +13,7 @@
 
   {"klasor": "mto323", "kod": "MTO323", "ad": "Atmosfer Kimyası", "cozum": true, "cozumSoru": 44, "calis": false, "soru": 0},
 
+  {"klasor": "eko201e", "kod": "EKO201E", "ad": "Ekonomi (Principles of Economics)", "cozum": false, "cozumSoru": 0, "calis": true, "soru": 2509},
+
   {"klasor": "_son", "calis": false}
  ]}

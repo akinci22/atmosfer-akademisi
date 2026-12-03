@@ -512,12 +512,18 @@ ${konu ? `<section><h2 class="sv-etiket">Konu</h2><p class="sv-yan-k">${esc(konu
   }
 
   // ---------- kanallar
+  // 3 Ara 2026: soru şekli (EKO testbankası grafikleri). Banka üst düzeyinde sekiller: {ad: dataURI}; soruda gorsel: ad.
+  function gorselHtml(q) {
+    const u = q && q.gorsel && B && B.sekiller && B.sekiller[q.gorsel];
+    return u ? `<figure class="sv-gorsel"><img src="${esc(u)}" alt="${esc(q.gorsel)}" decoding="async"><figcaption>${esc(q.gorsel)}</figcaption></figure>` : '';
+  }
   function secenekli(q) {
     let secili = null, kap = null;
     const n = (q.secenekler || []).length;
     let ust = '';
     if (q.kanal === 'yorum') ust = `<div class="sv-durum"><p class="sv-etiket">Durum</p><div>${metin(q.durum)}</div></div>`;
     if (q.kanal === 'terim') ust = terimUst(q);
+    ust = gorselHtml(q) + ust;
     const sec = (i) => { secili = i; kap.querySelectorAll('.sv-sik').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.i === i))); };
     return {
       html: `${ust}<div class="sv-soru">${metin(q.soru)}</div><div class="sv-siklar" role="group" aria-label="Şıklar">${(q.secenekler || []).map((s, i) => `<button type="button" class="sv-sik" data-i="${i}" aria-pressed="false"><span class="sv-harf" aria-hidden="true">${HARF[i]}</span><span class="sv-sik-m">${metin(s)}</span></button>`).join('')}</div>`,
@@ -534,7 +540,7 @@ ${konu ? `<section><h2 class="sv-etiket">Konu</h2><p class="sv-yan-k">${esc(konu
     let secili = null, kap = null;
     const sec = (v) => { secili = v; kap.querySelectorAll('.sv-sik').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.v === '1') === v))); };
     return {
-      html: `<p class="sv-etiket">Bu ifade doğru mu?</p><div class="sv-ifade">${metin(q.ifade)}</div><div class="sv-dy" role="group" aria-label="Doğru ya da yanlış"><button type="button" class="sv-sik sv-dyb" data-v="1" aria-pressed="false">${ikon('tik')}<span>Doğru</span></button><button type="button" class="sv-sik sv-dyb" data-v="0" aria-pressed="false">${ikon('carpi')}<span>Yanlış</span></button></div>`,
+      html: `${gorselHtml(q)}<p class="sv-etiket">Bu ifade doğru mu?</p><div class="sv-ifade">${metin(q.ifade)}</div><div class="sv-dy" role="group" aria-label="Doğru ya da yanlış"><button type="button" class="sv-sik sv-dyb" data-v="1" aria-pressed="false">${ikon('tik')}<span>Doğru</span></button><button type="button" class="sv-sik sv-dyb" data-v="0" aria-pressed="false">${ikon('carpi')}<span>Yanlış</span></button></div>`,
       bagla(k) { kap = k; k.addEventListener('click', (e) => { const b = e.target.closest('.sv-sik'); if (b && !k.closest('.kilit')) sec(b.dataset.v === '1'); }); },
       al: () => secili,
       koy: (c) => { if (c != null) sec(!!c); },
