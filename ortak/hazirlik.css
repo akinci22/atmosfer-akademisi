@@ -61,3 +61,15 @@
 .hz-kapat{position:absolute;top:8px;right:8px;width:40px;height:40px;border-radius:50%;border:0;background:var(--ince,#f6f7f9);font-size:24px;line-height:1;cursor:pointer}
 html.hz-tur-acik{overflow:hidden}
 @media (prefers-reduced-motion:reduce){.hz-tur{animation:none}.hz-kare,.hz-cubuk i{transition:none}}
+/* konu şekli, tablo, adım adım yöntem, sık hatalar (3 Ara 2026 · 302E elle harita çizimi) */
+.hz-sekil{margin:12px 0;padding:10px 10px 8px;border:1px solid var(--c,#e5e7eb);border-radius:12px;background:#fff;color:var(--y,#111)}
+.hz-sekil svg{display:block;width:100%;max-width:560px;height:auto;margin:0 auto}
+.hz-sekil figcaption{font-size:14px;line-height:1.45;color:var(--s,#555);margin:6px 0 0;text-align:center}
+.hz-sekil-k{margin:10px 0}.hz-sekil-k svg{max-height:220px}
+.hz-yontem{padding-left:22px;margin:6px 0 10px}.hz-yontem li{margin:0 0 6px;line-height:1.5;font-size:16px}
+.hz-tablo{overflow-x:auto;margin:12px 0;border:1px solid var(--c,#e5e7eb);border-radius:10px}
+.hz-tablo table{border-collapse:collapse;font-size:14.5px;min-width:620px;width:100%}
+.hz-tablo th,.hz-tablo td{border-bottom:1px solid var(--c,#e5e7eb);padding:7px 9px;text-align:left;vertical-align:top}
+.hz-tablo thead th{background:var(--ince,#f6f7f9);font-size:13px}.hz-tablo tbody th{white-space:nowrap}
+.hz-uyari{margin:12px 0;padding:10px 12px;border:1px solid #fda29b;background:#fef3f2;border-radius:12px}
+.hz-uyari h3{margin:0 0 6px;font-size:16px;color:#b42318}.hz-uyari ul{margin:0;padding-left:20px}.hz-uyari li{margin:0 0 4px;line-height:1.5}

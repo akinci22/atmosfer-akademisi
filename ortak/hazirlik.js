@@ -40,7 +40,8 @@
   const ESLE = [[/idf|horton-radar|siddet/, 'egri'], [/alansal|thiessen/, 'poligon'], [/olcer|cift-kutle/, 'olcer'], [/pmp|hershfield|zarf/, 'tepe'],
     [/kar|swe/, 'kar'], [/buhar|et-|tava/, 'gunes'], [/hazne|butce/, 'hazne'], [/kurak|spi/, 'kurak'], [/dem|cbs|havza-ayir/, 'dag'],
     [/sizma|phi|scs/, 'sizma'], [/hidrograf|rasyonel/, 'hidrograf'], [/hec|model|kalibr/, 'model'], [/taskin|frekans|gumbel|risk/, 'frekans'], [/yagis/, 'yagis']];
-  const simge = (id, ek = '') => { const k = (ESLE.find(([r]) => r.test(id)) || [0, 'yagis'])[1]; return `<svg class="hz-simge${ek}" viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${S[k]}</svg>`; };
+  const SK = {}; // konu id → veri.json'daki simge anahtarı (k.simge); yoksa ESLE düzenli ifadeleri
+  const simge = (id, ek = '') => { const k = SK[id] && S[SK[id]] ? SK[id] : (ESLE.find(([r]) => r.test(id)) || [0, 'yagis'])[1]; return `<svg class="hz-simge${ek}" viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${S[k]}</svg>`; };
   // Sayfanın ana görseli: üstte yağış çubukları (hiyetograf), altta akış eğrisi (hidrograf) — dersin özü tek resimde
   const KAPAK = `<svg class="hz-kapak" viewBox="0 0 320 150" role="img" aria-label="Yağıştan akışa: hiyetograf ve hidrograf">
 <g fill="currentColor" opacity=".35">${[18, 34, 52, 40, 22, 12].map((h, i) => `<rect x="${40 + i * 20}" y="10" width="14" height="${h}" rx="2"/>`).join('')}</g>
@@ -79,6 +80,9 @@ ${once.length ? `<h3>Önce bunlar</h3><ol class="hz-once">${once.map(([k, x]) =>
     for (const k of V.konular) { const e = kok.querySelector(`#k-${CSS.escape(k.id)} .hz-k-durum`); if (e) { const x = konuDurum(k); e.className = 'hz-k-durum hz-' + x.durum[0]; e.textContent = `${x.durum[1]} · ${x.dog}/${x.n} doğru`; } }
   }
 
+  // konu şekli: veri.json'da k.sekil = {svg, yazi} (üretici betikten gelen satır içi SVG; dış girdi değil)
+  const sekilHtml = (k, ek = '') => k.sekil && k.sekil.svg ? `<figure class="hz-sekil${ek}">${k.sekil.svg}${k.sekil.yazi && !ek ? `<figcaption>${esc(k.sekil.yazi)}</figcaption>` : ''}</figure>` : '';
+  const tabloHtml = (t) => `<div class="hz-tablo" tabindex="0"><table><thead><tr>${(t.bas || []).map((h) => `<th scope="col">${esc(h)}</th>`).join('')}</tr></thead><tbody>${(t.sat || []).map((r) => `<tr>${r.map((c, i) => i ? `<td>${esc(c)}</td>` : `<th scope="row">${esc(c)}</th>`).join('')}</tr>`).join('')}</tbody></table></div>`;
   function konuHtml(k) {
     const bil = (k.bilmeden_girme || []).map((m, i) => `<li><label><input type="checkbox" data-bil="${esc(k.id)}.${i}"${D.b[k.id + '.' + i] ? ' checked' : ''}><span>${esc(m)}</span></label></li>`).join('');
     const fark = (k.fark || []).map((f) => `<li><b>${esc(f.ile)}</b><span>${esc(f.tr)}</span>${f.en ? `<em lang="en">${esc(f.en)}</em>` : ''}</li>`).join('');
@@ -87,8 +91,12 @@ ${once.length ? `<h3>Önce bunlar</h3><ol class="hz-once">${once.map(([k, x]) =>
 <header class="hz-k-bas">${simge(k.id, ' hz-k-buyuk')}<div><h2>${esc(k.ad)}</h2>${k.en ? `<p class="hz-en" lang="en">${esc(k.en)}</p>` : ''}
 <p class="hz-cipler"><span class="hz-ol hz-ol-${esc(k.olasilik)}">Çıkma olasılığı: ${(OL[k.olasilik] || OL.orta)[0]}</span>${(k.hafta || []).length ? `<span>Hafta ${k.hafta.join(', ')}</span>` : ''}<span class="hz-k-durum"></span></p></div></header>
 <p class="hz-tur-m">${esc(k.hizli_tur)}</p>
+${sekilHtml(k)}
 ${k.gerekce ? `<p class="hz-gerekce"><b>Neden önemli:</b> ${esc(k.gerekce)}</p>` : ''}
-${bil ? `<div class="hz-bil"><h3>Bilmeden girme</h3><ul>${bil}</ul></div>` : ''}
+${k.tablo ? tabloHtml(k.tablo) : ''}
+${bil ? `<div class="hz-bil"><h3>${esc(k.bil_baslik || 'Bilmeden girme')}</h3><ul>${bil}</ul></div>` : ''}
+${(k.yontem || []).length ? `<details class="hz-ac" open><summary>Adım adım (elle)</summary><ol class="hz-yontem">${k.yontem.map((y) => Array.isArray(y) ? `<li><b>${esc(y[0])}</b> ${esc(y[1])}</li>` : `<li>${esc(y)}</li>`).join('')}</ol></details>` : ''}
+${(k.uyari || []).length ? `<div class="hz-uyari"><h3>Puan kaybettiren sık hatalar</h3><ul>${k.uyari.map((u) => `<li>${esc(u)}</li>`).join('')}</ul></div>` : ''}
 ${form ? `<details class="hz-ac"><summary>Formüller (${k.formuller.length})</summary>${form}</details>` : ''}
 ${(k.soru_tipleri || []).length ? `<details class="hz-ac"><summary>Bu konudan gelen soru tipleri (${k.soru_tipleri.length})</summary><ul>${k.soru_tipleri.map((t) => `<li>${esc(t)}</li>`).join('')}</ul></details>` : ''}
 ${fark ? `<details class="hz-ac"><summary>Karıştırılanlar (${k.fark.length})</summary><ul class="hz-fark">${fark}</ul></details>` : ''}
@@ -114,7 +122,8 @@ ${fark ? `<details class="hz-ac"><summary>Karıştırılanlar (${k.fark.length})
     TUR.innerHTML = `<div class="hz-tur-k"><p class="hz-tur-say">Hızlı tur · ${turI + 1} / ${L.length}</p>
 ${simge(k.id, ' hz-k-buyuk')}<h2>${esc(k.ad)}</h2><p class="hz-cipler"><span class="hz-ol hz-ol-${esc(k.olasilik)}">Çıkma olasılığı: ${(OL[k.olasilik] || OL.orta)[0]}</span></p>
 <p class="hz-tur-m">${esc(k.hizli_tur)}</p>
-${(k.bilmeden_girme || []).length ? `<h3>Bilmeden girme</h3><ul>${k.bilmeden_girme.map((m) => `<li>${esc(m)}</li>`).join('')}</ul>` : ''}
+${sekilHtml(k, ' hz-sekil-k')}
+${(k.bilmeden_girme || []).length ? `<h3>${esc(k.bil_baslik || 'Bilmeden girme')}</h3><ul>${k.bilmeden_girme.map((m) => `<li>${esc(m)}</li>`).join('')}</ul>` : ''}
 ${(k.soru_tipleri || []).length ? `<h3>Gelen soru tipleri</h3><ul>${k.soru_tipleri.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
 ${acil ? `<h3>Kendini dene</h3><p class="hz-tur-soru">${acil.soru}</p>` : ''}
 <div class="hz-tur-ar"><button type="button" data-y="-1"${turI ? '' : ' disabled'}>‹ Önceki</button><a class="hz-git" href="#k-${esc(k.id)}">Bu konunun sorularına git</a><button type="button" data-y="1"${turI < L.length - 1 ? '' : ' disabled'}>Sonraki ›</button></div>
@@ -153,9 +162,11 @@ ${acil ? `<h3>Kendini dene</h3><p class="hz-tur-soru">${acil.soru}</p>` : ''}
 
   function kur(veri) {
     V = veri; DERS = kok.dataset.ders || veri.ders || 'ders';
+    if (V.simgeler) Object.assign(S, V.simgeler);
+    for (const k of V.konular) if (k.simge) SK[k.id] = k.simge;
     D = Object.assign({ s: {}, b: {}, g: {} }, oku()[DERS] || {});
-    const css = d.createElement('link'); css.rel = 'stylesheet'; css.href = KOK + 'ortak/hazirlik.css?v=1'; d.head.appendChild(css);
-    kok.innerHTML = `<section class="hz-ozet"><figure class="hz-gorsel">${KAPAK}</figure><div class="hz-ozet-ic"></div></section>
+    const css = d.createElement('link'); css.rel = 'stylesheet'; css.href = KOK + 'ortak/hazirlik.css?v=2'; d.head.appendChild(css);
+    kok.innerHTML = `<section class="hz-ozet"><figure class="hz-gorsel">${V.kapak || KAPAK}</figure><div class="hz-ozet-ic"></div></section>
 <nav class="hz-harita" aria-label="Konular"></nav>${V.konular.map(konuHtml).join('')}
 <p class="hz-not">İlerlemen yalnız bu tarayıcıda tutulur. <button type="button" class="hz-sifirla">İlerlemeyi sıfırla</button></p>`;
     kok.addEventListener('change', (e) => { const c = e.target.closest('input[data-bil]'); if (!c) return; if (c.checked) D.b[c.dataset.bil] = 1; else delete D.b[c.dataset.bil]; yaz(); ozetCiz(); });
