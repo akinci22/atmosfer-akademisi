@@ -48,13 +48,19 @@
   let VERI = null, SOZ = null, T0 = 0, T1 = 0, BOYUT = 0;
   const al = (u, o) => fetch(u, o).then((r) => (r.ok ? r.text() : '')).then((t) => { BOYUT += t.length; return t ? JSON.parse(t) : null; }).catch(() => null);
   // aynı penceredeki ara-balon.js ile ortak söz (window.__abVeriPay): ara-sayfa.json tek istek; kim önce isterse o indirir, veri salt okunur
-  const pay = (ad, u) => { const P = (window.__abVeriPay = window.__abVeriPay || {}); return P[ad] || (P[ad] = al(u).then((j) => { if (!j) delete P[ad]; return j; })); };
+  // TAM5: ara-dizin.json (2 MB) da ortak sözde (ara-balon.js syIcYukle + Ders Kitaplığı «Sitede» aynı nesneyi okur; telefonda üç kez inmesin)
+  const pay = (ad, u, o) => { const P = (window.__abVeriPay = window.__abVeriPay || {}); return P[ad] || (P[ad] = al(u, o).then((j) => { if (!j) delete P[ad]; return j; })); };
   function hazir() {
     if (VERI) return Promise.resolve();
     if (SOZ) return SOZ;
     T0 = performance.now();
-    SOZ = Promise.all([al(KOK + 'ortak/ara-dizin.json', { cache: 'no-cache' }), pay('ara-sayfa.json', `${KOK}ortak/ara-sayfa.json?v=${SV}`), al(`${KOK}ortak/terim/_etki.json?v=${SV}`)])
-      .then(([d, s, e]) => { kur(d || {}, s || {}, e || {}); T1 = performance.now(); })
+    SOZ = Promise.all([pay('ara-dizin.json', KOK + 'ortak/ara-dizin.json', { cache: 'no-cache' }), pay('ara-sayfa.json', `${KOK}ortak/ara-sayfa.json?v=${SV}`), al(`${KOK}ortak/terim/_etki.json?v=${SV}`)])
+      .then(([d, s, e]) => kur(d || {}, s || {}, e || {})).then(() => {
+        T1 = performance.now();
+        // birebir ad dizini (anahtarBul / ilkBirebir) ilk sorguda değil boşta kurulur (telefon 4×: ≈ 70 ms)
+        const b = () => { try { if (VERI) abDizin(); } catch (x) { /* ilk çağrıda kurulur */ } };
+        if (window.requestIdleCallback) requestIdleCallback(b, { timeout: 2000 }); else setTimeout(b, 50);
+      })
       .catch(() => { SOZ = null; });
     return SOZ;
   }
@@ -67,7 +73,14 @@
     if (sem) { const n = normal(sem); if (n && !gor.has(n)) N.push({ n, b: n.replace(/ /g, ''), t: [n], k: n, sem: true, asc: /^[\x20-\x7e]+$/.test(String(sem)) }); }
     return N;
   };
-  function kur(d, s, e) {
+  // TAM5 düzeltme turu: kurulum dilim dilim (≈ 8 ms iş → olay döngüsüne dön): telefonda (CPU 4×) tek parça ≈ 520 ms'lik görev yazarken tuşu
+  // bekletiyordu. VERI en sonda atanır; o ana dek sorgula() [] döner, hazir() sözü kurulum bitince çözülür (API aynı).
+  // Bekleyen girdi (tuş / tık) yoksa ara verilmez: kart sonuçlarla aynı anda gelir, okunurken liste aşağı kaymaz (dk4_f4 satır tıkı);
+  // isInputPending olmayan tarayıcıda her 8 ms'de ara verilir.
+  const ver = () => new Promise((ok) => { const c = new MessageChannel(); c.port1.onmessage = () => ok(); c.port2.postMessage(0); });
+  const girdiVar = () => { try { const S = navigator.scheduling; return S && typeof S.isInputPending === 'function' ? S.isInputPending() : true; } catch (x) { return true; } };
+  async function kur(d, s, e) {
+    let tz = performance.now(); const dilim = async () => { if (performance.now() - tz > 8 && girdiVar()) { await ver(); tz = performance.now(); } };
     const KS = d.ks || [], O = d.o || [], DERS = {}; for (const x of s.dersler || []) DERS[x.g] = x.d;
     const kod = (g) => DERS[g] || DKOD[g] || '';
     const K = (d.k || []).map((r) => { const x = {}; KS.forEach((k, i) => { if (r[i] !== 0 && r[i] != null) x[k] = r[i]; }); return x; });
@@ -84,6 +97,7 @@
     const yerUrl = (y) => (typeof y === 'number' ? (O[y] ? O[y][3] : '') : y[0] === 'kv' ? `ders-kitapligi/#${y[1]}/k/${y[2]}` : y[0] === 'is' ? `ders-kitapligi/#${y[1]}/k/${y[2]}/ispat` : y[0] === 'tm' ? `ders-kitapligi/#${y[1]}/k/_terim/${y[2]}` : '');
     const I = [];
     for (const r of K) {
+      await dilim();
       const et = ES[r.a];
       const zengin = (r.n ? 2 : 0) + (r.e ? 1 : 0) + (r.b ? 2 : 0) + (et ? 3 : 0) + (r.ne ? 0.5 : 0) + (r.f ? 0.5 : 0);
       const birinci = (r.y || []).find((y) => typeof y !== 'number') || (r.y || [])[0];
@@ -93,16 +107,19 @@
       it.T = normal([r.n, r.ne].filter(Boolean).join(' '));
       I.push(it); KA.set(r.a, it);
     }
-    O.forEach((x, i) => {
-      if (BIR.has(i)) return; // S6: kavrama bağlanan satır ayrıca görünmez (kartın «yerler»inde)
+    for (let i = 0; i < O.length; i++) {
+      await dilim();
+      const x = O[i];
+      if (BIR.has(i)) continue; // S6: kavrama bağlanan satır ayrıca görünmez (kartın «yerler»inde)
       const [tur, ad, kisa, u, en, g] = x;
       const tu = /formül/i.test(tur) ? 'formul' : /tanım|grafik/i.test(tur) ? 'terim' : /soru|sınav atölyesi/i.test(tur) ? 'soru' : 'sayfa';
       const it = { anahtar: 'o:' + i, tur: tu, en: en || '', tr: ad, ozet: kisa || '', ders: g ? [g] : [], url: u, etiket: tur, kilit: KILIT.test(u), zengin: 0 };
       it.N = adlar([ad, String(ad).replace(/^(?:MTO|EKO)\s?\d{3}E?(?:\s?·\s?\d{3}E?)?\s*[·:]?\s*/i, ''), en]);
       it.T = normal(kisa);
       I.push(it);
-    });
+    }
     for (const q of d.q || []) {
+      await dilim();
       const [g, id, ad, kisa, u, kv] = q;
       const it = { anahtar: `q:${g}/${id}`, tur: 'soru', en: '', tr: `${id} · ${ad}`, ozet: kisa || '', ders: [g], url: u, kavramlar: kv || [], zengin: 0 };
       it.N = adlar([ad, `${id} ${ad}`]); it.T = normal(kisa); I.push(it); KA.set(it.anahtar, it);
@@ -113,7 +130,7 @@
     });
     // ilk harf dizini: 1–2 harfli tek sözcüklü sorgu yalnız adının bir sözcüğü o harfle başlayan öğelere bakar (telefon CPU'sunda ilk tuş hızlı)
     const ILK = new Map();
-    for (const it of I) { const H = new Set(); for (const x of it.N) for (const w of x.t) if (w) H.add(w[0]); for (const h of H) (ILK.get(h) || ILK.set(h, []).get(h)).push(it); }
+    for (const it of I) { await dilim(); const H = new Set(); for (const x of it.N) for (const w of x.t) if (w) H.add(w[0]); for (const h of H) (ILK.get(h) || ILK.set(h, []).get(h)).push(it); }
     VERI = { I, KA, KVA, TMA, O, K, ES, DERS, kod, yerUrl, KV: d.kv || {}, dersler: s.dersler || [], ILK };
   }
   // ---------------------------------------------------------------- niyet
@@ -185,7 +202,11 @@
     return R.slice(0, o.limit || 40).map(disa);
   }
   // güçlü eşleşme: kart basılır mı
-  function guclu(R) {
+  // TAM5 (ARA5 bulgu 4): tek ASCII harf / rakam sorgusunda kart basılmaz (telefonda ilk tuş boyaması + KaTeX tembel yüklemesi
+  // ilk tuşa düşmesin); tek Yunan harfi (ρ, θ …) simge olarak kart alabilir
+  const kisaQ = (q) => String(q || '').length < 2 && /^[a-z0-9]$/i.test(String(q || ''));
+  function guclu(R, q) {
+    if (q != null && kisaQ(q)) return false;
     const a = R[0]; if (!a || !a.it.kavram) return false;
     const r = a.it.r; if (!(r.n || r.ne || a.it.et || r.b)) return false;
     const b = R.find((x) => x !== a && x.it.kavram);
@@ -219,13 +240,42 @@
     }
     return L.map((x) => ({ ...x, url: new URL(x.url, KOK).href }));
   }
+  // TAM5 (ARA5 bulgu 4): anahtarBul kitaplıkta her sonuç satırı için çağrılır → (1) terim son eki tek seferlik dizinden (eskiden her
+  // çağrıda TMA taraması), (2) tam ad eşleşmesi olabilecek kavram yoksa sıralamaya hiç girilmez (kat ≥ 990 = ad / bitişik / kök / simge
+  // birebir; aday yoksa sonuç zaten null), (3) sıralama gerekirse son sıralama belleği (kart + gruplar) bozulmaz. Sonuçlar eskisiyle aynı.
+  let ABD = null;
+  function abDizin() {
+    if (ABD && ABD.V === VERI) return ABD;
+    const SON = new Map(), AD = new Map(), ek = (k, i) => { const L = AD.get(k); if (!L) AD.set(k, [i]); else if (L[L.length - 1] !== i) L.push(i); };
+    for (const k of VERI.TMA.keys()) { let i = k.indexOf('/'); while (i >= 0) { const t = k.slice(i + 1); if (!SON.has(t)) SON.set(t, VERI.TMA.get(k)); i = k.indexOf('/', i + 1); } }
+    // kat ≥ 990 yalnız birebir ad / bitişik yazım / kök / simge eşleşmesinden gelir (adPuan) → aday dizini (bütün öğeler, sıra = VERI.I)
+    VERI.I.forEach((it, i) => { for (const x of it.N) { ek('n|' + x.n, i); if (!x.sem) { ek('b|' + x.b, i); ek('k|' + x.k, i); } } });
+    return (ABD = { V: VERI, SON, AD });
+  }
+  // sirala(n)[0] ile AYNI ilk öğe, yalnız birebir adayları puanlayarak: kat ≥ 990 öğenin puanı ≥ 990, öbürlerininki ≤ 826 (800 + zengin 18 + 8)
+  function ilkBirebir(n) {
+    const D = abDizin(), qn = n, qb = qn.replace(/ /g, ''), QT = qn.split(' ').filter(Boolean), qk = QT.map(kokSoz).join(' ');
+    const A = new Set([...(D.AD.get('n|' + qn) || []), ...(D.AD.get('b|' + qb) || []), ...(QT.length ? D.AD.get('k|' + qk) || [] : [])]);
+    if (!A.size) return null;
+    const R = [];
+    for (const i of [...A].sort((x, y) => x - y)) {
+      const it = VERI.I[i]; let p = adPuan(it.N, qn, qb, qk, QT); const kat = p; if (!p) continue;
+      if (it.birimAd && kat < 990) p -= 150;
+      p += it.zengin * 2 + (it.kavram ? 5 : 0) + (it.tur === 'arac' && p >= 990 ? 3 : 0);
+      R.push({ it, p, kat });
+    }
+    R.sort((a, b) => b.p - a.p || a.it.tr.length - b.it.tr.length);
+    return R[0] || null;
+  }
   function anahtarBul(o = {}) {
     if (!VERI || !o) return null;
     if (o.kitap && o.kavram) return VERI.KVA.get(o.kitap + '/' + o.kavram) || null;
     if (o.terim) {
       if (o.kitap && VERI.TMA.has(o.kitap + '/' + o.terim)) return VERI.TMA.get(o.kitap + '/' + o.terim);
-      for (const [k, v] of VERI.TMA) if (k.endsWith('/' + o.terim)) return v;
-      const n = normal(String(o.terim).replace(/-/g, ' ')); const R = sirala(n); return R[0] && R[0].kat >= 990 && R[0].it.kavram ? R[0].it.anahtar : null;
+      const D = abDizin(), sv = D.SON.get(String(o.terim)); if (sv) return sv;
+      const n = normal(normal(String(o.terim).replace(/-/g, ' '))); if (!n) return null; // sirala da bir kez daha normal() uygular
+      const r0 = ilkBirebir(n);
+      return r0 && r0.kat >= 990 && r0.it.kavram ? r0.it.anahtar : null;
     }
     return null;
   }
@@ -318,6 +368,7 @@ a.abk-en:hover{text-decoration:underline;text-decoration-thickness:1px;text-unde
 .abk-sem sub,.abk-sorq sub{font-size:.72em}.abk-sem sup,.abk-sorq sup{font-size:.72em}
 .abk-k p{margin:2px 0}
 .abk-enm{display:none}.abk-kart.abk-dil-en .abk-enm{display:block}.abk-kart.abk-dil-en .abk-trm{display:none}
+.abk-yon{font-weight:700;margin-right:4px}.abk-ye{display:none}.abk-kart.abk-dil-en .abk-ye{display:inline}.abk-kart.abk-dil-en .abk-yt{display:none}
 .abk-ok{display:flex;gap:8px;align-items:flex-start;padding:2px 6px;border-radius:8px}
 .abk-ok svg{margin-top:5px}
 .abk-ok.abk-art svg{color:var(--k-art)}.abk-ok.abk-azal svg{color:var(--k-azal)}
@@ -405,7 +456,9 @@ a.abk-en:hover{text-decoration:underline;text-decoration-thickness:1px;text-unde
     // 3) GERÇEK HAVADA (↑ / ↓ + olay)
     const olay = (et && et.olay) || r.ol;
     if (et && (et.art || et.azal)) {
-      const s1 = (k, ekK, cls, ikk) => (et[k] ? `<p class="abk-ok abk-${cls}${P.niyet === cls ? ' abk-vurgu' : ''}">${ik(ikk)}<span><span class="abk-trm">${esc(et[k])}</span>${et[ekK] ? `<span class="abk-enm" lang="en">${esc(et[ekK])}</span>` : ''}</span></p>` : '');
+      // TAM5 (S2): yön sözcükle de yazılır («Artarsa / Azalırsa»; EN kipte «If it rises / falls») — yalnız ok simgesi yetmez
+      const YON = { art: ['Artarsa:', 'If it rises:'], azal: ['Azalırsa:', 'If it falls:'] };
+      const s1 = (k, ekK, cls, ikk) => (et[k] ? `<p class="abk-ok abk-${cls}${P.niyet === cls ? ' abk-vurgu' : ''}">${ik(ikk)}<span><b class="abk-yon"><span class="abk-yt">${YON[cls][0]}</span><span class="abk-ye" lang="en">${YON[cls][1]}</span></b><span class="abk-trm">${esc(et[k])}</span>${et[ekK] ? `<span class="abk-enm" lang="en">${esc(et[ekK])}</span>` : ''}</span></p>` : '');
       h += `<div class="abk-k abk-hava"><p class="abk-et">${ik('hava')}Gerçek havada</p>${s1('art', 'en_art', 'art', 'yukari')}${s1('azal', 'en_azal', 'azal', 'asagi')}${olay ? `<p class="abk-olay">${ik('olay')}<span>${esc(olay)}</span></p>` : ''}</div>`;
     } else if (olay) h += `<div class="abk-k abk-hava"><p class="abk-et">${ik('hava')}Gerçek havada</p><p class="abk-olay">${ik('olay')}<span>${esc(olay)}</span></p></div>`;
     // 4) BİRİM · FORMÜL
@@ -430,7 +483,7 @@ a.abk-en:hover{text-decoration:underline;text-decoration-thickness:1px;text-unde
     if (!el || !VERI) { if (!VERI) hazir(); return false; }
     const P = parcala(q); if (!P.q) return false;
     const R = sirala(P.q, { ders: o.ders, suz: o.kapsam && o.kapsam !== 'tum' ? o.kapsam : '' });
-    if (!guclu(R)) return false;
+    if (!guclu(R, P.q)) return false;
     const x = R[0];
     if (P.niyet === 'fark' && P.ikinci) { const R2 = sirala(P.ikinci, { ders: o.ders }); const b = R2.find((y) => y.it.kavram && y.it !== x.it); if (b && b.kat >= 420) P.fark = { b: b.it, metin: x.it.r.fk && x.it.r.fk[0] === b.it.anahtar ? x.it.r.fk[1] : '' }; }
     stil();
@@ -441,11 +494,13 @@ a.abk-en:hover{text-decoration:underline;text-decoration-thickness:1px;text-unde
     if (P.niyet === 'art' || P.niyet === 'azal') { const v = K.querySelector('.abk-vurgu'); if (!v) { /* etki yok: kart yine basılır */ } }
     if (x.it.r.f) {
       const f = K.querySelector('.abk-f');
-      katex().then((KT) => {
+      // TAM5 (ARA5 bulgu 4): KaTeX yüklemesi / çizimi kartın ilk boyamasından SONRA (boşta) başlar, tuşa düşmez
+      const bos = (fn) => (window.requestIdleCallback ? window.requestIdleCallback(fn, { timeout: 400 }) : setTimeout(fn, 60));
+      bos(() => { if (f && f.isConnected) katex().then((KT) => {
         if (!KT || !f || !f.isConnected) return;
         try { KT.render(x.it.r.f, f, { throwOnError: true, displayMode: true, strict: 'ignore', output: 'html' }); f.hidden = false; } catch (e) { f.remove(); return; }
         try { const AT = window.AbTerim; if (AT && typeof AT.tara === 'function') AT.tara(f); } catch (e) { /* terim katmanı yok */ }
-      });
+      }); });
     }
     return true;
   }
@@ -479,7 +534,7 @@ a.abk-en:hover{text-decoration:underline;text-decoration-thickness:1px;text-unde
     if (!VERI) { hazir(); return { kart: null, gruplar: [], niyet: '' }; }
     const P = parcala(q); if (!P.q) return { kart: null, gruplar: [], niyet: '' };
     const R = sirala(P.q, { ders: o.ders, suz: o.kapsam });
-    const kartVar = guclu(R) ? R[0] : null;
+    const kartVar = guclu(R, P.q) ? R[0] : null;
     const G = { kavram: [], soru: [], sayfa: [] }, TOP = { kavram: 0, soru: 0, sayfa: 0 }, gor = new Set();
     const adK = (it) => it._adK || (it._adK = [normal(trSade(it).split(' (')[0]), normal(String(it.en).split(' (')[0])].filter((k) => k && k.length > 2));
     const SINIR = 30; // grup başına en çok 30 satır dışa verilir (palet 20'sini gösterir); toplam ayrıca sayılır

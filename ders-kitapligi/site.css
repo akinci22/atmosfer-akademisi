@@ -1766,7 +1766,7 @@ p.mk-misal-sat{margin:.3em 0 .5em}
 .so-kap button,.so-yer-c,.t-ad[data-alt]{touch-action:manipulation}
 /* bölüm: kavram satırının altında öz */
 .so-kv .kv-li{flex-wrap:wrap}
-.so-kv-oz{flex:1 1 100%;margin:-4px 0 6px 8px;font-size:15px;line-height:1.45;color:var(--ikincil)}
+.so-kv-oz{flex:1 1 100%;margin:-4px 0 6px 8px;font-size:17px;line-height:1.5;color:var(--ikincil)} /* TAM5 B5: 15 → 17 px */
 /* mercek odak kipinde soru kartı kalır, cevap merceğin bloğundan gelir */
 .ck-ic.mk-odak>.so-kap{display:flex!important}
 .ck-ic.mk-odak>.so-kap>:not(.so-soru):not(.so-yer){display:none!important}
@@ -1782,3 +1782,11 @@ span.t-ad[data-alt]:not(a .t-ad):not(button .t-ad){cursor:help}
 .kz-s .kz-tr{display:block;font-size:.85em;color:var(--ikincil)}
 #ck-baslik small.t-ikinci{font-style:italic}
 .tk-dah-ic .tk-tdil[aria-pressed=true]>.ik,.tk-dah-ic .tk-acil[aria-pressed=true]>.ik{color:var(--acc)}
+/* TAM5 B1 (4 Ara): dokunmatik / veri tasarrufu: öbür kitaplar yalnız dokununca yüklenir; «Öbür kitaplarda» bölümü + yükleme düğmesi */
+.ar-obur5{border-top:1px solid var(--cizgi);margin-top:14px;padding-top:6px}
+.ar5-ozet+.ar-obur5{border-top:0;margin-top:4px}
+.ar-obur-yuk{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;margin-top:8px;justify-content:flex-start;text-align:left}
+.ar-obur-yuk .say{margin-left:auto}
+/* TAM5 B4: «Bu kavram başka yerde» şeridinin +n / Daralt düğmesi simge + sayı */
+.so-yer-daha{display:inline-flex;align-items:center;gap:4px}
+.so-yer-daha .ik{width:15px;height:15px}

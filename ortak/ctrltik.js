@@ -312,10 +312,28 @@ html.abpn-kip .abpn-hedef.abpn-yer{position:relative!important;inset:auto!import
     const ic = location.href.startsWith(KOK) ? location.href.slice(KOK.length).split(/[/?#]/)[0] : '';
     return YOL[ic] || oku('ab:kitap') || 'mto316';
   }
+  // TAM5 (ARA5 bulgu 6): Ctrl+Boşluk'tan kutu açılana dek (pencere.js tembel yüklenir) basılan harfler kaybolmaz: biriktirilir,
+  // kutu açılınca eşzamanlı odak + biriken metin kutuya verilir. Odak bir çerçevedeyse (aynı köken) onun tuşları da tutulur.
+  function tuscuKur() {
+    let t = '', bitti = false; const W0 = [window];
+    try { const fe = d.activeElement; if (fe && fe.tagName === 'IFRAME' && fe.contentWindow && fe.contentWindow.document) W0.push(fe.contentWindow); } catch (x) { /* başka köken */ }
+    const yut = (e) => {
+      if (bitti || e.ctrlKey || e.metaKey || e.altKey || e.isComposing || yaziAlani(e.target)) return;
+      if (e.key && e.key.length === 1) t += e.key; else if (e.key === 'Backspace' && t) t = t.slice(0, -1); else return;
+      e.preventDefault(); e.stopImmediatePropagation();
+    };
+    W0.forEach((w) => { try { w.addEventListener('keydown', yut, true); } catch (x) { /* kapanmış */ } });
+    const birak = () => { if (bitti) return t; bitti = true; W0.forEach((w) => { try { w.removeEventListener('keydown', yut, true); } catch (x) { /* kapanmış */ } }); return t; };
+    setTimeout(birak, 8000);
+    return birak;
+  }
   async function araAc() {
-    const AP = await pnYukle(); if (!AP) return;
+    const birak = tuscuKur();
+    let AP = null; try { AP = await pnYukle(); } catch (x) { AP = null; }
+    if (!AP) { birak(); return; }
     const L = AP.liste().filter((p) => p.anahtar.startsWith('ab7a:'));
-    if (L.length >= 3) { AP.odakla(L[0].anahtar); return; }
+    if (L.length >= 3) { birak(); AP.odakla(L[0].anahtar); return; }
+    let girdi = null;
     let n = 1; while (L.find((p) => p.anahtar === 'ab7a:' + n)) n++;
     // ESZ4 F10: ders çipleri (ara-balon.js syKur) · varsayılan bulunulan sayfanın dersi; seçim gömülü kitaplığa gider
     // (DK4 sözleşmesi: adres ?ders=<kitapId|tum> + postMessage {ab:'dk-ders', ders}; kitaplık kendi seçimini {ab:'dk-ders-secildi', ders} ile bildirir)
@@ -331,7 +349,7 @@ html.abpn-kip .abpn-hedef.abpn-yer{position:relative!important;inset:auto!import
       ciz: (kap) => {
         kap.classList.add('abk-arapn');
         kap.innerHTML = '<input class="abk-girdi" type="search" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="Ara: kavram, formül, soru, sayfa, araç" aria-label="Ara: kavram, terim, formül, soru, sayfa, araç"><div class="abk-sy"></div><iframe title="Ders Kitaplığı: arama" referrerpolicy="same-origin"></iframe>';
-        const i = kap.querySelector('input'), f = kap.querySelector('iframe');
+        const i = kap.querySelector('input'), f = kap.querySelector('iframe'); girdi = i;
         // E9 (3 Ara): sayfa + araç satırları (formül atlası, pusulalar, yanlışlarım, deneme, hazırlık, kitap sekmeleri, İşaretlerim, ayarlar, alt siteler)
         // motor ara-balon.js window.__abSayfa; veri ara-sayfa.json bu panel açılınca tembel yüklenir
         const dkDers = (ders) => { try { if (f.contentWindow) f.contentWindow.postMessage({ ab: 'dk-ders', ders: dk(ders) }, location.origin); } catch (x) { /* çerçeve hazır değil */ } };
@@ -353,7 +371,9 @@ html.abpn-kip .abpn-hedef.abpn-yer{position:relative!important;inset:auto!import
         f.addEventListener('load', () => { if (!dUrl) return; if (SYK && dk(SYK.secili()) !== dUrl) dkDers(SYK.secili()); if (bekleyen != null) { const q = bekleyen; bekleyen = null; setTimeout(() => ara(q), 150); } });
         i.addEventListener('input', () => {
           if (SYK) SYK.yaz(i.value);
-          if (!SYK || !SYK.kitap || SYK.kitapta() || !i.value.trim()) { clearTimeout(z); z = setTimeout(() => ara(i.value.trim()), 110); } // özette kitaplık sorulmaz
+          // TAM5 (ARA5 bulgu 4): zamanlayıcı yazıldığı andaki değeri taşır; özette yeni harf bekleyen kitaplık isteğini düşürür
+          const v = i.value.trim(); clearTimeout(z);
+          if (!SYK || !SYK.kitap || SYK.kitapta() || !v) z = setTimeout(() => ara(v), 110); // özette kitaplık sorulmaz
         });
         i.addEventListener('keydown', (e) => {
           if (SYK && SYK.tus(e)) return;
@@ -361,10 +381,16 @@ html.abpn-kip .abpn-hedef.abpn-yer{position:relative!important;inset:auto!import
           else if (e.key === 'ArrowDown') { const g = G(); if (g && g.odak()) { e.preventDefault(); } }
           else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (i.value) { i.value = ''; if (SYK) SYK.yaz(''); ara(''); } else AP.kapat(anahtar); }
         });
-        setTimeout(() => i.focus({ preventScroll: true }), 60);
+        i.focus({ preventScroll: true }); // kutu DOM'da (pencere.js ciz'i ekledikten sonra çağırır)
         return { dur: () => W.removeEventListener('message', mesaj) };
       },
     });
+    // pencere.js ac() çizimden sonra pencerenin kendisine odak verir: kutuya hemen geri (zamanlayıcısız), biriken harfler kutuya
+    const t = birak();
+    if (girdi && girdi.isConnected) {
+      girdi.focus({ preventScroll: true });
+      if (t) { girdi.value = t; try { girdi.setSelectionRange(t.length, t.length); } catch (x) { /* search türü */ } girdi.dispatchEvent(new Event('input', { bubbles: true })); }
+    }
   }
   addEventListener('keydown', (e) => {
     if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey || e.repeat || e.isComposing || (e.key !== ' ' && e.code !== 'Space')) return;
