@@ -20,6 +20,7 @@
   <div class="ck-ust">
     <button type="button" class="ck-don" id="ck-don">← Soruya dön</button>
     <div class="ck-ara"><input id="ck-ara" type="search" placeholder="Süz: kavram, terim, soru" autocomplete="off" spellcheck="false" aria-label="Çekmecede süz: kavram, terim, soru (Türkçe harf gerekmez)" role="combobox" aria-autocomplete="list" aria-controls="ck-sonuc" aria-expanded="false"></div>
+    <div class="ck-kapsam" id="ck-kapsam" hidden></div><!-- ESZ5 D3: arama kapsamı (Tümü · Yalnız bu kitap · ⚙ Süz) — yalnız Ara görünümünde -->
     <div id="ck-sy" hidden></div><!-- ESZ4 D5: site paleti (ara-balon.js __abSayfa.kur) — app.js ilk odakta kurar -->
     <div class="ck-gez"><button type="button" id="ck-geri" aria-label="Geri (Alt+←)" title="Geri (Alt+←)">‹<span class="ck-et">&nbsp;Geri</span></button><button type="button" id="ck-ileri" aria-label="İleri (Alt+→)" title="İleri (Alt+→)"><span class="ck-et">İleri&nbsp;</span>›</button><button type="button" class="ck-yz" id="ck-yz" aria-pressed="false" aria-label="Yüzen pencere (başlığa basılı tutarak da)" title="Yüzen pencere (başlığa basılı tutarak da)"><svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><rect x="11" y="10" width="8" height="7" rx="1.2" fill="currentColor" stroke="none"/></svg></button><button type="button" class="ck-sabit" id="ck-sabit" aria-pressed="true">Sabitle</button></div>
     <div class="ck-sonuc" id="ck-sonuc" role="listbox" aria-label="Süzgeç sonuçları" hidden></div>

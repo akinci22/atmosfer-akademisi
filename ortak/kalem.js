@@ -30,7 +30,16 @@
      tarayıcı sayfayı çekmez; havada algılanmayan kalemde belge düzeyinde yakalama + dokunma olaylarında preventDefault (yalnız etkin çizgide).
    · Erken kuyruk: motor yüklenmeden gelen kalem dokunuşu window.__abKalemErken = [{x, y, t, pid, basinc, tus, tip?}] (tip: 'bas' | 'tasi' |
      'bit' | 'iptal'; yoksa ilk öğe 'bas', gerisi 'tasi'; tus = e.buttons) → yüklenince oynatılır, dokunuş sürüyorsa canlı devralınır.
-   Ek kancalar: AbKalem.ayar() / ayarYaz({…}) / kalemAyarAc() / oto() ('' | 'hap' | 'sabit') / kipte() / ciziyor(). */
+   Ek kancalar: AbKalem.ayar() / ayarYaz({…}) / kalemAyarAc() / oto() ('' | 'hap' | 'sabit') / kipte() / ciziyor().
+
+   N7 (4 Ara 2026, S15 «kalemle doğrudan çizim, parmakla sayfa hareket etsin, kasma olmasın»):
+   · Kalem dokunuşu dokunma olaylarında da korunur (touchstart / touchmove preventDefault; Safari'de Touch.touchType === 'stylus'),
+     kalemli olası cihazda (tablet, iPad, daha önce kalem görülmüş) yükleme anında kurulur → ilk çizgi de sayfayı çekmez.
+   · Kipli yüzeyde (kalem görülen cihaz, «parmakla da çiz» kapalı) parmak tarayıcının kendi gezinmesi / yakınlaştırmasıyla sayfayı götürür
+     (.abi-yuzey[data-p=gez]); tarayıcı kalemi de gezdirirse (erken pointercancel) bir daha denenmez: ab:kalem-ta = '0'.
+   · Kasma yok: ıslak mürekkep tuvalde (getContext('2d', {desynchronized: true})), yalnız yeni parçalar, kare başına bir boyama (rAF);
+     getCoalescedEvents + pointerrawupdate (varsa); çizerken DOM okunmaz; uzun yol saklanırken 600 noktalık parçalara bölünür (geri al tek adım).
+   · Ölçüm: AbKalem._olcum() → {islem, kare} (ms; n, ort, p50, p95, en). */
 (function () {
   'use strict';
   if (window.AbKalem) return;
@@ -269,11 +278,20 @@
     let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
     for (let j = 0; j < P.length; j += 2) { x0 = Math.min(x0, P[j]); x1 = Math.max(x1, P[j]); y0 = Math.min(y0, P[j + 1]); y1 = Math.max(y1, P[j + 1]); }
     let el = altindaki((x0 + x1) / 2, (y0 + y1) / 2); if (!el || el === d.body) el = altindaki(P[0], P[1]);
-    const a = capaBul(el), m = olc(a);
-    const o = { i: yeniKimlik(), a: secici(a), h: rota(a), r: f ? FOSFOR : KR[KL.renk][0], w: f ? 16 : (w || 2.6), p: P.map((v, j) => r1(v - (j % 2 ? m.y : m.x))) };
-    if (f) o.f = 1;
-    DEPO.o.push(o); ogeKur(o); sakla(); KL.geri.push({ t: 'ek', o }); gozle(); hemenYerles(); // ıslak iz silinirken kuru çizgi aynı karede görünür (titreme yok)
+    const a = capaBul(el), m = olc(a), sec = secici(a), h = rota(a), renk = f ? FOSFOR : KR[KL.renk][0];
+    // N7: uzun yol bölütlenir (en çok BOLUT nokta / parça, uçlar örtüşür) → her SVG yolu küçük kalır, yeniden boyama / silgi hızlı; geri al hepsini birden
+    const L = [];
+    for (let b = 0; b < P.length - 2 || !L.length; b += 2 * (BOLUT - 1)) {
+      const Q = P.slice(b, b + 2 * BOLUT); if (Q.length < 4 && L.length) break;
+      const o = { i: yeniKimlik(), a: sec, h, r: renk, w: f ? 16 : (w || 2.6), p: Q.map((v, j) => r1(v - (j % 2 ? m.y : m.x))) };
+      if (f) o.f = 1;
+      L.push(o);
+    }
+    if (L.length > 1) for (const o of L) o.g = L[0].i; // ortak çizgi kimliği: silgi bir parçaya değince bütün çizgi gider
+    for (const o of L) { DEPO.o.push(o); ogeKur(o); }
+    sakla(); KL.geri.push(L.length === 1 ? { t: 'ek', o: L[0] } : { t: 'ekler', L }); gozle(); hemenYerles(); // ıslak iz silinirken kuru çizgi aynı karede görünür (titreme yok)
   }
+  const BOLUT = 600;
   function ogeSil(o, geriye) {
     const i = DEPO.o.indexOf(o); if (i >= 0) DEPO.o.splice(i, 1);
     const it = OGE.get(o.i); if (it) { it.g.remove(); OGE.delete(o.i); }
@@ -282,6 +300,7 @@
   function geriAl(sessiz) {
     const a = KL.geri.pop(); if (!a) { if (sessiz !== true) ipucu('Geri alınacak çizim yok.'); return; }
     if (a.t === 'ek') ogeSil(a.o, false);
+    else if (a.t === 'ekler') a.L.forEach((o) => ogeSil(o, false));
     else if (a.t === 'sil') { DEPO.o.push(a.o); ogeKur(a.o); }
     else if (a.t === 'temiz') a.L.forEach((o) => { DEPO.o.push(o); ogeKur(o); });
     sakla(); gozle(); plan();
@@ -293,15 +312,22 @@
     ipucu(`${L.length} çizim temizlendi.`, 'Geri al', geriAl);
   }
   const uzak = (px, py, ax, ay, bx, by) => { const dx = bx - ax, dy = by - ay, L = dx * dx + dy * dy; const t = L ? sinir(((px - ax) * dx + (py - ay) * dy) / L, 0, 1) : 0; return Math.hypot(px - ax - t * dx, py - ay - t * dy); };
+  // bölütlenmiş çizgi (o.g) tek çizgi gibi silinir; geri al hepsini tek adımda geri getirir
+  function cizgiSil(o) {
+    if (!o.g) { ogeSil(o, true); return; }
+    const L = DEPO.o.filter((x) => x && x.g === o.g);
+    if (!L.includes(o)) L.push(o);
+    L.forEach((x) => ogeSil(x, false)); KL.geri.push({ t: 'temiz', L });
+  }
   function silAt(x, y) {
     if (planli) hemenYerles(); // az önce çizilen (henüz yerleşmemiş) çizgi de silinebilsin
     let n = 0;
     for (const it of [...OGE.values()]) {
-      if (it.tur !== 'k' || !it.t) continue;
+      if (it.tur !== 'k' || !it.t || OGE.get(it.o.i) !== it) continue; // aynı dokunuşta grupça silinen parça atlanır
       const o = it.o, lx = x - it.t[0], ly = y - it.t[1], esik = Math.max(10, o.w / 2 + 5), p = o.p;
       for (let j = 0; j + 1 < p.length; j += 2) {
         const bx = j + 3 < p.length ? p[j + 2] : p[j], by = j + 3 < p.length ? p[j + 3] : p[j + 1];
-        if (uzak(lx, ly, p[j], p[j + 1], bx, by) <= esik) { ogeSil(o, true); n++; break; }
+        if (uzak(lx, ly, p[j], p[j + 1], bx, by) <= esik) { cizgiSil(o); n++; break; }
       }
     }
     if (n) { sakla(); plan(); }
@@ -321,8 +347,8 @@
     let yz = KL.yz;
     if (!yz) {
       yz = d.createElement('div'); yz.setAttribute('aria-hidden', 'true');
-      yz.innerHTML = '<svg><path class="abi-islak"/></svg>';
-      d.body.appendChild(yz); KL.yz = yz; KL.islak = yz.querySelector('path');
+      yz.innerHTML = '<canvas class="abi-islak"></canvas>'; // ıslak mürekkep: tuval (desynchronized), kare başına bir boyama
+      d.body.appendChild(yz); KL.yz = yz; KL.islak = yz.querySelector('canvas'); TV.x = null;
       yz.addEventListener('pointerdown', yzBas);
       yz.addEventListener('lostpointercapture', (e) => { if (KL.s && KL.s.id === e.pointerId && !KL.s.bitti) yzBit(e); });
       yz.addEventListener('contextmenu', (e) => e.preventDefault());
@@ -332,25 +358,83 @@
         g.scrollBy({ left: e.deltaX * k, top: e.deltaY * k, behavior: 'auto' });
       }, { passive: false });
     }
-    if (kipli()) yz.className = 'abi-yuzey';
+    if (kipli()) { yz.className = 'abi-yuzey'; parmakGezAyarla(); }
     else if (!yz.classList.contains('abi-kapi')) yz.className = 'abi-kapi';
     return yz;
   }
+  // N7 (S15): kalem görülen cihazda kipli yüzeyde parmak sayfayı TARAYICIYLA gezdirir / yakınlaştırır (touch-action: pan; ivmeli);
+  // kalem dokunuşunu dokunma olaylarındaki preventDefault korur (dokunmaKoru). Tarayıcı kalemi de gezdirdiyse (kalem için dokunma olayı
+  // üretmeyen tarayıcı: erken pointercancel) bir daha denenmez (ab:kalem-ta = '0') → eski yol: touch-action: pinch-zoom + JS ile gezdirme.
+  // Sayfa iç kutuda geziniyorsa (belge değil) tarayıcı yüzeyin altındaki kutuyu gezdiremez → yine JS yolu.
+  let taYok = oku('ab:kalem-ta') === '0';
+  function parmakGezAyarla() {
+    const yz = KL.yz; if (!yz) return;
+    let gez = false;
+    if (kipli() && KL.stylus && !taYok && !kalemAyar().parmak) {
+      try { const g = gezerAlt(innerWidth / 2, innerHeight / 2); gez = g === (d.scrollingElement || H); } catch (e) { gez = false; }
+    }
+    if (gez) yz.dataset.p = 'gez'; else yz.removeAttribute('data-p');
+  }
+
+  // ---- ıslak mürekkep tuvali: yalnız yeni parçalar çizilir (artımlı, uzun çizgide sabit maliyet), kare başına tek boyama (rAF);
+  //      çizerken DOM yerleşimi okunmaz / değiştirilmez. Kuru çizgi (SVG) kalem kalkınca bir kez kurulur.
+  const TV = { c: null, x: null, w: 0, h: 0, dpr: 1 };
+  let boyaZ = 0, silZ = 0;
+  const OLC = { islem: [], kare: [], son: 0 };
+  const itele = (a, v) => { a.push(v); if (a.length > 4000) a.shift(); };
+  const ozetle = (a) => { if (!a.length) return { n: 0, ort: 0, p50: 0, p95: 0, en: 0 }; const s = a.slice().sort((p, q) => p - q), q = (f) => r1(s[Math.min(s.length - 1, Math.floor(f * s.length))]); return { n: a.length, ort: r1(a.reduce((p, v) => p + v, 0) / a.length), p50: q(0.5), p95: q(0.95), en: r1(s[s.length - 1]) }; };
+  function tuvalHazir() {
+    const c = KL.islak; if (!c) return null;
+    if (!TV.x || TV.c !== c) {
+      TV.c = c; TV.w = TV.h = 0; let x = null;
+      try { x = c.getContext('2d', { desynchronized: true }); } catch (e) { x = null; }
+      TV.x = x || c.getContext('2d');
+    }
+    const dp = Math.min(2, window.devicePixelRatio || 1), w = Math.max(1, Math.round(innerWidth * dp)), h = Math.max(1, Math.round(innerHeight * dp));
+    if (w !== TV.w || h !== TV.h || dp !== TV.dpr) { c.width = w; c.height = h; TV.w = w; TV.h = h; TV.dpr = dp; }
+    return TV.x;
+  }
+  function islakSil() {
+    if (silZ) { cancelAnimationFrame(silZ); silZ = 0; }
+    const x = TV.x, c = TV.c; if (!x || !c) return;
+    x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, c.width, c.height);
+  }
+  // kuru SVG çizgisi aynı karede boyanır; desynchronized tuval DOM karesinden önce görünebileceği için silme iki kare sonra (titreme yok)
+  function islakSilGec() { if (silZ) cancelAnimationFrame(silZ); silZ = requestAnimationFrame(() => { silZ = requestAnimationFrame(() => { silZ = 0; islakSil(); }); }); }
+  function islakBasla(s) {
+    islakSil();
+    const x = tuvalHazir(); if (!x) return;
+    const k = s.kip, dis = DIS.get(k);
+    s.renk = k === 'fosfor' ? FOSFOR : dis ? (dis.renk || '#facc15') : KR[KL.renk][0];
+    s.kalin = k === 'fosfor' ? 16 : dis ? (dis.kalin || 16) : 0;
+    KL.islak.style.opacity = k === 'kalem' ? '' : '0.42'; // saydamlık tuvalde: üst üste binen parçalar koyulaşmaz
+    s.ci = 0; s.cx = s.p[0]; s.cy = s.p[1]; s.nokta = true; s.kare = 0;
+    boyaIste();
+  }
+  const boyaIste = () => { if (!boyaZ) boyaZ = requestAnimationFrame(islakCiz); };
+  function islakCiz(t) {
+    boyaZ = 0;
+    const s = KL.s; if (!s || !s.p || s.silgi || !TV.x || !s.renk) return;
+    if (s.kare) itele(OLC.kare, t - s.kare);
+    s.kare = t;
+    const x = TV.x, P = s.p, n = P.length >> 1;
+    x.setTransform(TV.dpr, 0, 0, TV.dpr, 0, 0);
+    x.lineCap = 'round'; x.lineJoin = 'round'; x.strokeStyle = s.renk; x.lineWidth = s.kalin || kalinlik(s);
+    x.beginPath(); x.moveTo(s.cx, s.cy);
+    if (s.nokta) { x.lineTo(s.cx + 0.01, s.cy); s.nokta = false; } // kalem değer değmez uçta nokta
+    for (let j = s.ci + 1; j <= n - 2; j++) { // yolD ile aynı eğri: P[j] denetim, P[j]–P[j+1] ortası uç
+      const mx = (P[2 * j] + P[2 * j + 2]) / 2, my = (P[2 * j + 1] + P[2 * j + 3]) / 2;
+      x.quadraticCurveTo(P[2 * j], P[2 * j + 1], mx, my); s.cx = mx; s.cy = my; s.ci = j;
+    }
+    x.stroke();
+  }
   function yuzeyBirak() { // kalem kapandı: kalem görülen cihazda kapı olarak kalır (görünmez, pointer-events yok), yoksa kalkar
     const yz = KL.yz; if (!yz) return;
-    if (KL.stylus) { yz.className = 'abi-kapi'; yz.removeAttribute('data-k'); yz.removeAttribute('data-s'); }
-    else { yz.remove(); KL.yz = null; KL.islak = null; }
+    if (KL.stylus) { yz.className = 'abi-kapi'; yz.removeAttribute('data-k'); yz.removeAttribute('data-s'); yz.removeAttribute('data-p'); }
+    else { yz.remove(); KL.yz = null; KL.islak = null; TV.x = TV.c = null; }
   }
   const basincEkle = (s, e) => { const p = e.pressure; if (s.tip === 'pen' && p > 0 && p !== 0.5) { s.bs += p; s.bn++; } };
   const kalinlik = (s) => (s && s.bn && s.ay && s.ay.basinc ? r1(sinir(1.4 + 3.2 * (s.bs / s.bn), 1.4, 4.8)) : 2.6);
-  function islakYaz() {
-    const s = KL.s; if (!s || !s.p || !KL.islak) return;
-    const k = s.kip, p = KL.islak, dis = DIS.get(k);
-    const renk = k === 'fosfor' ? FOSFOR : dis ? (dis.renk || '#facc15') : KR[KL.renk][0];
-    p.setAttribute('stroke', renk); p.setAttribute('stroke-width', k === 'fosfor' ? 16 : dis ? (dis.kalin || 16) : kalinlik(s));
-    p.setAttribute('stroke-opacity', k === 'kalem' ? '1' : '0.42');
-    p.setAttribute('d', yolD(s.p.map(r1)));
-  }
 
   // ---- kalem tuşu / ikinci parmak → o an geçerli araç
   const PARMAK = new Map(); // ekrandaki parmaklar: pointerId → {x, y, x0, y0, t, w}
@@ -378,11 +462,13 @@
     const dis = DIS.get(arac);
     s.kip = arac; s.p = [e.clientX, e.clientY]; s.x0 = e.clientX; s.y0 = e.clientY; s.bs = 0; s.bn = 0; basincEkle(s, e);
     if (dis && dis.isle && dis.isle.bas) { try { dis.isle.bas(e, s); } catch (x) { /* kip hatası çizimi durdurmasın */ } }
-    if (!dis || dis.iz !== false) islakYaz();
+    if (!dis || dis.iz !== false) islakBasla(s); else s.renk = '';
   }
   function parcaBit(s, e, iptal) {
     if (KL.yz) KL.yz.removeAttribute('data-s');
-    if (KL.islak) KL.islak.setAttribute('d', '');
+    if (boyaZ) { cancelAnimationFrame(boyaZ); boyaZ = 0; }
+    if (iptal || !s.kip || !s.p) islakSil(); else islakSilGec();
+    s.renk = '';
     const kip = s.kip;
     if (kip && s.p) {
       const dis = DIS.get(kip);
@@ -408,10 +494,13 @@
       else if (s0 && s0.tip === 'pen') return;                           // kalem çizerken parmak: çizgi sürer
       else { cizgiIptal(); return; }                                      // iki parmak: tarayıcı gezdirir / yakınlaştırır (touch-action: pinch-zoom)
     }
-    if (tip === 'touch' && KL.stylus && !AY.parmak) { KL.s = { gez: true, tip, id: e.pointerId, x: e.clientX, y: e.clientY, g: gezerAlt(e.clientX, e.clientY) }; return; }
+    if (tip === 'touch' && KL.stylus && !AY.parmak) {
+      if (KL.yz.dataset.p === 'gez') { aktif.delete(e.pointerId); return; } // tarayıcı gezdirir / yakınlaştırır (ivmeli)
+      KL.s = { gez: true, tip, id: e.pointerId, x: e.clientX, y: e.clientY, g: gezerAlt(e.clientX, e.clientY) }; return;
+    }
     try { KL.yz.setPointerCapture(e.pointerId); } catch (x) { /* yok */ }
     e.preventDefault();
-    const s = KL.s = { id: e.pointerId, tip, oto: false, ay: AY, taban: KL.kip, t0: Date.now(), uz: 0, bs: 0, bn: 0 };
+    const s = KL.s = { id: e.pointerId, tip, oto: false, ay: AY, taban: KL.kip, t0: Date.now(), uz: 0, bs: 0, bn: 0, gezli: KL.yz.dataset.p === 'gez' };
     parcaBasla(s, e, tip === 'pen' ? penArac(e, s.taban, AY, true) : s.taban);
   }
   function yzTasi(e) {
@@ -423,9 +512,11 @@
     s.lx = e.clientX; s.ly = e.clientY;
     if (s.silgi) { for (const c of olaylar(e)) silAt(c.clientX, c.clientY); return; }
     if (!s.p) return;
+    const t0 = performance.now();
     for (const c of olaylar(e)) { const n = s.p.length; if (Math.abs(c.clientX - s.p[n - 2]) + Math.abs(c.clientY - s.p[n - 1]) < 0.8) continue; s.p.push(c.clientX, c.clientY); basincEkle(s, c); }
     const dis = DIS.get(s.kip); if (dis && dis.isle && dis.isle.tasi) { try { dis.isle.tasi(e, s); } catch (x) { /* yok */ } }
-    if (!dis || dis.iz !== false) islakYaz();
+    if (s.renk) boyaIste();
+    itele(OLC.islem, performance.now() - t0);
   }
   function yzBit(e) {
     aktif.delete(e.pointerId);
@@ -437,7 +528,7 @@
   function yzIptal(e) { aktif.delete(e.pointerId); if (KL.s && KL.s.id === e.pointerId) cizgiIptal(); }
   function cizgiIptal() {
     const s = KL.s; KL.s = null; H.classList.remove('abi-ciziyor');
-    if (!s) { if (KL.islak) KL.islak.setAttribute('d', ''); return; }
+    if (!s) { islakSil(); return; }
     s.bitti = true; if (s.erkenZ) { clearTimeout(s.erkenZ); s.erkenZ = 0; }
     if (s.gez) return;
     parcaBit(s, null, true);
@@ -606,7 +697,7 @@
     const tur = hedefTur(hedef, e);
     if (!tur) { if (kapida) { kapiHazir(false); aktar = { id: e.pointerId, el: hedef, x: e.clientX, y: e.clientY, t: Date.now() }; } return; }
     if (menuAcik()) return; // açık menü: bu dokunuş yalnız onu kapatır
-    otoAc();
+    otoAc(true);
     if (e.preventDefault) e.preventDefault();
     const yz = yuzeyKur();
     try { yz.setPointerCapture(e.pointerId); } catch (x) { /* yapay olay / kalkmış kalem */ }
@@ -617,6 +708,7 @@
     parcaBasla(s, e, penArac(e, taban, AY, true));
   }
   function otoBit(s, e) {
+    if (otoUi) otoUi();
     H.classList.remove('abi-ciziyor');
     if (KL.yz && KL.yz.classList.contains('abi-hazir')) kapiHazir(true, e.clientX, e.clientY); // kapı kalkış noktasında küçük kutu; 1,2 sn havada hareket yoksa iner
     const nokta = s.uz < 6, sure = Date.now() - s.t0, menu = menuAcik();
@@ -634,14 +726,23 @@
   let otoZ = 0, otoZ2 = 0;
   const bildir = () => d.dispatchEvent(new CustomEvent('abkalem', { detail: { acik: KL.acik, kip: KL.kip, oto: KL.oto, hap: KL.hap } }));
   function otoTemizle() { clearTimeout(otoZ); clearTimeout(otoZ2); otoZ = otoZ2 = 0; if (KL.sr) KL.sr.classList.remove('abi-sol'); }
-  function otoAc() {
+  function otoAc(gec) {
     otoTemizle();
     if (KL.acik || KL.hap) return;
-    KL.hap = true; KL.oto = true; H.classList.add('abi-oto');
-    seritKur(); hapYaz(); KL.sr.hidden = false; hapYerle(); dugYaz();
-    if (oku('ab:kalem-ipucu') !== '1') { yaz('ab:kalem-ipucu', '1'); ipucu('Kalem doğrudan yazar; tuşu basılıyken siler. Ayarlar: şeritteki «⋯».'); }
-    bildir();
+    KL.hap = true; KL.oto = true;
+    // N7: hap / şerit kurulumu (DOM + yerleşim) ilk ıslak mürekkep karesinden SONRA — kalem değer değmez çizer
+    const ui = () => {
+      otoUi = null;
+      if (!KL.hap) return;
+      H.classList.add('abi-oto');
+      seritKur(); hapYaz(); KL.sr.hidden = false; hapYerle(); dugYaz();
+      if (oku('ab:kalem-ipucu') !== '1') { yaz('ab:kalem-ipucu', '1'); ipucu('Kalem doğrudan yazar; tuşu basılıyken siler. Ayarlar: şeritteki «⋯».'); }
+      bildir();
+    };
+    // gec: çizgi sürerken kurulmaz (tablette kurulum bir uzun kare = görünür takılma); kalem kalkınca (otoBit) ya da çizgi yoksa kısa süre sonra
+    if (gec) { otoUi = ui; const bak = () => { if (otoUi !== ui) return; if (KL.s && !KL.s.bitti) { setTimeout(bak, 400); return; } ui(); }; setTimeout(bak, 700); } else ui();
   }
+  let otoUi = null; // bekleyen hap kurulumu (kalem kalkınca beklemeden kurulur)
   function otoSay() { if (!KL.hap) return; otoTemizle(); otoZ = setTimeout(otoSol, OTO_MS); }
   function otoSol() {
     otoZ = 0; if (!KL.hap) return;
@@ -666,8 +767,9 @@
   function penGoruldu() {
     if (KL.stylus) return;
     KL.stylus = true; if (oku('ab:kalem-gordu') !== '1') yaz('ab:kalem-gordu', '1');
-    dokunmaKoru();
+    dokunmaKoru(); parmakGezAyarla();
   }
+  addEventListener('resize', () => { if (kipli()) parmakGezAyarla(); }, { passive: true });
   // dokunma olayları (kalem, dokunma hattından geliyorsa): etkin kalem çizgisi sürerken tarayıcının sayfayı çekmesi önlenir
   let korumaVar = false;
   function dokunmaKoru() {
@@ -675,9 +777,29 @@
     let dok = false; try { dok = 'ontouchstart' in window || navigator.maxTouchPoints > 0; } catch (x) { /* yok */ }
     if (!dok) return;
     korumaVar = true;
-    const f = (e) => { const s = KL.s; if (s && s.oto && !s.bitti && e.cancelable) e.preventDefault(); };
-    addEventListener('touchstart', f, { capture: true, passive: false });
-    addEventListener('touchmove', f, { capture: true, passive: false });
+    addEventListener('touchstart', dokunKarar, { capture: true, passive: false });
+    addEventListener('touchmove', dokunKarar, { capture: true, passive: false });
+  }
+  // N7: kalem dokunuşunda tarayıcının gezdirmesi / büyüteci / seçimi önlenir; parmak dokunuşuna dokunulmaz.
+  //   · Chrome / Samsung Internet: pointerdown (pen) dokunma olayından önce gelir → süren kalem çizgisi (KL.s) yeter.
+  //   · Safari (iPadOS): Touch.touchType === 'stylus' — pointerdown'dan önce de gelse kalemin çizeceği yer burada anlaşılır.
+  function dokunKarar(e) {
+    if (!e.cancelable) return false;
+    const s = KL.s;
+    if (s && !s.bitti && !s.gez && (s.oto || s.tip === 'pen')) { e.preventDefault(); return true; }
+    if (e.type !== 'touchstart') return false;
+    const T = e.changedTouches; if (!T) return false;
+    for (let i = 0; i < T.length; i++) {
+      const t = T[i]; if (!t || t.touchType !== 'stylus') continue;
+      if (stylusCizer(t)) { e.preventDefault(); return true; }
+    }
+    return false;
+  }
+  function stylusCizer(t) {
+    const el = t.target && t.target.nodeType === 1 ? t.target : null;
+    if (KL.yz && el === KL.yz) return true; // kipli yüzey ya da kapı: kalem çizer
+    if (kipli() || !kalemAyar().oto || !otoUygun() || menuAcik() || kendi(el)) return false;
+    return hedefTur(el, { clientX: t.clientX, clientY: t.clientY }) > 0;
   }
   const kalemOlasi = () => {
     try {
@@ -727,16 +849,26 @@
     if (KL.yz && e.target === KL.yz) return; // yüzey / kapı kendi işleyicisinde
     kalemBas(e, false);
   }, true);
+  // N7: pointerrawupdate (Chrome, güvenli köken) kalem noktalarını kare beklemeden verir; geldiyse aynı dokunuşun pointermove'u atlanır
+  const RAW = 'onpointerrawupdate' in window;
+  if (RAW) addEventListener('pointerrawupdate', (e) => { const s = KL.s; if (s && e.pointerId === s.id && !s.gez) { s.raw = true; yzTasi(e); } }, { capture: true, passive: true });
   addEventListener('pointermove', (e) => {
     const s = KL.s;
-    if (s && e.pointerId === s.id) { yzTasi(e); return; }
+    if (s && e.pointerId === s.id) { if (!s.raw || s.gez) yzTasi(e); return; }
     const t = e.pointerType;
     if (t === 'pen') { sonKalemT = Date.now(); penHavada(e); }
     else if (t === 'touch') { if (PARMAK.size) parmakTasi(e); }
     else if (KL.yz && !kipli() && KL.yz.classList.contains('abi-hazir')) kapiHazir(false); // fare: kapı iner
   }, { capture: true, passive: true });
   addEventListener('pointerup', (e) => { if (e.pointerType === 'touch') parmakKalk(e, false); aktarBit(e); yzBit(e); }, true);
-  addEventListener('pointercancel', (e) => { if (e.pointerType === 'touch') parmakKalk(e, true); if (aktar && aktar.id === e.pointerId) aktar = null; yzIptal(e); }, true);
+  addEventListener('pointercancel', (e) => {
+    if (e.pointerType === 'touch') parmakKalk(e, true);
+    if (aktar && aktar.id === e.pointerId) aktar = null;
+    // tarayıcı kalem dokunuşunu gezinmeye çevirdi (kalem için dokunma olayı yok): kipli yüzeyde tarayıcı gezinmesi bir daha denenmez
+    const s = KL.s;
+    if (e.pointerType === 'pen' && s && s.id === e.pointerId && s.gezli && Date.now() - s.t0 < 600 && !taYok) { taYok = true; yaz('ab:kalem-ta', '0'); parmakGezAyarla(); }
+    yzIptal(e);
+  }, true);
   d.addEventListener('pointerout', (e) => { if (e.pointerType === 'pen' && !e.relatedTarget && !KL.s) kapiHazir(false); }, true);
   // sayfa gezinince kapının altı değişir: iner (kalem yeniden gezinince taze kutularla kurulur)
   addEventListener('scroll', () => { engelM = null; if (!KL.s && KL.yz && !kipli() && KL.yz.classList.contains('abi-hazir')) kapiHazir(false); }, { capture: true, passive: true });
@@ -798,11 +930,13 @@ html.abi-gizle .abi-sayfa,html.abi-gizle .abi-kat{visibility:hidden}
 .abi-yuzey{position:fixed;inset:0;z-index:2147482004;touch-action:pinch-zoom;cursor:crosshair;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 .abi-yuzey[data-k=silgi],.abi-yuzey[data-s=silgi]{cursor:cell}
 .abi-yuzey svg,.abi-kapi svg{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.abi-yuzey[data-p=gez]{touch-action:pan-x pan-y pinch-zoom}
+.abi-islak{position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;contain:strict}
 .abi-kapi{position:fixed;inset:0;z-index:2147481990;pointer-events:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 .abi-kapi path{fill:none;stroke-linecap:round;stroke-linejoin:round}
 .abi-kapi.abi-hazir{pointer-events:auto;cursor:crosshair;right:auto;bottom:auto;left:var(--kx,0);top:var(--ky,0);width:var(--kw,96px);height:var(--kh,96px)}
 html.abi-ciziyor .abi-kapi{inset:0;width:auto;height:auto}
-html.abi-ciziyor body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+
 .abi-dug{position:fixed;left:0;top:0;z-index:2147481998;width:40px;height:40px;border-radius:50%;border:1px solid rgba(15,23,42,.16);margin:0;padding:0;display:grid;place-items:center;background:rgba(255,255,255,.95);color:#1d5fd6;box-shadow:0 3px 12px rgba(15,42,92,.2);cursor:pointer;opacity:.88;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .abi-dug:hover,.abi-dug:focus-visible{opacity:1}.abi-dug:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
 .abi-dug[aria-pressed=true]{background:#1d5fd6;color:#fff;opacity:1}
@@ -1005,6 +1139,7 @@ html[data-theme=dark] .abi-ayar select,html[data-tema=koyu] .abi-ayar select{bac
   }
   function ayarDegisti() { // ayar değişti (ayar penceresi, Akademi ayarları, başka sekme)
     ayarOn = null; const AY = kalemAyar(true);
+    parmakGezAyarla();
     if (AY.oto) {
       if (kalemOlasi()) dokunmaKoru();
       if (!(AY.parmak && KL.acik && KL.oto)) return;
@@ -1095,6 +1230,35 @@ html[data-theme=dark] .abi-ayar select,html[data-tema=koyu] .abi-ayar select{bac
   // ---------- başlangıç ----------
   if (okuS('abk:gizli') === '1') H.classList.add('abi-gizle');
   stil(); yukle(); dugKur();
+  // N7: çizgi sürerken metin seçimi olay düzeyinde önlenir (eskiden html.abi-ciziyor body{user-select:none} — kalıtılan özellik,
+  // çizginin ilk karesinde bütün belgeyi yeniden biçemletiyordu: 4× yavaş işlemcide ~150 ms tek kare). Kapı yüzeyi zaten seçilmez.
+  d.addEventListener('selectstart', (e) => { if (KL.s && !KL.s.bitti) e.preventDefault(); }, true);
+  // NOT5 (N1): Notlarım'dan «yerine git» → çizim görünür olur + kısa halka (sessionStorage abk:git = öğe kimliği; yüzen pencerede de)
+  function goster(id, deneme) {
+    const it = OGE.get(id); if (!it) return false;
+    if (okuS('abk:git') === id) yazS('abk:git', null);
+    const a = bulSec(it.o.a);
+    if (!a || (it.o.h || '') !== rota(a) || !a.getClientRects().length) { if ((deneme || 0) < 25) setTimeout(() => goster(id, (deneme || 0) + 1), 200); return false; }
+    if (H.classList.contains('abi-gizle')) { H.classList.remove('abi-gizle'); yazS('abk:gizli', null); }
+    hemenYerles();
+    let r = it.g.getBoundingClientRect();
+    if (r.bottom < 0 || r.top > innerHeight || r.right < 0 || r.left > innerWidth) {
+      const g = gezerAlt(Math.min(innerWidth - 2, Math.max(1, r.left + r.width / 2)), innerHeight / 2);
+      const dy = r.top - innerHeight / 3;
+      if (g && g !== d.scrollingElement && g !== H && g !== d.body) g.scrollTop += dy; else scrollBy(0, dy);
+      if (it.g.getBoundingClientRect().top === r.top) { try { a.scrollIntoView({ block: 'center' }); } catch (e) { a.scrollIntoView(); } }
+      hemenYerles();
+    }
+    requestAnimationFrame(() => {
+      hemenYerles(); r = it.g.getBoundingClientRect();
+      const z = d.createElement('div'); z.className = 'abi-ui'; z.setAttribute('aria-hidden', 'true');
+      z.style.cssText = `position:fixed;z-index:2147481890;pointer-events:none;border-radius:10px;box-shadow:0 0 0 3px rgba(255,128,0,.85),0 0 18px rgba(255,128,0,.45);left:${Math.round(r.left - 8)}px;top:${Math.round(r.top - 8)}px;width:${Math.round(r.width + 16)}px;height:${Math.round(r.height + 16)}px`;
+      d.body.appendChild(z); setTimeout(() => z.remove(), 1900);
+    });
+    return true;
+  }
+  const gitBak = () => { const k = okuS('abk:git'); if (k && OGE.has(k)) setTimeout(() => goster(k), 350); };
+  gitBak(); addEventListener('hashchange', gitBak);
   if (kalemOlasi() && kalemAyar().oto) dokunmaKoru();
   window.AbKalem = {
     ac: (k) => ac(k, false), kapat, acik: () => KL.acik, kip: () => KL.kip, geriAl: () => geriAl(), temizle, yerles: plan,
@@ -1103,8 +1267,12 @@ html[data-theme=dark] .abi-ayar select,html[data-tema=koyu] .abi-ayar select{bac
     kipEkle(k) { if (!k || !k.id) return; DIS.set(k.id, k); seritYaz(); if (akademi() && dug) dug.title = 'Kalem ve işaret araçları'; },
     menuEkle(m) { if (m && m.id && !EK_MENU.find((x) => x.id === m.id)) EK_MENU.push(m); },
     ayarEkle(a) { if (Array.isArray(a) && a[0] && !AYAR_EK.find((x) => x[0] === a[0]) && !AYARLAR.find((x) => x[0] === a[0])) AYAR_EK.push(a); },
-    ayarAc, ipucu,
+    ayarAc, ipucu, goster,
     capa: { bul: capaBul, secici, rota, olc, sec: bulSec, altindaki },
+    // N7 sınama / ölçüm: olay işleme süresi ve çizim karesi aralığı (ms); dokunma kararı (sahte TouchEvent ile)
+    _olcum: () => ({ islem: ozetle(OLC.islem), kare: ozetle(OLC.kare), raw: RAW }), _olcSifirla: () => { OLC.islem = []; OLC.kare = []; },
+    _dokun: (e) => dokunKarar(e), _parmakGez: () => !!(KL.yz && KL.yz.dataset.p === 'gez'),
+    _tur: (x, y) => hedefTur(altindaki(x, y), { clientX: x, clientY: y }),
     _sifirla: () => { cizgiIptal(); DEPO.o.slice().forEach((o) => ogeSil(o, false)); KL.geri.length = 0; sakla(); plan(); }, // sınama: bu görünümün depo + geri yığını boşalır
     _durum: () => ({ acik: KL.acik, kip: KL.kip, n: DEPO.o.length, gorunur: [...OGE.values()].filter((it) => it.t).length, geri: KL.geri.length, dug: !!dug,
       oto: KL.oto, hap: KL.hap, stylus: KL.stylus, kapi: !!(KL.yz && KL.yz.classList.contains('abi-hazir')), ciziyor: !!KL.s, arac: KL.s ? KL.s.arac : '', parmak: PARMAK.size, kalinlik: DEPO.o.length ? DEPO.o[DEPO.o.length - 1].w : 0 }),

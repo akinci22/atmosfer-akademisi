@@ -10,6 +10,11 @@
    · Telefonda yazı alanına dokunuşta denenmez (klavye açılırken ekran zıplamasın); kısayol tuşlarında (Ctrl/Alt/⌘, Esc, F tuşları) denenmez.
    · Sayfanın kendi tam ekran kipi (Ders Kitaplığı okuma kipi, Akademi sahnesi) açıksa dokunulmaz.
    Kapatma: Ayarlar → Etkileşim (localStorage ab:tamekran = '0') ya da sitenin bağlam menüsü «Tam ekran» ile çıkış (yalnız bu sekme).
+   AKIS5 K7 (4 Ara 2026, istek: «tam ekrandan çıkmak için Esc'e basmak değil BASILI TUTMAK gereksin; Atmosfer Akademisi altındaki yollara
+   giderken tam ekrandan hiç çıkılmasın»): sitenin kendi tam ekranına (<html>) girince navigator.keyboard.lock(['Escape']) — Chromium'da
+   Esc sayfaya gider, tam ekrandan çıkış Esc'e BASILI TUTUNCA olur; destek yoksa sessiz geçilir; çıkınca unlock. Öğe tam ekranına
+   (Ders Kitaplığı okuma kipi, Akademi sahnesi) kilit konmaz. Ayrıca ortak/kabuk.js'i yükler: her sayfada ⌂ + tam ekranda site içi
+   bağlantılar iframe kabuğunda açılır, tam ekran korunur (ortak_enjekte listesi değişmez).
    Dış kanca: __abTamEkran.cevir() → gir / çık · __abTamEkran.dene() → değilse gir · __abTamEkran.durum(). */
 (function () {
   'use strict';
@@ -26,6 +31,14 @@
     return;
   }
   const d = document, H = d.documentElement;
+  // AKIS5 K7: ⌂ + tam ekran kabuğu (ortak/kabuk.js) — tam ekran desteği olmayan tarayıcıda da (⌂ için) yüklenir
+  (function () {
+    if (window.__abKabuk || d.getElementById('ab-kabuk-betik')) return;
+    let src = '';
+    try { const bu = d.currentScript && d.currentScript.src; if (bu) { const u = new URL('kabuk.js', bu); u.search = new URL(bu).search; src = u.href; } } catch (e) { src = ''; }
+    if (!src) return;
+    const s = d.createElement('script'); s.id = 'ab-kabuk-betik'; s.src = src; s.async = true; (d.head || H).appendChild(s);
+  })();
   const ist = H.requestFullscreen ? (o) => H.requestFullscreen(o) : H.webkitRequestFullscreen ? () => H.webkitRequestFullscreen() : null;
   if (!ist || d.fullscreenEnabled === false) { H.classList.add('ab-tam-yok'); window.__abTamEkran = { durum: () => ({ destek: false }), cevir: () => false, dene: () => false }; return; }
   const acik = () => { try { return localStorage.getItem('ab:tamekran') !== '0'; } catch (e) { return true; } };
@@ -54,7 +67,18 @@
   const UA = navigator.userActivation;
   if (UA) setInterval(() => { if (UA.isActive && !tamMi() && Date.now() - sonRet > 5200) dene(null); }, 300);
   // Çıkışta (Esc / F11 / geri) eski hareketin 5 sn'lik etkinliğiyle hemen geri girme yok: bir sonraki GERÇEK harekette girilir.
-  const degisti = () => { const t = tamMi(); H.classList.toggle('ab-tam', t); if (!t) sonRet = Date.now(); };
+  // AKIS5 K7: Esc'e basılı tutunca çıkış — yalnız sitenin kendi (<html>) tam ekranında; öğe tam ekranında Esc eskisi gibi
+  const KB = navigator.keyboard;
+  let kilitli = false;
+  const kilit = () => {
+    if (!KB || !KB.lock) return;
+    const ister = d.fullscreenElement === H || d.webkitFullscreenElement === H;
+    try {
+      if (ister && !kilitli) { kilitli = true; const p = KB.lock(['Escape']); if (p && p.catch) p.catch(() => { kilitli = false; }); }
+      else if (!ister && kilitli) { kilitli = false; if (KB.unlock) KB.unlock(); }
+    } catch (x) { kilitli = false; }
+  };
+  const degisti = () => { const t = tamMi(); H.classList.toggle('ab-tam', t); kilit(); if (!t) sonRet = Date.now(); };
   d.addEventListener('fullscreenchange', degisti); d.addEventListener('webkitfullscreenchange', degisti);
   function cevir() {
     if (tamMi()) {
@@ -68,5 +92,5 @@
     try { const p = ist({ navigationUI: 'hide' }); if (p && p.then) p.then(() => { bekliyor = false; }, () => { bekliyor = false; }); else bekliyor = false; } catch (x) { bekliyor = false; }
     return true;
   }
-  window.__abTamEkran = { durum: () => ({ destek: true, tam: tamMi(), kapatti, acik: acik() }), cevir, dene: () => dene(null) };
+  window.__abTamEkran = { durum: () => ({ destek: true, tam: tamMi(), kapatti, acik: acik(), escKilit: kilitli }), cevir, dene: () => dene(null) };
 })();

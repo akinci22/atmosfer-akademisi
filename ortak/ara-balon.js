@@ -23,12 +23,13 @@
   let UST = true; try { UST = window.self === window.top; } catch (e) { UST = false; }
   const BETIK = document.currentScript;
   const KOK = new URL('..', BETIK && BETIK.src ? BETIK.src : location.href).href;
-  const SURUM = '8c';
+  const SURUM = '8d';
   // ORT3 (3 Ara): değişen vurgu.js / ctrltik.js / pencere.js ve ara-sayfa.json ayrı damgayla (önbellekte eskisi kalmasın).
   // ORT4 (aşama 4): pencere.js (mini Geri), yuzen.js (iframe C iletimi), menu.js (pencere Geri), ctrltik.js + ara-sayfa.json + ara-dizin.json
-  // (ders süzgeci, İngilizce), vurgu.js (tek görünür kod MTO 351E) değişti → '8d'. SURUM (akici.js … öbür modüller) aşama 3 yayınındaki '8c'de kalır.
+  // (ders süzgeci, İngilizce), vurgu.js (tek görünür kod MTO 351E) değişti → '8d'. ESZ5 ARA5: SURUM (akici.js … öbür modüller) '8d'; ctrltik.js ve
+  // yeni ara-kart.js (arama motoru + cevap kartı) '8e'.
   const SURUM3 = '8d';
-  const SURUM_D = { 'ctrltik.js': SURUM3, 'yuzen.js': SURUM3, 'menu.js': SURUM3 };
+  const SURUM_D = { 'ctrltik.js': '8e', 'yuzen.js': SURUM3, 'menu.js': SURUM3, 'ara-kart.js': '8e' }; // ARA5: ctrltik + ara-kart değişti → 8e
   const oku = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const yaz = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* özel pencere */ } };
   const okuJ = (k) => { try { const x = JSON.parse(oku(k) || 'null'); return x && typeof x === 'object' ? x : {}; } catch (e) { return {}; } };
@@ -123,7 +124,7 @@ ${SB_INCE}{scrollbar-width:auto}
   etk7Yukle('menu.js'); etk7Yukle('yuzen.js'); etk7Yukle('terim.js');
   let kalemIstendi = false; // kalem.js tek kez yüklenir: boşta yükleyici de kalemin ilk dokunuşu da bunu çağırır
   const kalemYukle = () => { if (kalemIstendi || window.AbKalem || !UST) return; kalemIstendi = true; etk7Yukle('kalem.js'); };
-  { const ylt = /^abpn:/.test(window.name || ''), bos = window.requestIdleCallback || ((f) => setTimeout(f, 1200)); if (ylt) etk7Yukle('ctrltik.js'); bos(() => { if (!ylt) etk7Yukle('ctrltik.js'); if (UST) { kalemYukle(); etk7Yukle('tamekran.js'); } }, { timeout: 4000 }); } // etk7a-yukle
+  { const ylt = /^abpn:/.test(window.name || ''), bos = window.requestIdleCallback || ((f) => setTimeout(f, 1200)); if (ylt) etk7Yukle('ctrltik.js'); if (UST) etk7Yukle('tamekran.js'); bos(() => { if (!ylt) etk7Yukle('ctrltik.js'); if (UST) kalemYukle(); }, { timeout: 4000 }); } // ARA5 A6: tam ekran düğmesi beklemeden // etk7a-yukle
   // SADE (2 Ara): çift tık koruması + ortak içindekiler (ortak/sade.js) — hemen (çift tık ilk etkileşimden önce kurulmalı)
   etk7Yukle('sade.js');
   // 2 Ara: seçenek kümesi küçült/aç (kume.js) her belgede; soru-güdümlü anlatım (soru-anlat.js) verisi olan her belgede (Akademi dahil)
@@ -659,9 +660,17 @@ html.ab-kume-sol .ab-balon,html.ab-kume-sol .abi-dug,html.ab-kume-sol .ab-kulak{
     let zm = 0;
     // E9: sayfa + araç satırları (girdinin altında; ara-sayfa.json panel ilk açılınca tembel yüklenir)
     const syKap = document.createElement('div'); pencere.insertBefore(syKap, pencere.querySelector('.ab-govde'));
-    let SYK = null; const syHazir = () => SYK || (SYK = syKur(syKap, girdi, { kapat: () => kapat(true), dersDegisti: dkDers })); pencere._sy = syHazir;
+    // ESZ5 ARA5: yazınca cevap kartı + 3 grup (gömülü kitaplık gizli; «Kitaplıkta bütün sonuçlar» ile görünür); kitaplık yerleri panelde açılır
+    let SYK = null; const syHazir = () => SYK || (SYK = syKur(syKap, girdi, {
+      kapat: () => kapat(true), dersDegisti: dkDers, ozet: true, kok: pencere, kaynak: 'balon',
+      kitaplik: (q) => { clearTimeout(zm); ara(q); },
+      icerde: (kitap, ck) => { const G = gom(); if (G && ifHazir) G.git(kitap, ck); else bekleyen = { kitap, ck }; },
+    })); pencere._sy = syHazir;
     girdi.addEventListener('focus', syHazir, { once: true });
-    girdi.addEventListener('input', () => { clearTimeout(zm); zm = setTimeout(() => ara(girdi.value.trim()), 110); syHazir().yaz(girdi.value); });
+    girdi.addEventListener('input', () => {
+      const S = syHazir(); S.yaz(girdi.value);
+      if (S.kitapta() || !girdi.value.trim()) { clearTimeout(zm); zm = setTimeout(() => ara(girdi.value.trim()), 110); } // özette kitaplık sorulmaz
+    });
     girdi.addEventListener('keydown', (e) => {
       const G = gom();
       if (SYK && SYK.tus(e)) return;
@@ -1001,7 +1010,7 @@ html.ab-kume-sol .ab-balon,html.ab-kume-sol .abi-dug,html.ab-kume-sol .ab-kulak{
     menuKapat(false);
     if (id === 'gizSag' || id === 'gizSol') { kenaraGizle(id === 'gizSag' ? 'sag' : 'sol'); return; }
     if (id === 'balon') { kapat(); return; }
-    if (id === 'kapat') { kapat(); girdi.value = ''; const G = gom(); if (G && ifHazir) G.ara(''); else bekleyen = { q: '' }; return; }
+    if (id === 'kapat') { kapat(); girdi.value = ''; if (pencere._sy) pencere._sy().yaz(''); const G = gom(); if (G && ifHazir) G.ara(''); else bekleyen = { q: '' }; return; }
     if (kenarda) kenardanGetir(false);
     if (id === 'yuzen') D.kip = 'yuzen'; else { D.kip = 'bol'; if (id === 'bolSag') D.yan = 'sag'; else if (id === 'bolSol') D.yan = 'sol'; }
     sakla(); kipYaz(); pencereYerle(); tutEl.focus({ preventScroll: true });
@@ -1018,6 +1027,7 @@ html.ab-kume-sol .ab-balon,html.ab-kume-sol .abi-dug,html.ab-kume-sol .ab-kulak{
     kur(); pencereKur();
     const kitap = o.kitap || kitapIpucu(), SK = pencere._sy(); // F10: ders çipleri panel açılınca görünür
     if (typeof o.q === 'string') { girdi.value = o.q; SK.yaz(o.q); }
+    if (o.ck) SK.kitap(true); // dışarıdan kavram açıldı: kitaplık görünümü
     if (!ifr.getAttribute('src')) { // açılış animasyonu ana iş parçacığı boşken akar · ders tablosu (kitabı olan dersler) adres kurulmadan önce yüklenir
       bekleyen = null; const yer = `#${kitap}/k/${o.ck || '_ara' + (o.q ? '/' + o.q : '')}`; ifr.setAttribute('src', 'about:blank');
       setTimeout(() => { syYukle().then(() => { ifr.src = `${KOK}ders-kitapligi/?gomulu=1&ders=${encodeURIComponent(dkKimlik(SK.secili()))}${yer}`; }); }, acik || azHareket() ? 0 : 290);
@@ -1207,6 +1217,7 @@ html.ab-kume-sol .ab-balon,html.ab-kume-sol .abi-dug,html.ab-kume-sol .ab-kulak{
     katman: '<path d="m12 3.5 8.5 4.5-8.5 4.5L3.5 8z"/><path d="m3.5 12.5 8.5 4.5 8.5-4.5"/><path d="m3.5 16.5 8.5 4.5 8.5-4.5"/>',
     ekonomi: '<circle cx="9" cy="9" r="5.5"/><path d="M14.6 9.6a5.5 5.5 0 1 1-5 5"/><path d="M9 6.6v4.8M7.4 8h2.6"/>',
     grafik: '<path d="M4 4v16h16"/><path d="m7.5 15 3.5-4.5 3 2.5 5-6.5"/>',
+    arti: '<path d="M12 5v14M5 12h14"/>',
   };
   const syIk = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">${SY_IK[k] || SY_IK.site}</svg>`;
   const syEsc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -1224,9 +1235,11 @@ html.ab-kume-sol .ab-balon,html.ab-kume-sol .abi-dug,html.ab-kume-sol .ab-kulak{
     return k.length >= 3 ? k : t;
   };
   const eslesir = (t) => { const k = kokSoz(t); return k === t ? (w) => w.startsWith(t) : (w) => w.startsWith(t) || w.startsWith(k); };
+  // ARA5: ara-sayfa.json tek istek — ara-kart.js ile ortak söz (window.__abVeriPay); kim önce isterse o indirir, veri salt okunur
+  const syHam = () => { const P = (window.__abVeriPay = window.__abVeriPay || {}); return P['ara-sayfa.json'] || (P['ara-sayfa.json'] = fetch(`${KOK}ortak/ara-sayfa.json?v=${SURUM3}`).then((r) => (r.ok ? r.json() : null)).catch(() => null).then((j) => { if (!j) delete P['ara-sayfa.json']; return j; })); };
   function syYukle() {
     if (SYV) return Promise.resolve(SYV);
-    return SYS || (SYS = fetch(`${KOK}ortak/ara-sayfa.json?v=${SURUM3}`).then((r) => (r.ok ? r.json() : null)).then((j) => {
+    return SYS || (SYS = syHam().then((j) => {
       SYD = (j && Array.isArray(j.dersler) ? j.dersler : []).map((x) => ({ ...x, yol: (x.y || []).map((y) => String(y).toLowerCase()) }));
       // F9: dersin takma kodları ve adı («316», «mto 316», «hidrometeoroloji», «hydrometeorology») ders kodu gibi sayılır → «316 formül atlası» + Enter satıra gider
       const DKS = {}, BOS = new Set(['and', 'the', 'ile', 'for']);
@@ -1326,6 +1339,13 @@ html.ab-kume-sol .ab-balon,html.ab-kume-sol .abi-dug,html.ab-kume-sol .ab-kulak{
     g = String(g || 'tum'); if (g === 'tum' || !SYD.length) return g;
     const x = SYD.find((d) => d.g === g); return x && x.kitap ? g : 'tum';
   }
+  // ARA5: arama motoru + cevap kartı (ortak/ara-kart.js; kendi kendine yeter, dizini kendisi tembel yükler)
+  let akSoz = null;
+  const akYukle = () => (window.__abAraKart ? window.__abAraKart.hazir().then(() => window.__abAraKart) : (akSoz = akSoz || new Promise((coz) => {
+    let s = document.getElementById('abak-betik');
+    if (!s) { s = document.createElement('script'); s.id = 'abak-betik'; s.src = `${KOK}ortak/ara-kart.js?v=${SURUM_D['ara-kart.js'] || SURUM}`; s.async = true; (document.head || document.documentElement).appendChild(s); }
+    let n = 0; const bak = () => { if (window.__abAraKart) window.__abAraKart.hazir().then(() => coz(window.__abAraKart), () => coz(null)); else if (++n < 120) setTimeout(bak, 60); else { akSoz = null; coz(null); } }; bak();
+  })));
   let vgSoz = null;
   const vurguAl = () => window.__abVurgu ? Promise.resolve(window.__abVurgu) : (vgSoz = vgSoz || new Promise((coz) => {
     let s = document.getElementById('abv-betik');
@@ -1394,7 +1414,40 @@ html.ab-kume-sol .ab-balon,html.ab-kume-sol .abi-dug,html.ab-kume-sol .ab-kulak{
 :root[data-theme=dark] .ab-sy-c svg,:root.dark .ab-sy-c svg,:root[data-tema=koyu] .ab-sy-c svg{color:#8fb6ff}
 :root[data-theme=dark] .ab-sy-c[aria-checked=true],:root.dark .ab-sy-c[aria-checked=true],:root[data-tema=koyu] .ab-sy-c[aria-checked=true]{background:#2f6fe4;border-color:#2f6fe4;color:#fff}
 :root[data-theme=dark] .ab-sy-c[aria-checked=true] svg,:root.dark .ab-sy-c[aria-checked=true] svg,:root[data-tema=koyu] .ab-sy-c[aria-checked=true] svg{color:#fff}
-:root[data-theme=dark] .ab-sy-not,:root.dark .ab-sy-not,:root[data-tema=koyu] .ab-sy-not{color:#f3b75a}`;
+:root[data-theme=dark] .ab-sy-not,:root.dark .ab-sy-not,:root[data-tema=koyu] .ab-sy-not{color:#f3b75a}
+.ab-sy-kap{flex:none;display:flex;align-items:center;flex-wrap:wrap;gap:2px 4px;margin:0;padding:3px 8px 4px;font:500 12.5px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#6b7280}
+.ab-sy-kap[hidden]{display:none!important}
+.ab-sy-kr{display:inline-flex;flex-wrap:wrap;gap:2px 4px}
+.ab-sy-k{display:inline-flex;align-items:center;gap:4px;min-height:26px;margin:0;padding:2px 8px 2px 6px;border:0;border-radius:999px;background:none;color:inherit;font:inherit;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ab-sy-k svg{flex:none;width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.8}
+.ab-sy-k:hover{background:rgba(29,95,214,.07);color:#334155}
+.ab-sy-k[aria-checked=true]{background:rgba(29,95,214,.1);color:#1d4fb8;font-weight:650}
+.ab-sy-k.ab-sy-suz{margin-left:auto}
+.ab-sy-k.ab-sy-suz[aria-expanded=true]{color:#1d4fb8}
+.ab-sy-k:focus-visible{outline:2px solid #1d5fd6;outline-offset:1px}
+.ab-sy-ozet .ab-sy{flex:1 1 auto;min-height:0;max-height:none!important;border-bottom:0}
+.ab-sy-ozet>iframe,.ab-sy-ozet>.ab-govde{display:none!important}
+.ab-sy-lb{display:flex;flex-direction:column;gap:1px}
+.ab-sy-g{display:flex;flex-direction:column;gap:1px;margin:4px 0 2px}
+.ab-sy-gb{display:flex;align-items:center;gap:6px;margin:4px 8px 2px;font:700 12px/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#64748b}
+.ab-sy-gb svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;color:#1d5fd6}
+.ab-sy-gs{font-weight:500;letter-spacing:0;opacity:.8;font-variant-numeric:tabular-nums}
+.ab-sy-ozet .ab-sy-s{font-size:16px;min-height:42px}
+.ab-sy-a b[lang]{font-weight:650}
+.ab-sy-daha,.ab-sy-kit{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;min-height:32px;margin:2px 0 2px 8px;padding:3px 10px 3px 8px;border:1px solid rgba(15,23,42,.14);border-radius:999px;background:none;color:#1d4fb8;font:600 13.5px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer}
+.ab-sy-daha svg,.ab-sy-kit svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ab-sy-daha:hover,.ab-sy-kit:hover{background:rgba(29,95,214,.07)}
+.ab-sy-daha:focus-visible,.ab-sy-kit:focus-visible{outline:2px solid #1d5fd6;outline-offset:2px}
+.ab-sy-alt{padding:4px 0 8px;border-top:1px solid rgba(15,23,42,.08);margin-top:4px}
+.ab-sy-alt[hidden],.ab-sy-kart[hidden]{display:none!important}
+.ab-sy-yok{margin:10px 12px;font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#64748b}
+@media (pointer:coarse){.ab-sy-k{min-height:32px;padding:3px 10px 3px 8px}.ab-sy-daha,.ab-sy-kit{min-height:38px}}
+:root[data-theme=dark] .ab-sy-kap,:root.dark .ab-sy-kap,:root[data-tema=koyu] .ab-sy-kap,:root[data-theme=dark] .ab-sy-gb,:root.dark .ab-sy-gb,:root[data-tema=koyu] .ab-sy-gb,:root[data-theme=dark] .ab-sy-yok,:root.dark .ab-sy-yok,:root[data-tema=koyu] .ab-sy-yok{color:#9aa6b8}
+:root[data-theme=dark] .ab-sy-k[aria-checked=true],:root.dark .ab-sy-k[aria-checked=true],:root[data-tema=koyu] .ab-sy-k[aria-checked=true],:root[data-theme=dark] .ab-sy-k.ab-sy-suz[aria-expanded=true],:root.dark .ab-sy-k.ab-sy-suz[aria-expanded=true],:root[data-tema=koyu] .ab-sy-k.ab-sy-suz[aria-expanded=true]{background:rgba(110,162,255,.16);color:#a9c6ff}
+:root[data-theme=dark] .ab-sy-k:hover,:root.dark .ab-sy-k:hover,:root[data-tema=koyu] .ab-sy-k:hover{color:#dbe4f0}
+:root[data-theme=dark] .ab-sy-gb svg,:root.dark .ab-sy-gb svg,:root[data-tema=koyu] .ab-sy-gb svg{color:#8fb6ff}
+:root[data-theme=dark] .ab-sy-daha,:root.dark .ab-sy-daha,:root[data-tema=koyu] .ab-sy-daha,:root[data-theme=dark] .ab-sy-kit,:root.dark .ab-sy-kit,:root[data-tema=koyu] .ab-sy-kit{border-color:rgba(255,255,255,.18);color:#a9c6ff}
+:root[data-theme=dark] .ab-sy-alt,:root.dark .ab-sy-alt,:root[data-tema=koyu] .ab-sy-alt{border-color:rgba(255,255,255,.1)}`;
     (document.head || document.documentElement).appendChild(s);
   }
   // her dersin toplam satırı (boş sorguda çip sayısı): sayfa / araç + içerik dizini
@@ -1410,22 +1463,70 @@ html.ab-kume-sol .ab-balon,html.ab-kume-sol .abi-dug,html.ab-kume-sol .ab-kulak{
   // → { yaz(q), tus(e) → bool (olay işlendi), ders(g, sessiz) (çipi dışarıdan seç; sessiz: geri bildirim yok), secili(), liste() / cipler() (sınama) }
   // F10 süzgeç: seçili dersin satırları + derssiz genel sayfa / araç satırları (Ayarlar, İşaretlerim, Dersler…); içerik satırı yalnız kendi dersinde
   // (derssiz içerik yalnız Tümü'de). Seçili ders için hiç sonuç yoksa öbür derslerinkiler gösterilir, üstte «<kod>: bu ders için sonuç yok · öbür dersler».
+  // ESZ5 ARA5 (o.ozet: Ctrl+Boşluk paleti ve mavi panel): yazınca gömülü kitaplık gizlenir; yerine CEVAP KARTI (ortak/ara-kart.js) + en çok
+  // 3 grup (Kavramlar ve terimler · Sorular · Sayfalar ve araçlar; her biri ilk 5 + «+n daha»). Kapsam tek ince satır, HEP arama kutusunun
+  // hemen altında: «Tümü» (varsayılan) · «Yalnız bu ders» · «Süz» (ders çipleri onun içinde). Seçim oturum boyunca hatırlanır (sessionStorage).
+  // «Kitaplıkta bütün sonuçlar» → o.kitaplik(q) (gömülü kitaplık görünür). Ders Kitaplığı yerleri o.icerde(kitap, ck) ile panelin içinde açılır.
   function syKur(liste, girdi, o = {}) {
-    syStil(); syYukle(); syIcYukle();
+    const OZ = !!o.ozet;
+    syStil(); syYukle(); if (!OZ) syIcYukle();
     liste.classList.add('ab-sy'); liste.hidden = true;
-    liste.setAttribute('role', 'listbox'); liste.setAttribute('aria-label', 'Sayfalar, araçlar ve içerik');
     const bar = document.createElement('div'); bar.className = 'ab-sy-ders'; bar.hidden = true;
     bar.setAttribute('role', 'radiogroup'); bar.setAttribute('aria-label', 'Ders süzgeci');
     const not = document.createElement('div'); not.className = 'ab-sy-not'; not.hidden = true; not.setAttribute('role', 'status');
-    if (liste.parentNode) { liste.parentNode.insertBefore(bar, liste); liste.parentNode.insertBefore(not, liste); }
-    let L = [], ak = -1, sonQ = null, sec = String(o.sec || sayfaDersi() || 'tum'), say = null, yedek = false;
+    const kap = OZ ? document.createElement('div') : null, kok = OZ ? (o.kok || liste.parentNode) : null;
+    let lb = liste, kartEl = null, altEl = null;
+    if (OZ) {
+      kap.className = 'ab-sy-kap';
+      kartEl = document.createElement('div'); kartEl.className = 'ab-sy-kart'; kartEl.hidden = true;
+      lb = document.createElement('div'); lb.className = 'ab-sy-lb';
+      altEl = document.createElement('div'); altEl.className = 'ab-sy-alt'; altEl.hidden = true;
+      liste.append(kartEl, lb, altEl);
+    }
+    lb.setAttribute('role', 'listbox'); lb.setAttribute('aria-label', OZ ? 'Sonuçlar' : 'Sayfalar, araçlar ve içerik');
+    if (liste.parentNode) { if (kap) liste.parentNode.insertBefore(kap, liste); liste.parentNode.insertBefore(bar, liste); liste.parentNode.insertBefore(not, liste); }
+    const kapsamOku = () => { try { return sessionStorage.getItem('ab:ara-kapsam') || 'tum'; } catch (e) { return 'tum'; } };
+    let L = [], ak = -1, sonQ = null, sec = OZ ? kapsamOku() : String(o.sec || sayfaDersi() || 'tum'), say = null, yedek = false;
+    let suzAcik = false, kitapta = false, GR = [], acikG = new Set(), kartVar = false, sonOlc = null;
     const gecerli = (g) => g === 'tum' || !SYD.length || SYD.some((x) => x.g === g);
     const isaretle = () => {
       liste.querySelectorAll('.ab-sy-s').forEach((e, i) => {
         const s = i === ak; e.classList.toggle('ab-sy-ak', s); e.setAttribute('aria-selected', String(s));
-        if (s) { const y = e.offsetTop - liste.offsetTop; if (y < liste.scrollTop) liste.scrollTop = y; else if (y + e.offsetHeight > liste.scrollTop + liste.clientHeight) liste.scrollTop = y + e.offsetHeight - liste.clientHeight; }
+        if (s && OZ) { const R = liste.getBoundingClientRect(), r = e.getBoundingClientRect(); if (r.top < R.top) liste.scrollTop -= R.top - r.top + 4; else if (r.bottom > R.bottom) liste.scrollTop += r.bottom - R.bottom + 4; }
+        else if (s) { const y = e.offsetTop - liste.offsetTop; if (y < liste.scrollTop) liste.scrollTop = y; else if (y + e.offsetHeight > liste.scrollTop + liste.clientHeight) liste.scrollTop = y + e.offsetHeight - liste.clientHeight; }
       });
     };
+    // ---- ARA5 kapsam satırı (yalnız o.ozet) ----
+    const kapCiz = () => {
+      if (!kap) return;
+      const pd = sayfaDersi(), g2 = sec !== 'tum' ? sec : pd, x2 = g2 && SYD.find((d) => d.g === g2);
+      const dersAd = sec !== 'tum' && sec !== pd && x2 ? `Yalnız ${x2.d}` : 'Yalnız bu ders';
+      kap.innerHTML = `<span class="ab-sy-kr" role="radiogroup" aria-label="Arama kapsamı"><button type="button" role="radio" class="ab-sy-k" data-k="tum" aria-checked="${sec === 'tum'}" tabindex="${sec === 'tum' ? 0 : -1}" title="Bütün derslerde ara">${syIk('dersler')}<span>Tümü</span></button>`
+        + (x2 ? `<button type="button" role="radio" class="ab-sy-k" data-k="${syEsc(g2)}" aria-checked="${sec !== 'tum'}" tabindex="${sec !== 'tum' ? 0 : -1}" title="${syEsc(`${x2.d} · ${x2.a}`)}">${syIk(x2.i)}<span>${syEsc(dersAd)}</span></button>` : '')
+        + `</span><button type="button" class="ab-sy-k ab-sy-suz" aria-expanded="${suzAcik}" aria-label="Süz: ders seç" title="Süz: ders seç">${syIk('ayar')}<span>Süz</span></button>`;
+      kap.hidden = false;
+    };
+    const ozetSinif = () => { if (kok) kok.classList.toggle('ab-sy-ozet', !!sonQ && !kitapta); };
+    const kitapGoster = (on) => { kitapta = !!on; ozetSinif(); liste.hidden = kitapta || !(L.length || kartVar); };
+    // Ders Kitaplığı adresi → panelin içinde (gömülü kitaplık) açılır; başka yer → false (çağıran sayfayı değiştirir)
+    const icerdeAc = (url) => {
+      if (!o.icerde) return false;
+      const m = /ders-kitapligi\/(?:index\.html)?(?:\?[^#]*)?#([^/]+)\/k\/(.+)$/.exec(String(url || '')); if (!m) return false;
+      kitapGoster(true); try { o.icerde(m[1], decodeURIComponent(m[2])); } catch (e) { return false; } return true;
+    };
+    if (kap) {
+      kap.addEventListener('mousedown', (e) => { if (e.button === 0 && girdi) e.preventDefault(); });
+      kap.addEventListener('click', (e) => {
+        const b = e.target.closest('.ab-sy-k'); if (!b) return; e.preventDefault(); e.stopPropagation();
+        if (b.classList.contains('ab-sy-suz')) { suzAcik = !suzAcik; kapCiz(); cipCiz(); return; }
+        secYap(b.dataset.k);
+      });
+      kap.addEventListener('keydown', (e) => {
+        const b = e.target.closest('.ab-sy-k[role=radio]'); if (!b || !/^Arrow(Left|Right|Up|Down)$/.test(e.key)) return;
+        const B = [...kap.querySelectorAll('.ab-sy-k[role=radio]')], j = (B.indexOf(b) + (/Right|Down/.test(e.key) ? 1 : B.length - 1)) % B.length;
+        e.preventDefault(); e.stopPropagation(); secYap(B[j].dataset.k); const n = kap.querySelector(`.ab-sy-k[data-k="${B[j].dataset.k}"]`); if (n) n.focus();
+      });
+    }
     // telefonda (≤ 460 px) çipler tek satır, yatay sürüklenir (kitaplık sonuçlarına yer kalsın): seçili çip görünür, sonda solma kalkar
     const sonMu = () => bar.classList.toggle('ab-sy-son', bar.scrollLeft + bar.clientWidth >= bar.scrollWidth - 2);
     const cipGoster = () => {
@@ -1442,9 +1543,42 @@ html.ab-kume-sol .ab-balon,html.ab-kume-sol .abi-dug,html.ab-kume-sol .ab-kulak{
         const n = T[x.g] || 0, s = x.g === sec, ad = x.g === 'tum' ? 'Tümü · bütün dersler' : `${x.d} · ${x.a}`;
         return `<button type="button" role="radio" class="ab-sy-c${n ? '' : ' ab-sy-c0'}" data-g="${syEsc(x.g)}" aria-checked="${s}" tabindex="${s ? 0 : -1}" title="${syEsc(ad)}" aria-label="${syEsc(`${ad} · ${n}`)}">${syIk(x.i)}<span>${syEsc(x.d)}</span><span class="ab-sy-cs">${n}</span></button>`;
       }).join('');
-      bar.hidden = false; cipGoster();
+      bar.hidden = OZ && !suzAcik; if (!bar.hidden) cipGoster();
+    };
+    // ARA5: satır ↔ grup çizimi. Kavram satırında İngilizce terim önde (kalın), Türkçesi soluk ikinci; ders kodu sağda.
+    const OZ_GRUP = { kavram: ['Kavramlar ve terimler', 'terim'], soru: ['Sorular', 'soru'], sayfa: ['Sayfalar ve araçlar', 'site'] };
+    const satirAd = (r) => { const x = r.o; return r.ak ? (x.e && x.a && normal(x.e) !== normal(x.a) ? `${x.e} · ${x.a}` : x.e || x.a) + (x.d ? ` · ${x.d}` : '') : syAd(x); };
+    const satirHTML = (r, i) => {
+      const x = r.o;
+      let ic;
+      if (r.ak) {
+        const ust = x.e || x.a, alt = x.e && x.a && normal(x.e) !== normal(x.a) ? x.a : '';
+        ic = `<span class="ab-sy-i">${syIk(x.i)}</span><span class="ab-sy-a"><b lang="${x.e ? 'en' : 'tr'}">${syEsc(ust)}</b>${alt ? ` <span class="ab-sy-en">${syEsc(alt)}</span>` : ''}</span><span class="ab-sy-t">${syEsc(x.t)}</span>`;
+      } else {
+        const en = r.en && x.e ? ` <span class="ab-sy-en">· ${syEsc(x.e)}</span>` : '';
+        ic = `<span class="ab-sy-i">${syIk(x.i)}</span><span class="ab-sy-a">${x.d ? `<b>${syEsc(x.d)}</b> · ` : ''}${syEsc(x.a)}${en}</span><span class="ab-sy-t">${syEsc(x.t)}</span>`;
+      }
+      const lab = satirAd(r);
+      const da = r.anahtar ? ` data-a="${syEsc(r.anahtar)}"` : '';
+      return x.c ? `<button type="button" class="ab-sy-s" role="option" data-i="${i}"${da} data-c="${syEsc(x.c)}" aria-label="${syEsc(lab)}">${ic}</button>`
+        : `<a class="ab-sy-s" role="option" data-i="${i}"${da} href="${syEsc(syUrl(x))}" aria-label="${syEsc(lab)}">${ic}</a>`;
+    };
+    const cizOz = () => {
+      let i = 0;
+      lb.innerHTML = GR.map((g) => {
+        const [ad, ik] = OZ_GRUP[g.id], S = g.gor.map((r) => satirHTML(r, i++)).join('');
+        const daha = g.hep.length - g.gor.length;
+        return `<div class="ab-sy-g" role="group" aria-label="${syEsc(ad)}"><p class="ab-sy-gb" aria-hidden="true">${syIk(ik)}<span>${syEsc(ad)}</span><span class="ab-sy-gs">${g.hep.length}</span></p>${S}${daha > 0 ? `<button type="button" class="ab-sy-daha" data-g="${g.id}" aria-label="${syEsc(`${ad}: ${daha} sonuç daha`)}">${syIk('arti')}<span>+${daha} daha</span></button>` : ''}</div>`;
+      }).join('');
+      if (!GR.length && !kartVar && sonQ) lb.innerHTML = '<p class="ab-sy-yok">Eşleşme yok · yazımı değiştir ya da kitaplıkta ara</p>';
+      altEl.innerHTML = sonQ && o.kitaplik ? `<button type="button" class="ab-sy-kit">${syIk('kitap')}<span>Kitaplıkta bütün sonuçlar</span></button>` : '';
+      altEl.hidden = !altEl.innerHTML;
+      liste.hidden = kitapta || !sonQ; liste.scrollTop = 0; isaretle(); ozetSinif();
+      const sd = yedek && SYD.find((x) => x.g === sec);
+      not.hidden = !sd; if (sd) not.textContent = `${sd.d}: bu ders için sonuç yok · öbür dersler`;
     };
     const ciz = () => {
+      if (OZ) { cizOz(); return; }
       let icVar = false;
       liste.innerHTML = L.map((r, i) => {
         const x = r.o, en = r.en && x.e ? ` <span class="ab-sy-en">· ${syEsc(x.e)}</span>` : '';
@@ -1457,8 +1591,52 @@ html.ab-kume-sol .ab-balon,html.ab-kume-sol .abi-dug,html.ab-kume-sol .ab-kulak{
       const sd = yedek && SYD.find((x) => x.g === sec);
       not.hidden = !sd; if (sd) not.textContent = `${sd.d}: bu ders için sonuç yok · öbür dersler`;
     };
+    // ARA5 hesap: motor (ara-kart.js grupla) kavram + soru + sayfa grupları; sayfa / araç grubu eski araç satırlarıyla (syAra: komut, güçlü
+    // eşleşme, ders takma adları) birleşir, aynı adres bir kez. Gruplar en iyi satırlarının puanına göre sıralanır (eşitte sabit sıra).
+    const AKH = () => { const A = window.__abAraKart; return A && A.durum && A.durum().hazir ? A : null; };
+    const IK_TUR = { kavram: 'terim', terim: 'terim', formul: 'formul', soru: 'soru', sayfa: 'site', arac: 'atolye' };
+    const akSatir = (s) => {
+      const m = /^s:(\d+)$/.exec(s.anahtar), r0 = m && SYV && SYV[+m[1]];
+      if (r0) return { o: r0.o, guclu: false, en: !!r0.o.e, puan: s.puan, kesin: s.kesin, anahtar: s.anahtar };
+      const kd = s.kod || '', tur = s.tur, ik = tur === 'soru' ? 'soru' : (s.etiket && (IC_IK.find(([x]) => x.test(s.etiket)) || [])[1]) || IK_TUR[tur] || 'site';
+      const t = tur === 'soru' || tur === 'sayfa' ? [kd, s.etiket && !/^(MTO|EKO)/.test(s.etiket) ? s.etiket.replace(/^Akademi · /, '') : ''].filter(Boolean).join(' · ') : s.ders.map((g) => (SYD.find((x) => x.g === g) || {}).d || '').filter(Boolean).slice(0, 2).join(' · ');
+      return { o: { d: tur === 'soru' || tur === 'sayfa' ? kd : '', a: s.tr || s.en, e: s.en, t, u: s.url, g: s.ders[0] || '', i: ik, c: s.komut || undefined }, ak: true, puan: s.puan, kesin: s.kesin, anahtar: s.anahtar };
+    };
+    const hesaplaOz = () => {
+      say = null; yedek = false; GR = []; L = [];
+      const A0 = AKH(), dg = (o.ders ? o.ders() : syDers()) || '';
+      if (!sonQ) { kartVar = false; if (kartEl) { kartEl.hidden = true; kartEl.innerHTML = ''; } return; }
+      const bir = (suz) => {
+        const G = A0 ? A0.grupla(sonQ, { ders: dg, kapsam: suz || 'tum' }) : { kart: null, gruplar: [] };
+        const A = syAra(sonQ, suz || dg).filter((r) => !suz || r.o.g === suz || !r.o.g);
+        const gr = (id) => (G.gruplar.find((g) => g.id === id) || { satirlar: [] }).satirlar;
+        const gor = new Set(G.kart && G.kart.url ? [G.kart.url] : []);
+        const K = gr('kavram').map(akSatir), S = gr('soru').map(akSatir);
+        K.concat(S).forEach((r) => gor.add(syUrl(r.o)));
+        const AKp = new Map(gr('sayfa').map((s) => [new URL(s.url || '', KOK).href, s.puan]));
+        const P = [], ekle = (r) => { const u = syUrl(r.o); if (gor.has(u)) return; gor.add(u); if (AKp.has(u)) r.puan = Math.max(r.puan, AKp.get(u)); P.push(r); };
+        A.filter((r) => r.adda).slice(0, 10).forEach((r) => ekle({ o: r.o, guclu: r.guclu, en: r.en, puan: r.guclu ? 995 : 560 + Math.min(r.p, 40), anahtar: 's:' + r.i }));
+        gr('sayfa').forEach((s) => ekle(akSatir(s)));
+        A.filter((r) => !r.adda).slice(0, 4).forEach((r) => ekle({ o: r.o, guclu: false, en: r.en, puan: 250 + Math.min(r.p, 40), anahtar: 's:' + r.i }));
+        return { G, K, S, P };
+      };
+      const suz = sec !== 'tum' ? sec : '';
+      let X = bir(suz);
+      if (suz && !X.G.kart && !X.K.length && !X.S.length && !X.P.length) { const Y = bir(''); if (Y.G.kart || Y.K.length || Y.S.length || Y.P.length) { X = Y; yedek = true; } }
+      const T = { tum: 0 }; for (const r of X.K.concat(X.S, X.P)) { T.tum++; if (r.o.g) T[r.o.g] = (T[r.o.g] || 0) + 1; }
+      say = T;
+      kartVar = !!(A0 && kartEl && X.G.kart && A0.kart(kartEl, sonQ, { ders: dg, kapsam: yedek ? 'tum' : suz || 'tum', kaynak: o.kaynak || 'palet' }));
+      if (kartEl) { kartEl.hidden = !kartVar; if (!kartVar) kartEl.innerHTML = ''; }
+      const sira = { kavram: 0, soru: 1, sayfa: 2 };
+      GR = [['kavram', X.K], ['soru', X.S], ['sayfa', X.P]].filter(([, R]) => R.length).map(([id, R]) => {
+        const hep = R.slice(0, 20); hep.forEach((r) => { r.grup = id; });
+        return { id, hep, gor: hep.slice(0, acikG.has(id) ? 20 : 5), en: Math.max(...hep.map((r) => r.puan || 0)) };
+      }).sort((a, b) => b.en - a.en || sira[a.id] - sira[b.id]);
+      L = GR.flatMap((g) => g.gor);
+    };
     // sayfa / araç satırları: adda (TR ya da EN) eşleşenler önce, sonra içerik dizini (en çok 6), en sonda zayıf sayfa eşleşmeleri
     const hesapla = () => {
+      if (OZ) { hesaplaOz(); return; }
       say = null; yedek = false;
       if (!sonQ) { L = []; return; }
       const A = syAra(sonQ, sec !== 'tum' ? sec : (o.ders ? o.ders() : syDers())), I = syIcAra(sonQ), H = A.concat(I);
@@ -1471,10 +1649,17 @@ html.ab-kume-sol .ab-balon,html.ab-kume-sol .abi-dug,html.ab-kume-sol .ab-kulak{
       const var1 = new Set(); for (const r of G1.concat(G3)) { var1.add(syUrl(r.o)); var1.add(syAd(r.o)); }
       L = G1.concat(Ig.filter((r) => !var1.has(syUrl(r.o)) && !var1.has(syAd(r.o))).slice(0, 6), G3); // aynı yere giden içerik satırı tekrar etmez
     };
-    const yenile = () => { hesapla(); ak = L.length && L[0].guclu ? 0 : -1; ciz(); cipCiz(); };
+    const yenile = () => { hesapla(); ak = OZ ? (!kartVar && L.length && (L[0].guclu || L[0].kesin) ? 0 : -1) : L.length && L[0].guclu ? 0 : -1; ciz(); cipCiz(); };
     const yaz = (q) => {
       q = String(q == null ? '' : q).trim(); if (q === sonQ) return; sonQ = q;
+      if (OZ) { kitapta = false; acikG = new Set(); }
       if (!q) { yenile(); return; }
+      if (OZ) { // motor hazırsa aynı tuşta çizilir (gecikme ölçüsü sonOlc ms); değilse yüklenince
+        const t0 = performance.now(); yenile(); sonOlc = Math.round((performance.now() - t0) * 10) / 10;
+        if (!AKH()) akYukle().then(() => { if (sonQ === q) yenile(); });
+        if (!SYV) syYukle().then(() => { if (sonQ === q) yenile(); });
+        return;
+      }
       syYukle().then(() => { if (sonQ === q) yenile(); });
       if (!SYI) syIcYukle().then(() => { if (sonQ === q) yenile(); });
     };
@@ -1482,17 +1667,20 @@ html.ab-kume-sol .ab-balon,html.ab-kume-sol .abi-dug,html.ab-kume-sol .ab-kulak{
       g = String(g || 'tum'); if (!gecerli(g)) return false;
       if (g === sec) return true;
       sec = g; yenile();
+      if (OZ) { try { sessionStorage.setItem('ab:ara-kapsam', g); } catch (e) { /* özel pencere */ } kapCiz(); }
       if (!sessiz && o.dersDegisti) { try { o.dersDegisti(g); } catch (e) { /* çağıranın işi */ } }
       return true;
     };
     syYukle().then(() => {
       if (!gecerli(sec)) { const s = sayfaDersi(); secYap(s && gecerli(s) ? s : 'tum'); } // eşzamanlı tahmin ders tablosunda yoksa düzelt (kitaplığa da gider)
-      cipCiz();
+      cipCiz(); kapCiz();
     });
-    syIcYukle().then(() => { if (!sonQ) cipCiz(); });
+    if (OZ) akYukle().then(() => { if (sonQ) yenile(); }); // dizin panel açılınca (ilk tuştan önce) yüklenir
+    else syIcYukle().then(() => { if (!sonQ) cipCiz(); });
     const calistir = (i, pn) => {
       const r = L[i]; if (!r) return false;
       if (pn) { syPencere(r.o); return true; }
+      if (OZ && !r.o.c && icerdeAc(syUrl(r.o))) return true;
       if (o.kapat) o.kapat();
       if (r.o.c) syKomut(r.o.c); else syGit(r.o);
       return true;
@@ -1508,6 +1696,12 @@ html.ab-kume-sol .ab-balon,html.ab-kume-sol .abi-dug,html.ab-kume-sol .ab-kulak{
     });
     liste.addEventListener('mousedown', (e) => { if (e.button === 0) e.preventDefault(); }); // odak arama kutusunda kalsın (oklar, Enter çalışmayı sürdürür)
     liste.addEventListener('click', (e) => {
+      const d = e.target.closest('.ab-sy-daha, .ab-sy-kit');
+      if (d && e.button === 0) {
+        e.preventDefault(); e.stopPropagation();
+        if (d.classList.contains('ab-sy-kit')) { kitapGoster(true); if (o.kitaplik) o.kitaplik(sonQ || ''); return; }
+        acikG.add(d.dataset.g); const a0 = ak; hesapla(); ak = a0; ciz(); return;
+      }
       const s = e.target.closest('.ab-sy-s'); if (!s || e.button !== 0 || e.altKey) return;
       if (e.shiftKey && !s.dataset.c) return; // Shift + tık: tarayıcının işi (yeni pencere)
       e.preventDefault(); e.stopPropagation();
@@ -1515,7 +1709,28 @@ html.ab-kume-sol .ab-balon,html.ab-kume-sol .abi-dug,html.ab-kume-sol .ab-kulak{
     });
     liste.addEventListener('auxclick', (e) => { const s = e.button === 1 && e.target.closest('.ab-sy-s[data-c]'); if (s) { e.preventDefault(); calistir(+s.dataset.i, true); } }); // komut satırında orta tık
     liste.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse') return; const s = e.target.closest('.ab-sy-s'); if (s && +s.dataset.i !== ak) { ak = +s.dataset.i; isaretle(); } });
+    // kart içinden bir yer: Ders Kitaplığı adresi panelin içinde açılır; başka yer → panel kapanır, sayfa gider (Ctrl: yüzen pencere, motorun işi)
+    if (kartEl) kartEl.addEventListener('abkart-git', (e) => {
+      const y = e.detail && e.detail.yer; if (!y || e.detail.pencere) return;
+      if (icerdeAc(y.url)) { e.preventDefault(); return; }
+      if (o.kapat) o.kapat();
+    });
+    const tusOz = (e) => {
+      if (e.isComposing || kitapta || !sonQ) return false;
+      if (e.key === 'ArrowDown') { if (!L.length) return false; e.preventDefault(); if (ak < L.length - 1) { ak++; isaretle(); } return true; }
+      if (e.key === 'ArrowUp') { if (ak >= 0) { e.preventDefault(); ak--; isaretle(); return true; } return false; }
+      if (e.key !== 'Enter') return false;
+      e.preventDefault(); e.stopPropagation();
+      const pn = e.ctrlKey || e.metaKey;
+      if (ak >= 0) return calistir(ak, pn);
+      const K = kartVar && kartEl.querySelector('.abk-kart'), ana = K && K.__abk && K.__abk.ana;
+      if (ana) { if (pn) syPencere({ u: ana.url, a: (K.__abk.x.it.en || K.__abk.x.it.tr) }); else if (!icerdeAc(ana.url)) { if (o.kapat) o.kapat(); syGit({ u: ana.url }); } return true; }
+      if (L.length) return calistir(0, pn);
+      if (o.kitaplik) { kitapGoster(true); o.kitaplik(sonQ); return true; }
+      return false;
+    };
     const tus = (e) => {
+      if (OZ) return tusOz(e);
       if (liste.hidden || !L.length || e.isComposing) return false;
       if (e.key === 'ArrowDown') { if (ak < L.length - 1) { e.preventDefault(); ak++; isaretle(); return true; } ak = -1; isaretle(); return false; } // son satırdan sonra: kitaplık sonuçları
       if (e.key === 'ArrowUp') { if (ak >= 0) { e.preventDefault(); ak--; isaretle(); return true; } return false; }
@@ -1525,7 +1740,10 @@ html.ab-kume-sol .ab-balon,html.ab-kume-sol .abi-dug,html.ab-kume-sol .ab-kulak{
     if (girdi && girdi.value) yaz(girdi.value);
     return {
       yaz, tus, ders: secYap, secili: () => sec, yedek: () => yedek,
-      liste: () => L.map((r, i) => ({ ad: syAd(r.o), url: r.o.u != null ? syUrl(r.o) : null, komut: r.o.c || null, guclu: r.guclu, secili: i === ak, ders: r.o.g || '', icerik: !!r.ic, en: r.o.e || '' })),
+      // ARA5: kitap(on) gömülü kitaplık görünümü · kitapta() · kart() kart basıldı mı · gruplar() · olc() son tuşun çizim süresi (ms)
+      kitap: kitapGoster, kitapta: () => kitapta, kart: () => kartVar, olc: () => sonOlc,
+      gruplar: () => GR.map((g) => ({ id: g.id, n: g.hep.length, gor: g.gor.length })),
+      liste: () => L.map((r, i) => ({ ad: satirAd(r), url: r.o.u != null ? syUrl(r.o) : null, komut: r.o.c || null, guclu: r.guclu, secili: i === ak, ders: r.o.g || '', icerik: !!r.ic, en: r.o.e || '' })),
       cipler: () => [...bar.querySelectorAll('.ab-sy-c')].map((c) => ({ g: c.dataset.g, ad: c.children[1].textContent, sayi: +c.lastChild.textContent, secili: c.getAttribute('aria-checked') === 'true' })),
     };
   }

@@ -103,7 +103,7 @@ html.abpn-kip .abpn-hedef.abpn-yer{position:relative!important;inset:auto!import
     if (sa.length === sb.length) sa.forEach((x, i) => { if (x.getAttribute('aria-pressed') === 'true' && sb[i].getAttribute('aria-pressed') !== 'true') { sb[i].click(); n++; } });
     return n;
   }
-  let YENI = 0; // 30 Kas (Akın): her Ctrl + tık YENİ pencere — aynı bölüme ikinci tık da ayrı pencere açar
+  let YENI = 0; // 30 Kas: her Ctrl + tık YENİ pencere — aynı bölüme ikinci tık da ayrı pencere açar
   async function pencere(o) {
     const AP = await pnYukle(); if (!AP) return null;
     const p = AP.ac({ anahtar: `${o.anahtar}#${++YENI}`, baslik: o.baslik, url: o.url, cerceveAd: o.cerceveAd, w: o.w, h: o.h, yer: o.yer, ciz: o.ciz });
@@ -335,7 +335,13 @@ html.abpn-kip .abpn-hedef.abpn-yer{position:relative!important;inset:auto!import
         // E9 (3 Ara): sayfa + araç satırları (formül atlası, pusulalar, yanlışlarım, deneme, hazırlık, kitap sekmeleri, İşaretlerim, ayarlar, alt siteler)
         // motor ara-balon.js window.__abSayfa; veri ara-sayfa.json bu panel açılınca tembel yüklenir
         const dkDers = (ders) => { try { if (f.contentWindow) f.contentWindow.postMessage({ ab: 'dk-ders', ders: dk(ders) }, location.origin); } catch (x) { /* çerçeve hazır değil */ } };
-        const SYK = SA && SA.kur ? SA.kur(kap.querySelector('.abk-sy'), i, { kapat: () => AP.kapat(anahtar), sec: ders0, dersDegisti: dkDers }) : null;
+        // ESZ5 ARA5: yazınca kitaplık gizlenir, yerine cevap kartı + 3 grup (ozet); kapsam varsayılan «Tümü» (kitaptan bağımsız; seçim oturumda
+        // hatırlanır). «Kitaplıkta bütün sonuçlar» → kitaplik(q); kart / satırdaki Ders Kitaplığı yeri bu pencerenin içinde açılır (icerde).
+        const SYK = SA && SA.kur ? SA.kur(kap.querySelector('.abk-sy'), i, {
+          kapat: () => AP.kapat(anahtar), dersDegisti: dkDers, ozet: true, kok: kap, kaynak: 'palet',
+          kitaplik: (q) => { clearTimeout(z); ara(q); },
+          icerde: (kitap, ck) => { const g = G(); if (g && g.git) g.git(kitap, ck); else { f.src = `${KOK}ders-kitapligi/?gomulu=1&ders=${encodeURIComponent(dUrl || 'tum')}#${kitap}/k/${ck}`; } },
+        }) : null;
         const mesaj = (e) => { if (e.source === f.contentWindow && e.origin === location.origin && e.data && e.data.ab === 'dk-ders-secildi' && SYK) SYK.ders(e.data.ders, true); };
         W.addEventListener('message', mesaj);
         let dUrl = '';   // adresle giden kitaplık kimliği
@@ -345,12 +351,15 @@ html.abpn-kip .abpn-hedef.abpn-yer{position:relative!important;inset:auto!import
         let z = 0, bekleyen = null;
         const ara = (q) => { const g = G(); if (g) g.ara(q); else bekleyen = q; };
         f.addEventListener('load', () => { if (!dUrl) return; if (SYK && dk(SYK.secili()) !== dUrl) dkDers(SYK.secili()); if (bekleyen != null) { const q = bekleyen; bekleyen = null; setTimeout(() => ara(q), 150); } });
-        i.addEventListener('input', () => { clearTimeout(z); z = setTimeout(() => ara(i.value.trim()), 110); if (SYK) SYK.yaz(i.value); });
+        i.addEventListener('input', () => {
+          if (SYK) SYK.yaz(i.value);
+          if (!SYK || !SYK.kitap || SYK.kitapta() || !i.value.trim()) { clearTimeout(z); z = setTimeout(() => ara(i.value.trim()), 110); } // özette kitaplık sorulmaz
+        });
         i.addEventListener('keydown', (e) => {
           if (SYK && SYK.tus(e)) return;
           if (e.key === 'Enter') { e.preventDefault(); clearTimeout(z); ara(i.value.trim()); setTimeout(() => { const g = G(); if (g) g.ilk(); }, 160); }
           else if (e.key === 'ArrowDown') { const g = G(); if (g && g.odak()) { e.preventDefault(); } }
-          else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (i.value) { i.value = ''; ara(''); } else AP.kapat(anahtar); }
+          else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (i.value) { i.value = ''; if (SYK) SYK.yaz(''); ara(''); } else AP.kapat(anahtar); }
         });
         setTimeout(() => i.focus({ preventScroll: true }), 60);
         return { dur: () => W.removeEventListener('message', mesaj) };
