@@ -131,6 +131,7 @@ ${SB_INCE}{scrollbar-width:auto}
   etk7Yukle('kume.js');
   // 3 Ara: hafif momentumlu akıcı gezinme (masada tekerlek; dokunma / kalem yerel) — yalnız üst belgede (pencere içi iframe'ler yerel kalır)
   if (UST) etk7Yukle('akici.js');
+  if (UST) etk7Yukle('esitle.js'); // IST-004: Ayarlar'da eşitleme açıksa bu sayfadaki girdiler de şifreli olarak buluta gider
   { const sa = () => { if (!window.AbSoruAnlat && (document.getElementById('sa-veri') || document.querySelector('.sa-kok[data-sa-src]'))) etk7Yukle('soru-anlat.js'); }; if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', sa, { once: true }); else sa(); }
 
   // ---------- boşluk: basılı tut (panel) · kısa (ilerlet) · çift (klavyeyle gez) ----------

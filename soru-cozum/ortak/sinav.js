@@ -172,7 +172,7 @@
   let TABAN = location.href;
   const bagCoz = (u) => { try { return new URL(u, TABAN).href; } catch (e) { return u; } };
   const KONU = new Map(), FORM = new Map(), KAYNAK = new Map(), SORU = new Map();
-  let YANLIS = {}, DURUM = {};
+  let YANLIS = {}, DURUM = {}, TEMIZ = {};
   const S = { mod: 'pratik', kanal: 'hepsi', konu: 'hepsi', zorluk: 0, liste: [], i: 0, oturum: { d: 0, y: 0 }, deneme: null, atlas: { f: null, t: null }, ayar: { n: 20, sure: 30 } };
 
   kok.innerHTML = '<p class="sv-yukle">Sorular hazırlanıyor…</p>';
@@ -190,8 +190,11 @@
     (b.kaynaklar || []).forEach((k) => KAYNAK.set(k.id, k));
     B.sorular = (b.sorular || []).filter((q) => q && KANAL[q.kanal] && q.id);
     B.sorular.forEach((q) => SORU.set(q.id, q));
-    YANLIS = depo.al('yanlis', {}) || {}; DURUM = depo.al('durum', {}) || {};
-    for (const id of Object.keys(YANLIS)) if (!SORU.has(id)) delete YANLIS[id];
+    // yanlis2 = { t, v: { soru: adet } }: Yanlışlarım'dan çıkan soru 0 olarak kalır → eşitlemede geri dirilmez (yeni olan kazanır)
+    const y2 = depo.al('yanlis2', null), yv = y2 && y2.v ? y2.v : (depo.al('yanlis', {}) || {});
+    YANLIS = {}; TEMIZ = {};
+    for (const [id, n] of Object.entries(yv)) { if (!SORU.has(id)) continue; if (n > 0) YANLIS[id] = n; else TEMIZ[id] = 0; }
+    DURUM = depo.al('durum', {}) || {};
     const sec = depo.al('secim', null);
     if (sec) {
       if (sec.kanal === 'hepsi' || KANAL_AD[sec.kanal]) S.kanal = sec.kanal;
@@ -413,6 +416,7 @@ ${konu ? `<section><h2 class="sv-etiket">Konu</h2><p class="sv-yan-k">${esc(konu
 
   // ---------- soru kartı
   function kartKur(q, ayar) {
+    const acilis = Date.now();
     const sinavda = ayar.mod === 'deneme', inceleme = ayar.mod === 'inceleme';
     let deg = q.kanal === 'sayisal' ? (ayar.deg || degerSec(q)) : null;
     let g = KANAL[q.kanal](q, deg);
@@ -452,6 +456,7 @@ ${konu ? `<section><h2 class="sv-etiket">Konu</h2><p class="sv-yan-k">${esc(konu
       cozuldu = true; kilitle();
       g.isaretle(c, s);
       s.cikti = izle(q, s.tam);
+      gecmisEkle([{ q: q.id, m: ayar.mod || 'pratik', tam: !!s.tam, puan: s.puan == null ? (s.tam ? 1 : 0) : s.puan, c, sn: Math.round((Date.now() - acilis) / 1000) }]);
       sonucYaz(s, c);
       const kd = art.querySelector('[data-e="kontrol"]');
       if (kd) { kd.innerHTML = `<span class="sv-ke">Sonraki</span>${ikon('sag')}`; kd.focus({ preventScroll: true }); }
@@ -506,9 +511,21 @@ ${konu ? `<section><h2 class="sv-etiket">Konu</h2><p class="sv-yan-k">${esc(konu
   function izle(q, tam) {
     let cikti = false;
     DURUM[q.id] = tam ? 1 : (DURUM[q.id] === 1 ? 1 : 0);
-    if (tam) { S.oturum.d++; if (YANLIS[q.id]) { delete YANLIS[q.id]; cikti = true; } } else { S.oturum.y++; YANLIS[q.id] = (YANLIS[q.id] || 0) + 1; }
-    depo.koy('durum', DURUM); depo.koy('yanlis', YANLIS); ustGuncelle();
+    if (tam) { S.oturum.d++; if (YANLIS[q.id]) { delete YANLIS[q.id]; TEMIZ[q.id] = 0; cikti = true; } } else { S.oturum.y++; YANLIS[q.id] = (YANLIS[q.id] || 0) + 1; delete TEMIZ[q.id]; }
+    depo.koy('durum', DURUM); yanlisYaz([q.id]); ustGuncelle();
     return cikti;
+  }
+  // depodaki güncel hâlin üstüne yalnız değişen soruları yaz (arka planda eşitleme gelmiş olabilir)
+  function yanlisYaz(ids) {
+    const o = depo.al('yanlis2', null), v = o && o.v ? o.v : Object.assign({}, TEMIZ, YANLIS);
+    for (const id of ids) v[id] = YANLIS[id] || 0;
+    depo.koy('yanlis2', { t: Date.now(), v });
+  }
+  // IST-004: her cevap (doğru da yanlış da, boş da) + soruda geçen süre (sn) geçmişe eklenir; eşitlemede kimlikle birleşir
+  function gecmisEkle(liste) {
+    const a = depo.al('gecmis', []) || [], t = Date.now();
+    liste.forEach((k, i) => a.push(Object.assign({ id: t.toString(36) + i.toString(36) + Math.random().toString(36).slice(2, 6), t }, k)));
+    depo.koy('gecmis', a.length > 5000 ? a.slice(-5000) : a);
   }
 
   // ---------- kanallar
@@ -907,7 +924,8 @@ ${iliskili.length ? `<div class="sv-a-q"><h3>Bu formülün terim soruları</h3><
     if (k === 'incele') return denemeIncele(b.dataset.id);
     if (k === 'sonuca') return denemeSonuc();
   }
-  function denemeSakla() { const D = S.deneme; if (D && aktif && aktif.q && !D.bitti) { const c = aktif.al(); if (c == null) delete D.cevap[aktif.q.id]; else D.cevap[aktif.q.id] = c; } }
+  function denemeSure() { const D = S.deneme; if (D && D.akt && D.gir && !D.bitti) { D.sn = D.sn || {}; D.sn[D.akt] = (D.sn[D.akt] || 0) + (Date.now() - D.gir); D.gir = Date.now(); } }
+  function denemeSakla() { denemeSure(); const D = S.deneme; if (D && aktif && aktif.q && !D.bitti) { const c = aktif.al(); if (c == null) delete D.cevap[aktif.q.id]; else D.cevap[aktif.q.id] = c; } }
   function sureYaz() {
     const D = S.deneme, el = ana.querySelector('.sv-d-sure'); if (!D || !el) return;
     if (!D.bitis) { const g = Math.floor((Date.now() - D.bas) / 1000); el.textContent = `${Math.floor(g / 60)}:${String(g % 60).padStart(2, '0')}`; return; }
@@ -919,6 +937,7 @@ ${iliskili.length ? `<div class="sv-a-q"><h3>Bu formülün terim soruları</h3><
   function denemeSoru() {
     const D = S.deneme; aktif = null;
     const q = D.sorular[D.i], son = D.i === D.sorular.length - 1;
+    D.akt = q.id; D.gir = Date.now();
     const yanitli = (x) => D.cevap[x.id] != null;
     ana.innerHTML = `<section class="sv-deneme"><div class="sv-d-ust"><p class="sv-sira">Deneme · <b>${D.i + 1}</b> / ${D.sorular.length}</p><p class="sv-d-sure-k">${ikon('saat')}<span class="sv-d-sure" aria-live="off"></span></p><button type="button" class="sv-dug" data-e="bitir">${ikon('bayrak')}<span>Sınavı bitir</span></button></div>
 <div class="sv-d-kart"></div>
@@ -943,13 +962,19 @@ ${iliskili.length ? `<div class="sv-a-q"><h3>Bu formülün terim soruları</h3><
   function denemeBitir() {
     const D = S.deneme; if (!D || D.bitti) return;
     clearInterval(denemeZaman);
+    denemeSure();
     D.bitti = true; D.sure = Math.round((Date.now() - D.bas) / 1000);
     // her soruyu gizli bir kartta notla
     const gecici = d.createElement('div'); gecici.hidden = true; d.body.appendChild(gecici);
     D.sonuc = D.sorular.map((q) => { const k = kartKur(q, { mod: 'deneme', kap: gecici, deg: D.deg[q.id], cevap: D.cevap[q.id] }); const s = D.cevap[q.id] == null ? { tam: false, puan: 0, bos: true } : k.notla(); return { q, s }; });
     gecici.remove();
-    for (const { q, s } of D.sonuc) { if (!s.bos) izle(q, s.tam); else { YANLIS[q.id] = (YANLIS[q.id] || 0) + 1; } }
-    depo.koy('yanlis', YANLIS); ustGuncelle();
+    for (const { q, s } of D.sonuc) { if (!s.bos) izle(q, s.tam); else { YANLIS[q.id] = (YANLIS[q.id] || 0) + 1; delete TEMIZ[q.id]; } }
+    yanlisYaz(D.sonuc.map((x) => x.q.id)); ustGuncelle();
+    const sn = D.sn || {}, t = Date.now();
+    gecmisEkle(D.sonuc.map(({ q, s }) => ({ q: q.id, m: 'deneme', tam: !!s.tam, puan: s.puan || 0, bos: !!s.bos, c: D.cevap[q.id] == null ? null : D.cevap[q.id], sn: Math.round((sn[q.id] || 0) / 1000) })));
+    const dn = depo.al('denemeler', []) || [];
+    dn.push({ id: t.toString(36) + Math.random().toString(36).slice(2, 6), t, n: D.sonuc.length, dogru: D.sonuc.filter((x) => x.s.tam).length, bos: D.sonuc.filter((x) => x.s.bos).length, sure: D.sure, sorular: D.sonuc.map((x) => x.q.id) });
+    depo.koy('denemeler', dn.slice(-300));
     denemeSonuc();
   }
   function denemeSonuc() {
