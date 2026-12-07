@@ -113,7 +113,7 @@ html[data-ab-temiz=saydam] [data-ab-tz]:hover,html[data-ab-temiz=kucuk] [data-ab
   }
   function ciz(ic, p) {
     stil(); yukle(); arac = aracIlk(); geri.length = 0;
-    ic.innerHTML = `<div class="abb-arac" role="toolbar" aria-label="Beyaz sayfa araçları">
+    ic.innerHTML = `<div class="abb-arac" data-ab-ic="" role="toolbar" aria-label="Beyaz sayfa araçları">
 <button type="button" data-b="kalem" title="Kalem" aria-label="Kalem">${IK.kalem}</button>${renkler().map((r, i) => `<button type="button" class="abb-rk" data-b="renk" data-r="${i}" title="Renk ${i + 1}" aria-label="Renk ${i + 1}"><i style="--r:${r}"></i></button>`).join('')}
 <button type="button" data-b="fosfor" title="Fosforlu kalem" aria-label="Fosforlu kalem">${IK.fosfor}</button><button type="button" data-b="silgi" title="Silgi (yazılan katmanda)" aria-label="Silgi">${IK.silgi}</button>
 <button type="button" data-b="geri" title="Geri al (Ctrl+Z)" aria-label="Geri al">${IK.geri}</button><button type="button" data-b="kat" title="Katmanlar (kalemle ortak)" aria-label="Katmanlar" style="position:relative">${IK.kat}<b class="abb-kn" style="position:absolute;right:3px;bottom:2px;font:700 9px system-ui">1</b></button><span class="abb-ay"></span>

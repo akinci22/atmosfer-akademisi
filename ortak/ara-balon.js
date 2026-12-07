@@ -23,7 +23,7 @@
   let UST = true; try { UST = window.self === window.top; } catch (e) { UST = false; }
   const BETIK = document.currentScript;
   const KOK = new URL('..', BETIK && BETIK.src ? BETIK.src : location.href).href;
-  const SURUM = '8h';
+  const SURUM = '8i';
   // ORT3 (3 Ara): değişen vurgu.js / ctrltik.js / pencere.js ve ara-sayfa.json ayrı damgayla (önbellekte eskisi kalmasın).
   // ORT4 (aşama 4): pencere.js (mini Geri), yuzen.js (iframe C iletimi), menu.js (pencere Geri), ctrltik.js + ara-sayfa.json + ara-dizin.json
   // (ders süzgeci, İngilizce), vurgu.js (tek görünür kod MTO 351E) değişti → '8d'. ESZ5 ARA5: SURUM (akici.js … öbür modüller) '8d'; ctrltik.js ve
