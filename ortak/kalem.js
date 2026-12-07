@@ -44,7 +44,7 @@
   'use strict';
   if (window.AbKalem) return;
   let UST = true; try { UST = window.self === window.top; } catch (e) { UST = false; }
-  if (!UST) return;
+  if (!UST && !/\/ders-kitapligi\//.test(location.pathname)) return; // IST-006: gömülü Ders Kitaplığı'nda da çizer
   const d = document, H = d.documentElement, NS = 'http://www.w3.org/2000/svg';
   const BETIK_SRC = (d.currentScript && d.currentScript.src) || location.href;
   const SURUM = (/[?&]v=([\w.-]+)/.exec(BETIK_SRC) || [])[1] || '8a';

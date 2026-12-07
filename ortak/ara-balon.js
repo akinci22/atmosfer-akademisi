@@ -123,8 +123,9 @@ ${SB_INCE}{scrollbar-width:auto}
   // ETKİLEŞİM (8a): sitenin bağlam menüsü + ipucu (menu.js) · yüzen pencere taşı / boyut + sürükleyerek sırala (yuzen.js) · formül terimleri (terim.js; formül yoksa boşta bekler) — her belge, hemen
   etk7Yukle('menu.js'); etk7Yukle('yuzen.js'); etk7Yukle('terim.js');
   let kalemIstendi = false; // kalem.js tek kez yüklenir: boşta yükleyici de kalemin ilk dokunuşu da bunu çağırır
-  const kalemYukle = () => { if (kalemIstendi || window.AbKalem || !UST) return; kalemIstendi = true; etk7Yukle('kalem.js'); };
-  { const ylt = /^abpn:/.test(window.name || ''), bos = window.requestIdleCallback || ((f) => setTimeout(f, 1200)); if (ylt) etk7Yukle('ctrltik.js'); if (UST) etk7Yukle('tamekran.js'); bos(() => { if (!ylt) etk7Yukle('ctrltik.js'); if (UST) kalemYukle(); }, { timeout: 4000 }); } // ARA5 A6: tam ekran düğmesi beklemeden // etk7a-yukle
+  // IST-006: gömülü Ders Kitaplığı (arama balonu / yüzen panel iframe'i) da okuma yüzeyidir → kalem orada da çizer
+  const kalemYukle = () => { if (kalemIstendi || window.AbKalem || (!UST && !/\/ders-kitapligi\//.test(location.pathname))) return; kalemIstendi = true; etk7Yukle('kalem.js'); };
+  { const ylt = /^abpn:/.test(window.name || ''), bos = window.requestIdleCallback || ((f) => setTimeout(f, 1200)); if (ylt) etk7Yukle('ctrltik.js'); if (UST) etk7Yukle('tamekran.js'); bos(() => { if (!ylt) etk7Yukle('ctrltik.js'); kalemYukle(); }, { timeout: 4000 }); } // ARA5 A6: tam ekran düğmesi beklemeden // etk7a-yukle
   // SADE (2 Ara): çift tık koruması + ortak içindekiler (ortak/sade.js) — hemen (çift tık ilk etkileşimden önce kurulmalı)
   etk7Yukle('sade.js');
   // 2 Ara: seçenek kümesi küçült/aç (kume.js) her belgede; soru-güdümlü anlatım (soru-anlat.js) verisi olan her belgede (Akademi dahil)
