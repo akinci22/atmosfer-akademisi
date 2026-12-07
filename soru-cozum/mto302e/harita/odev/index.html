@@ -1,0 +1,141 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="data:,">
+<title>Harita ödevi adım adım · Atmosfer Akademisi</title>
+<meta name="description" content="MTO 302E elle harita analizi: yer, 850, 700, 500 ve 300 hPa haritalarında adım adım ne yapılır; her adım gerçek haritada gösterilir.">
+<link rel="stylesheet" href="../../../site.css">
+<style>
+:root{--od-mavi:#1d5fd1;--od-cizgi:#d8dee8;--od-zemin:#fff;--od-yazi:#16202e;--od-soluk:#5b6576;--od-vurgu:#ff7a00}
+body{background:var(--od-zemin);color:var(--od-yazi)}
+.od-kap{max-width:1440px;margin:0 auto;padding:14px 18px 60px}
+.od-kap h1{font-size:1.6rem;margin:.2em 0}
+.od-kap .geri{font-size:16px}
+.od-ozet{margin:.4em 0 1em;padding-left:1.2em;font-size:17px;line-height:1.6;color:var(--od-soluk)}
+.od-sekme{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.od-sekme button{font:inherit;font-size:16px;padding:8px 14px;border:1px solid var(--od-cizgi);border-radius:999px;background:#f5f7fb;cursor:pointer}
+.od-sekme button[aria-selected=true]{background:var(--od-mavi);border-color:var(--od-mavi);color:#fff}
+.od-izgara{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(300px,1fr);gap:20px;align-items:start}
+.od-sahne{position:sticky;top:8px;border:1px solid var(--od-cizgi);border-radius:12px;overflow:hidden;background:#e6e6e6;touch-action:pan-y pinch-zoom}
+.od-ic{position:relative;transform-origin:50% 50%;transition:transform .55s ease}
+.od-ic img{display:block;width:100%;height:auto;max-width:100%}
+.od-ic svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.od-isa{fill:rgba(255,122,0,.13);stroke:var(--od-vurgu);stroke-width:.45;vector-effect:non-scaling-stroke;stroke-dasharray:6 4;animation:od-nab 1.6s ease-in-out infinite}
+@keyframes od-nab{50%{fill:rgba(255,122,0,.28)}}
+@media (prefers-reduced-motion:reduce){.od-ic{transition:none}.od-isa{animation:none}}
+.od-etk{position:absolute;transform:translate(-50%,-100%);background:var(--od-vurgu);color:#fff;font-size:14px;font-weight:600;padding:3px 8px;border-radius:6px;white-space:nowrap;pointer-events:none}
+.od-arac{display:flex;gap:8px;align-items:center;padding:8px 10px;background:#fff;border-top:1px solid var(--od-cizgi);font-size:15px}
+.od-arac label{display:flex;gap:6px;align-items:center;cursor:pointer}
+.od-arac a{margin-left:auto}
+.od-adimlar{list-style:none;margin:0;padding:0;counter-reset:a}
+.od-adim{border:1px solid var(--od-cizgi);border-radius:12px;margin:0 0 10px;background:#fff}
+.od-adim>button{all:unset;box-sizing:border-box;display:flex;gap:10px;align-items:center;width:100%;padding:12px 14px;font-size:18px;font-weight:600;cursor:pointer}
+.od-adim>button::before{counter-increment:a;content:counter(a);flex:0 0 28px;height:28px;border-radius:50%;background:#eef2f9;color:var(--od-mavi);display:grid;place-items:center;font-size:15px}
+.od-adim.acik{border-color:var(--od-mavi);box-shadow:0 0 0 2px rgba(29,95,209,.12)}
+.od-adim.acik>button::before{background:var(--od-mavi);color:#fff}
+.od-adim ul{display:none;margin:0;padding:0 16px 12px 52px;font-size:17px;line-height:1.6}
+.od-adim.acik ul{display:block}
+.od-adim li{margin:.25em 0}
+.od-gez{display:flex;gap:10px;margin:6px 0 14px}
+.od-gez button{font:inherit;font-size:17px;padding:10px 18px;border-radius:10px;border:1px solid var(--od-mavi);background:#fff;color:var(--od-mavi);cursor:pointer}
+.od-gez button.ana{background:var(--od-mavi);color:#fff}
+.od-gez button:disabled{opacity:.4;cursor:default}
+.od-dene{border:1px dashed var(--od-mavi);border-radius:12px;padding:10px 14px;font-size:17px}
+.od-dene summary{cursor:pointer;font-weight:600}
+.od-dene .cvp{margin-top:8px;color:var(--od-soluk)}
+kbd{font:inherit;font-size:.85em;border:1px solid var(--od-cizgi);border-radius:4px;padding:0 4px}
+@media (max-width:860px){.od-izgara{grid-template-columns:1fr}.od-sahne{top:0;z-index:5}}
+</style>
+</head><body>
+<div class="od-kap" id="icerik">
+<a class="geri" href="../">Elle harita çizimi (yöntem + 17 soru)</a>
+<p class="kod">MTO 302E · Sinoptik Meteoroloji</p>
+<h1>Harita ödevi adım adım</h1>
+<ul class="od-ozet">
+<li>Her haritada aynı sıra: <b>oku → baz ve aralık → kurşun kalemle kur → rüzgârla doğrula → renk ve etiket</b>.</li>
+<li>Her adımda turuncu halka haritanın neresine bakacağını gösterir. Çizgileri sen çizersin; burada yalnız örnek okumalar var.</li>
+<li><kbd>←</kbd> <kbd>→</kbd> adım değiştirir, <kbd>1</kbd>–<kbd>5</kbd> harita seçer.</li>
+</ul>
+<div class="od-sekme" role="tablist" id="sekme"></div>
+<div class="od-izgara">
+  <div class="od-sahne" id="sahne">
+    <div class="od-ic" id="ic"><img id="img" alt="" width="1600" height="830"><svg viewBox="0 0 100 100" preserveAspectRatio="none" id="svg"></svg><div class="od-etk" id="etk" hidden></div></div>
+    <div class="od-arac"><label><input type="checkbox" id="yak" checked> Adımın yerine yakınlaştır</label><a id="tam" target="_blank" rel="noopener">Tam boy aç ↗</a></div>
+  </div>
+  <div>
+    <ol class="od-adimlar" id="adimlar"></ol>
+    <div class="od-gez"><button id="geri">← Geri</button><button id="ileri" class="ana">İleri →</button></div>
+    <details class="od-dene" id="dene"><summary>Kendini dene</summary><p id="dS"></p><p class="cvp" id="dC"></p></details>
+  </div>
+</div>
+</div>
+<script>
+(function(){
+// o: [x%, y%, yarıçap%] haritada bakılacak yer; t: halkanın etiketi. Değerler 19 Mart 2025 00 UTC haritalarından okundu.
+var H=[
+{id:'yer',ad:'Yer (sinoptik)',img:'yer.jpg',a:[
+ {b:'İstasyonu oku',o:[65,60.5,4],t:'167 → 1016,7 hPa',m:['Sağ üstteki 3 hane basınçtır: Ankara çevresinde 167 → 1016,7 hPa.','Kural: 0–4 ile başlarsa önüne 10, 5–9 ile başlarsa 9 koy; son haneden önce virgül (968 → 996,8).']},
+ {b:'En yüksek ve en düşük değeri bul',o:[51,46,9],t:'yüksek: 1033–1035',m:['Balkanlar–Macaristan: 335–347 → 1033,5–1034,7 hPa. Yüksek merkez (H) buradadır.','Güney ve doğu Anadolu–Doğu Akdeniz 03x–08x (ör. 047 → 1004,7): alçak taraf.']},
+ {b:'Baz izobarı seç, ara değerle',o:[51,46,11],t:'önce 1032 halkası',m:['1000 hPa\'dan 4\'er: … 1024, 1028, 1032.','İki komşu istasyon 1030,6 ve 1034,6 ise 1032 çizgisi aradaki mesafenin %35\'inden geçer: (1032 − 1030,6) / 4 = 0,35.','Önce H\'nin en iç halkasını hafif kurşun kalemle kur, sonra dışa doğru 1028, 1024 …']},
+ {b:'Rüzgârla doğrula',o:[62,48,8],t:'okların yönü',m:['Yerde rüzgâr izobarı yüksekten alçağa 15–35° açıyla keser.','Rüzgârı arkana al: alçak solda, yüksek sağda (Buys-Ballot). Karadeniz üzerindeki oklar buna uyuyor mu, bak.']},
+ {b:'Merkez harfleri ve etiketler',o:null,m:['En iç kapalı yüksek halkaya H (Y), alçağa L (A) yaz.','İzobar uçlarına değer yaz (1016, 1020 …); köşesiz, pürüzsüz eğri.','Cephe varsa izobar orada V biçiminde kırılır.']}
+],d:['Bir istasyonda 968 yazıyor. Basınç kaç hPa?','996,8 hPa: 9 ile başladığı için önüne 9 gelir.']},
+{id:'850',ad:'850 hPa',img:'850.jpg',a:[
+ {b:'İstasyonu oku',o:[51,50,4],t:'−10 °C · 155',m:['Sağ üst 3 hane yükseklik (gpdm): 155 → 1550 m.','Sol üst sıcaklık (°C); altındaki yeşil sayı işba farkı (T − Td).']},
+ {b:'İzohipsleri kur (3 gpdm)',o:[68,27,10],t:'138–143: alçak',m:['150 bazdan 3\'er: … 141, 144, 147, 150, 153, 156.','Orta Avrupa 153–157, Rusya 138–143, Türkiye 145–148: yükseklik kuzeydoğuya doğru azalıyor.']},
+ {b:'İzotermleri ekle (2,5 °C)',o:[60,58,9],t:'−10 ile +4 yan yana',m:['Kesikli çiz; 0 °C mavi.','Romanya −10, Trakya çevresi −7, İç Anadolu +1…+4, Kıbrıs çevresi +11: Karadeniz ile Anadolu arasında sıcaklık hızla değişiyor.']},
+ {b:'Adveksiyonu bul',o:[60,52,8],t:'açılı kesişme',m:['İzohips ile izoterm açılı kesişiyorsa adveksiyon var; paralelse yok.','Rüzgâr soğuk izotermden sıcağa doğru esiyorsa soğuk adveksiyon (mavi C, tarama); tersi sıcak (kırmızı W).','Batı Karadeniz–Marmara\'daki okların yönünü kontrol et.']},
+ {b:'Renk ve kontrol',o:null,m:['Bu haritada zorunlu renk yalnız 0 °C (mavi); ara izotermler ince kesikli, uçları etiketli.','Hiçbir 2,5 °C adımını atlama.']}
+],d:['Rüzgâr kuzeydoğudan esiyor; kuzeydoğuda −10 °C, güneybatıda +4 °C var. Adveksiyon türü?','Soğuk adveksiyon: akış soğuk bölgeden sıcağa doğru.']},
+{id:'700',ad:'700 hPa',img:'700.jpg',a:[
+ {b:'İstasyonu oku',o:[40.5,36,5],t:'309 → 3090 m',m:['3 hane gpdm: 309 → 3090 m, 288 → 2880 m.']},
+ {b:'İzohipsleri kur (6 gpdm)',o:[66,24,10],t:'283–293: alçak',m:['… 288, 294, 300, 306, 312.','Batı ve Orta Avrupa 304–310, Rusya 283–293, Türkiye 300–303.']},
+ {b:'İzotermleri ekle (2,5 °C)',o:[53,51,8],t:'−12…−16',m:['Batı Avrupa −4…−6, Balkanlar −12…−16, Rusya −18…−22.','Soğuk dilin nereye sarktığını izle: oluğu haber verir.']},
+ {b:'Oluğu çiz',o:[56,47,9],t:'oluk aranır',m:['Konturların güneye sarktığı ve rüzgârın GB\'dan KB\'ya döndüğü yeri bul (Balkanlar–Karadeniz kuşağına bak).','Eksen ön ve arka rüzgâr kollarının açıortayından geçer; altında soğuk izoterm oluğu olmalı.']},
+ {b:'Sırtı çiz',o:[26,55,9],t:'308–312: sırt',m:['Yüksek değerlerin kuzeye dil uzattığı yer: İber–Batı Avrupa (308–312).','Zikzak çizgiyle göster; sıcak izoterm diliyle destekleniyor mu, bak.']}
+],d:['Oluk ekseni nereden geçer?','Ön (GB) ve arka (KB) rüzgâr kollarının açıortayından; altında soğuk izoterm oluğu bulunur.']},
+{id:'500',ad:'500 hPa',img:'500.jpg',a:[
+ {b:'İstasyonu oku',o:[66,20,10],t:'527–541: en alçak',m:['565 → 5650 m. Rusya\'da 527–541 en alçak değerler.']},
+ {b:'İzohipsleri kur (6 gpdm)',o:[62,58,9],t:'547–558',m:['552 bazdan 6\'şar: … 534, 540, 546, 552, 558, 564, 570.','Avrupa 559–566, Türkiye batısı 547–558, İran 577–584.']},
+ {b:'İzotermler ve renkler',o:[57,60,8],t:'≈ −30 °C',m:['−20 mavi, −25 yeşil, −30 sarı (hardal), −35 kahverengi, −40 siyah; hepsi kesikli.','Balkanlar–Batı Türkiye −30 civarı, Avrupa −21…−24.']},
+ {b:'Oluğu çiz',o:[57,60,9],t:'oluk aranır',m:['Balkanlar–Batı Türkiye: alçak konturlar (547–551) ve −30 °C soğuk çekirdek → oluk adayı.','Önünde GB, arkasında KB rüzgâr varsa eksen açıortaydan geçer.']},
+ {b:'Sırtları çiz',o:[40.5,36,10],t:'564–566: sırt',m:['Orta Avrupa (564–566) ve İran–Körfez (577–584): sırt eksenleri zikzak.']}
+],d:['Bir istasyonda −30 °C ve 548 var. Hangi renk, hangi iki izohips arasında?','−30 °C sarı (hardal). 548, 546 ile 552 çizgileri arasında, 546\'ya daha yakın.']},
+{id:'300',ad:'300 hPa',img:'300.jpg',a:[
+ {b:'İstasyonu oku',o:[40.5,40,5],t:'916 → 9160 m',m:['3 hane gpdm: 916 → 9160 m, 870 → 8700 m.','Üçgen bayrak 50 kt, tam çentik 10, yarım 5 (1 bayrak + 2 tam + 1 yarım = 75 kt).']},
+ {b:'İzohipsleri kur (6 gpdm)',o:[72,18,10],t:'870–891: alçak',m:['900 bazdan 6\'şar: … 888, 894, 900, 906, 912, 918 …','Avrupa 908–921, Rusya 870–891, Akdeniz–Kuzey Afrika 920–950.']},
+ {b:'Hızlı okları işaretle',o:[56,74,12],t:'bayraklı oklar',m:['En çok üçgen bayraklı oklar Kuzey Afrika–Doğu Akdeniz kuşağında: jet burada.','Her istasyonun hızını yanına yaz.']},
+ {b:'İzotakları çiz (20 kt)',o:[56,74,12],t:'60 · 80 · 100 kt',m:['60 kt\'tan 20\'şer: 60, 80, 100 …','Kuzey (soğuk) kenarda izotaklar güney kenara göre ~3 kat sık (1:3).']},
+ {b:'Jet ekseni ve çekirdek',o:[56,74,12],t:'jet ekseni',m:['En hızlı okları birleştiren kalın ok çiz.','En içteki kapalı izotak halkasının ortası jet çekirdeğidir; konturlar jet altında en sıktır.']}
+],d:['Okta 2 bayrak + 1 tam çentik var. Hız kaç kt?','110 kt (50 + 50 + 10).']}
+];
+var $=function(i){return document.getElementById(i)};
+var hi=0,ai=0;
+function oku(){var m=/^#(\w+)(?:\/(\d+))?$/.exec(location.hash);if(!m)return;for(var i=0;i<H.length;i++)if(H[i].id===m[1]){hi=i;ai=Math.max(0,Math.min(H[i].a.length-1,(+m[2]||1)-1));}}
+function sekmeler(){$('sekme').innerHTML=H.map(function(h,i){return '<button role="tab" data-i="'+i+'" aria-selected="'+(i===hi)+'">'+h.ad+'</button>'}).join('');}
+function ciz(yeni){
+  var h=H[hi],a=h.a[ai];
+  if(yeni){sekmeler();$('img').src=h.img;$('img').alt=h.ad+' haritası, 19 Mart 2025 00 UTC';$('tam').href=h.img;
+    $('adimlar').innerHTML=h.a.map(function(x,i){return '<li class="od-adim" data-i="'+i+'"><button type="button" aria-expanded="false">'+x.b+'</button><ul>'+x.m.map(function(s){return '<li>'+s+'</li>'}).join('')+'</ul></li>'}).join('');
+    $('dS').textContent=h.d[0];$('dC').textContent=h.d[1];$('dene').open=false;}
+  [].forEach.call($('adimlar').children,function(li,i){li.classList.toggle('acik',i===ai);li.firstChild.setAttribute('aria-expanded',i===ai)});
+  var o=a.o,svg=$('svg'),e=$('etk');
+  if(o){svg.innerHTML='<ellipse class="od-isa" cx="'+o[0]+'" cy="'+o[1]+'" rx="'+o[2]+'" ry="'+(o[2]*1.93)+'"/>';e.hidden=false;e.textContent=a.t||'';e.style.left=o[0]+'%';e.style.top=Math.max(4,o[1]-o[2]*1.93-1)+'%';}
+  else{svg.innerHTML='';e.hidden=true;}
+  var ic=$('ic');
+  if(o&&$('yak').checked){var z=o[2]>=10?1.6:2;ic.style.transformOrigin=o[0]+'% '+o[1]+'%';ic.style.transform='scale('+z+')';}
+  else ic.style.transform='none';
+  $('geri').disabled=hi===0&&ai===0;$('ileri').textContent=ai<h.a.length-1?'İleri →':(hi<H.length-1?'Sonraki harita →':'Teslim kontrolü →');
+  var hs='#'+h.id+'/'+(ai+1);if(location.hash!==hs)history.replaceState(null,'',hs);
+}
+function git(d){var h=H[hi];
+  if(d>0){if(ai<h.a.length-1)ai++;else if(hi<H.length-1){hi++;ai=0;return ciz(true);}else{location.href='../';return;}}
+  else{if(ai>0)ai--;else if(hi>0){hi--;ai=H[hi].a.length-1;return ciz(true);}}
+  ciz(false);}
+$('sekme').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;hi=+b.dataset.i;ai=0;ciz(true);});
+$('adimlar').addEventListener('click',function(e){var li=e.target.closest('.od-adim');if(!li||!e.target.closest('button'))return;ai=+li.dataset.i;ciz(false);if(innerWidth<=860)li.scrollIntoView({block:'nearest',behavior:'smooth'});});
+$('ileri').onclick=function(){git(1)};$('geri').onclick=function(){git(-1)};$('yak').onchange=function(){ciz(false)};
+document.addEventListener('keydown',function(e){if(e.ctrlKey||e.altKey||e.metaKey||/INPUT|TEXTAREA/.test(e.target.tagName)||e.target.isContentEditable)return;
+  if(e.key==='ArrowRight')git(1);else if(e.key==='ArrowLeft')git(-1);else if(/^[1-5]$/.test(e.key)){hi=+e.key-1;ai=0;ciz(true);}});
+oku();ciz(true);
+})();
+</script>
+<script src="../../../../ortak/ara-balon.js" defer></script>
+</body></html>
