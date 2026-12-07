@@ -1,0 +1,225 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="data:,">
+<title>Bloklar ve hodograf · Atmosfer Akademisi</title>
+<meta name="description" content="MTO 302E: omega, rex ve ayrışan akış (diffluent) blokları, neden hareket etmedikleri; hodograf adım adım (u, v bileşenleri, kesme vektörü, veering / backing) ve balonla rüzgâr ölçümü.">
+<link rel="stylesheet" href="../../site.css">
+<style>
+:root{--bh-mavi:#1d5fd1;--bh-kirmizi:#c62828;--bh-cizgi:#d8dee8;--bh-soluk:#5b6576;--bh-mor:#7b1fa2;--bh-turuncu:#e65100}
+body{background:#fff;color:#16202e}
+.bh{max-width:1440px;margin:0 auto;padding:14px 18px 70px}
+.bh h1{font-size:1.6rem;margin:.2em 0}
+.bh h2{font-size:1.3rem;margin:1.6em 0 .5em;scroll-margin-top:12px}
+.bh ul{font-size:17px;line-height:1.65;padding-left:1.25em;margin:.3em 0}
+.bh li{margin:.2em 0}
+.bh-ic{display:flex;flex-wrap:wrap;gap:8px;margin:.6em 0 1em}
+.bh-ic a{font-size:15px;padding:6px 12px;border:1px solid var(--bh-cizgi);border-radius:999px;text-decoration:none;background:#f5f7fb}
+.bh-iki{display:grid;grid-template-columns:minmax(220px,360px) minmax(0,1fr);gap:20px;align-items:start}
+.bh-sekil{border:1px solid var(--bh-cizgi);border-radius:12px;background:#fbfcfe;padding:6px}
+.bh-sekil svg{display:block;width:100%;height:auto}
+.bh-sekil figcaption{font-size:14px;color:var(--bh-soluk);padding:2px 6px 4px}
+.etk{font-size:15px;color:var(--bh-soluk)}
+.bh-not{display:inline-block;font-size:13px;padding:1px 8px;border-radius:999px;background:#eef2f9;color:var(--bh-mavi);margin-left:6px;vertical-align:middle}
+.bh-oyn{display:grid;grid-template-columns:minmax(280px,520px) minmax(0,1fr);gap:20px;align-items:start}
+.bh-hodo{position:sticky;top:8px;border:1px solid var(--bh-cizgi);border-radius:12px;background:#fff;touch-action:pan-y pinch-zoom}
+.bh-hodo svg{display:block;width:100%;height:auto}
+.bh-adim{border:1px solid var(--bh-cizgi);border-radius:12px;padding:12px 16px;min-height:150px}
+.bh-adim h3{margin:0 0 .3em;font-size:18px}
+.bh-sayac{font-size:14px;color:var(--bh-soluk)}
+.bh-gez{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.bh-gez button{font:inherit;font-size:17px;padding:10px 18px;border-radius:10px;border:1px solid var(--bh-mavi);background:#fff;color:var(--bh-mavi);cursor:pointer}
+.bh-gez button.ana{background:var(--bh-mavi);color:#fff}
+.bh-gez button:disabled{opacity:.4;cursor:default}
+.bh-tablo{border-collapse:collapse;font-size:16px;margin:.5em 0}
+.bh-tablo th,.bh-tablo td{border:1px solid var(--bh-cizgi);padding:4px 10px;text-align:right}
+.bh-tablo tr.on td{background:#fff3e0}
+.bh-hesap{display:flex;flex-wrap:wrap;gap:10px;align-items:end;font-size:17px}
+.bh-hesap label{display:flex;flex-direction:column;font-size:15px;color:var(--bh-soluk)}
+.bh-hesap input{font:inherit;font-size:18px;width:7em;padding:6px 8px;border:1px solid var(--bh-cizgi);border-radius:8px}
+.bh-sonuc{font-size:18px;margin:.6em 0;padding:8px 12px;border-left:4px solid var(--bh-mor);background:#faf5fc}
+details.bh-d{border:1px dashed var(--bh-mavi);border-radius:12px;padding:10px 14px;margin:8px 0;font-size:17px}
+details.bh-d summary{cursor:pointer;font-weight:600}
+details.bh-d p{margin:.5em 0 0;color:var(--bh-soluk)}
+.g{opacity:0;transition:opacity .35s}.g.on{opacity:1}
+@media (prefers-reduced-motion:reduce){.g{transition:none}}
+@media (max-width:860px){.bh-iki,.bh-oyn{grid-template-columns:1fr}.bh-hodo{top:0;z-index:5}}
+</style>
+</head><body>
+<main class="bh" id="icerik">
+<a class="geri" href="../">MTO 302E soru çözümleri</a>
+<p class="kod">MTO 302E · Sinoptik Meteoroloji</p>
+<h1>Bloklar ve hodograf</h1>
+<nav class="bh-ic" aria-label="Bu sayfada"><a href="#omega">Omega</a><a href="#rex">Rex</a><a href="#diffluent">Ayrışan akış</a><a href="#neden">Neden durur?</a><a href="#hodograf">Hodograf ▶</a><a href="#uv">u, v hesapla</a><a href="#balon">Balon</a><a href="#dene">Kendini dene</a></nav>
+
+<section id="omega" data-ara="omega blok · omega blokajı · Ω blok · omega block · blocking · engelleme" data-en="Omega block"><h2>Omega bloğu</h2>
+<div class="bh-iki">
+<figure class="bh-sekil"><svg viewBox="0 0 200 120" role="img" aria-label="Omega bloğu: ortada yüksek, iki yanında alçak, kontur Omega harfi gibi">
+<path d="M4 96 C34 96 50 86 58 66 C40 40 62 12 100 12 C138 12 160 40 142 66 C150 86 166 96 196 96" fill="none" stroke="#16202e" stroke-width="2"/>
+<path d="M4 108 C40 108 58 100 70 80 C56 56 72 30 100 30 C128 30 144 56 130 80 C142 100 160 108 196 108" fill="none" stroke="#16202e" stroke-width="1.4" stroke-dasharray="0"/>
+<text x="100" y="62" text-anchor="middle" font-size="22" font-weight="700" fill="#1d5fd1">H</text>
+<text x="30" y="70" text-anchor="middle" font-size="22" font-weight="700" fill="#c62828">L</text>
+<text x="170" y="70" text-anchor="middle" font-size="22" font-weight="700" fill="#c62828">L</text>
+<path d="M78 18 l8 -4 l-2 8" fill="none" stroke="#e65100" stroke-width="2"/><path d="M122 18 l8 4 l-8 3" fill="none" stroke="#e65100" stroke-width="2"/>
+</svg><figcaption>500 hPa: kontur Ω gibi kıvrılır; akış (turuncu) yükseğin kuzeyinden dolanır.</figcaption></figure>
+<ul>
+<li>500 hPa'da kontur <b>Ω</b> harfi gibi kıvrılır: ortada kuzeye sokulan bir <b>yüksek</b>, iki yanında birer <b>alçak</b>.</li>
+<li>Kural: iki alçak arasında yüksek, iki yüksek arasında alçak bulunur.</li>
+<li>Şekil ideal Ω olmak zorunda değil; yatık ya da eğri de olabilir.</li>
+<li>Yükseğin altında kalan yer: günlerce <b>sıcak ve kuru</b> (kışın ılık, «pastırma yazı» türü dönemler).</li>
+<li>Alçağın altında kalan yer: <b>soğuk</b>; nem varsa günlerce süren yağış (nimbostratus, 3–5 gün; mevsime göre kar).</li>
+<li>Örnek: 14 Ekim 2026 İstanbul aşırı yağışı bu düzendeydi. Alçak dönerken Karadeniz'den nem taşıdı, sistem yerinde kaldı; yağış çoktu, oraj azdı.</li>
+</ul></div></section>
+
+<section id="rex" data-ara="rex blok · rex blokajı · dipol blok · yüksek üstte alçak altta · rex block" data-en="Rex block"><h2>Rex bloğu</h2>
+<div class="bh-iki">
+<figure class="bh-sekil"><svg viewBox="0 0 200 120" role="img" aria-label="Rex bloğu: yüksek kuzeyde, alçak hemen güneyinde">
+<ellipse cx="100" cy="36" rx="52" ry="22" fill="none" stroke="#16202e" stroke-width="2"/><ellipse cx="100" cy="36" rx="30" ry="12" fill="none" stroke="#16202e" stroke-width="1.4"/>
+<ellipse cx="100" cy="88" rx="46" ry="20" fill="none" stroke="#16202e" stroke-width="2"/><ellipse cx="100" cy="88" rx="24" ry="10" fill="none" stroke="#16202e" stroke-width="1.4"/>
+<text x="100" y="43" text-anchor="middle" font-size="20" font-weight="700" fill="#1d5fd1">H</text>
+<text x="100" y="95" text-anchor="middle" font-size="20" font-weight="700" fill="#c62828">L</text>
+<path d="M4 60 C30 60 40 6 100 6 C160 6 170 60 196 60" fill="none" stroke="#e65100" stroke-width="2" stroke-dasharray="5 4"/>
+<path d="M4 62 C30 62 40 116 100 116 C160 116 170 62 196 62" fill="none" stroke="#e65100" stroke-width="2" stroke-dasharray="5 4"/>
+<text x="10" y="54" font-size="11" fill="#e65100">batılı akış</text>
+</svg><figcaption>Yüksek kuzeyde, alçak güneyinde; batılı akış ikisinin arasından geçemez, dolanır.</figcaption></figure>
+<ul>
+<li>Yüksek basınç <b>kuzeyde</b> (kutup tarafında), alçak <b>hemen güneyinde</b>: kuzey–güney dipol.</li>
+<li>İkisi aynı yerde döner durur; batılı akış aralarından geçemez, kuzeyden ve güneyden dolanır.</li>
+<li>Ömür: en az 3 gün, çoğu zaman 1–2 hafta.</li>
+<li>Yüksek altında sıcak ve kuru; alçak altında serin, nem varsa yağışlı.</li>
+</ul></div></section>
+
+<section id="diffluent" data-ara="diffluent blok · ayrışan akış bloğu · yarılan jet · split flow · diffluent block · ayrılma" data-en="Diffluent (split-flow) block"><h2>Ayrışan akış (diffluent) bloğu</h2><p class="etk">Ek bilgi (AMS Glossary)</p>
+<div class="bh-iki">
+<figure class="bh-sekil"><svg viewBox="0 0 200 120" role="img" aria-label="Ayrışan akış: jet bloğun batısında ikiye yarılır">
+<path d="M4 60 L56 60 C80 60 90 18 130 18 C160 18 176 40 196 52" fill="none" stroke="#e65100" stroke-width="3"/>
+<path d="M56 60 C80 60 90 102 130 102 C160 102 176 80 196 68" fill="none" stroke="#e65100" stroke-width="3"/>
+<path d="M40 56 l8 4 l-8 4" fill="none" stroke="#e65100" stroke-width="2"/>
+<text x="128" y="68" text-anchor="middle" font-size="20" font-weight="700" fill="#1d5fd1">H</text>
+<text x="56" y="80" text-anchor="middle" font-size="11" fill="#5b6576">ayrılma</text>
+</svg><figcaption>Jet yüksek bloğun batısında ikiye ayrılır, doğuda yeniden birleşir.</figcaption></figure>
+<ul>
+<li>Jet akımı bloğun batısında <b>ikiye yarılır</b> (split flow): bir kol kuzeyden, bir kol güneyden dolanır, doğuda birleşir.</li>
+<li>Akımın ayrıldığı (diffluent) bölge yüksek basınçlı bloğun hemen batısındadır.</li>
+<li>Omega ve Rex de çoğu zaman böyle yarılmış akışla birlikte görülür.</li>
+</ul></div></section>
+
+<section id="neden" data-ara="blok neden hareket etmez · blocking jet akımı · durağan sistem · neden yerinde kalır" data-en="Why blocks stay in place"><h2>Bloklar neden yerinden kımıldamaz?</h2>
+<ul>
+<li>Sinoptik sistemleri batıdan doğuya taşıyan güç <b>jet akımıdır</b>.</li>
+<li>Kuzey ile güney arasında sıcaklık farkı azsa jet zayıflar ya da yarılır; sistemi itecek akış kalmaz.</li>
+<li>Jet ne kadar güçlüyse sistemler o kadar hızlı geçer (doğru orantı).</li>
+<li>Sonuç: bloğun hangi parçasının altındaysan (yüksek ya da alçak) o hava günlerce sürer.</li>
+<li>Sınav kalıbı: «Bloklar neden hareket etmez?» → yönlendiren jet yok ya da zayıf, çünkü kuzey–güney sıcaklık farkı az.</li>
+</ul></section>
+
+<section id="hodograf" data-ara="hodograf · hodogram · rüzgâr kesmesi · shear vektörü · kesme vektörü · veering · backing · storm relative" data-en="Hodograph"><h2>Hodograf adım adım</h2>
+<ul><li>Hodograf, bir noktanın üstündeki rüzgârları seviye seviye <b>vektör ucu</b> olarak u–v düzlemine koyup birleştirir. Termal rüzgârla doğrudan ilişkilidir; sınavda çıkar.</li></ul>
+<div class="bh-oyn">
+<div class="bh-hodo"><svg id="hs" viewBox="-80 -80 160 160" role="img" aria-label="Hodograf: u doğuya, v kuzeye; halkalar 10 kt">
+<g id="izgara"></g>
+<g class="g" id="g-gel"><line x1="0" y1="0" x2="0" y2="0" id="gel" stroke="#5b6576" stroke-width="1.2" stroke-dasharray="3 2" marker-end="url(#uc-gri)"/><text id="gelY" font-size="5.5" fill="#5b6576"></text></g>
+<g class="g" id="g-vek"><line id="vek" x1="0" y1="0" stroke="#1d5fd1" stroke-width="1.6" marker-end="url(#uc-mavi)"/></g>
+<g class="g" id="g-uv"><line id="uL" stroke="#c62828" stroke-width="1" stroke-dasharray="2 1.5"/><line id="vL" stroke="#2e7d32" stroke-width="1" stroke-dasharray="2 1.5"/><text id="uT" font-size="5" fill="#c62828"></text><text id="vT" font-size="5" fill="#2e7d32"></text></g>
+<g class="g" id="g-nok"></g>
+<g class="g" id="g-egri"><polyline id="egri" fill="none" stroke="#16202e" stroke-width="1.4"/></g>
+<g class="g" id="g-kes"><line id="kes" stroke="#e65100" stroke-width="2" marker-end="url(#uc-tur)"/><text id="kesT" font-size="5" fill="#e65100"></text></g>
+<g class="g" id="g-don"><path id="don" fill="none" stroke="#7b1fa2" stroke-width="1.2" stroke-dasharray="3 2" marker-end="url(#uc-mor)"/><text id="donT" font-size="5" fill="#7b1fa2"></text></g>
+<g id="g-ben"></g>
+<defs>
+<marker id="uc-mavi" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1d5fd1"/></marker>
+<marker id="uc-gri" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#5b6576"/></marker>
+<marker id="uc-tur" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#e65100"/></marker>
+<marker id="uc-mor" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7b1fa2"/></marker>
+</defs></svg></div>
+<div>
+<div class="bh-adim" aria-live="polite"><p class="bh-sayac" id="say"></p><h3 id="ab"></h3><ul id="am"></ul></div>
+<div class="bh-gez"><button id="bas">▶ İzle</button><button id="geri">← Geri</button><button id="ileri" class="ana">İleri →</button></div>
+<table class="bh-tablo" id="tab"><thead><tr><th>Yükseklik</th><th>Yön (geldiği)</th><th>Hız (kt)</th><th>u (kt)</th><th>v (kt)</th></tr></thead><tbody></tbody></table>
+<p class="etk">Örnek sondaj: ilk satır (250 m, 160°/10 kt) gerçek ölçüm biçiminde; diğerleri yükseklikle saat yönünde dönen örnek değerler. u, v hesaplanmış.</p>
+</div></div></section>
+
+<section id="uv" data-ara="u v bileşeni · rüzgâr vektörü · meteorolojik yön · geldiği yön · u = -V sin · wind components" data-en="Wind components u, v"><h2>Yön ve hızdan u, v</h2>
+<ul>
+<li>Meteorolojide yön, rüzgârın <b>geldiği</b> yöndür: 360° kuzeyden, 90° doğudan, 180° güneyden, 270° batıdan.</li>
+<li>u (doğu +) = −V·sin(dd), v (kuzey +) = −V·cos(dd). Eksi işareti vektörü <b>gittiği yöne taşır</b>.</li>
+<li>Hodograf kâğıdında dış halka geldiği yönü, iç halka gittiği yönü gösterir; nokta gittiği tarafa konur. Hız halkaları 10 kt aralıklıdır (35 kt = 30 ile 40 halkasının tam ortası).</li>
+<li>Örnek: 210°/10 kt → u = +5,0, v = +8,7 kt: rüzgâr kuzeydoğuya doğru eser.</li>
+<li>Sık hata: geldiği yönü gittiği yön sanmak; u ile v'nin işareti ters çıkar.</li>
+</ul>
+<div class="bh-hesap"><label>Yön dd (°)<input id="dd" type="number" inputmode="numeric" min="0" max="360" value="210"></label><label>Hız V (kt)<input id="vv" type="number" inputmode="decimal" min="0" max="200" value="10"></label></div>
+<p class="bh-sonuc" id="hs-son"></p>
+<p class="etk">Sonuç hodografta mor nokta olarak görünür.</p>
+</section>
+
+<section id="balon" data-ara="balon rüzgârı · radyosonde · radiosonde · pilot balon · standart seviyeler · GPS sonda · sondaj" data-en="Balloon (radiosonde) winds"><h2>Balonla rüzgâr ölçümü</h2>
+<ul>
+<li>Radyosonde balonu yükselirken basınç, sıcaklık, nem ve rüzgârı ölçer; rüzgâr balonun sürüklenmesinden bulunur (bugün GPS ile).</li>
+<li>Veri birkaç saniyede bir gelir; haritalara ve hodografa <b>standart seviyeler</b> girer: yer, 850, 700, 500, 300, 200 hPa.</li>
+<li>Yükseklik ya deniz seviyesine göre (MSL) ya da yere göre (AGL) verilir; hangisi olduğuna bak.</li>
+<li>Hodograftaki her nokta bu ölçümün bir seviyesidir; tahminle konmaz.</li>
+</ul></section>
+
+<section id="dene" data-ara="hodograf soru · blok soru · kendini dene" data-en="Self-check"><h2>Kendini dene</h2>
+<details class="bh-d"><summary>225°/10 kt rüzgârın u ve v bileşeni?</summary><p>u = +7,1 kt, v = +7,1 kt: kuzeydoğuya doğru eser.</p></details>
+<details class="bh-d"><summary>1 km'de 190°/20 kt, 2 km'de 220°/30 kt. 1–2 km kesme vektörü?</summary><p>Δu = 15,8, Δv = 3,3 kt; büyüklük ≈ 16,1 kt, doğu-kuzeydoğuya (≈ 78°) doğru. Ok 1 km ucundan 2 km ucuna çizilir.</p></details>
+<details class="bh-d"><summary>Rüzgâr yükseklikle 160°'tan 270°'ye dönüyor. Dönüş yönü, adveksiyon?</summary><p>Saat yönünde dönüş (veering) → sıcak adveksiyon (Kuzey Yarımküre, termal rüzgâr).</p></details>
+<details class="bh-d"><summary>Bir bölge Omega bloğunun yüksek merkezi altında. Önümüzdeki günler?</summary><p>Uzun süre sıcak ve kuru; yağış beklenmez. Blok çözülene dek sürer.</p></details>
+<details class="bh-d"><summary>Rex bloğunda yüksek ve alçak nasıl dizilir?</summary><p>Yüksek kuzeyde (kutup tarafında), alçak hemen güneyinde.</p></details>
+</section>
+</main>
+<script>
+(function(){
+var NS='http://www.w3.org/2000/svg',$=function(i){return document.getElementById(i)},r1=function(x){return (Math.round(x*10)/10).toFixed(1).replace('.',',').replace('-','−')};
+var S=[{z:'250 m',d:160,V:10},{z:'1 km',d:190,V:20},{z:'2 km',d:220,V:30},{z:'3 km',d:240,V:35},{z:'5 km',d:260,V:45},{z:'8 km',d:270,V:60}];
+var K=70/70; // 1 kt = 1 birim (halka 70 kt'a kadar)
+function uv(d,V){var a=d*Math.PI/180;return [-V*Math.sin(a),-V*Math.cos(a)];}
+S.forEach(function(s){var p=uv(s.d,s.V);s.u=p[0];s.v=p[1];});
+function el(t,a,ust){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);(ust||null)&&ust.appendChild(e);return e;}
+// ızgara: 10 kt halkalar, eksenler, yön etiketleri (dış: gittiği yön)
+var iz=$('izgara');for(var r=10;r<=70;r+=10){el('circle',{cx:0,cy:0,r:r*K,fill:'none',stroke:'#e3e8f0','stroke-width':r%20?0.4:0.6},iz);if(r<70)el('text',{x:r*K+0.8,y:-1,'font-size':3.6,fill:'#8a93a3'},iz).textContent=r;}
+el('line',{x1:-72,y1:0,x2:72,y2:0,stroke:'#c4ccd8','stroke-width':0.5},iz);el('line',{x1:0,y1:-72,x2:0,y2:72,stroke:'#c4ccd8','stroke-width':0.5},iz);
+[['K (v+)',0,-74],['D (u+)',74,1.5],['G',0,78],['B',-76,1.5]].forEach(function(x){var t=el('text',{x:x[1],y:x[2],'font-size':4.6,'text-anchor':'middle',fill:'#5b6576'},iz);t.textContent=x[0];});
+// noktalar
+var gn=$('g-nok');S.forEach(function(s,i){el('circle',{cx:s.u*K,cy:-s.v*K,r:1.8,fill:'#16202e'},gn);var t=el('text',{x:s.u*K+2.4,y:-s.v*K-2,'font-size':4.4,fill:'#16202e'},gn);t.textContent=s.z;});
+$('egri').setAttribute('points',S.map(function(s){return (s.u*K)+','+(-s.v*K)}).join(' '));
+var a=S[1],b=S[2];$('kes').setAttribute('x1',a.u*K);$('kes').setAttribute('y1',-a.v*K);$('kes').setAttribute('x2',b.u*K);$('kes').setAttribute('y2',-b.v*K);
+var kt=$('kesT');kt.setAttribute('x',(a.u+b.u)/2*K-6);kt.setAttribute('y',-(a.v+b.v)/2*K-4);kt.textContent='kesme 1→2 km';
+$('don').setAttribute('d','M -12 -30 A 32 32 0 0 1 30 -8');var dt=$('donT');dt.setAttribute('x',-30);dt.setAttribute('y',-36);dt.textContent='saat yönünde dönüş (veering)';
+var s0=S[0],gp=uv(s0.d,-s0.V); // geldiği taraf: vektörün tersi
+$('gel').setAttribute('x1',-s0.u*K*2.2);$('gel').setAttribute('y1',s0.v*K*2.2);$('gel').setAttribute('x2',-s0.u*K*0.4);$('gel').setAttribute('y2',s0.v*K*0.4);
+var gy=$('gelY');gy.setAttribute('x',-s0.u*K*2.2+2);gy.setAttribute('y',s0.v*K*2.2+5);gy.textContent='160°: rüzgâr buradan GELİR';
+$('vek').setAttribute('x2',s0.u*K);$('vek').setAttribute('y2',-s0.v*K);
+$('uL').setAttribute('x1',0);$('uL').setAttribute('y1',-s0.v*K);$('uL').setAttribute('x2',s0.u*K);$('uL').setAttribute('y2',-s0.v*K);
+$('vL').setAttribute('x1',s0.u*K);$('vL').setAttribute('y1',0);$('vL').setAttribute('x2',s0.u*K);$('vL').setAttribute('y2',-s0.v*K);
+var ut=$('uT');ut.setAttribute('x',s0.u*K-14);ut.setAttribute('y',-s0.v*K-2);ut.textContent='u = '+r1(s0.u);
+var vt=$('vT');vt.setAttribute('x',s0.u*K-17);vt.setAttribute('y',-s0.v*K/2);vt.textContent='v = '+r1(s0.v);
+// tablo
+$('tab').tBodies[0].innerHTML=S.map(function(s,i){return '<tr data-i="'+i+'"><td>'+s.z+'</td><td>'+s.d+'°</td><td>'+s.V+'</td><td>'+r1(s.u)+'</td><td>'+r1(s.v)+'</td></tr>'}).join('');
+var A=[
+ {b:'Düzlemi tanı',g:[],t:[],m:['u ekseni doğuya (+), v ekseni kuzeye (+).','Halkalar 10 kt aralıklı; merkez = 0 kt.']},
+ {b:'Rüzgâr geldiği yönle verilir',g:['g-gel'],t:[0],m:['250 m: 160°/10 kt. Rüzgâr güney-güneydoğudan GELİR (gri ok).','Meteorolojik yön her zaman geldiği yöndür.']},
+ {b:'Vektörü taşı',g:['g-gel','g-vek'],t:[0],m:['Okun başını merkeze koy, ucu rüzgârın GİTTİĞİ yöne baksın: 160° − 180° = 340°.','Mavi ok bu seviyenin hodograf noktasıdır.']},
+ {b:'u ve v bileşeni',g:['g-vek','g-uv'],t:[0],m:['u = −V·sin(dd) = −10·sin160° = −3,4 kt.','v = −V·cos(dd) = −10·cos160° = +9,4 kt: kuzeye ve biraz batıya doğru eser.']},
+ {b:'Her seviyeyi işaretle',g:['g-nok'],t:[0,1,2,3,4,5],m:['Balonun verdiği her seviye için aynı işlem: bir nokta.','Noktanın yanına yüksekliğini yaz.']},
+ {b:'Uçları birleştir = hodograf',g:['g-nok','g-egri'],t:[],m:['Noktaları yükseklik sırasıyla (alttan üste) birleştir.','Çizgi, rüzgârın yükseklikle nasıl değiştiğini tek bakışta gösterir.']},
+ {b:'Kesme (shear) vektörü',g:['g-nok','g-egri','g-kes'],t:[1,2],m:['1–2 km kesmesi: 1 km ucundan 2 km ucuna ok. Δu = 15,8, Δv = 3,3 kt → ≈ 16,1 kt.','Tek bir seviyedeki kesme: o noktada eğriye teğet, yükselen seviyelere doğru ok.']},
+ {b:'Dönüş yönü → adveksiyon',g:['g-nok','g-egri','g-don'],t:[0,5],m:['Yön yükseklikle 160°\'tan 270°\'ye saat yönünde dönüyor (veering) → sıcak adveksiyon.','Saat yönünün tersine dönüş (backing) → soğuk adveksiyon (Kuzey Yarımküre, termal rüzgâr).']},
+ {b:'Fırtınaya bakış',g:['g-nok','g-egri','g-kes'],t:[],m:['Fırtınaya göreli rüzgâr ile kesme vektörü arasında çoğu zaman ~90° vardır.','Süper hücre ve hortum tahmini bu çizimin üstüne kurulur; ayrıntısı sonraki dönemin konusu.']}
+];
+var ai=0,oyn=null;
+function goster(){var x=A[ai];['g-gel','g-vek','g-uv','g-nok','g-egri','g-kes','g-don'].forEach(function(g){$(g).classList.toggle('on',x.g.indexOf(g)>=0)});
+ $('say').textContent='Adım '+(ai+1)+' / '+A.length;$('ab').textContent=x.b;$('am').innerHTML=x.m.map(function(s){return '<li>'+s+'</li>'}).join('');
+ [].forEach.call($('tab').tBodies[0].rows,function(tr,i){tr.classList.toggle('on',x.t.indexOf(i)>=0)});
+ $('geri').disabled=ai===0;$('ileri').disabled=ai===A.length-1;}
+function git(d){ai=Math.max(0,Math.min(A.length-1,ai+d));goster();}
+function dur(){if(oyn){clearInterval(oyn);oyn=null;$('bas').textContent='▶ İzle';}}
+$('ileri').onclick=function(){dur();git(1)};$('geri').onclick=function(){dur();git(-1)};
+$('bas').onclick=function(){if(oyn)return dur();if(ai===A.length-1)ai=0;goster();$('bas').textContent='❚❚ Dur';oyn=setInterval(function(){if(ai>=A.length-1)return dur();git(1)},4200);};
+// hesap
+function hesap(){var d=parseFloat($('dd').value),V=parseFloat($('vv').value),g=$('g-ben');g.innerHTML='';
+ if(!isFinite(d)||!isFinite(V)){ $('hs-son').textContent='Yön ve hız gir.';return;}
+ var p=uv(d,V),git2=((d+180)%360);$('hs-son').textContent='u = '+r1(p[0])+' kt · v = '+r1(p[1])+' kt · rüzgâr '+git2+'° yönüne doğru eser';
+ if(V<=72){el('line',{x1:0,y1:0,x2:p[0]*K,y2:-p[1]*K,stroke:'#7b1fa2','stroke-width':1.2,'marker-end':'url(#uc-mor)'},g);el('circle',{cx:p[0]*K,cy:-p[1]*K,r:2,fill:'#7b1fa2'},g);}}
+$('dd').oninput=hesap;$('vv').oninput=hesap;hesap();goster();
+})();
+</script>
+<script src="../../../ortak/ara-balon.js" defer></script>
+</body></html>
