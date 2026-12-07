@@ -387,7 +387,10 @@
     const c = KL.islak; if (!c) return null;
     if (!TV.x || TV.c !== c) {
       TV.c = c; TV.w = TV.h = 0; let x = null;
-      try { x = c.getContext('2d', { desynchronized: true }); } catch (e) { x = null; }
+      // IST-006: Android / iOS'ta desynchronized tuval bazı GPU'larda SİYAH ekran → yalnız masaüstünde (ab:kalem-hizli '1' / '0' zorla)
+      var hz = null; try { hz = localStorage.getItem('ab:kalem-hizli'); } catch (e) { hz = null; }
+      var ua = navigator.userAgent, mobil = /Android|iPhone|iPad|iPod|Mobile|CrOS/i.test(ua) || (navigator.maxTouchPoints > 1 && /Macintosh/i.test(ua));
+      try { x = c.getContext('2d', { desynchronized: hz === '1' || (hz !== '0' && !mobil) }); } catch (e) { x = null; }
       TV.x = x || c.getContext('2d');
     }
     const dp = Math.min(2, window.devicePixelRatio || 1), w = Math.max(1, Math.round(innerWidth * dp)), h = Math.max(1, Math.round(innerHeight * dp));
