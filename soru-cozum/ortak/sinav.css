@@ -349,3 +349,31 @@ kbd{font:12px/1 ui-monospace,Consolas,monospace;color:var(--s);border:1px solid 
 .sv-gorsel{margin:0 0 14px;text-align:center}
 .sv-gorsel img{display:inline-block;max-width:min(100%,560px);height:auto;background:#fff;border:1px solid rgba(127,127,127,.35);border-radius:8px;padding:6px}
 .sv-gorsel figcaption{font-size:13px;opacity:.7;margin-top:4px}
+/* 7 Ara 2026 · Keşif kipi: tek akış, kart/menü yok */
+.sv-kesif-kip .sv-suz{display:none}
+.kz{max-width:880px;margin:0 auto}
+.kz-ust{display:flex;flex-wrap:wrap;gap:.5rem 1rem;align-items:center;padding:.4rem 0 .8rem;border-bottom:1px solid var(--c)}
+.kz-ilerle{margin:0;font-variant-numeric:tabular-nums;color:var(--s)}
+.kz-ilerle b{color:var(--y)}
+.kz-git{display:flex;gap:.4rem;align-items:center;color:var(--s);font-size:.92em;min-width:0}
+.kz-git select{max-width:min(60vw,420px);font:inherit;padding:.3rem .4rem;border:1px solid var(--c2);border-radius:8px;background:#fff;color:var(--y)}
+.kz-ust .sv-dug{margin-left:auto}
+.kz-nasil{color:var(--s);font-size:.95em;margin:.8rem 0 0}
+.kz-konu{font-size:1.1rem;margin:2rem 0 .4rem;padding-top:.9rem;border-top:2px solid var(--y);display:flex;flex-wrap:wrap;gap:.2rem .6rem;align-items:baseline}
+.kz-konu span{font-weight:400;color:var(--s);font-size:.85em}
+.kz-adim{margin:.8rem 0 1.6rem;scroll-margin-top:12px}
+.kz .sv-kart{border:0;border-left:3px solid var(--m);border-radius:0;padding:.2rem 0 .2rem clamp(12px,2.4vw,22px);background:transparent}
+.kz .sv-kb{display:none}
+.kz-bitti{margin:.25rem 0;border-left:3px solid var(--c2);padding-left:.8rem}
+.kz-bitti.ok{border-left-color:var(--okc)}
+.kz-bitti.hata{border-left-color:var(--hatac)}
+.kz-bitti>summary{cursor:pointer;color:var(--s);list-style:none;padding:.35rem 0;font-size:.92em}
+.kz-bitti>summary::-webkit-details-marker{display:none}
+.kz-bitti[open]>summary{color:var(--y)}
+.kz-im{display:inline-block;width:1.5em;font-weight:700}
+.kz-bitti.ok .kz-im{color:var(--ok)}
+.kz-bitti.hata .kz-im{color:var(--hata)}
+.kz-bitti .sv-eylem,.kz-bitti .sv-s-alt{display:none}
+.kz-son{padding:1.5rem 0}
+.kz-son-d{display:flex;flex-wrap:wrap;gap:.6rem}
+@media (max-width:760px){.kz .sv-fener-d .sv-et{position:static;width:auto;height:auto;overflow:visible;clip:auto}.kz .sv-eylem{flex-wrap:wrap}}

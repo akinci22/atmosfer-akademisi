@@ -27,6 +27,9 @@
         const a = d.createElement('a'); a.className = 'atolye'; a.href = r.klasor + '/calis/';
         a.textContent = 'Sınav atölyesi' + (r.soru ? ' · ' + r.soru + ' soru' : '') + ' →';
         kart.appendChild(a);
+        if (r.klasor === 'mto316' || r.klasor === 'mto302e') { // 7 Ara: vizeye sorularla keşif (tek akış)
+          const k = d.createElement('a'); k.className = 'atolye'; k.href = r.klasor + '/kesif/'; k.textContent = 'Sorularla keşif →'; kart.appendChild(k);
+        }
       }
     }
   }).catch(() => {});

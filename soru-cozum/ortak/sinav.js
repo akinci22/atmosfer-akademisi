@@ -18,6 +18,7 @@
   const KANAL_KISA = { test: 'Test', dy: 'D/Y', sayisal: 'Sayısal', yorum: 'Yorum', fark: 'Fark', terim: 'Terim', bosluk: 'Boşluk', esle: 'Eşleştir', sirala: 'Sırala' };
   const HARF = 'ABCDEFGH';
   const SVG = {
+    pusula: '<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>',
     fener: '<path d="M10 9.5h4l1.6 11.5H8.4z"/><path d="M6.5 21h11"/><path d="M9.3 9.5 12 5.5l2.7 4"/><path d="M12 5.5V3"/><path d="M3 5.5l3.6 1.7M21 5.5l-3.6 1.7M3 10.5l3.6-1M21 10.5l-3.6-1"/><path d="M9.2 14.5h5.6"/>',
     tik: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
     carpi: '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
@@ -216,11 +217,11 @@
     const geri = kok.dataset.geri || '../', geriAd = kok.dataset.geriAd || 'Çözümlere dön', ust = kok.dataset.kok || '../../';
     const dd = (s, e) => `<div class="sv-sec" data-s="${s}"><button type="button" class="sv-dd" aria-haspopup="true" aria-expanded="false"><span class="sv-dd-e">${e}</span><span class="sv-dd-d"></span>${ikon('asagi', 'sv-i sv-dd-o')}</button><div class="sv-panel" hidden></div></div>`;
     kok.innerHTML = `<header class="sv-ust">
-<div class="sv-bas"><a class="sv-geri" href="${esc(geri)}">${ikon('sol')}<span>${esc(geriAd)}</span></a><p class="sv-kod">${esc(B.ders || '')} · Sınav atölyesi</p></div>
+<div class="sv-bas"><a class="sv-geri" href="${esc(geri)}">${ikon('sol')}<span>${esc(geriAd)}</span></a><p class="sv-kod">${esc(B.ders || '')} · ${kok.dataset.kip === 'kesif' ? 'Sorularla keşif' : 'Sınav atölyesi'}</p></div>
 <h1 class="sv-h1">${esc(B.ad || '')}</h1>
 <div class="sv-secim" role="toolbar" aria-label="Soru seçimi">
 <div class="sv-suz">${dd('kanal', 'Kanal')}${dd('konu', 'Konu')}${dd('zorluk', 'Zorluk')}</div>
-<div class="sv-modlar"><button type="button" class="sv-mod" data-m="deneme" aria-pressed="false">${ikon('saat')}<span>Deneme sınavı</span></button><button type="button" class="sv-mod" data-m="yanlis" aria-pressed="false">${ikon('yanlis')}<span>Yanlışlarım</span><span class="sv-rozet" hidden></span></button><button type="button" class="sv-mod" data-m="atlas" aria-pressed="false">${ikon('atlas')}<span>Formül atlası</span></button></div>
+<div class="sv-modlar"><button type="button" class="sv-mod" data-m="kesif" aria-pressed="false" title="Sorularla keşif: konu konu, kolaydan zora tek akış">${ikon('pusula')}<span>Keşif</span></button><button type="button" class="sv-mod" data-m="deneme" aria-pressed="false">${ikon('saat')}<span>Deneme sınavı</span></button><button type="button" class="sv-mod" data-m="yanlis" aria-pressed="false">${ikon('yanlis')}<span>Yanlışlarım</span><span class="sv-rozet" hidden></span></button><button type="button" class="sv-mod" data-m="atlas" aria-pressed="false">${ikon('atlas')}<span>Formül atlası</span></button></div>
 </div></header>
 <main class="sv-ana" id="sv-ana" tabindex="-1"></main>
 <footer class="sv-alt"><a href="${esc(geri)}">${esc(geriAd)}</a> · <a href="${esc(ust)}">Soru çözümleri</a> · <a href="${esc(ust)}../">Atmosfer Akademisi</a></footer>`;
@@ -235,11 +236,11 @@
       if (m) {
         const k = m.dataset.m;
         if (S.mod === k) { if (k === 'deneme' && S.deneme && !S.deneme.bitti) return; pratik(); return; }
-        if (k === 'deneme') denemeAc(); else if (k === 'atlas') atlasAc(); else modYanlis();
+        if (k === 'deneme') denemeAc(); else if (k === 'atlas') atlasAc(); else if (k === 'kesif') kesifAc(); else modYanlis();
       }
     });
     ana.addEventListener('click', anaTik);
-    ana.addEventListener('change', (e) => { if (e.target.id === 'sv-a-s') atlasAc(e.target.value); });
+    ana.addEventListener('change', (e) => { if (e.target.id === 'sv-a-s') atlasAc(e.target.value); else if (e.target.id === 'kz-konu') kesifKonu(e.target.value); });
   }
   function sayac(alan) {
     const say = {};
@@ -295,6 +296,7 @@
     const kisa = { kanal: S.kanal === 'hepsi' ? 'Karışık' : KANAL_KISA[S.kanal], konu: etiket.konu, zorluk: S.zorluk ? ZOR_AD[S.zorluk] : 'Tümü' };
     kok.querySelectorAll('.sv-sec').forEach((s) => { const k = s.dataset.s; s.querySelector('.sv-dd-d').innerHTML = `<span class="sv-uzun">${esc(etiket[k])}</span><span class="sv-kisa">${esc(kisa[k])}</span>`; s.querySelector('.sv-dd').setAttribute('aria-label', `${s.querySelector('.sv-dd-e').textContent}: ${etiket[k]}`); s.classList.toggle('sv-sec-on', k === 'kanal' ? S.kanal !== 'hepsi' : k === 'konu' ? S.konu !== 'hepsi' : !!S.zorluk); });
     kok.querySelectorAll('.sv-mod').forEach((b) => b.setAttribute('aria-pressed', String(S.mod === b.dataset.m)));
+    kok.classList.toggle('sv-kesif-kip', S.mod === 'kesif');
     const n = Object.keys(YANLIS).length, r = kok.querySelector('.sv-rozet');
     if (r) { r.hidden = !n; r.textContent = n; }
   }
@@ -315,12 +317,14 @@
   function hashIsle(ilk) {
     let h = location.hash.slice(1);
     try { h = decodeURIComponent(h); } catch (e) { /* bozuk adres */ }
-    if (!h) { if (ilk) pratik(); return; }
+    const kipKesif = kok.dataset.kip === 'kesif';
+    if (!h) { if (ilk) { if (kipKesif) kesifAc(); else pratik(); } return; }
+    if (h === 'kesif') return kesifAc();
     if (h === 'deneme') return denemeAc();
     if (h === 'yanlis') return modYanlis();
     if (h === 'atlas' || h.indexOf('atlas/') === 0) { const p = h.split('/'); return atlasAc(p[1], p[2]); }
     if (SORU.has(h)) return soruAc(h);
-    if (ilk) pratik();
+    if (ilk) { if (kipKesif) kesifAc(); else pratik(); }
   }
   function soruAc(id) {
     const q = SORU.get(id);
@@ -348,6 +352,7 @@
     aktif = null;
     if (S.mod === 'atlas') return atlasCiz();
     if (S.mod === 'deneme') return denemeCiz();
+    if (S.mod === 'kesif') return kesifCiz();
     const l = S.liste;
     if (!l.length) {
       ana.innerHTML = S.mod === 'yanlis'
@@ -400,6 +405,8 @@ ${konu ? `<section><h2 class="sv-etiket">Konu</h2><p class="sv-yan-k">${esc(konu
       const k = b.dataset.e;
       if (k === 'pratik') return pratik();
       if (k === 'sifirla') { S.kanal = 'hepsi'; S.konu = 'hepsi'; S.zorluk = 0; depo.koy('secim', { kanal: 'hepsi', konu: 'hepsi', zorluk: 0 }); return pratik(); }
+      if (k === 'kz-bastan') return kesifAc(true);
+      if (k === 'kz-yanlis') return modYanlis();
       if (k === 'konu-git') { S.mod = 'pratik'; S.kanal = 'hepsi'; S.konu = b.dataset.konu; S.zorluk = 0; S.liste = listeKur(); S.i = 0; ustGuncelle(); return goster(true); }
       if (aktif && aktif.eylem && aktif.eylem(k, b)) return;
       if (k.indexOf('d-') === 0 || k === 'basla' || k === 'bitir' || k === 'yeni-deneme' || k === 'yanlislara' || k === 'incele' || k === 'sonuca') return denemeEylem(k, b);
@@ -417,7 +424,8 @@ ${konu ? `<section><h2 class="sv-etiket">Konu</h2><p class="sv-yan-k">${esc(konu
   // ---------- soru kartı
   function kartKur(q, ayar) {
     const acilis = Date.now();
-    const sinavda = ayar.mod === 'deneme', inceleme = ayar.mod === 'inceleme';
+    const sinavda = ayar.mod === 'deneme', inceleme = ayar.mod === 'inceleme', kesif = ayar.mod === 'kesif';
+    let sonTam = false;
     let deg = q.kanal === 'sayisal' ? (ayar.deg || degerSec(q)) : null;
     let g = KANAL[q.kanal](q, deg);
     let cozuldu = false;
@@ -428,8 +436,8 @@ ${konu ? `<section><h2 class="sv-etiket">Konu</h2><p class="sv-yan-k">${esc(konu
     const kafa = `<header class="sv-kb"><span class="sv-kanal">${KANAL_AD[q.kanal]}</span>${konu ? `<span class="sv-konu">${esc(konu.ad)}</span>` : ''}<span class="sv-zor" role="img" aria-label="Zorluk ${q.zorluk || 1} / 3" title="Zorluk: ${ZOR_AD[q.zorluk] || ''}">${[1, 2, 3].map((i) => `<i class="${i <= (q.zorluk || 1) ? 'on' : ''}"></i>`).join('')}</span>${sinavda ? '' : `<a class="sv-id" href="#${esc(q.id)}" title="Bu sorunun adresi">#${esc(q.id)}</a>`}</header>`;
     const eylem = sinavda ? '' : inceleme
       ? `<div class="sv-eylem"><button type="button" class="sv-dug" data-e="sonuca">${ikon('sol')}<span>Sonuçlara dön</span></button><span class="sv-ara"></span>${ayar.sonrakiYanlis ? `<button type="button" class="sv-dug sv-ana-dug" data-e="incele" data-id="${esc(ayar.sonrakiYanlis)}"><span>Sonraki yanlış</span>${ikon('sag')}</button>` : ''}</div>`
-      : `<div class="sv-eylem"><button type="button" class="sv-dug sv-ana-dug" data-e="kontrol">${ikon('tik')}<span class="sv-ke">Kontrol</span></button><button type="button" class="sv-dug sv-fener-d" data-e="fener" aria-expanded="false" title="Bilgi feneri (F)">${ikon('fener')}<span class="sv-et">Bilgi feneri</span></button>${q.kanal === 'sayisal' ? `<button type="button" class="sv-dug" data-e="yeni" title="Yeni sayılar">${ikon('yenile')}<span class="sv-et">Yeni sayılar</span></button>` : ''}<button type="button" class="sv-dug sv-ikinci" data-e="goster" title="Çözümü göster">${ikon('goz')}<span class="sv-et">Çözümü göster</span></button><span class="sv-ara"></span><button type="button" class="sv-dug sv-ok-d" data-e="once" aria-label="Önceki soru" title="Önceki (←)">${ikon('sol')}</button><button type="button" class="sv-dug sv-ok-d" data-e="sonra" aria-label="Sonraki soru" title="Sonraki (→)">${ikon('sag')}</button></div>`;
-    art.innerHTML = `${kafa}<div class="sv-govde">${g.html}</div><p class="sv-uyari" role="status" hidden></p>${sinavda ? '' : `<div class="sv-fener" hidden><p class="sv-fener-b">${ikon('fener')}<span>Bilgi feneri</span></p><div class="sv-fener-m">${metin(q.fener, deg)}</div></div><div class="sv-sonuc" aria-live="polite" hidden></div>`}${eylem}${sinavda ? '' : `<footer class="sv-kf">${kaynakHtml(q.kaynak)}${bagListe(q)}</footer>`}`;
+      : `<div class="sv-eylem"><button type="button" class="sv-dug sv-ana-dug" data-e="kontrol">${ikon('tik')}<span class="sv-ke">${kesif ? 'Cevapla' : 'Kontrol'}</span></button><button type="button" class="sv-dug sv-fener-d" data-e="fener" aria-expanded="false" title="${kesif ? 'Yol göster' : 'Bilgi feneri'} (F)">${ikon('fener')}<span class="sv-et">${kesif ? 'Bilmiyorum, yol göster' : 'Bilgi feneri'}</span></button>${q.kanal === 'sayisal' ? `<button type="button" class="sv-dug" data-e="yeni" title="Yeni sayılar">${ikon('yenile')}<span class="sv-et">Yeni sayılar</span></button>` : ''}<button type="button" class="sv-dug sv-ikinci" data-e="goster" title="Çözümü göster">${ikon('goz')}<span class="sv-et">${kesif ? 'Cevabı göster' : 'Çözümü göster'}</span></button>${kesif ? '' : `<span class="sv-ara"></span><button type="button" class="sv-dug sv-ok-d" data-e="once" aria-label="Önceki soru" title="Önceki (←)">${ikon('sol')}</button><button type="button" class="sv-dug sv-ok-d" data-e="sonra" aria-label="Sonraki soru" title="Sonraki (→)">${ikon('sag')}</button>`}</div>`;
+    art.innerHTML = `${kafa}<div class="sv-govde">${g.html}</div><p class="sv-uyari" role="status" hidden></p>${sinavda ? '' : `<div class="sv-fener" hidden><p class="sv-fener-b">${ikon('fener')}<span>${kesif ? 'Şunu düşün, sonra yeniden dene' : 'Bilgi feneri'}</span></p><div class="sv-fener-m">${metin(q.fener, deg)}</div></div><div class="sv-sonuc" aria-live="polite" hidden></div>`}${eylem}${sinavda ? '' : `<footer class="sv-kf">${kaynakHtml(q.kaynak)}${bagListe(q)}</footer>`}`;
     ayar.kap.appendChild(art);
     requestAnimationFrame(() => sigdir(art));
     const govde = art.querySelector('.sv-govde');
@@ -455,7 +463,7 @@ ${konu ? `<section><h2 class="sv-etiket">Konu</h2><p class="sv-yan-k">${esc(konu
       uyar('');
       cozuldu = true; kilitle();
       g.isaretle(c, s);
-      s.cikti = izle(q, s.tam);
+      s.cikti = izle(q, s.tam); sonTam = !!s.tam;
       gecmisEkle([{ q: q.id, m: ayar.mod || 'pratik', tam: !!s.tam, puan: s.puan == null ? (s.tam ? 1 : 0) : s.puan, c, sn: Math.round((Date.now() - acilis) / 1000) }]);
       sonucYaz(s, c);
       const kd = art.querySelector('[data-e="kontrol"]');
@@ -480,8 +488,8 @@ ${konu ? `<section><h2 class="sv-etiket">Konu</h2><p class="sv-yan-k">${esc(konu
       const yeni = kartKur(q, Object.assign({}, ayar, { deg: yeniDeg, cevap: null }));
       aktif = yeni; const fe = yeni.el.querySelector('.sv-govde input, .sv-govde button'); if (fe) fe.focus({ preventScroll: true }); void k;
     }
-    function sonraki() { if (sinavda || inceleme) return; S.i = (S.i + 1) % S.liste.length; goster(); }
-    function onceki() { if (sinavda || inceleme) return; S.i = (S.i - 1 + S.liste.length) % S.liste.length; goster(); }
+    function sonraki() { if (kesif) { if (cozuldu) kesifIleri(sonTam, art); return; } if (sinavda || inceleme) return; S.i = (S.i + 1) % S.liste.length; goster(); }
+    function onceki() { if (sinavda || inceleme || kesif) return; S.i = (S.i - 1 + S.liste.length) % S.liste.length; goster(); }
     const kontrolcu = {
       el: art, q, deg: () => deg, al: () => g.al(),
       enter(t) { if (t && t.matches && t.matches('.sv-sik[aria-pressed="false"], .sv-f-b[aria-pressed="false"]')) { t.click(); return; } if (sinavda) return; if (inceleme) return; kontrol(); },
@@ -505,6 +513,79 @@ ${konu ? `<section><h2 class="sv-etiket">Konu</h2><p class="sv-yan-k">${esc(konu
       incele(c) { cozuldu = true; kilitle(); const s = c == null ? { tam: false, puan: 0, bos: true } : g.denetle(c); g.isaretle(c, s.okunamadi ? { tam: false } : s); sonucYaz(s, c); },
     };
     return kontrolcu;
+  }
+
+  // ---------- 7 Ara: KEŞİF kipi — menü/kart seçimi yok; konu konu (hafta sırası), kolaydan zora TEK AKIŞ:
+  // soru → (bilmiyorum, yol göster = fener) → cevap + «Neden?» → sonraki. Biten soru tek satıra katlanır.
+  // Yanlış ya da «cevabı göster» denen soru 5 soru sonra bir kez daha gelir. İlerleme cihazda (depo 'kesif'); geçmiş/yanlışlar ortak.
+  const KESIF_SIRA = ['dy', 'test', 'fark', 'bosluk', 'terim', 'yorum', 'sirala', 'esle', 'sayisal'];
+  function kesifKonular() {
+    return (B.konular || []).map((k, i) => [k, i]).sort((a, b) => ((a[0].hafta != null ? a[0].hafta : 99) - (b[0].hafta != null ? b[0].hafta : 99)) || (a[1] - b[1])).map((x) => x[0]);
+  }
+  function kesifSira() {
+    const ks = kesifKonular().map((k) => k.id), kiy = (q) => { const i = ks.indexOf(q.konu); return i < 0 ? 999 : i; };
+    return B.sorular.slice().sort((a, b) => kiy(a) - kiy(b) || (a.zorluk || 1) - (b.zorluk || 1) || KESIF_SIRA.indexOf(a.kanal) - KESIF_SIRA.indexOf(b.kanal)).map((q) => q.id);
+  }
+  const kesifSakla = () => depo.koy('kesif', S.kesif);
+  function kesifAc(bastan) {
+    let k = bastan ? null : depo.al('kesif', null);
+    if (!k || !Array.isArray(k.kuyruk)) k = { kuyruk: kesifSira(), i: 0, d: 0, y: 0 };
+    k.kuyruk = k.kuyruk.filter((id) => SORU.has(id));
+    const var_ = new Set(k.kuyruk), yeni = kesifSira().filter((id) => !var_.has(id));
+    if (yeni.length) k.kuyruk.push(...yeni);
+    S.kesif = k; S.mod = 'kesif'; if (bastan) kesifSakla();
+    ustGuncelle(); goster(true);
+  }
+  function kesifCiz() {
+    const opt = kesifKonular().map((k) => `<option value="${esc(k.id)}">${k.hafta != null ? k.hafta + '. hf · ' : ''}${esc(k.ad)}</option>`).join('');
+    ana.innerHTML = `<div class="kz"><div class="kz-ust"><p class="kz-ilerle"><b class="kz-n"></b> <span class="kz-ok"></span></p><label class="kz-git"><span>Konuya atla</span><select id="kz-konu">${opt}</select></label><button type="button" class="sv-dug sv-ikinci" data-e="kz-bastan">${ikon('tekrar')}<span>Baştan</span></button></div><p class="kz-nasil">Soruyu kendin cevapla. Takılırsan <b>Bilmiyorum, yol göster</b>: seni cevaba götüren bir soru çıkar. Cevaptan sonra <b>Neden?</b> kısmını oku, sonra sıradaki soruya geç.</p><div class="kz-akis"></div></div>`;
+    hashYaz('kesif');
+    kesifYeni(true);
+  }
+  function kesifUst() {
+    const k = S.kesif, n = ana.querySelector('.kz-n'); if (!n) return;
+    n.textContent = `${Math.min(k.i + 1, k.kuyruk.length)} / ${k.kuyruk.length}`;
+    ana.querySelector('.kz-ok').textContent = k.d + k.y ? `· doğru ${k.d} · tekrar ${k.y}` : '';
+    const q = SORU.get(k.kuyruk[k.i]), s = ana.querySelector('#kz-konu'); if (s && q) s.value = q.konu;
+  }
+  function kesifYeni(ilk) {
+    const k = S.kesif, akis = ana.querySelector('.kz-akis');
+    if (!akis) return;
+    if (k.i >= k.kuyruk.length) {
+      aktif = null;
+      akis.insertAdjacentHTML('beforeend', `<section class="kz-son"><h2>Keşif turu bitti</h2><p>Doğru ${k.d} · tekrar ${k.y}. Yanlış yaptıkların Yanlışlarım'da duruyor.</p><p class="kz-son-d"><button type="button" class="sv-dug sv-ana-dug" data-e="kz-bastan">${ikon('tekrar')}<span>Yeni tur</span></button><button type="button" class="sv-dug" data-e="kz-yanlis">${ikon('yanlis')}<span>Yanlışlarım</span></button></p></section>`);
+      kesifUst(); return;
+    }
+    const q = SORU.get(k.kuyruk[k.i]), onceki = k.i > 0 ? SORU.get(k.kuyruk[k.i - 1]) : null;
+    if (ilk || !onceki || onceki.konu !== q.konu) {
+      const ko = KONU.get(q.konu);
+      akis.insertAdjacentHTML('beforeend', `<h2 class="kz-konu">${esc(ko ? ko.ad : 'Diğer sorular')}${ko && ko.hafta != null ? `<span>${ko.hafta}. hafta</span>` : ''}</h2>`);
+    }
+    const sec = d.createElement('section'); sec.className = 'kz-adim'; akis.appendChild(sec);
+    aktif = kartKur(q, { mod: 'kesif', kap: sec });
+    kesifUst();
+    if (!ilk) { let az = false; try { az = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { /* yok */ } sec.scrollIntoView({ block: 'start', behavior: az ? 'auto' : 'smooth' }); }
+    const f = sec.querySelector('.sv-govde input, .sv-govde button'); if (f) f.focus({ preventScroll: true });
+  }
+  function kesifIleri(tam, art) {
+    const k = S.kesif, id = k.kuyruk[k.i];
+    if (tam) k.d++;
+    else { k.y++; if (k.kuyruk.filter((x) => x === id).length < 2) k.kuyruk.splice(Math.min(k.i + 6, k.kuyruk.length), 0, id); }
+    k.i++; kesifSakla();
+    const sec = art.closest('.kz-adim');
+    if (sec) {
+      const g = art.querySelector('.sv-govde'), oz = (g ? (g.innerText || g.textContent) : '').replace(/\s+/g, ' ').trim();
+      const det = d.createElement('details'); det.className = 'kz-bitti ' + (tam ? 'ok' : 'hata');
+      det.innerHTML = `<summary><span class="kz-im" aria-label="${tam ? 'doğru' : 'yeniden sorulacak'}">${tam ? '✓' : '↺'}</span>${esc(oz.length > 110 ? oz.slice(0, 110) + '…' : oz)}</summary>`;
+      det.appendChild(art); sec.replaceWith(det);
+    }
+    const eski = ana.querySelectorAll('.kz-bitti'); for (let i = 0; i < eski.length - 12; i++) eski[i].remove();
+    kesifYeni(false);
+  }
+  function kesifKonu(id) {
+    const k = S.kesif; if (!k) return;
+    const j = k.kuyruk.findIndex((x) => (SORU.get(x) || {}).konu === id);
+    if (j >= 0) { k.i = j; kesifSakla(); kesifCiz(); }
   }
 
   // Yanlış / doğru izleme: cihazda saklanır
