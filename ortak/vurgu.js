@@ -1473,7 +1473,7 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
     surum: '1', olustur, oturt, sil, renkVer, git, panel: panelAc, pencere: pencereAc, yeniden: () => bagla(true),
     liste: () => DEPO.o.map((o) => ({ ...o })), sayfa: () => [...anahtarlar()],
     canli: () => [...CANLI.values()].map((c) => ({ id: c.o.id, t: c.o.t, bagli: gecerli(c), kutu: !!(c.kutu && !c.kutu.hidden), pin: !!(c.pin && !c.pin.hidden), sabit: !!c.sabit })),
-    not: (x, y) => notYukle((N) => N.yeni(x, y)), _depo: () => DEPO,
+    not: (x, y, foto) => notYukle((N) => N.yeni(x, y, foto)), _depo: () => DEPO,
     disGit, disPencere, hepsi: () => { DIS = disDepo(); return { vurgu: DEPO.o.filter((o) => o.t !== 'n').length, not: DEPO.o.filter((o) => o.t === 'n').length + DIS.notlar.length, cizim: DIS.cizim.length, dis: DIS }; },
     secimden, ezber, notEkle: (x, y) => notYukle((N) => N.yeni(x, y)), kategoriler: katlar,
   };

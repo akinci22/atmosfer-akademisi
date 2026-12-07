@@ -69,7 +69,7 @@
   const yol = () => location.pathname.replace(/index\.html?$/i, '');
 
   // ---------- kalem ayarları (ab:kalem-ayar — üç kalem motoru aynı anahtarı okur) ----------
-  const AYAR_ON = { oto: true, tus: 'silgi', parmak: false, basinc: true, ikinciParmak: true, ciftDokun: 'gerial', varsayilan: 'son', mini: true, miniOlcek: 'kucuk', renkSerit: true, kalinlik: 'orta' };
+  const AYAR_ON = { oto: true, tus: 'silgi', parmak: false, basinc: true, ikinciParmak: true, ciftDokun: 'gerial', varsayilan: 'son', mini: true, miniOlcek: 'kucuk', renkSerit: true, kalinlik: 'orta', yer: 'alt' };
   const VARS_SEC = ['son', 'kalem', 'fosfor', 'vurgu', 'silgi'], KIP_SAKLA = ['kalem', 'fosfor', 'silgi', 'vurgu'];
   const TUS_SEC = ['silgi', 'fosfor', 'sec', 'gerial', 'yok'];
   let ayarOn = null, ayarT = 0;
@@ -83,6 +83,7 @@
     if (!VARS_SEC.includes(a.varsayilan)) a.varsayilan = 'son';
     if (!['cok', 'kucuk', 'orta'].includes(a.miniOlcek)) a.miniOlcek = 'kucuk';
     if (!['ince', 'orta', 'kalin'].includes(a.kalinlik)) a.kalinlik = 'orta';
+    if (!['alt', 'sabit', 'serbest'].includes(a.yer)) a.yer = 'alt';
     ayarOn = a; ayarT = n; return a;
   }
   function kalemAyarYaz(p) {
@@ -264,6 +265,7 @@
     if (o.f) { p.setAttribute('class', 'abi-f'); p.setAttribute('stroke-opacity', '0.42'); }
     ic.appendChild(p); g.appendChild(ic); g.setAttribute('class', 'abi-o');
     const it = { tur: 'k', o, g, ic, t: null, yerles(m, ko) { ic.setAttribute('transform', `translate(${r1(m.x - ko.x)} ${r1(m.y - ko.y)})`); it.t = [m.x, m.y]; } };
+    if (katGizli(o.k)) g.classList.add('abi-kgiz'); // katman gizli (plan() satır içi display'i yönetir; sınıf ayrı)
     OGE.set(o.i, it); return it;
   }
   function yukle() {
@@ -272,10 +274,38 @@
     DEPO.o.forEach(ogeKur);
     if (DEPO.o.length) { gozle(); plan(); }
   }
+  // IST-009 KATMANLAR: DEPO.k = [{i, a (ad), g (gizli)}], DEPO.ak = yazılan katman. Eski çizgiler 'k1'. Silgi ve temizle yalnız yazılan katmanda.
+  const katlar = () => (Array.isArray(DEPO.k) && DEPO.k.length ? DEPO.k : [{ i: 'k1', a: 'Katman 1' }]);
+  const aktifKat = () => (katlar().some((x) => x.i === DEPO.ak) ? DEPO.ak : katlar()[0].i);
+  const katGizli = (i) => !!(katlar().find((x) => x.i === (i || 'k1')) || {}).g;
+  const katNo = () => katlar().findIndex((x) => x.i === aktifKat()) + 1;
+  function katUygula() {
+    OGE.forEach((it) => { if (it.tur === 'k') it.g.classList.toggle('abi-kgiz', katGizli(it.o.k)); });
+    const kn = KL.sr && KL.sr.querySelector('.abi-kn'); if (kn) kn.textContent = String(katNo());
+    d.dispatchEvent(new CustomEvent('abkat', { detail: { katlar: katlar(), aktif: aktifKat() } })); plan();
+  }
+  function katYaz(f) { if (!Array.isArray(DEPO.k) || !DEPO.k.length) DEPO.k = [{ i: 'k1', a: 'Katman 1' }]; f(DEPO.k); sakla(); katUygula(); }
+  function katMenu(btn, klavye) {
+    const A = window.__abOrtak, K = katlar(), ak = aktifKat();
+    const og = K.map((x, n) => ({ id: 'y:' + x.i, ad: `${x.i === ak ? '✎ ' : ''}${x.a}${x.i === ak ? ' · buna yazılıyor' : ''}${x.g ? ' (gizli)' : ''}`, ik: '', kisa: String(n + 1) }));
+    og.push('-'); K.forEach((x) => og.push({ id: 'g:' + x.i, ad: `${x.g ? '👁 Göster: ' : '🙈 Gizle: '}${x.a}`, ik: '' }));
+    og.push('-', { id: 'yeni', ad: '＋ Yeni katman (ona yaz)', ik: '' }, { id: 'tum', ad: 'Tümünü göster', ik: '' }, { id: 'yalniz', ad: 'Yalnız yazılan katmanı göster', ik: '' });
+    const sec = (id) => {
+      if (A && A.menuKapat) A.menuKapat(false);
+      if (id.startsWith('y:')) katYaz((L) => { DEPO.ak = id.slice(2); const x = L.find((q) => q.i === DEPO.ak); if (x) x.g = 0; });
+      else if (id.startsWith('g:')) katYaz((L) => { const x = L.find((q) => q.i === id.slice(2)); if (x) x.g = x.g ? 0 : 1; });
+      else if (id === 'yeni') katYaz((L) => { let n = L.length + 1; while (L.some((q) => q.i === 'k' + n)) n++; L.push({ i: 'k' + n, a: 'Katman ' + n }); DEPO.ak = 'k' + n; ipucu(`Katman ${n}: yeni çizgiler buraya; öbürleri yerinde.`); });
+      else if (id === 'tum') katYaz((L) => L.forEach((q) => { q.g = 0; }));
+      else if (id === 'yalniz') katYaz((L) => L.forEach((q) => { q.g = q.i === aktifKat() ? 0 : 1; }));
+    };
+    if (A && A.menu) { if (A.menuAcik()) { A.menuKapat(false); return; } A.menu(btn, og, sec, klavye, { ad: 'Katmanlar' }); return; }
+    sec('yeni');
+  }
   function sakla() {
     let j = JSON.stringify(DEPO);
     while (j.length > 600000 && DEPO.o.length > 1) { const x = DEPO.o.shift(); const it = OGE.get(x.i); if (it) { it.g.remove(); OGE.delete(x.i); } j = JSON.stringify(DEPO); }
-    if (!yaz(anahtar(), DEPO.o.length ? j : null) && DEPO.o.length) ipucu('Tarayıcı depolaması dolu ya da kapalı: çizim yalnız bu açılışta kalır.');
+    const dolu = DEPO.o.length || (Array.isArray(DEPO.k) && DEPO.k.length > 1);
+    if (!yaz(anahtar(), dolu ? j : null) && dolu) ipucu('Tarayıcı depolaması dolu ya da kapalı: çizim yalnız bu açılışta kalır.');
   }
   function cizgiEkle(P, f, w) {
     if (P.length === 2) P.push(P[0] + 0.1, P[1] + 0.1);
@@ -290,6 +320,7 @@
       const Q = P.slice(b, b + 2 * BOLUT); if (Q.length < 4 && L.length) break;
       const o = { i: yeniKimlik(), a: sec, h, r: renk, w: f ? 16 : (w || 2.6), p: Q.map((v, j) => r1(v - (j % 2 ? m.y : m.x))) };
       if (f) o.f = 1;
+      if (aktifKat() !== 'k1') o.k = aktifKat();
       L.push(o);
     }
     if (L.length > 1) for (const o of L) o.g = L[0].i; // ortak çizgi kimliği: silgi bir parçaya değince bütün çizgi gider
@@ -311,7 +342,7 @@
     sakla(); gozle(); plan();
   }
   function temizle() {
-    const L = [...OGE.values()].filter((it) => it.tur === 'k' && it.t).map((it) => it.o);
+    const L = [...OGE.values()].filter((it) => it.tur === 'k' && it.t && (it.o.k || 'k1') === aktifKat()).map((it) => it.o);
     if (!L.length) { ipucu('Bu görünümde çizim yok.'); return; }
     L.forEach((o) => ogeSil(o, false)); KL.geri.push({ t: 'temiz', L }); sakla(); plan();
     ipucu(`${L.length} çizim temizlendi.`, 'Geri al', geriAl);
@@ -329,6 +360,7 @@
     let n = 0;
     for (const it of [...OGE.values()]) {
       if (it.tur !== 'k' || !it.t || OGE.get(it.o.i) !== it) continue; // aynı dokunuşta grupça silinen parça atlanır
+      if ((it.o.k || 'k1') !== aktifKat() || katGizli(it.o.k)) continue; // silgi yalnız yazılan (görünür) katmanda
       const o = it.o, lx = x - it.t[0], ly = y - it.t[1], esik = Math.max(10, o.w / 2 + 5), p = o.p;
       for (let j = 0; j + 1 < p.length; j += 2) {
         const bx = j + 3 < p.length ? p[j + 2] : p[j], by = j + 3 < p.length ? p[j + 3] : p[j + 1];
@@ -712,7 +744,8 @@
     try { yz.setPointerCapture(e.pointerId); } catch (x) { /* yapay olay / kalkmış kalem */ }
     H.classList.add('abi-ciziyor'); if (KL.sr && !KL.sr.hidden && kalemAyar().mini) { clearTimeout(miniZ); miniZ = 0; KL.sr.classList.add('abi-mini'); }
     clearTimeout(kapiZ); kapiZ = 0;
-    const taban = KL.acik ? KL.kip : (KL.kip === 'fosfor' ? 'fosfor' : 'kalem');
+    if (!KL.acik && !KL.hap) KL.kip = tercihKip(); // IST-009: sessiz kalem oturumu da SON kullanılan araçla başlar (eskiden kalem/fosfora zorlanıyordu)
+    const taban = kipVar(KL.kip) ? KL.kip : 'kalem';
     const s = KL.s = { id: e.pointerId, tip: 'pen', oto: true, ay: AY, taban, t0: Date.now(), uz: 0, bs: 0, bn: 0, yum: tur === 2 ? hedef : null, lx: e.clientX, ly: e.clientY };
     parcaBasla(s, e, penArac(e, taban, AY, true));
   }
@@ -757,13 +790,13 @@
     otoZ = 0; if (!KL.hap) return;
     const sr = KL.sr;
     if (KL.s || (sr && (sr.matches(':hover') || sr.querySelector(':focus-visible'))) || menuAcik()) { otoZ = setTimeout(otoSol, 1500); return; }
-    if (azHareket() || !sr) { otoBitir(); return; }
+    if (azHareket() || !sr || kalemAyar().yer === 'sabit') { otoBitir(); return; }
     sr.classList.add('abi-sol'); otoZ2 = setTimeout(otoBitir, 560);
   }
   function otoBitir() { // hap soldu: oturum kapanır, çizimler yerinde durur
     otoZ2 = 0; if (!KL.hap) return;
     KL.hap = false; KL.oto = false; H.classList.remove('abi-oto');
-    if (KL.sr) { KL.sr.hidden = true; KL.sr.classList.remove('abi-sol'); }
+    if (KL.sr) { KL.sr.classList.remove('abi-sol'); if (kalemAyar().yer === 'sabit') seritYaz(); else KL.sr.hidden = true; }
     dugYaz(); bildir();
   }
   function otoSabitle() { // hap → tam şerit; oturum kalem-yalnız sürer (solmaz). «parmak da çizsin» açıksa kipli açılış (parmak da çizer)
@@ -923,6 +956,8 @@
   // ---------- şerit + araç düğmesi ----------
   const S = (p) => `<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
   const IK = {
+    kat: S('<path d="m12 3 9 5-9 5-9-5Z"/><path d="m3 13 9 5 9-5"/>'),
+    beyaz: S('<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/>'),
     kalem: S('<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>'),
     fosfor: S('<path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/>'),
     silgi: S('<path d="m7 21-4.3-4.3a1 1 0 0 1 0-1.4l9.6-9.6a1 1 0 0 1 1.4 0l5.6 5.6a1 1 0 0 1 0 1.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/>'),
@@ -936,6 +971,7 @@
 .abi-sayfa path,.abi-kat path,.abi-yuzey path{fill:none;stroke-linecap:round;stroke-linejoin:round}
 .abi-f{mix-blend-mode:multiply}
 html.abi-gizle .abi-sayfa,html.abi-gizle .abi-kat{visibility:hidden}
+g.abi-kgiz{display:none}
 .abi-yuzey{position:fixed;inset:0;z-index:2147482004;touch-action:pinch-zoom;cursor:crosshair;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 .abi-yuzey[data-k=silgi],.abi-yuzey[data-s=silgi]{cursor:cell}
 .abi-yuzey svg,.abi-kapi svg{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none}
@@ -957,6 +993,9 @@ html.abi-ciziyor .abi-kapi{inset:0;width:auto;height:auto}
 .abi-serit{transform-origin:50% 100%;transition:scale .16s ease,opacity .16s ease}
 .abi-serit.abi-mini{scale:var(--abi-mini,.48);opacity:.55}
 .abi-serit .abi-rk{width:30px}
+.abi-serit .abi-tut{width:20px;cursor:grab;touch-action:none;color:#64748b;font-size:15px}
+.abi-serit .abi-katd{position:relative}
+.abi-serit .abi-kn{position:absolute;right:3px;bottom:2px;font:700 9px system-ui,sans-serif;line-height:1}
 .abi-serit .abi-rk i{width:14px;height:14px}
 .abi-serit .abi-rk[aria-pressed=true] i{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--r)}
 @media (prefers-reduced-motion:reduce){.abi-serit.abi-sol{transition:none}}
@@ -1018,13 +1057,13 @@ html[data-theme=dark] .abi-ayar select,html[data-tema=koyu] .abi-ayar select{bac
   }
   function dugYaz() { if (dug) dug.setAttribute('aria-pressed', String(KL.acik)); }
 
-  const ad = (k) => ({ kalem: `Kalem (${KR[KL.renk][1].toLowerCase()}) · yeniden dokun: renk`, fosfor: 'Fosforlu kalem (4)', silgi: 'Silgi (E)', geri: 'Geri al (Ctrl+Z)', daha: 'Diğer', kapat: 'Kapat (Esc)' }[k] || k);
+  const ad = (k) => ({ tasi: 'Tut-sürükle: şeridi taşı · çift tık: alta geri al', kat: 'Katmanlar: ekle, gizle / göster, hangisine yazılacağını seç', beyaz: 'Beyaz sayfa: soruyu kapatmadan yüzen boş sayfa (kırp, temiz ekran, Notlarıma)', kalem: `Kalem (${KR[KL.renk][1].toLowerCase()}) · yeniden dokun: renk`, fosfor: 'Fosforlu kalem (4)', silgi: 'Silgi (E)', geri: 'Geri al (Ctrl+Z)', daha: 'Diğer', kapat: 'Kapat (Esc)' }[k] || k);
   // 7 Ara: kullanılmayınca şerit çok küçülür; kalem / fare yaklaşınca (dokunmadan, havada) büyür. Dokunmatikte ilk dokunuş büyütür.
   let miniZ = 0, miniR = null, miniRT = 0, miniYut = 0;
   const MINI_O = { cok: 0.34, kucuk: 0.48, orta: 0.66 };
   function miniKur() {
     const s = KL.sr; clearTimeout(miniZ); miniZ = 0; if (!s) return;
-    const AY = kalemAyar(); if (!AY.mini) { s.classList.remove('abi-mini'); return; }
+    const AY = kalemAyar(); if (!AY.mini || AY.yer === 'sabit') { s.classList.remove('abi-mini'); return; }
     s.style.setProperty('--abi-mini', String(MINI_O[AY.miniOlcek] || 0.48));
     miniZ = setTimeout(() => { miniZ = 0; const q = KL.sr; if (!q || q.hidden) return; if (q.matches(':hover') || q.contains(d.activeElement) || menuAcik()) { miniKur(); return; } q.classList.add('abi-mini'); }, 1800);
   }
@@ -1036,12 +1075,42 @@ html[data-theme=dark] .abi-ayar select,html[data-tema=koyu] .abi-ayar select{bac
     if (e.clientX > miniR.left - p && e.clientX < miniR.right + p && e.clientY > miniR.top - p && e.clientY < miniR.bottom + p) miniBuyut();
   }, { capture: true, passive: true });
   addEventListener('pointerdown', (e) => { const s = KL.sr; if (s && !s.hidden && s.classList.contains('abi-mini') && s.contains(e.target)) { miniYut = performance.now(); miniBuyut(); } }, true);
+  // IST-009: şerit taşıma (⠿ tutamağı) · yer: alt | sabit (hep görünür) | serbest (ab:kalem-serit-yer = {x, y} piksel, bu cihaz)
+  function seritKonum() {
+    const s = KL.sr; if (!s || s.hidden) return;
+    const AY = kalemAyar(), p = okuJ('ab:kalem-serit-yer');
+    if (AY.yer !== 'serbest' || !p) { if (s.dataset.serbest) { s.style.left = s.style.top = s.style.bottom = s.style.transform = ''; delete s.dataset.serbest; } return; }
+    const w = s.offsetWidth || 300, h = s.offsetHeight || 48, W = H.clientWidth || innerWidth;
+    s.style.left = sinir(p.x, 4, Math.max(4, W - w - 4)) + 'px'; s.style.top = sinir(p.y, 4, Math.max(4, innerHeight - h - 4)) + 'px'; s.style.bottom = 'auto'; s.style.transform = 'none'; s.dataset.serbest = '1';
+  }
+  addEventListener('resize', () => seritKonum(), { passive: true });
+  let TS = null;
+  function tasiBas(e) {
+    const b = e.target.closest && e.target.closest('[data-a=tasi]'); if (!b || !KL.sr) return;
+    e.preventDefault(); e.stopPropagation(); const r = KL.sr.getBoundingClientRect();
+    TS = { id: e.pointerId, dx: e.clientX - r.left, dy: e.clientY - r.top, x0: e.clientX, y0: e.clientY, oy: false };
+    try { b.setPointerCapture(e.pointerId); } catch (x) { /* yok */ }
+  }
+  function tasiYur(e) {
+    if (!TS || e.pointerId !== TS.id) return; const s = KL.sr;
+    if (!TS.oy && Math.hypot(e.clientX - TS.x0, e.clientY - TS.y0) < 4) return; TS.oy = true;
+    s.classList.remove('abi-mini'); clearTimeout(miniZ); miniZ = 0;
+    s.style.left = sinir(e.clientX - TS.dx, 4, (H.clientWidth || innerWidth) - s.offsetWidth - 4) + 'px'; s.style.top = sinir(e.clientY - TS.dy, 4, innerHeight - s.offsetHeight - 4) + 'px';
+    s.style.bottom = 'auto'; s.style.transform = 'none'; s.dataset.serbest = '1';
+  }
+  function tasiBit(e) {
+    if (!TS || e.pointerId !== TS.id) return; const oy = TS.oy; TS = null; if (!oy) return;
+    const r = KL.sr.getBoundingClientRect(); yaz('ab:kalem-serit-yer', JSON.stringify({ x: Math.round(r.left), y: Math.round(r.top) }));
+    if (kalemAyar(true).yer !== 'serbest') kalemAyarYaz({ yer: 'serbest' }); miniKur();
+  }
   function seritKur() {
     if (KL.sr) return;
     stil();
     const s = d.createElement('div'); s.className = 'abi-serit abi-ui'; s.setAttribute('data-ab-ic', ''); s.setAttribute('role', 'toolbar'); s.setAttribute('aria-label', 'Kalem ve işaret araçları'); // data-ab-ic: kume.js «−» kümelemesine girmez
     d.body.appendChild(s); KL.sr = s;
     s.addEventListener('click', seritTik);
+    s.addEventListener('pointerdown', tasiBas, true); s.addEventListener('pointermove', tasiYur); s.addEventListener('pointerup', tasiBit); s.addEventListener('pointercancel', tasiBit);
+    s.addEventListener('dblclick', (e) => { if (e.target.closest('[data-a=tasi]')) { yaz('ab:kalem-serit-yer', null); kalemAyarYaz({ yer: 'alt' }); seritYaz(); } });
     s.addEventListener('contextmenu', (e) => e.preventDefault());
     seritYaz();
   }
@@ -1049,20 +1118,22 @@ html[data-theme=dark] .abi-ayar select,html[data-tema=koyu] .abi-ayar select{bac
     const s = KL.sr; if (!s) return;
     s.classList.remove('abi-hap', 'abi-sol'); s.style.bottom = s.style.left = s.style.transform = '';
     const AK = akademi(), L = [];
+    L.push('<button type="button" class="abi-tut" data-a="tasi">⠿</button>');
     L.push(`<button type="button" data-a="kalem" aria-pressed="false">${AK ? IK.kalem : `<i style="--r:${KR[KL.renk][0]}"></i>`}</button>`);
     if (!AK && kalemAyar().renkSerit) KR.forEach((r, i) => L.push(`<button type="button" class="abi-rk" data-a="renk" data-r="${i}" aria-pressed="false" title="${r[1]} kalem" aria-label="${r[1]} kalem"><i style="--r:${r[0]}"></i></button>`));
-    if (!AK) L.push(`<button type="button" data-a="fosfor" aria-pressed="false">${IK.fosfor}</button>`, `<button type="button" data-a="silgi" aria-pressed="false">${IK.silgi}</button>`, `<button type="button" data-a="geri">${IK.geri}</button>`);
+    if (!AK) L.push(`<button type="button" data-a="fosfor" aria-pressed="false">${IK.fosfor}</button>`, `<button type="button" data-a="silgi" aria-pressed="false">${IK.silgi}</button>`, `<button type="button" data-a="geri">${IK.geri}</button>`, `<button type="button" data-a="kat" class="abi-katd">${IK.kat}<b class="abi-kn">${katNo()}</b></button>`);
+    L.push(`<button type="button" data-a="beyaz">${IK.beyaz}</button>`);
     const dis = [...DIS.values()].sort((a, b) => (a.sira || 50) - (b.sira || 50));
     if (dis.length) { L.push('<span class="abi-ay" aria-hidden="true"></span>'); dis.forEach((k) => L.push(`<button type="button" data-a="${k.id}" data-dis="1" aria-pressed="false">${k.ik || ''}</button>`)); }
     L.push('<span class="abi-ay" aria-hidden="true"></span>', `<button type="button" data-a="daha" aria-haspopup="menu">${IK.daha}</button>`, `<button type="button" data-a="kapat">${IK.x}</button>`);
     s.innerHTML = L.join('');
     s.querySelectorAll('button[data-a]:not(.abi-rk)').forEach((b) => { const k = b.dataset.a, dk = DIS.get(k), t = dk ? dk.ad : AK && k === 'kalem' ? 'Kalem (Akademi kalemi, N)' : ad(k); b.title = t; b.setAttribute('aria-label', t); });
-    seritDurum(); miniKur();
+    seritDurum(); miniKur(); seritKonum();
   }
   // hap: kalemle sessizce açılan oturumun küçük şeridi — etkin araç (dokun: tam şerit) + geri al
   function hapYaz() {
     const s = KL.sr; if (!s) return;
-    if (kalemAyar().mini && !akademi()) { seritYaz(); return; } // 7 Ara: kalemle açılınca da renk · silgi · fosfor · vurgu · not hep ekranda (küçük; kalem yaklaşınca büyür)
+    { const AY = kalemAyar(); if ((AY.mini || AY.yer !== 'alt') && !akademi()) { seritYaz(); return; } } // 7 Ara: kalemle açılınca da renk · silgi · fosfor · vurgu · not hep ekranda (küçük; kalem yaklaşınca büyür)
     s.classList.add('abi-hap'); s.classList.remove('abi-sol');
     const fos = KL.kip === 'fosfor';
     s.innerHTML = `<button type="button" data-a="genis" aria-label="Kalem araçlarını aç" title="Kalem araçlarını aç">${fos ? IK.fosfor : `<i style="--r:${KR[KL.renk][0]}"></i>`}</button><button type="button" data-a="geri" aria-label="Geri al" title="Geri al">${IK.geri}</button>`;
@@ -1077,6 +1148,7 @@ html[data-theme=dark] .abi-ayar select,html[data-tema=koyu] .abi-ayar select{bac
   }
   function hapYerle() {
     const s = KL.sr; if (!s || !KL.hap || s.hidden) return;
+    if (kalemAyar().yer !== 'alt') { seritKonum(); return; }
     const W = H.clientWidth || innerWidth, Y = innerHeight, w = s.offsetWidth, h = s.offsetHeight;
     const xs = [Math.round((W - w) / 2), 12];
     for (let i = 0; i <= 7; i++) for (const x of xs) {
@@ -1092,8 +1164,10 @@ html[data-theme=dark] .abi-ayar select,html[data-tema=koyu] .abi-ayar select{bac
   addEventListener('resize', hapPlan, { passive: true });
   function seritDurum() {
     const s = KL.sr; if (!s || s.classList.contains('abi-hap')) return;
-    s.querySelectorAll('button[aria-pressed]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.a === KL.kip)));
-    s.querySelectorAll('.abi-rk').forEach((b) => b.setAttribute('aria-pressed', String(KL.kip === 'kalem' && +b.dataset.r === KL.renk)));
+    const etkin = KL.acik || KL.hap;
+    s.querySelectorAll('button[aria-pressed]').forEach((b) => b.setAttribute('aria-pressed', String(etkin && b.dataset.a === KL.kip)));
+    s.querySelectorAll('.abi-rk').forEach((b) => b.setAttribute('aria-pressed', String(etkin && KL.kip === 'kalem' && +b.dataset.r === KL.renk)));
+    const kn = s.querySelector('.abi-kn'); if (kn) kn.textContent = String(katNo());
     const kb = s.querySelector('[data-a=kalem]'); if (kb && !akademi()) { const i = kb.querySelector('i'); if (i) i.style.setProperty('--r', KR[KL.renk][0]); kb.title = ad('kalem'); kb.setAttribute('aria-label', ad('kalem')); }
   }
   function seritTik(e) {
@@ -1101,6 +1175,9 @@ html[data-theme=dark] .abi-ayar select,html[data-tema=koyu] .abi-ayar select{bac
     const a = b.dataset.a;
     if (performance.now() - miniYut < 650) return; // küçükken ilk dokunuş yalnız büyütür
     if (a === 'genis') { otoSabitle(); return; }
+    if (a === 'tasi') return;
+    if (a === 'kat') { katMenu(b, e.detail === 0); return; }
+    if (a === 'beyaz') { beyazAc(); return; }
     if (a === 'renk') { KL.renk = sinir(+b.dataset.r || 0, 0, KR.length - 1); yaz('ab:krenk', String(KL.renk)); if (KL.kip === 'kalem' && KL.acik) seritDurum(); kipSec('kalem'); return; }
     if (a === 'kapat') { kapat(); return; }
     if (a === 'geri') { geriAl(); if (KL.hap) otoSay(); return; }
@@ -1158,13 +1235,14 @@ html[data-theme=dark] .abi-ayar select,html[data-tema=koyu] .abi-ayar select{bac
     ['ciftDokun', 'İki parmakla çift dokunuş', 'Kalem şeridi açıkken', [['gerial', 'Geri al'], ['yok', 'Hiçbir şey']]],
     ['varsayilan', 'Kalem açılınca hangi araç', 'Son kullanılan: kapatıp açınca kaldığın araçtan sürer (bu cihaz)', [['son', 'Son kullanılan'], ['kalem', 'Kalem'], ['fosfor', 'Fosforlu kalem'], ['vurgu', 'Vurgu (Notlarım’a kaydolur)'], ['silgi', 'Silgi']]],
     ['kalinlik', 'Çizgi kalınlığı', 'Kalem ve fosforlu kalem', [['ince', 'İnce'], ['orta', 'Orta'], ['kalin', 'Kalın']]],
+    ['yer', 'Araç şeridinin yeri', 'Şeridin solundaki ⠿ tutamağıyla da taşıyabilirsin (çift tık: alta geri)', [['alt', 'Altta ortada'], ['sabit', 'Altta sabit: tüm araçlar hep görünür, kaybolmaz'], ['serbest', 'Serbest: taşıdığın yerde kalır']]],
     ['renkSerit', 'Renkler şeritte görünsün', 'Siyah · mavi · kırmızı tek dokunuşla'],
     ['mini', 'Kullanılmayınca araç şeridi küçülsün', 'Kalem ya da fare yaklaşınca (dokunmadan) büyür'],
     ['miniOlcek', 'Küçükken boyutu', 'Şerit küçüldüğünde ne kadar küçük', [['cok', 'Çok küçük'], ['kucuk', 'Küçük'], ['orta', 'Orta']]],
   ];
   function kalemAyarAc() {
     pencereIle((AP) => AP.ac({
-      anahtar: 'ab7:kalemayar', baslik: 'Kalem ayarları (bu cihaz)', w: 470, h: 640,
+      anahtar: 'ab7:kalemayar', baslik: 'Kalem ayarları (bu cihaz)', w: 470, h: 700,
       ciz: (kap) => {
         const a = kalemAyar(true);
         kap.innerHTML = `<div class="abi-ayar">${KALEM_AYAR.map(([k, b, alt, sec]) => (sec
@@ -1181,6 +1259,7 @@ html[data-theme=dark] .abi-ayar select,html[data-tema=koyu] .abi-ayar select{bac
   function ayarDegisti() { // ayar değişti (ayar penceresi, Akademi ayarları, başka sekme)
     ayarOn = null; const AY = kalemAyar(true);
     if (KL.sr && !KL.sr.hidden) { if (KL.hap) hapYaz(); else seritYaz(); }
+    if (AY.yer === 'sabit') { seritKur(); KL.sr.hidden = false; seritYaz(); } else if (KL.sr && !KL.acik && !KL.hap) KL.sr.hidden = true;
     parmakGezAyarla();
     if (AY.oto) {
       if (kalemOlasi()) dokunmaKoru();
@@ -1239,12 +1318,17 @@ html[data-theme=dark] .abi-ayar select,html[data-tema=koyu] .abi-ayar select{bac
     if (!KL.acik && !KL.hap) return;
     cizgiIptal(); otoTemizle(); KL.acik = false; KL.oto = false; KL.hap = false; H.classList.remove('abi-kalemde', 'abi-oto');
     yuzeyBirak();
-    if (KL.sr) KL.sr.hidden = true;
+    if (KL.sr) { if (kalemAyar().yer === 'sabit') { seritYaz(); KL.sr.hidden = false; } else KL.sr.hidden = true; }
     aktif.clear(); dugYaz();
     const A = window.__abOrtak; if (A && A.menuAcik && A.menuAcik()) A.menuKapat(false);
     bildir();
   }
   // Akademi uygulamasının kalemi (t9kalem; komut tuşu N)
+  function beyazAc() { // IST-009: beyaz yüzen sayfa (ortak/beyaz.js, ilk basışta yüklenir)
+    if (window.AbBeyaz) { window.AbBeyaz.ac(); return; }
+    const s = d.createElement('script'); s.src = new URL('beyaz.js?v=' + SURUM, BETIK_SRC).href; s.async = true;
+    s.onload = () => { if (window.AbBeyaz) window.AbBeyaz.ac(); }; s.onerror = () => ipucu('Beyaz sayfa yüklenemedi; bağlantını denetle.'); d.head.appendChild(s);
+  }
   function akademiKalem() { window.dispatchEvent(new KeyboardEvent('keydown', { key: 'n', code: 'KeyN', bubbles: true, cancelable: true })); }
 
   // ---------- tuşlar ----------
@@ -1268,12 +1352,13 @@ html[data-theme=dark] .abi-ayar select,html[data-tema=koyu] .abi-ayar select{bac
   addEventListener('keydown', (e) => { // N: sayfa bu tuşu kendisi kullanmadıysa (kabarma evresi, en son)
     if (KL.acik || e.defaultPrevented || e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || e.isComposing) return;
     if (!/^n$/i.test(e.key) || yaziAlani(d.activeElement) || akademi() || !acikMi('kalemtus')) return;
-    e.preventDefault(); ac('kalem', false);
+    e.preventDefault(); ac(undefined, false); // IST-009: N de son kullanılan araçla açar
   });
 
   // ---------- başlangıç ----------
   if (okuS('abk:gizli') === '1') H.classList.add('abi-gizle');
   stil(); yukle(); dugKur();
+  if (kalemAyar().yer === 'sabit') { seritKur(); KL.sr.hidden = false; }
   // N7: çizgi sürerken metin seçimi olay düzeyinde önlenir (eskiden html.abi-ciziyor body{user-select:none} — kalıtılan özellik,
   // çizginin ilk karesinde bütün belgeyi yeniden biçemletiyordu: 4× yavaş işlemcide ~150 ms tek kare). Kapı yüzeyi zaten seçilmez.
   d.addEventListener('selectstart', (e) => { if (KL.s && !KL.s.bitti) e.preventDefault(); }, true);
@@ -1307,6 +1392,10 @@ html[data-theme=dark] .abi-ayar select,html[data-tema=koyu] .abi-ayar select{bac
   window.AbKalem = {
     ac: (k) => ac(k, false), kapat, acik: () => KL.acik, kip: () => KL.kip, geriAl: () => geriAl(), temizle, yerles: plan,
     ayar: () => Object.assign({}, kalemAyar(true)), ayarYaz: (p) => kalemAyarYaz(p), kalemAyarAc,
+    katlar: () => katlar().map((x) => ({ ...x })), aktifKat, katGizli, katMenu: (b) => katMenu(b, false), beyaz: beyazAc,
+    renkler: () => KR.map((r) => r[0]), renk: () => KL.renk, renkSec: (i) => { KL.renk = sinir(+i || 0, 0, KR.length - 1); yaz('ab:krenk', String(KL.renk)); seritDurum(); },
+    aracYaz: (k) => { if (KIP_SAKLA.includes(k)) { yaz('ab:kalem-son', k); if (kipVar(k)) { KL.kip = k; if (KL.yz && (KL.acik || KL.hap)) KL.yz.dataset.k = k; seritDurum(); } } },
+    kalinlik: (s0) => kalinlik(s0), tercih: () => tercihKip(),
     oto: () => (KL.hap ? 'hap' : KL.acik && KL.oto ? 'sabit' : ''), kipte: () => KL.acik || KL.hap, ciziyor: () => !!(KL.s && !KL.s.bitti && !KL.s.gez),
     kipEkle(k) { if (!k || !k.id) return; DIS.set(k.id, k); seritYaz(); if (akademi() && dug) dug.title = 'Kalem ve işaret araçları'; },
     menuEkle(m) { if (m && m.id && !EK_MENU.find((x) => x.id === m.id)) EK_MENU.push(m); },
