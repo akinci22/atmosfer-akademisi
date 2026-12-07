@@ -48,6 +48,13 @@
 
   // ---------- renkler ----------
   const RENK = [['#ffd43b', 'Sarı', '255,212,59'], ['#69db7c', 'Yeşil', '105,219,124'], ['#74c0fc', 'Mavi', '116,192,252'], ['#f783ac', 'Pembe', '247,131,172'], ['#ffa94d', 'Turuncu', '255,169,77']];
+  // 7 Ara 2026 (Akın): vurguya ANLAM etiketi — soru işareti · geri bak · formül · tanım · soru tipi. Nesnede o.e = ['soru', …] (sıra ETK sırası).
+  // Metin vurgusunun sonunda simge rozeti; kutulu (formül/şekil) vurguda tutamağın içinde; İşaretlerim satırında ve aramada («formül», «geri bak»…).
+  const ETK = [['bakti', '✓', 'Baktım: okudum, tamam'], ['geri', '↺', 'Sonra bak: yeniden oku'], ['soru', '?', 'Soru işareti: anlamadım, sorulacak'], ['formul', 'ƒ', 'Formül'], ['tanim', '≡', 'Tanım'], ['tip', '◎', 'Soru tipi: sınavda bu kalıpta soru çıkar']];
+  const ETK_M = new Map(ETK.map((x) => [x[0], x]));
+  const etkL = (o) => (Array.isArray(o && o.e) ? o.e.filter((k) => ETK_M.has(k)) : []);
+  const etkSem = (o) => etkL(o).map((k) => ETK_M.get(k)[1]).join('');
+  const etkAd = (o) => etkL(o).map((k) => ETK_M.get(k)[2].split(':')[0]).join(', ');
   let renk = sinir(+(oku('ab:vgrenk') || 0) || 0, 0, RENK.length - 1);
 
   // ---------- sayfa kimliği ----------
@@ -302,7 +309,7 @@
     };
     c.el = sec(adaylar(kok, tur)) || (kok !== alan ? sec(adaylar(alan, tur)) : null);
   }
-  function birak(c) { if (c.kutu) c.kutu.remove(); if (c.pin) c.pin.remove(); c.kutu = c.pin = null; }
+  function birak(c) { if (c.kutu) c.kutu.remove(); if (c.pin) c.pin.remove(); if (c.rz) c.rz.remove(); c.kutu = c.pin = c.rz = null; }
   let gitZ = 0;
   function bagla(tam) {
     const K = anahtarlar(), t = performance.now();
@@ -327,7 +334,28 @@
   // ---------- çizim: metin (CSS Highlight) · kutu / iğne (konumlu ata ya da sabit katman) ----------
   const HL = !!(window.CSS && CSS.highlights && typeof Highlight !== 'undefined');
   let parla = null;
+  // 7 Ara (Akın: «formüller, terimler, görseller highlight edilirken seçilmiyor»): metin vurgusunun aralığına giren
+  // formül / terim / görsel öğeleri bütün olarak renklenir (CSS Highlight yalnız metni boyar; görselin metni yok)
+  const IC_SEC = '.katex, mjx-container, img, picture, canvas, svg, figure, .terim, [data-terim], [data-t], abbr, dfn';
+  let ICLER = [];
+  function iceBoya() {
+    ICLER.forEach((el) => { el.classList.remove('abv-ic'); el.style.removeProperty('--abv-icz'); }); ICLER = [];
+    for (const c of CANLI.values()) {
+      if (!c.r || c.o.t !== 'm') continue;
+      const ca = c.r.commonAncestorContainer, ke = ca && (ca.nodeType === 1 ? ca : ca.parentElement); if (!ke) continue;
+      const z = `rgba(${RENK[sinir(c.o.c || 0, 0, RENK.length - 1)][2]},.42)`;
+      const adaylar = ke.matches && ke.matches(IC_SEC) ? [ke] : [];
+      ke.querySelectorAll(IC_SEC).forEach((el) => adaylar.push(el));
+      for (const el of adaylar) {
+        if (el.closest(UI) || (el.parentElement && el.parentElement.closest('.abv-ic'))) continue;
+        let ok = false; try { ok = c.r.intersectsNode(el); } catch (e) { ok = false; }
+        if (!ok) continue;
+        el.classList.add('abv-ic'); el.style.setProperty('--abv-icz', z); ICLER.push(el);
+      }
+    }
+  }
   function boya() {
+    try { iceBoya(); } catch (e) { /* boyamayı durdurmasın */ }
     if (!HL) return;
     const G = RENK.map(() => []);
     for (const c of CANLI.values()) if (c.r && c.o.t === 'm') G[sinir(c.o.c || 0, 0, RENK.length - 1)].push(c.r);
@@ -387,11 +415,34 @@
     dv.querySelector('.abv-tut').addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); const q = dv.getBoundingClientRect(); kartAc(c.o.id, q.right, q.top, false); });
     return dv;
   }
+  // metin vurgusunun son satırının sonunda sabit konumlu simge rozeti (kaydırmada rAF ile izler; tıkla → vurgu kartı)
+  let rzRaf = 0;
+  function etkRozet(c) {
+    const sm = etkSem(c.o);
+    if (!sm || !c.r || !gecerli(c)) { if (c.rz) { c.rz.remove(); c.rz = null; } return false; }
+    if (!c.rz || !c.rz.isConnected) {
+      const b = d.createElement('button'); b.type = 'button'; b.className = 'abv-rz abv-ui'; b.tabIndex = -1;
+      b.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); const q = b.getBoundingClientRect(); kartAc(c.o.id, q.left + q.width / 2, q.top, false); });
+      d.body.appendChild(b); c.rz = b;
+    }
+    if (c.rz.textContent !== sm) { c.rz.textContent = sm; c.rz.title = etkAd(c.o); c.rz.setAttribute('aria-label', 'Etiket: ' + etkAd(c.o)); }
+    c.rz.style.setProperty('--abv-c', RENK[sinir(c.o.c || 0, 0, 4)][0]);
+    rozetYer(c); return true;
+  }
+  function rozetYer(c) {
+    let L = null; try { L = c.r.getClientRects(); } catch (e) { L = null; }
+    const q = L && L.length ? L[L.length - 1] : null;
+    if (!q || q.bottom < 0 || q.top > innerHeight || q.right < 0 || q.left > innerWidth) { c.rz.hidden = true; return; }
+    c.rz.hidden = false; c.rz.style.transform = `translate(${Math.round(Math.min(q.right + 2, innerWidth - 30))}px,${Math.round(q.top - 9)}px)`;
+  }
+  addEventListener('scroll', () => { if (rzRaf) return; rzRaf = requestAnimationFrame(() => { rzRaf = 0; for (const c of CANLI.values()) if (c.rz && c.r) rozetYer(c); }); }, { capture: true, passive: true });
+  addEventListener('resize', () => { for (const c of CANLI.values()) if (c.rz && c.r) rozetYer(c); }, { passive: true });
   function kutular() {
     let var_ = false;
     for (const c of CANLI.values()) {
       const kutulu = c.o.t === 'f' || c.o.t === 's';
       const pinli = c.o.t === 'n' && NOT_ACIK;
+      if (c.o.t === 'm') { if (etkRozet(c)) var_ = true; continue; }
       if (!kutulu && !pinli) continue;
       const bagli = gecerli(c) && (c.el || c.r || c.o.k === 'x');
       if (!bagli) { birak(c); continue; }
@@ -399,6 +450,7 @@
       if (kutulu) {
         const kb = c.el && kapBul(c.el);
         if (!c.kutu || !c.kutu.isConnected || c.kap !== kb.kap || c.sabit !== kb.sabit) { birak(c); c.kutu = kutuKur(c); c.kap = kb.kap; c.sabit = kb.sabit; c.kutu.classList.toggle('abv-sabit', kb.sabit); (kb.sabit ? d.body : kb.kap).appendChild(c.kutu); }
+        { const tb = c.kutu.querySelector('.abv-tut'), sm = etkSem(c.o); if (tb && tb.textContent !== sm) { tb.textContent = sm; tb.classList.toggle('abv-tut-e', !!sm); tb.title = sm ? etkAd(c.o) : ''; } }
         c.kutu.style.setProperty('--abv-c', RENK[sinir(c.o.c || 0, 0, 4)][0]); c.kutu.style.setProperty('--abv-z', `rgba(${RENK[sinir(c.o.c || 0, 0, 4)][2]},.26)`);
         const K = hedefKutu(c);
         if (!K) { c.kutu.hidden = true; continue; }
@@ -512,6 +564,26 @@ ${RENK.map((r, i) => `::highlight(abv-${i}){background-color:rgba(${r[2]},.46)}`
 .abv-kart button{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:4px;height:32px;min-width:32px;margin:0;padding:0 7px;border:0;border-radius:9px;background:none;color:inherit;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .abv-kart button:hover,.abv-kart button:focus-visible{background:rgba(29,95,214,.1);outline:none}
 .abv-kart .abv-r{padding:0;min-width:28px}
+.abv-kart{flex-wrap:wrap;max-width:min(94vw,560px)}
+.abv-kart .abv-e{padding:0;min-width:28px;font:700 15px/1 system-ui,sans-serif}
+.abv-kart .abv-e[aria-pressed=true]{background:#1d5fd6;color:#fff}
+.abv-rz{position:fixed;left:0;top:0;z-index:2147481990;min-width:20px;height:20px;padding:0 4px;margin:0;border:1.5px solid #fff;border-radius:10px;background:var(--abv-c,#ffd43b);color:#111;font:700 12px/17px system-ui,sans-serif;letter-spacing:1px;box-shadow:0 1px 4px rgba(0,0,0,.3);cursor:pointer;pointer-events:auto}
+.abv-tut.abv-tut-e{width:auto;min-width:20px;height:20px;padding:0 4px;border-radius:10px;color:#111;font:700 12px/16px system-ui,sans-serif;right:-10px;top:-10px}
+.abv-p-e{font-style:normal;font-weight:700;color:#1d5fd6;margin-right:.4em;letter-spacing:1px}
+.abv-ic{box-shadow:0 0 0 3px var(--abv-icz)!important;background-color:var(--abv-icz)!important;border-radius:4px}
+img.abv-ic,canvas.abv-ic,picture.abv-ic,svg.abv-ic,figure.abv-ic{outline:3px solid var(--abv-icz);outline-offset:2px}
+.abv-p-alt{margin:2px 0 4px 26px;border-left:2px solid rgba(29,95,214,.35);padding-left:8px}
+.abv-p-alt>summary{cursor:pointer;font-size:12px;opacity:.8;padding:3px 0}
+.abv-p-f{display:block;max-width:100%;overflow-x:auto;overflow-y:hidden;padding:4px 0 2px;font-size:1.05em;-webkit-overflow-scrolling:touch}
+.abv-p-suz{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 0 8px}
+.abv-p-et{display:flex;flex-wrap:wrap;gap:4px}
+.abv-p-et button{display:inline-flex;align-items:center;gap:3px;min-width:34px;height:30px;padding:0 7px;border:1px solid rgba(0,0,0,.18);border-radius:15px;background:transparent;color:inherit;font:700 14px/1 system-ui,sans-serif;cursor:pointer}
+.abv-p-et button small{font-weight:400;font-size:11px;opacity:.7}
+.abv-p-et button[aria-pressed=true]{background:#1d5fd6;border-color:#1d5fd6;color:#fff}
+.abv-p-suz select{max-width:100%;min-width:0;flex:1 1 140px;height:30px;font:13px system-ui,sans-serif;border:1px solid rgba(0,0,0,.18);border-radius:8px;background:transparent;color:inherit}
+.abv-not-et{display:flex;flex-wrap:wrap;gap:4px;padding:2px 10px 4px}
+.abv-not-et button{min-width:28px;height:26px;padding:0 6px;border:1px solid rgba(0,0,0,.15);border-radius:13px;background:transparent;color:inherit;font:700 13px/1 system-ui,sans-serif;cursor:pointer}
+.abv-not-et button[aria-pressed=true]{background:#1d5fd6;border-color:#1d5fd6;color:#fff}
 .abv-kart .abv-r i{display:block;width:16px;height:16px;border-radius:50%;background:var(--r);box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
 .abv-kart .abv-r[aria-checked=true] i{box-shadow:0 0 0 2px #fff,0 0 0 4px #1d5fd6}
 .abv-kart svg,.abv-p svg,.abv-not svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
@@ -631,6 +703,33 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
     ipucu('Ezber listene eklendi.', 'Notlarım', () => panelAc('n'));
     return o;
   }
+  // 7 Ara: alt grup — vurgu, aynı sayfada hemen ÜSTÜNDE duran vurgunun altına bağlanır (o.ust); yeniden basınca çözülür.
+  // Notlarım'da üst vurgunun satırında «N alt işaret» açılır-kapanır (varsayılan kapalı).
+  function basNokta(c) { if (c.r) return [c.r.startContainer, c.r.startOffset]; if (c.el && c.el.parentNode) return [c.el.parentNode, [...c.el.parentNode.childNodes].indexOf(c.el)]; return null; }
+  function soyMu(aday, id) { for (let o = bul(aday), i = 0; o && i < 50; o = o.ust ? bul(o.ust) : null, i++) if (o.id === id) return true; return false; }
+  function ustBagla(id) {
+    const o = bul(id), c = CANLI.get(id); if (!o) return;
+    if (o.ust) { delete o.ust; sakla(); ipucu('Alt grup çözüldü.'); return; }
+    const ben = c && basNokta(c); if (!ben) { ipucu('Bu vurgu sayfada bulunamadı.'); return; }
+    let en = null, enN = null;
+    for (const x of CANLI.values()) {
+      if (x.o.id === id || x.o.s !== o.s || x.o.t === 'n' || soyMu(x.o.id, id)) continue;
+      const n = basNokta(x); if (!n) continue;
+      const r = d.createRange(); let once = false;
+      try { r.setStart(n[0], n[1]); once = r.comparePoint(ben[0], ben[1]) > 0; } catch (e) { once = false; }
+      if (!once) continue;
+      if (!en) { en = x; enN = n; continue; }
+      try { const r2 = d.createRange(); r2.setStart(enN[0], enN[1]); if (r2.comparePoint(n[0], n[1]) > 0) { en = x; enN = n; } } catch (e) { /* yok */ }
+    }
+    if (!en) { ipucu('Üstünde bağlanacak bir vurgu yok: önce üstteki kısmı vurgula.'); return; }
+    o.ust = en.o.id; sakla(); ipucu('Üstteki vurgunun alt grubu oldu; Notlarım içinde onun altında kapalı durur.');
+  }
+  function etkVer(id, k) {
+    const o = bul(id); if (!o || !ETK_M.has(k)) return;
+    const e = new Set(etkL(o)); if (e.has(k)) e.delete(k); else e.add(k);
+    const yeni = ETK.map((x) => x[0]).filter((x) => e.has(x)); if (yeni.length) o.e = yeni; else delete o.e;
+    sakla(); kutular();
+  }
   function renkVer(id, i) { const o = bul(id); if (!o) return; o.c = sinir(i, 0, RENK.length - 1); renk = o.c; yaz('ab:vgrenk', String(renk)); kipRenk(); sakla(); bagla(false); boya(); kutular(); }
   let SON_SIL = null;
   function sil(id, sessiz) {
@@ -652,6 +751,8 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
         const b = e.target.closest('button'); if (!b || !kartId) return;
         const a = b.dataset.a;
         if (a === 'r') { renkVer(kartId, +b.dataset.i); kartYaz(); return; }
+        if (a === 'e') { etkVer(kartId, b.dataset.k); kartYaz(); clearTimeout(kartZ); return; }
+        if (a === 'ust') { ustBagla(kartId); kartYaz(); clearTimeout(kartZ); return; }
         if (a === 'sil') { sil(kartId); return; }
         if (a === 'not') { const c = CANLI.get(kartId), q = kart.getBoundingClientRect(); kartKapat(); if (NOT) NOT.vurgudan(c, q.left, q.bottom); return; }
         if (a === 'liste') { kartKapat(); panelAc(o.t === 'n' ? 'n' : 'v'); }
@@ -672,6 +773,9 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
   function kartYaz() {
     const o = bul(kartId); if (!o || !kart) return;
     kart.innerHTML = RENK.map((r, i) => `<button type="button" class="abv-r" data-a="r" data-i="${i}" role="radio" aria-checked="${(o.c || 0) === i}" aria-label="${r[1]}" title="${r[1]}"><i style="--r:${r[0]}"></i></button>`).join('')
+      + '<span class="abv-ay" aria-hidden="true"></span>'
+      + ETK.map(([k, sm, ad]) => `<button type="button" class="abv-e" data-a="e" data-k="${k}" aria-pressed="${etkL(o).includes(k)}" title="${ad}" aria-label="${ad}"><b>${sm}</b></button>`).join('')
+      + `<button type="button" class="abv-e" data-a="ust" aria-pressed="${!!o.ust}" title="${o.ust ? 'Alt grubu çöz' : 'Alt grup yap: üstündeki vurgunun altına bağla'}" aria-label="${o.ust ? 'Alt grubu çöz' : 'Alt grup yap'}"><b>⤷</b></button>`
       + '<span class="abv-ay" aria-hidden="true"></span>'
       + (NOT_ACIK ? `<button type="button" data-a="not" title="Bu vurguya not ekle">${IK.not}<span>Not</span></button>` : '')
       + `<button type="button" data-a="sil" title="Vurguyu sil">${IK.sil}<span>Sil</span></button>`
@@ -868,7 +972,7 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
     let kutu = null, kId = null, yZ = 0, yeniId = null;
     function notKutuKur() {
       kutu = d.createElement('section'); kutu.className = 'abv-not abv-ui'; kutu.hidden = true; kutu.setAttribute('role', 'dialog'); kutu.setAttribute('aria-label', 'Not');
-      kutu.innerHTML = `<div class="abv-not-bas"><span></span><button type="button" data-a="kapat" aria-label="Kapat (Esc)" title="Kapat (Esc)">${IK.x}</button></div><textarea placeholder="Notunu yaz… (kendiliğinden saklanır)" aria-label="Not"></textarea><div class="abv-not-alt"><span></span><button type="button" data-a="sil" title="Notu sil">${IK.sil}Sil</button><button type="button" data-a="liste" title="Notlarım: bütün notlar, bağlamıyla">${IK.liste}Notlarım</button></div>`;
+      kutu.innerHTML = `<div class="abv-not-bas"><span></span><button type="button" data-a="kapat" aria-label="Kapat (Esc)" title="Kapat (Esc)">${IK.x}</button></div><textarea placeholder="Notunu yaz… (kendiliğinden saklanır)" aria-label="Not"></textarea><div class="abv-not-et" role="group" aria-label="Notun etiketi"></div><div class="abv-not-alt"><span></span><button type="button" data-a="sil" title="Notu sil">${IK.sil}Sil</button><button type="button" data-a="liste" title="Notlarım: bütün notlar, bağlamıyla">${IK.liste}Notlarım</button></div>`;
       const ta = kutu.querySelector('textarea');
       // her harfte metin depoya hemen yazılır (hafif: yalnız localStorage); panel / olay güncellemesi 280 ms sonra
       ta.addEventListener('input', () => { yazNot(true); clearTimeout(yZ); yZ = setTimeout(yazNot, 280); });
@@ -881,6 +985,7 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
       kutu.addEventListener('click', (e) => {
         const b = e.target.closest('button[data-a]'); if (!b) return;
         if (b.dataset.a === 'kapat') kapat();
+        else if (b.dataset.a === 'e') { etkVer(kId, b.dataset.k); notEtk(); }
         else if (b.dataset.a === 'sil') { const id = kId; kutu.hidden = true; kId = null; sil(id); }
         else if (b.dataset.a === 'liste') { kapat(); panelAc('n'); }
       });
@@ -903,6 +1008,7 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
       if (hafif === true) { if (DEPO.o.length) yaz('ab:vg', JSON.stringify(DEPO)); return; }
       kirli = false; sakla(); const c = CANLI.get(o.id); if (c && c.pin) c.pin.title = tek(v).slice(0, 160) || 'Not';
     }
+    function notEtk() { const o = kId && bul(kId), r = kutu && kutu.querySelector('.abv-not-et'); if (!o || !r) return; r.innerHTML = ETK.map(([k, sm, ad]) => `<button type="button" data-a="e" data-k="${k}" aria-pressed="${etkL(o).includes(k)}" title="${ad}" aria-label="${ad}">${sm}</button>`).join(''); }
     function ac(id, o2 = {}) {
       const o = bul(id); if (!o) return;
       stil(); if (!kutu) notKutuKur();
@@ -914,6 +1020,7 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
       bas.querySelector('i').textContent = o.y ? '«' + tek(o.y).slice(0, 90) + '»' : '';
       kutu.querySelector('.abv-not-alt span').textContent = tarih(o.z) + (o.zd && tarih(o.zd) !== tarih(o.z) ? ' · düzenlendi ' + tarih(o.zd) : '');
       const ta = kutu.querySelector('textarea'); ta.value = o.m || '';
+      notEtk();
       kutu.hidden = false;
       let x = o2.x, y = o2.y;
       if (x == null) { const c = CANLI.get(id); const q = c && c.pin && !c.pin.hidden ? c.pin.getBoundingClientRect() : null; if (q) { x = q.right + 8; y = q.top; } else { x = innerWidth / 2 - 160; y = innerHeight / 3; } }
@@ -951,6 +1058,10 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
     return f === 0 ? 'bugün' : f === 1 ? 'dün' : `${t.getDate()} ${GUN[t.getMonth()]}${t.getFullYear() !== b.getFullYear() ? ' ' + t.getFullYear() : ''}`;
   }
   const TURAD = { m: 'metinde', f: 'formülün yanında', s: 'şeklin üstünde', sim: 'simülasyonda', x: 'sayfada' };
+  function formulCiz(o) { // Notlarım satırında formülün kendisi (KaTeX sayfada yüklüyse); dar ekranda kendi kutusunda yatay kayar
+    if (o.t !== 'f' || !o.x || /^#/.test(o.x) || !window.katex) return '';
+    try { return `<span class="abv-p-f">${window.katex.renderToString(o.x, { throwOnError: false, displayMode: false })}</span>`; } catch (e) { return ''; }
+  }
   function ozet(o) {
     if (o.t === 'm') return tek(o.q && o.q[1]).slice(0, 220);
     if (o.t === 'f') return 'Formül' + (o.x && !/^#/.test(o.x) ? ': ' + o.x.slice(0, 80) : '');
@@ -1140,7 +1251,7 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
   };
   if (!menuBagla()) d.addEventListener('abmenu-hazir', menuBagla, { once: true });
   function panelCiz(kap, sek0) {
-    let sek = sek0, q = '', bu = false;
+    let sek = sek0, q = '', bu = false, dr = '', kn = ''; const ef = new Set(); // ef: etiket süzgeci (biri bile varsa geçer) · dr: ders/kategori · kn: konu başlığı
     kap.classList.add('abv-p');
     const yazF = () => {
       DIS = disDepo();
@@ -1148,19 +1259,35 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
       const K = anahtarlar();
       let L = (sek === 'n' ? N : sek === 'c' ? C : V).slice();
       if (bu) L = L.filter((o) => K.has(o.s));
-      if (q) { const k = kucuk(q); L = L.filter((o) => kucuk([ozet(o), o.b, o.sb, o.d, KOD_ES[o.d] || '', o.p, o.y].join(' ')).includes(k)); }
+      if (q) { const k = kucuk(q); L = L.filter((o) => kucuk([ozet(o), o.b, o.sb, o.d, KOD_ES[o.d] || '', o.p, o.y, etkSem(o), etkAd(o), etkL(o).includes('geri') ? 'geri bak sonra bak' : ''].join(' ')).includes(k)); }
+      const dersOf = (o) => (o.t === 'n' && o.kat) || KOD_GOR(o.d) || 'Genel', konuOf = (o) => (o.dis ? o.p || 'Sayfa' : baglamSatir(o) || o.p || 'Sayfa');
+      const L0 = L, esay = {}; L0.forEach((o) => etkL(o).forEach((k) => { esay[k] = (esay[k] || 0) + 1; }));
+      const DR = [...new Set(L0.map(dersOf))].sort((a, b) => a.localeCompare(b, 'tr'));
+      if (dr && !DR.includes(dr)) dr = '';
+      const KN = [...new Set(L0.filter((o) => !dr || dersOf(o) === dr).map(konuOf))].sort((a, b) => a.localeCompare(b, 'tr'));
+      if (kn && !KN.includes(kn)) kn = '';
+      if (ef.size) L = L.filter((o) => etkL(o).some((k) => ef.has(k)));
+      if (dr) L = L.filter((o) => dersOf(o) === dr);
+      if (kn) L = L.filter((o) => konuOf(o) === kn);
+      const suz = sek === 'c' ? '' : `<div class="abv-p-suz"><span class="abv-p-et" role="group" aria-label="Etikete göre süz">${ETK.map(([k, sm, ad]) => `<button type="button" data-ef="${k}" aria-pressed="${ef.has(k)}" title="${esc(ad)}" aria-label="${esc(ad.split(':')[0])} (${esay[k] || 0})">${sm}<small>${esay[k] || 0}</small></button>`).join('')}</span>`
+        + `<select class="abv-p-dr" aria-label="Derse / kategoriye göre süz"><option value="">Tüm dersler</option>${DR.map((x) => `<option${x === dr ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select>`
+        + `<select class="abv-p-kn" aria-label="Konu başlığına göre süz"><option value="">Tüm konu başlıkları</option>${KN.map((x) => `<option${x === kn ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select></div>`;
       L.sort((a, b) => (b.z || 0) - (a.z || 0));
+      const varL = new Set(L.map((o) => o.id)), COC = new Map();
+      L = L.filter((o) => { if (o.ust && varL.has(o.ust) && o.ust !== o.id) { if (!COC.has(o.ust)) COC.set(o.ust, []); COC.get(o.ust).push(o); return false; } return true; });
+      COC.forEach((X) => X.sort((a, b) => (a.z || 0) - (b.z || 0)));
       const G = new Map();
       for (const o of L) { const g = (o.t === 'n' && o.kat) || KOD_GOR(o.d) || 'Genel'; if (!G.has(g)) G.set(g, new Map()); const A = G.get(g), a = o.dis ? o.p || 'Sayfa' : baglamSatir(o) || o.p || 'Sayfa'; if (!A.has(a)) A.set(a, []); A.get(a).push(o); }
       const disSatir = (o) => `<li data-id="${esc(o.id)}" data-dis="${esc(o.dis)}"><button type="button" class="abv-p-git" title="Yerine git · ${MAC ? '⌘' : 'Ctrl'} + tık, ${MAC ? '⌘' : 'Ctrl'} + Enter ya da orta tık: yüzen pencerede"><span class="abv-cz" style="--r:${o.t === 'c' ? '#64748b' : RENK[0][0]}"></span><span><b>${o.t === 'c' ? IK.kalem + esc(o.n + ' kalem çizimi') : esc(tek(o.m).slice(0, 220))}</b>${((k) => (k ? `<small>${esc(k)}</small>` : ''))([o.t === 'c' ? '' : 'kalem notu', tarih(o.z)].filter(Boolean).join(' · '))}</span></button></li>`;
-      const satir = (o) => o.dis ? disSatir(o) : `<li data-id="${esc(o.id)}"><button type="button" class="abv-p-git" title="Yerine git · ${MAC ? '⌘' : 'Ctrl'} + tık, ${MAC ? '⌘' : 'Ctrl'} + Enter ya da orta tık: yüzen pencerede"><span class="abv-cz" style="--r:${RENK[sinir(o.c || 0, 0, 4)][0]}"></span><span><b>${esc(ozet(o))}</b><small>${esc([o.t === 'n' ? TURAD[o.kn || o.k] || '' : '', o.t === 'n' && o.y ? '«' + tek(o.y).slice(0, 70) + '»' : '', tarih(o.zd || o.z)].filter(Boolean).join(' · '))}</small></span></button>`
-        + `<button type="button" class="abv-rn" data-a="renk" title="Rengi değiştir" aria-label="Rengi değiştir"><i style="--r:${RENK[sinir(o.c || 0, 0, 4)][0]}"></i></button><button type="button" data-a="sil" title="Sil" aria-label="Sil">${IK.sil}</button></li>`;
+      const satir = (o) => o.dis ? disSatir(o) : `<li data-id="${esc(o.id)}"><button type="button" class="abv-p-git" title="Yerine git · ${MAC ? '⌘' : 'Ctrl'} + tık, ${MAC ? '⌘' : 'Ctrl'} + Enter ya da orta tık: yüzen pencerede"><span class="abv-cz" style="--r:${RENK[sinir(o.c || 0, 0, 4)][0]}"></span><span><b>${etkSem(o) ? `<em class="abv-p-e" title="${esc(etkAd(o))}">${esc(etkSem(o))}</em>` : ''}${esc(ozet(o))}</b>${formulCiz(o)}<small>${esc([o.t === 'n' ? TURAD[o.kn || o.k] || '' : '', o.t === 'n' && o.y ? '«' + tek(o.y).slice(0, 70) + '»' : '', tarih(o.zd || o.z)].filter(Boolean).join(' · '))}</small></span></button>`
+        + `<button type="button" class="abv-rn" data-a="renk" title="Rengi değiştir" aria-label="Rengi değiştir"><i style="--r:${RENK[sinir(o.c || 0, 0, 4)][0]}"></i></button><button type="button" data-a="sil" title="Sil" aria-label="Sil">${IK.sil}</button>${COC.has(o.id) ? `<details class="abv-p-alt"><summary>${COC.get(o.id).length} alt işaret</summary><ul>${COC.get(o.id).map(satir).join('')}</ul></details>` : ''}</li>`;
       const govde = L.length ? [...G].map(([g, A]) => `<details open><summary>${esc(g)} <small>${[...A.values()].reduce((s, x) => s + x.length, 0)}</small></summary>${[...A].map(([a, X]) => `<h4>${esc(a)}</h4><ul>${X.map(satir).join('')}</ul>`).join('')}</details>`).join('')
-        : `<p class="abv-p-bos">${q || bu ? 'Bu süzgeçle eşleşen yok.' : sek === 'c' ? '<b>Henüz kalem çizimi yok.</b><br>Kalemle (ya da araç düğmesindeki kalemle) sayfaya çiz; çizimler sayfa sayfa burada listelenir.' : sek === 'n' ? '<b>Henüz not yok.</b><br>Masada tekerleğe (orta tuşa) tıkla: tıkladığın yere not kutusu açılır. Telefonda araç düğmesi → «Not».' : '<b>Henüz vurgu yok.</b><br>Masada sağ tuşu basılı tut (~0,4 sn) ve sürükle; bırakınca metne, formüle ya da şekle oturur. Telefonda araç düğmesi → «Vurgula».'}</p>`;
-      kap.innerHTML = `<div class="abv-p-ust"><div class="abv-p-sek" role="tablist"><button type="button" role="tab" data-s="v" aria-selected="${sek !== 'n' && sek !== 'c'}">${IK.vurgu}Vurgular<small>${V.length}</small></button>${NOT_ACIK ? `<button type="button" role="tab" data-s="n" aria-selected="${sek === 'n'}">${IK.not}Notlar<small>${N.length}</small></button>` : ''}<button type="button" role="tab" data-s="c" aria-selected="${sek === 'c'}">${IK.kalem}Çizimler<small>${C.length}</small></button></div><input class="abv-p-ara" type="search" placeholder="Süz" aria-label="İşaretlerde süz" value="${esc(q)}"><label class="abv-p-bu"><input type="checkbox"${bu ? ' checked' : ''}> Yalnız bu sayfa</label></div><div class="abv-p-gov">${govde}</div>`;
+        : `<p class="abv-p-bos">${q || bu || ef.size || dr || kn ? 'Bu süzgeçle eşleşen yok.' : sek === 'c' ? '<b>Henüz kalem çizimi yok.</b><br>Kalemle (ya da araç düğmesindeki kalemle) sayfaya çiz; çizimler sayfa sayfa burada listelenir.' : sek === 'n' ? '<b>Henüz not yok.</b><br>Masada tekerleğe (orta tuşa) tıkla: tıkladığın yere not kutusu açılır. Telefonda araç düğmesi → «Not».' : '<b>Henüz vurgu yok.</b><br>Masada sağ tuşu basılı tut (~0,4 sn) ve sürükle; bırakınca metne, formüle ya da şekle oturur. Telefonda araç düğmesi → «Vurgula».'}</p>`;
+      kap.innerHTML = `<div class="abv-p-ust"><div class="abv-p-sek" role="tablist"><button type="button" role="tab" data-s="v" aria-selected="${sek !== 'n' && sek !== 'c'}">${IK.vurgu}Vurgular<small>${V.length}</small></button>${NOT_ACIK ? `<button type="button" role="tab" data-s="n" aria-selected="${sek === 'n'}">${IK.not}Notlar<small>${N.length}</small></button>` : ''}<button type="button" role="tab" data-s="c" aria-selected="${sek === 'c'}">${IK.kalem}Çizimler<small>${C.length}</small></button></div><input class="abv-p-ara" type="search" placeholder="Süz" aria-label="İşaretlerde süz" value="${esc(q)}"><label class="abv-p-bu"><input type="checkbox"${bu ? ' checked' : ''}> Yalnız bu sayfa</label></div>${suz}<div class="abv-p-gov">${govde}</div>`;
     };
     kap.addEventListener('click', (e) => {
       const s = e.target.closest('[data-s]'); if (s) { sek = s.dataset.s; yazF(); return; }
+      const ec = e.target.closest('[data-ef]'); if (ec) { const k = ec.dataset.ef; if (ef.has(k)) ef.delete(k); else ef.add(k); yazF(); return; }
       const li = e.target.closest('li[data-id]'); if (!li) return;
       const id = li.dataset.id, a = e.target.closest('button');
       if (!a) return;
@@ -1181,7 +1308,7 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
       e.preventDefault(); e.stopPropagation(); if (li.dataset.dis) disPencere(li.dataset.id); else pencereAc(li.dataset.id);
     });
     kap.addEventListener('input', (e) => { if (e.target.classList.contains('abv-p-ara')) { q = e.target.value; const p = e.target.selectionStart; yazF(); const g = kap.querySelector('.abv-p-ara'); if (g) { g.focus(); try { g.setSelectionRange(p, p); } catch (x) { /* yok */ } } } });
-    kap.addEventListener('change', (e) => { if (e.target.closest('.abv-p-bu')) { bu = e.target.checked; yazF(); } });
+    kap.addEventListener('change', (e) => { if (e.target.closest('.abv-p-bu')) { bu = e.target.checked; yazF(); } else if (e.target.classList.contains('abv-p-dr')) { dr = e.target.value; kn = ''; yazF(); } else if (e.target.classList.contains('abv-p-kn')) { kn = e.target.value; yazF(); } });
     const dis = (e) => { if (!e.key || e.key === 'ab:vg') { depoOku(); yazF(); } else if (e.key.startsWith('ak-not:') || e.key.startsWith('abk:')) yazF(); };
     addEventListener('storage', dis);
     PANEL = { yaz: yazF, sekme: (s) => { sek = s; yazF(); }, var: () => kap.isConnected };
