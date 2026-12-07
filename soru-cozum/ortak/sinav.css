@@ -377,3 +377,5 @@ kbd{font:12px/1 ui-monospace,Consolas,monospace;color:var(--s);border:1px solid 
 .kz-son{padding:1.5rem 0}
 .kz-son-d{display:flex;flex-wrap:wrap;gap:.6rem}
 @media (max-width:760px){.kz .sv-fener-d .sv-et{position:static;width:auto;height:auto;overflow:visible;clip:auto}.kz .sv-eylem{flex-wrap:wrap}}
+.kz-once{margin:0 0 .3rem;color:var(--ok);font-size:.9em;font-weight:600}
+@media (max-width:760px){.kz .sv-kz-geri .sv-et{position:static;width:auto;height:auto;overflow:visible;clip:auto}}
