@@ -576,6 +576,14 @@ img.abv-ic,canvas.abv-ic,picture.abv-ic,svg.abv-ic,figure.abv-ic{outline:3px sol
 .abv-p-alt>summary{cursor:pointer;font-size:12px;opacity:.8;padding:3px 0}
 .abv-p-f{display:block;max-width:100%;overflow-x:auto;overflow-y:hidden;padding:4px 0 2px;font-size:1.05em;-webkit-overflow-scrolling:touch}
 .abv-fotodg{position:fixed;left:0;top:0;z-index:2147482011;padding:9px 14px;border:0;border-radius:20px;background:#1d5fd6;color:#fff;font:600 14px system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.35);cursor:pointer}
+.abv-kirp{position:fixed;inset:0;z-index:2147482012;background:rgba(0,0,0,.84);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px;color:#fff;font:14px system-ui,sans-serif}
+.abv-kirp-k{position:relative;touch-action:none;cursor:crosshair}
+.abv-kirp-k img{display:block;max-width:92vw;max-height:72vh;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
+.abv-kirp-s{position:absolute;border:2px solid #fff;box-shadow:0 0 0 9999px rgba(0,0,0,.5);pointer-events:none}
+.abv-kirp p{margin:0;opacity:.85}
+.abv-kirp-d{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.abv-kirp-d button{padding:9px 14px;border:0;border-radius:18px;font:600 14px system-ui,sans-serif;cursor:pointer;background:#fff;color:#111}
+.abv-kirp-d button[data-k=tamam]{background:#1d5fd6;color:#fff}
 .abv-not-foto{display:block;width:calc(100% - 20px);max-height:200px;object-fit:contain;margin:2px 10px 4px;border-radius:8px;background:#0001}
 .abv-p-suz{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 0 8px}
 .abv-p-et{display:flex;flex-wrap:wrap;gap:4px}
@@ -736,7 +744,7 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
   function renkVer(id, i) { const o = bul(id); if (!o) return; o.c = sinir(i, 0, RENK.length - 1); renk = o.c; yaz('ab:vgrenk', String(renk)); kipRenk(); sakla(); bagla(false); boya(); kutular(); }
   let SON_SIL = null;
   function sil(id, sessiz) {
-    try { localStorage.removeItem('ab:foto:' + id); } catch (e) { /* yok */ }
+    try { FDB.sil(id).catch(() => {}); } catch (e) { /* yok */ }
     const i = DEPO.o.findIndex((x) => x.id === id); if (i < 0) return;
     const [o] = DEPO.o.splice(i, 1); SON_SIL = { o, i };
     const c = CANLI.get(id); if (c) { birak(c); CANLI.delete(id); }
@@ -878,16 +886,48 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
     ORTA = { x: e.clientX, y: e.clientY };
     // 7 Ara: tekerleği ~0,55 sn basılı tut → fotoğraflı not (telefonda kamera, masada dosya seçici)
     clearTimeout(fotoZ); const px = e.clientX, py = e.clientY;
-    fotoZ = setTimeout(() => { if (ORTA) { ORTA = null; fotoAl(px, py); } }, 550);
+    fotoZ = setTimeout(() => { if (ORTA) { ORTA = null; try { fotoAl(px, py); } catch (x) { /* başka özelliği bozmasın */ } } }, 700);
   }, true);
   let fotoZ = 0;
   addEventListener('mouseup', () => clearTimeout(fotoZ), true);
   addEventListener('mousemove', (e) => { if (ORTA && Math.hypot(e.clientX - ORTA.x, e.clientY - ORTA.y) > 8) clearTimeout(fotoZ); }, { capture: true, passive: true });
-  function fotoKucult(dosya, bitti) { // en çok 800 px, JPEG %55 → ~50 KB (localStorage'a sığar, eşitlemeye gider)
+  // 7 Ara (2): fotoğraflar localStorage'ı doldurmasın → IndexedDB 'ab-foto' (yalnız bu cihaz; eşitlemeye girmez). Eski ab:foto:* anahtarları taşınır.
+  const FDB = (() => {
+    let p = null;
+    const ac = () => p || (p = new Promise((ok, no) => { try { const r = indexedDB.open('ab-foto', 1); r.onupgradeneeded = () => r.result.createObjectStore('f'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); } catch (e) { no(e); } }));
+    const is = (m, f) => ac().then((db) => new Promise((ok, no) => { const tx = db.transaction('f', m), q = f(tx.objectStore('f')); tx.oncomplete = () => ok(q && q.result); tx.onerror = () => no(tx.error); }));
+    return { al: (k) => is('readonly', (st) => st.get(k)), koy: (k, v) => is('readwrite', (st) => st.put(v, k)), sil: (k) => is('readwrite', (st) => st.delete(k)) };
+  })();
+  try { Object.keys(localStorage).filter((k) => k.indexOf('ab:foto:') === 0).forEach((k) => { const v = localStorage.getItem(k); FDB.koy(k.slice(8), v).then(() => { try { localStorage.removeItem(k); } catch (e) { /* yok */ } }).catch(() => {}); }); } catch (e) { /* depo kapalı */ }
+  function fotoKucult(dosya, bitti) { // önce KIRP ekranı (sürükle → dikdörtgen), sonra en çok 1280 px JPEG %70
     const u = URL.createObjectURL(dosya), im = new Image();
-    im.onload = () => { const k = Math.min(1, 800 / Math.max(im.width, im.height)), cv = d.createElement('canvas'); cv.width = Math.round(im.width * k); cv.height = Math.round(im.height * k); cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height); URL.revokeObjectURL(u); bitti(cv.toDataURL('image/jpeg', 0.55)); };
+    im.onload = () => kirpAc(u, (R) => {
+      const sx = R ? R.x * im.width : 0, sy = R ? R.y * im.height : 0, sw = R ? R.w * im.width : im.width, sh = R ? R.h * im.height : im.height;
+      const k = Math.min(1, 1280 / Math.max(sw, sh)), cv = d.createElement('canvas'); cv.width = Math.max(1, Math.round(sw * k)); cv.height = Math.max(1, Math.round(sh * k));
+      cv.getContext('2d').drawImage(im, sx, sy, sw, sh, 0, 0, cv.width, cv.height); URL.revokeObjectURL(u); bitti(cv.toDataURL('image/jpeg', 0.7));
+    }, () => URL.revokeObjectURL(u));
     im.onerror = () => { URL.revokeObjectURL(u); ipucu('Fotoğraf okunamadı.'); };
     im.src = u;
+  }
+  function kirpAc(uri, bitti, vazgec) {
+    stil();
+    const ort = d.createElement('div'); ort.className = 'abv-ui abv-kirp'; ort.setAttribute('role', 'dialog'); ort.setAttribute('aria-label', 'Fotoğrafı kırp');
+    ort.innerHTML = '<div class="abv-kirp-k"><img alt="Kırpılacak fotoğraf" draggable="false"><div class="abv-kirp-s" hidden></div></div><p>Kırpmak için fotoğrafın üstünde sürükle.</p><div class="abv-kirp-d"><button type="button" data-k="tamam">Kırp ve not al</button><button type="button" data-k="tum">Tamamını kullan</button><button type="button" data-k="vaz">Vazgeç</button></div>';
+    d.body.appendChild(ort);
+    const im = ort.querySelector('img'), sc = ort.querySelector('.abv-kirp-s'), kap = im.parentElement; im.src = uri;
+    let R = null, b0 = null;
+    kap.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); b0 = { x: e.clientX, y: e.clientY, q: im.getBoundingClientRect() }; try { kap.setPointerCapture(e.pointerId); } catch (x) { /* yok */ } });
+    kap.addEventListener('pointermove', (e) => {
+      if (!b0) return; const q = b0.q, kq = kap.getBoundingClientRect();
+      const x1 = Math.max(q.left, Math.min(b0.x, e.clientX)), x2 = Math.min(q.right, Math.max(b0.x, e.clientX)), y1 = Math.max(q.top, Math.min(b0.y, e.clientY)), y2 = Math.min(q.bottom, Math.max(b0.y, e.clientY));
+      R = { x: (x1 - q.left) / q.width, y: (y1 - q.top) / q.height, w: (x2 - x1) / q.width, h: (y2 - y1) / q.height };
+      Object.assign(sc.style, { left: (x1 - kq.left) + 'px', top: (y1 - kq.top) + 'px', width: (x2 - x1) + 'px', height: (y2 - y1) + 'px' }); sc.hidden = false;
+    });
+    kap.addEventListener('pointerup', () => { b0 = null; });
+    const bit = (k) => { ort.remove(); d.removeEventListener('keydown', esc, true); if (k === 'vaz') { if (vazgec) vazgec(); return; } bitti(k === 'tamam' && R && R.w > 0.02 && R.h > 0.02 ? R : null); };
+    const esc = (e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); bit('vaz'); } };
+    d.addEventListener('keydown', esc, true);
+    ort.addEventListener('click', (e) => { const b = e.target.closest('button[data-k]'); if (b) bit(b.dataset.k); });
   }
   function fotoAl(x, y) { // orta tuş «etkinleştirme» sayılmaz → küçük «Fotoğraf» düğmesi çıkar; tıklaması dosya seçiciyi/kamerayı açar
     stil();
@@ -971,7 +1011,7 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
         }
       }
       baglamEkle(o, el);
-      if (foto) { try { localStorage.setItem('ab:foto:' + o.id, foto); o.f = 1; } catch (e) { ipucu('Fotoğraf saklanamadı (depo dolu).'); } }
+      if (foto) { o.f = 1; FDB.koy(o.id, foto).then(() => { if (kId === o.id) fotoGoster(o); }).catch(() => ipucu('Fotoğraf saklanamadı.')); }
       DEPO.o.push(o); sakla(); bagla(true);
       ac(o.id, { yeni: true, x, y });
       return o;
@@ -1042,6 +1082,11 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
       if (hafif === true) { if (DEPO.o.length) yaz('ab:vg', JSON.stringify(DEPO)); return; }
       kirli = false; sakla(); const c = CANLI.get(o.id); if (c && c.pin) c.pin.title = tek(v).slice(0, 160) || 'Not';
     }
+    function fotoGoster(o) {
+      const im = kutu && kutu.querySelector('.abv-not-foto'); if (!im) return;
+      im.hidden = true; im.removeAttribute('src'); if (!o.f) return;
+      FDB.al(o.id).then((u) => { if (u && kId === o.id) { im.src = u; im.hidden = false; } }).catch(() => {});
+    }
     function notEtk() { const o = kId && bul(kId), r = kutu && kutu.querySelector('.abv-not-et'); if (!o || !r) return; r.innerHTML = ETK.map(([k, sm, ad]) => `<button type="button" data-a="e" data-k="${k}" aria-pressed="${etkL(o).includes(k)}" title="${ad}" aria-label="${ad}">${sm}</button>`).join(''); }
     function ac(id, o2 = {}) {
       const o = bul(id); if (!o) return;
@@ -1055,7 +1100,7 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
       kutu.querySelector('.abv-not-alt span').textContent = tarih(o.z) + (o.zd && tarih(o.zd) !== tarih(o.z) ? ' · düzenlendi ' + tarih(o.zd) : '');
       const ta = kutu.querySelector('textarea'); ta.value = o.m || '';
       notEtk();
-      { const im = kutu.querySelector('.abv-not-foto'); let u = ''; try { u = o.f ? localStorage.getItem('ab:foto:' + o.id) || '' : ''; } catch (e) { u = ''; } im.hidden = !u; if (u) im.src = u; else im.removeAttribute('src'); }
+      fotoGoster(o);
       kutu.hidden = false;
       let x = o2.x, y = o2.y;
       if (x == null) { const c = CANLI.get(id); const q = c && c.pin && !c.pin.hidden ? c.pin.getBoundingClientRect() : null; if (q) { x = q.right + 8; y = q.top; } else { x = innerWidth / 2 - 160; y = innerHeight / 3; } }

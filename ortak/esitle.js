@@ -10,7 +10,7 @@
   if (document.querySelector('script[type="module"][src*="assets/index-"]')) return;
   if (!w.indexedDB || !w.crypto || !crypto.subtle || !w.fetch) return;
   var UC = 'https://atmosfer-not.yolhava-fb1907.workers.dev/not/';
-  var DISLA = /anahtar|kilit|parola|sifre|şifre|oturum|token|^ab:esitle|^ab:son-yedek/i;
+  var DISLA = /anahtar|kilit|parola|sifre|şifre|oturum|token|^ab:esitle|^ab:son-yedek|^ab:foto:|^ab:kalem-|^ak-kalem-/i;
   var DURUM = 'ab:esitle-durum';
   var ZAMAN = ['t', 'ts', 'zaman', 'guncel', 'updated', 'updatedAt', 'at', 'tarih'];
 
