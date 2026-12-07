@@ -379,3 +379,6 @@ kbd{font:12px/1 ui-monospace,Consolas,monospace;color:var(--s);border:1px solid 
 @media (max-width:760px){.kz .sv-fener-d .sv-et{position:static;width:auto;height:auto;overflow:visible;clip:auto}.kz .sv-eylem{flex-wrap:wrap}}
 .kz-once{margin:0 0 .3rem;color:var(--ok);font-size:.9em;font-weight:600}
 @media (max-width:760px){.kz .sv-kz-geri .sv-et{position:static;width:auto;height:auto;overflow:visible;clip:auto}}
+.sv-sonra[aria-pressed=true]{background:var(--m2);border-color:var(--m);color:var(--m)}
+.sv-sonra[aria-pressed=true] svg{fill:currentColor}
+@media (max-width:760px){.sv-sonra .sv-et{position:static;width:auto;height:auto;overflow:visible;clip:auto}}
