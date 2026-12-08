@@ -142,14 +142,17 @@
   function alintiBul(D, q) {
     const on = q[0] || '', tam = q[1] || '', son = q[2] || '';
     if (!tam) return null;
+    // IST-012: kısa alıntı (tek sözcük, boşluk) başka yerde de geçer → bağlam en az 6 harf tutmalı (sınav atölyesinde öbür soruya taşınmasın)
+    const esik = tek(tam).length < 12 ? Math.min(6, on.length + son.length) : 0;
     let en = null, ep = -1, i = D.s.indexOf(tam), n = 0;
     while (i >= 0 && n++ < 300) { const p = puan(D.s, i, i + tam.length, on, son); if (p > ep) { ep = p; en = [i, i + tam.length]; } i = D.s.indexOf(tam, i + 1); }
-    if (en) return en;
+    if (en && ep >= esik) return en;
+    en = null;
     const [N, M] = sikistir(D.s), t2 = sikistir(tam)[0].trim(); if (!t2) return null;
     const o2 = sikistir(on)[0], s2 = sikistir(son)[0];
     let j = N.indexOf(t2); n = 0; ep = -1;
     while (j >= 0 && n++ < 300) { const p = puan(N, j, j + t2.length, o2, s2); if (p > ep) { ep = p; en = [M[j], M[j + t2.length - 1] + 1]; } j = N.indexOf(t2, j + 1); }
-    return en;
+    return en && ep >= esik ? en : null;
   }
 
   // ---------- öğe türleri ----------
@@ -562,6 +565,13 @@ html.abv-solde,html.abv-solde *{-webkit-user-select:none!important;user-select:n
 @keyframes abvParla{0%{outline:3px solid rgba(255,128,0,.95);outline-offset:0}70%{outline:3px solid rgba(255,128,0,0);outline-offset:10px}100%{outline:0 solid transparent}}
 .abv-kart{position:fixed;left:0;top:0;z-index:2147482009;display:flex;align-items:center;gap:2px;padding:4px;border-radius:13px;background:rgba(250,251,253,.97);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 12px 34px -8px rgba(15,23,42,.36),0 0 0 .5px rgba(15,23,42,.2);color:#111827;font:13px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;transition:opacity .15s}
 .abv-kart[hidden]{display:none}
+.abv-ss{position:fixed;left:0;top:0;z-index:2147482010;display:flex;align-items:center;gap:2px;padding:4px;border-radius:999px;background:rgba(250,251,253,.98);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 12px 34px -8px rgba(15,23,42,.4),0 0 0 .5px rgba(15,23,42,.22);color:#111827;font:600 15px/1 system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+.abv-ss[hidden]{display:none}
+.abv-ss button{display:inline-flex;align-items:center;gap:7px;height:44px;margin:0;padding:0 15px;border:0;border-radius:999px;background:none;color:inherit;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.abv-ss button[hidden]{display:none}
+.abv-ss button:active,.abv-ss button:focus-visible{background:rgba(29,95,214,.12);outline:none}
+.abv-ss i{display:block;width:18px;height:18px;border-radius:50%;background:var(--r)}
+.abv-ss svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .abv-kart button{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:4px;height:32px;min-width:32px;margin:0;padding:0 7px;border:0;border-radius:9px;background:none;color:inherit;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .abv-kart button:hover,.abv-kart button:focus-visible{background:rgba(29,95,214,.1);outline:none}
 .abv-kart .abv-r{padding:0;min-width:28px}
@@ -914,6 +924,56 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && TUT && TUT.aktif) { e.preventDefault(); e.stopImmediatePropagation(); TUT.iptal = true; yuzeyKapat(); } }, true);
   addEventListener('blur', () => { if (TUT) { const T = TUT, a = T.aktif; tutBitir(); yuzeyKapat(); if (a && !T.sol) yutMenu = performance.now(); } });
 
+  // ---------- IST-012: dokunmatik / kalem ucuyla seçince şerit: Vurgula · Not · Ara ----------
+  // Tablette basılı tutup seçilen metin (Android tutamaçlarıyla genişletilen dahil) tek dokunuşla vurgulanır, nota bağlanır ya da aranır.
+  // Fareyle masada eskisi gibi (sağ / sol basılı tut, sağ tık menüsü, «Ara:» çipi). Kapat: ab:secimserit = '0'.
+  let sonTur = 'mouse', SS = null, ssZ = 0;
+  addEventListener('pointerdown', (e) => { if (!SS || !SS.contains(e.target)) sonTur = e.pointerType || 'mouse'; }, { capture: true, passive: true });
+  const ssAcik = () => acikMi('secimserit') && (sonTur === 'touch' || sonTur === 'pen' || (dokunmatik() && sonTur !== 'mouse'));
+  function ssGizle() { clearTimeout(ssZ); if (SS) SS.hidden = true; }
+  function ssKur() {
+    if (SS && SS.isConnected) return SS;
+    stil();
+    SS = d.createElement('div'); SS.className = 'abv-ss abv-ui'; SS.setAttribute('role', 'toolbar'); SS.setAttribute('aria-label', 'Seçili metin'); SS.hidden = true;
+    SS.innerHTML = `<button type="button" data-s="vurgu" title="Seçili metni vurgula"><i></i><span>Vurgula</span></button><button type="button" data-s="not" title="Seçimin yanına not bırak">${IK.not}<span>Not</span></button><button type="button" data-s="ara" title="Sitede ara"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg><span>Ara</span></button>`;
+    const tut = (e) => e.preventDefault(); // dokunuş seçimi kaldırmasın
+    SS.addEventListener('pointerdown', tut); SS.addEventListener('mousedown', tut); SS.addEventListener('touchstart', tut, { passive: false });
+    // touchstart engellenince «click» doğmaz → iş pointerup'ta; klavye (Enter) için click yedek (çift işlem yok)
+    let ssSon = 0;
+    SS.addEventListener('pointerup', (e) => { const b = e.target.closest('button[data-s]'); if (!b) return; e.preventDefault(); ssSon = performance.now(); ssIsle(b); });
+    SS.addEventListener('click', (e) => { const b = e.target.closest('button[data-s]'); if (!b) return; e.preventDefault(); e.stopPropagation(); if (performance.now() - ssSon < 700) return; ssIsle(b); });
+    const ssIsle = (b) => {
+      const k = b.dataset.s, sel = getSelection(); let r = null; try { r = sel && sel.rangeCount && !sel.isCollapsed ? sel.getRangeAt(0).cloneRange() : null; } catch (x) { r = null; }
+      if ((!r || r.collapsed) && SS.r && SS.r.startContainer.isConnected) r = SS.r; // dokunuş seçimi kaldırdıysa şerit açılırken saklanan aralık
+      SS.r = null; ssGizle(); if (!r || r.collapsed) return;
+      if (k === 'vurgu') secimden(r);
+      else if (k === 'not') { const L = r.getClientRects(), q = L.length ? L[L.length - 1] : r.getBoundingClientRect(); try { sel.removeAllRanges(); } catch (x) { /* yok */ } notYukle((N) => N.yeni(Math.max(4, q.right - 3), q.top + q.height / 2)); }
+      else if (k === 'ara') { const t = tek(r.toString()).slice(0, 80); try { sel.removeAllRanges(); } catch (x) { /* yok */ } if (window.AraBalon) window.AraBalon.ac({ q: t, odak: false }); }
+    };
+    d.body.appendChild(SS); return SS;
+  }
+  function ssBak() {
+    if (!ssAcik() || kalemAcik()) { ssGizle(); return; }
+    let s = null; try { s = getSelection(); } catch (e) { s = null; }
+    if (!s || s.isCollapsed || !s.rangeCount) { ssGizle(); return; }
+    const t = tek(s.toString()); if (t.length < 2) { ssGizle(); return; }
+    const n = s.anchorNode && (s.anchorNode.nodeType === 1 ? s.anchorNode : s.anchorNode.parentElement);
+    if (!n || yaziAlani(n) || n.closest(UI) || n.closest('.ab-pencere, .ab-cip, .ab-balon, .ab-menu, .abm')) { ssGizle(); return; }
+    let r = null; try { r = s.getRangeAt(0).getBoundingClientRect(); } catch (e) { r = null; }
+    if (!r || (!r.width && !r.height)) { ssGizle(); return; }
+    const el = ssKur(); try { el.r = s.getRangeAt(0).cloneRange(); } catch (e) { el.r = null; }
+    el.querySelector('i').style.setProperty('--r', RENK[renk][0]);
+    el.querySelector('[data-s=ara]').hidden = t.length > 80;
+    el.hidden = false;
+    const w = el.offsetWidth, h = el.offsetHeight, vw = H.clientWidth || innerWidth, vh = innerHeight;
+    const x = sinir(r.left + r.width / 2 - w / 2, 8, vw - w - 8);
+    let y = r.bottom + 16; // Android'in kendi menüsü seçimin üstünde durur → şerit altta
+    if (y + h > vh - 76) y = Math.max(8, r.top - h - 60);
+    el.style.transform = `translate(${Math.round(x)}px,${Math.round(y)}px)`;
+  }
+  d.addEventListener('selectionchange', () => { clearTimeout(ssZ); ssZ = setTimeout(ssBak, 450); });
+  addEventListener('scroll', () => { if (SS && !SS.hidden) { SS.hidden = true; clearTimeout(ssZ); ssZ = setTimeout(ssBak, 350); } }, { capture: true, passive: true });
+
   // ---------- tekerlek tıkı → not ----------
   let ORTA = null;
   addEventListener('mousedown', (e) => {
@@ -1026,9 +1086,9 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
         return tek(D.s.slice(Math.max(0, a - 40), a)) + ' … ' + tek(D.s.slice(Math.max(a, b), Math.max(a, b) + 40));
       } catch (e) { return ''; }
     }
-    function yeni(x, y, foto) {
+    function yeni(x, y, foto, o2) { // o2: { m: hazır yazı, sessiz: kutuyu açmadan sakla } (IST-012 kırp → Notlarım)
       const el = altindaki(x, y); if (!el) { ipucu('Buraya not bırakılamıyor.'); return null; }
-      const o = { t: 'n', id: yeniKimlik(), c: 0, m: '' };
+      const o = { t: 'n', id: yeniKimlik(), c: 0, m: (o2 && o2.m) || '' };
       const f = formulKok(el), s = !f && sekilKok(el);
       if (f || s) {
         const g = f || s, kok = kimlikliAta(g.parentElement || g), L = adaylar(kok, f ? 'f' : 's'), R = g.getBoundingClientRect();
@@ -1038,9 +1098,15 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
         if (p && p[0].nodeType === 3 && p[0].parentElement && !p[0].parentElement.closest(UI)) {
           const r = d.createRange(); r.setStart(p[0], p[1]); r.collapse(true); sozcukSinir(r);
           const kok = kimlikliAta(p[0].parentElement), D = dizin(kok);
-          const s0 = konum(D, r.startContainer, r.startOffset); let e0 = konum(D, r.endContainer, r.endOffset);
+          let s0 = konum(D, r.startContainer, r.startOffset), e0 = konum(D, r.endContainer, r.endOffset);
           if (e0 <= s0) e0 = Math.min(D.s.length, s0 + 1);
           if (s0 < 0) return null;
+          if (!HARF.test(D.s.slice(s0, e0))) { // IST-012: boşluğa / noktalamaya düşen not en yakın sözcüğe oturur (tek boşluk her soruda geçer)
+            let a = -1; const il = D.s.slice(s0, s0 + 40).search(/[\p{L}\p{N}]/u);
+            let ge = -1; for (let k = s0 - 1; k >= Math.max(0, s0 - 40); k--) if (HARF.test(D.s[k])) { ge = k; break; }
+            if (il >= 0 && (ge < 0 || il <= s0 - ge)) a = s0 + il; else a = ge;
+            if (a >= 0) { s0 = a; e0 = a + 1; while (s0 > 0 && HARF.test(D.s[s0 - 1])) s0--; while (e0 < D.s.length && HARF.test(D.s[e0])) e0++; }
+          }
           const wr = (r.collapsed ? p[0].parentElement : r).getBoundingClientRect();
           Object.assign(o, { k: 'm', kn: 'm', a: kokId(kok), q: [D.s.slice(Math.max(0, s0 - 32), s0), D.s.slice(s0, e0), D.s.slice(e0, e0 + 32)], r: [k3((x - wr.left) / Math.max(1, wr.width)), k3((y - wr.top) / Math.max(1, wr.height))], y: tek(D.s.slice(Math.max(0, s0 - 40), e0 + 40)) });
         } else {
@@ -1051,7 +1117,7 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
       baglamEkle(o, el);
       if (foto) { o.f = 1; FDB.koy(o.id, foto).then(() => { if (kId === o.id) fotoGoster(o); }).catch(() => ipucu('Fotoğraf saklanamadı.')); }
       DEPO.o.push(o); sakla(); bagla(true);
-      ac(o.id, { yeni: true, x, y });
+      if (!(o2 && o2.sessiz)) ac(o.id, { yeni: true, x, y });
       return o;
     }
     function nokta2(c) { // iğnenin işaret ettiği ekran noktası
@@ -1154,7 +1220,7 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
       clearTimeout(yZ); yazNot();
       const id = kId; kutu.hidden = true; kId = null;
       const o = bul(id);
-      if (o && !tek(o.m)) { sil(id, true); if (yeniId !== id) ipucu('Boş not silindi.'); }
+      if (o && !tek(o.m) && !o.f) { sil(id, true); if (yeniId !== id) ipucu('Boş not silindi.'); } // fotoğraflı not yazısız da kalır
       yeniId = null;
     }
     function vurgudan(c, x, y) { // vurgu kartındaki «Not»: vurgunun sonuna not
@@ -1494,6 +1560,7 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
       if (NOT_ACIK) K.menuEkle({ id: 'abv-notlar', ad: 'Notlarım', ik: IK.not, sec: () => panelAc('n') });
       if (K.ayarEkle) {
         K.ayarEkle(['vurgusol', 'Sol tıka basılı tut: vurgula', 'Farenin sol tuşunu ~0,4 sn kıpırdatmadan basılı tutup sürükle; bırakınca metne, formüle ya da şekle oturur. Kısa tık, çift tık ve hemen sürükleyerek seçme eskisi gibi.']);
+        K.ayarEkle(['secimserit', 'Dokunarak seçince şerit: Vurgula · Not · Ara', 'Tablette ya da kalem ucuyla metin seçince seçimin altında tek dokunuşluk şerit çıkar.']);
         K.ayarEkle(['vurgusag', 'Sağ tıka basılı tut: vurgula', 'Masada sağ tuşu ~0,4 sn basılı tutup sürükle; bırakınca metne, formüle ya da şekle oturur. Tek sağ tık eskisi gibi menü.']);
         if (NOT_ACIK) K.ayarEkle(['nottik', 'Tekerlek tıkı: not bırak', 'Orta tuşla tıklanan yere bağlamını bilen not kutusu açılır (bağlarda tarayıcının yeni sekmesi kalır).']);
       }
@@ -1508,9 +1575,9 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
     surum: '1', olustur, oturt, sil, renkVer, git, panel: panelAc, pencere: pencereAc, yeniden: () => bagla(true),
     liste: () => DEPO.o.map((o) => ({ ...o })), sayfa: () => [...anahtarlar()],
     canli: () => [...CANLI.values()].map((c) => ({ id: c.o.id, t: c.o.t, bagli: gecerli(c), kutu: !!(c.kutu && !c.kutu.hidden), pin: !!(c.pin && !c.pin.hidden), sabit: !!c.sabit })),
-    not: (x, y, foto) => notYukle((N) => N.yeni(x, y, foto)), _depo: () => DEPO,
+    not: (x, y, foto, o2) => notYukle((N) => N.yeni(x, y, foto, o2)), _depo: () => DEPO,
     disGit, disPencere, hepsi: () => { DIS = disDepo(); return { vurgu: DEPO.o.filter((o) => o.t !== 'n').length, not: DEPO.o.filter((o) => o.t === 'n').length + DIS.notlar.length, cizim: DIS.cizim.length, dis: DIS }; },
-    secimden, ezber, notEkle: (x, y) => notYukle((N) => N.yeni(x, y)), kategoriler: katlar,
+    secimden, ezber, notEkle: (x, y) => notYukle((N) => N.yeni(x, y)), kategoriler: katlar, secimSeridi: () => ssAcik(),
   };
   const yenidenBagla = () => { depoOku(); for (const c of CANLI.values()) { const o = bul(c.o.id); if (o) c.o = o; } bagla(true); };
   addEventListener('hashchange', () => { for (const c of CANLI.values()) c.dene = 0; setTimeout(() => bagla(true), 60); });

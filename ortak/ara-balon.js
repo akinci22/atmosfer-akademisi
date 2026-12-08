@@ -23,12 +23,12 @@
   let UST = true; try { UST = window.self === window.top; } catch (e) { UST = false; }
   const BETIK = document.currentScript;
   const KOK = new URL('..', BETIK && BETIK.src ? BETIK.src : location.href).href;
-  const SURUM = '8k'; // IST-011: sol tık basılı tut → vurgu (IST-010: kalem iframe'lerde + PDF görüntüleyici)
+  const SURUM = '8m'; // IST-012: tablette seçim şeridi, ✂ kırp → yeni sayfa düğmesi, beyaz sayfa v2 (IST-011: sol tık basılı tut → vurgu)
   // ORT3 (3 Ara): değişen vurgu.js / ctrltik.js / pencere.js ve ara-sayfa.json ayrı damgayla (önbellekte eskisi kalmasın).
   // ORT4 (aşama 4): pencere.js (mini Geri), yuzen.js (iframe C iletimi), menu.js (pencere Geri), ctrltik.js + ara-sayfa.json + ara-dizin.json
   // (ders süzgeci, İngilizce), vurgu.js (tek görünür kod MTO 351E) değişti → '8d'. ESZ5 ARA5: SURUM (akici.js … öbür modüller) '8d'; ctrltik.js ve
   // yeni ara-kart.js (arama motoru + cevap kartı) '8e'.
-  const SURUM3 = '8j'; // IST-011 vurgu.js sol basılı tut
+  const SURUM3 = '8m'; // IST-012 vurgu.js seçim şeridi + sessiz fotoğraflı not (IST-011 sol basılı tut)
   const SURUM_D = { 'ctrltik.js': '8f', 'yuzen.js': SURUM3, 'menu.js': SURUM3, 'ara-kart.js': '8f' }; // ARA5: ctrltik + ara-kart değişti → 8e
   const oku = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const yaz = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* özel pencere */ } };
@@ -549,7 +549,10 @@ html.ab-kume-sol .ab-balon,html.ab-kume-sol .abi-dug,html.ab-kume-sol .ab-kulak{
   function kumeKutu(y, B) { // kümenin dikey aralığı: balon + (varsa) 10 px üstündeki 40 px kalem düğmesi (üstte yer yoksa altında)
     const dg = document.querySelector('.abi-dug');
     let ust = y, alt = y + B;
-    if (dg && !dg.hidden && dg.getClientRects().length) { const dy = y - 50 < 60 ? y + B + 10 : y - 50; ust = Math.min(ust, dy); alt = Math.max(alt, dy + 40); }
+    if (dg && !dg.hidden && dg.getClientRects().length) {
+      const dy = y - 50 < 60 ? y + B + 10 : y - 50; ust = Math.min(ust, dy); alt = Math.max(alt, dy + 40);
+      const kd = document.querySelector('.abb-kdug'); if (kd && !kd.hidden && dy - 48 >= 6) ust = Math.min(ust, dy - 48); // IST-012: ✂ kırp düğmesi kalemin üstünde
+    }
     return { ust, alt };
   }
   function etkAlt(x, y) { // (x, y) noktasında kümenin altında kalan en üstteki yabancı öğe etkileşimli mi
@@ -640,7 +643,7 @@ html.ab-kume-sol .ab-balon,html.ab-kume-sol .abi-dug,html.ab-kume-sol .ab-kulak{
   let solZ = 0, solZ2 = 0;
   function kumeSolBak() {
     const H = document.documentElement;
-    const K = [balon, document.querySelector('.abi-dug'), kulak].filter((el) => el && !el.hidden && el.getClientRects().length).map((el) => el.getBoundingClientRect());
+    const K = [balon, document.querySelector('.abi-dug'), document.querySelector('.abb-kdug'), kulak].filter((el) => el && !el.hidden && el.getClientRects().length).map((el) => el.getBoundingClientRect());
     let ortu = false;
     if (K.length) for (const m of document.querySelectorAll(ORTU)) {
       const r = acikKutu(m); if (!r) continue;
@@ -1184,6 +1187,8 @@ html.ab-kume-sol .ab-balon,html.ab-kume-sol .abi-dug,html.ab-kume-sol .ab-kulak{
     secimIsle(v.t, q, f ? f.closest(PN_SEC) || f : null).then(() => { if (cip && !cip.hidden) cip._dis = true; });
   }
   function cipGoster(t, r, pn) {
+    // IST-012: dokunmatikte seçimin altında vurgu.js'in «Vurgula · Not · Ara» şeridi çıkar (Ara onun içinde) → ikinci çip yok
+    try { const V = window.__abVurgu; if (V && V.secimSeridi && V.secimSeridi()) return; } catch (e) { /* yok */ }
     kur();
     if (!cip) {
       cip = document.createElement('button'); cip.type = 'button'; cip.className = 'ab-cip'; cip.hidden = true;
@@ -1206,6 +1211,8 @@ html.ab-kume-sol .ab-balon,html.ab-kume-sol .abi-dug,html.ab-kume-sol .ab-kulak{
   document.addEventListener('mouseup', (e) => { if (e.button === 0 && !dokunuyor) setTimeout(secimBak, 20); }, { passive: true });
   document.addEventListener('touchstart', () => { dokunuyor = true; }, { passive: true, capture: true });
   document.addEventListener('touchend', () => { dokunuyor = false; clearTimeout(stz); stz = setTimeout(secimBak, 420); }, { passive: true, capture: true });
+  // IST-012: Android'de basılı tutup seçmek dokunuşu touchcancel ile bitirir (touchend gelmez) → dokunuyor takılı kalıyor, seçim çipi hiç çıkmıyordu
+  document.addEventListener('touchcancel', () => { dokunuyor = false; clearTimeout(stz); stz = setTimeout(secimBak, 600); }, { passive: true, capture: true });
   document.addEventListener('selectionchange', () => { if (dokunuyor) return; clearTimeout(scz); scz = setTimeout(() => { const s = window.getSelection(); if (!s || s.isCollapsed) cipGizle(); }, 200); }); // ayrı zamanlayıcı: parmak kalktıktan sonra gelen seçim olayı bekleyen aramayı silmesin
   addEventListener('scroll', () => { if (cip && !cip.hidden) cipGizle(); }, { passive: true });
 

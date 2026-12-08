@@ -892,7 +892,7 @@ ${tam ? '' : `<div class="abt-cipler" role="group" aria-label="Kart bölümleri"
     kartKur();
     vurguTemizle();
     const bosluk = ACIK && ACIK.bosluk; // başka terime geçerken geçici alt boşluk yeni kartla sürer, kapanınca geri alınır
-    ACIK = { bosluk, id: c.id || null, ders: c.ders, el: el || null, c, acilan: Math.max(0, Math.min(3, o.acilan || 0)), x: o.x, y: o.y, rect: o.rect || null, onceki: o.klavye ? d.activeElement : null };
+    ACIK = { bosluk, id: c.id || null, ders: c.ders, el: el || null, c, acilan: Math.max(0, Math.min(3, o.acilan || 0)), x: o.x, y: o.y, rect: (el && el.isConnected ? kacinAlan(el, el.getBoundingClientRect()) : null) || o.rect || null, onceki: o.klavye ? d.activeElement : null };
     for (const e of c.grup && c.grup.length ? c.grup : el ? [el] : []) e.classList && e.classList.add('abt-on');
     const t = c.id ? V.terim[c.id] : null;
     KART.classList.toggle('abt-koyu', koyuMu());
@@ -902,21 +902,59 @@ ${tam ? '' : `<div class="abt-cipler" role="group" aria-label="Kart bölümleri"
     KART.innerHTML = kartIc(c, V, false);
     KART.hidden = false;
     KART.scrollTop = 0;
+    ACIK.cls = ayirtSinif(el);
     yerlestir(true);
+    // IST-012: sayfa tıkta formülü yeniden çizdiyse ya da üstüne satır eklediyse (sınav atölyesi atlası) terim kayar → kart yeni yerine göre
+    clearInterval(IZ); { const a0 = ACIK; let son = null; IZ = setInterval(() => {
+      if (ACIK !== a0 || !KART || KART.hidden) { clearInterval(IZ); return; }
+      if (KART.classList.contains('abt-sayfa')) return;
+      const e = a0.el && a0.el.isConnected ? a0.el : null, q = e ? e.getBoundingClientRect() : null, t = q ? Math.round(q.top) : null;
+      if ((son !== null && t !== null && Math.abs(t - son) > 2) || (!e && a0.cls && a0.cls.length)) yerlestir();
+      son = t;
+    }, 150); }
     if (!c.id && !c.ara && c.key) eksikYaz(c.ders, c.key, texUni(c.ham || c.key));
     if (o.klavye) { const f = KART.querySelector('.abt-cip, .abt-ara, .abt-x'); if (f) f.focus({ preventScroll: true }); }
     ipKapat();
     try { d.dispatchEvent(new CustomEvent('abterim-ac', { detail: { id: c.id, ders: c.ders } })); } catch (e) { /* yok */ }
   }
+  // IST-012: formüldeki terimin kutusu glifin altını / üssünü kapsamaz → kart terimin (ve formülün) üstüne biniyordu, parlayan terim okunmuyordu.
+  // Kartın kaçınacağı alan = terim ∪ bulunduğu formül satırı (KaTeX / MathJax), en az 6 px pay.
+  function kacinAlan(el, r0) {
+    let r = r0 ? { left: r0.left, right: r0.right, top: r0.top, bottom: r0.bottom, width: r0.width, height: r0.height } : null;
+    if (!el || !el.isConnected || !r) return r;
+    const f = el.closest && el.closest('.katex-display, .katex, mjx-container, .MathJax');
+    if (f) { const q = f.getBoundingClientRect(); if (q.height && q.height < innerHeight * 0.5) { r.top = Math.min(r.top, q.top); r.bottom = Math.max(r.bottom, q.bottom); } }
+    r.top -= 6; r.bottom += 6; r.width = r.right - r.left; r.height = r.bottom - r.top;
+    return r;
+  }
+  let IZ = 0;
+  // öğeyi ya da en yakın atasını ayırt eden sınıflar (KaTeX'in genel iç sınıfları — mord, base, vlist… — ayırt etmez)
+  const KTX_GENEL = /^(m[a-z]+|base|strut|vlist.*|pstrut|sizing|reset-size\d+|size\d+|katex.*|enclosing|text[a-z]*|frac-line|nulldelimiter|delim.*|accent.*|overlay|sqrt|hide-tail|svg-align|op-symbol|large-op|small-op|abt-.*|.*-on|aktif|secili)$/;
+  function ayirtSinif(el) {
+    for (let e = el, i = 0; e && e.nodeType === 1 && i < 6; e = e.parentElement, i++) {
+      const L = [...e.classList].filter((k) => !KTX_GENEL.test(k));
+      if (L.length) return L;
+      if (e.classList.contains('katex')) break;
+    }
+    return [];
+  }
+  function yeniBul(A) { // tıklanan terim yeniden çizildiyse (eski öğe koptu) aynı sınıflı, eski yere en yakın öğe
+    if (!A.cls || !A.cls.length) return null;
+    let L = []; try { L = [...d.querySelectorAll(A.cls.map((k) => '.' + CSS.escape(k)).join(''))]; } catch (e) { return null; }
+    const r = A.rect; let en = null, dm = Infinity;
+    for (const e of L) { const q = e.getBoundingClientRect(); if (!q.width) continue; const dd = r ? Math.hypot(q.left - r.left, q.top - r.top) : 0; if (dd < dm) { dm = dd; en = e; } }
+    return en;
+  }
   function yerlestir(ilk) {
     if (!KART || KART.hidden || !ACIK) return;
+    if (ACIK.el && !ACIK.el.isConnected) { const y = yeniBul(ACIK); if (y) { ACIK.el = y; y.classList.add('abt-on'); } }
     const vw = H.clientWidth || innerWidth, vh = W.visualViewport ? visualViewport.height : innerHeight;
     if (KART.classList.contains('abt-sayfa')) {
       KART.style.left = ''; KART.style.top = '';
       if (ilk) { KART.classList.remove('abt-yukari'); KART.style.maxHeight = ''; }
       if (ilk && ACIK.el && ACIK.el.isConnected) {
         // sayfa ④⑤⑥ açıldıkça en çok min(62vh, 560px) olur: terim o yüksekliğin de üstünde kalmalı
-        const r = ACIK.el.getBoundingClientRect(), hMax = Math.min(vh * 0.62, 560);
+        const r = kacinAlan(ACIK.el, ACIK.el.getBoundingClientRect()), hMax = Math.min(vh * 0.62, 560);
         const alt = vh - hMax - 12;
         if (r.bottom > alt || r.top < 8) {
           const dy = r.bottom > alt ? r.bottom - alt + 8 : r.top - 72;
@@ -930,7 +968,7 @@ ${tam ? '' : `<div class="abt-cipler" role="group" aria-label="Kart bölümleri"
     }
     KART.style.maxHeight = ''; // önceki sınır kalkmadan ölçülürse büyüyen kart sığıyor sanılır, sonra terimin üstüne taşar
     const w = KART.offsetWidth, h = Math.min(KART.offsetHeight, vh - 24), P = 8, Y = 12;
-    let r = ACIK.el && ACIK.el.isConnected ? ACIK.el.getBoundingClientRect() : ACIK.rect;
+    let r = ACIK.el && ACIK.el.isConnected ? kacinAlan(ACIK.el, ACIK.el.getBoundingClientRect()) : ACIK.rect;
     if (!r || (!r.width && !r.height)) r = { left: ACIK.x != null ? ACIK.x : vw / 2 - w / 2, right: ACIK.x != null ? ACIK.x : vw / 2 + w / 2, top: ACIK.y != null ? ACIK.y : vh / 3, bottom: ACIK.y != null ? ACIK.y : vh / 3 };
     const altBos = vh - r.bottom - P - Y, ustBos = r.top - P - Y;
     let top, mh = null;
@@ -973,6 +1011,7 @@ ${tam ? '' : `<div class="abt-cipler" role="group" aria-label="Kart bölümleri"
     try { hedef.scrollBy({ top: dy, behavior: azHareket() ? 'auto' : 'smooth' }); } catch (e) { hedef.scrollTop += dy; }
   }
   function kapat(odakGeri) {
+    clearInterval(IZ);
     if (!KART || KART.hidden) { ACIK = null; return; }
     const A = ACIK;
     KART.hidden = true; KART.innerHTML = ''; KART.style.maxHeight = ''; KART.style.transform = ''; KART.classList.remove('abt-yukari');

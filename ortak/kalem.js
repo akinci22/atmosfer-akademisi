@@ -538,6 +538,8 @@
       else { cizgiIptal(); return; }                                      // iki parmak: tarayıcı gezdirir / yakınlaştırır (touch-action: pinch-zoom)
     }
     if (tip === 'touch' && KL.stylus && !AY.parmak) {
+      // IST-012: kalemli tablette parmak gezdirir; ama dokunma kiplerinde (Not) kısa parmak dokunuşu da iş görür
+      const dk = DIS.get(KL.kip); KL.tap = dk && dk.iz === false && aktif.size === 1 ? { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now() } : null;
       if (KL.yz.dataset.p === 'gez') { aktif.delete(e.pointerId); return; } // tarayıcı gezdirir / yakınlaştırır (ivmeli)
       KL.s = { gez: true, tip, id: e.pointerId, x: e.clientX, y: e.clientY, g: gezerAlt(e.clientX, e.clientY) }; return;
     }
@@ -561,7 +563,15 @@
     if (s.renk) boyaIste();
     itele(OLC.islem, performance.now() - t0);
   }
+  function tapBit(e) {
+    const tp = KL.tap; if (!tp || tp.id !== e.pointerId) return; KL.tap = null;
+    if (Math.hypot(e.clientX - tp.x, e.clientY - tp.y) > 10 || performance.now() - tp.t > 550) return;
+    const dk = DIS.get(KL.kip); if (!dk || !dk.isle || !dk.isle.bit) return;
+    const yz = KL.yz, pe = yz ? yz.style.pointerEvents : ''; if (yz) yz.style.pointerEvents = 'none';
+    try { dk.isle.bit(e, { p: [tp.x, tp.y], tip: 'touch' }); } catch (x) { /* yok */ } finally { if (yz) yz.style.pointerEvents = pe; }
+  }
   function yzBit(e) {
+    if (e.type === 'pointerup') tapBit(e);
     aktif.delete(e.pointerId);
     const s = KL.s; if (!s || e.pointerId !== s.id) return;
     KL.s = null; s.bitti = true; if (s.erkenZ) { clearTimeout(s.erkenZ); s.erkenZ = 0; }
@@ -960,6 +970,7 @@
   const IK = {
     kat: S('<path d="m12 3 9 5-9 5-9-5Z"/><path d="m3 13 9 5 9-5"/>'),
     beyaz: S('<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/>'),
+    kirp: S('<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9"/><path d="M14.5 14.5 20 20"/><path d="M8.1 8.1 12 12"/>'),
     kalem: S('<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>'),
     fosfor: S('<path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/>'),
     silgi: S('<path d="m7 21-4.3-4.3a1 1 0 0 1 0-1.4l9.6-9.6a1 1 0 0 1 1.4 0l5.6 5.6a1 1 0 0 1 0 1.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/>'),
@@ -1041,10 +1052,20 @@ html[data-theme=dark] .abi-ayar select,html[data-tema=koyu] .abi-ayar select{bac
     dug.setAttribute('aria-label', 'Kalem ve işaret araçları (N)'); dug.title = 'Kalem ve işaret araçları (N)'; dug.setAttribute('aria-pressed', 'false');
     dug.addEventListener('click', (e) => { e.preventDefault(); if (KL.acik) kapat(); else if (akademi() && !DIS.size) akademiKalem(); else ac(undefined, e.pointerType === 'pen'); });
     dug.addEventListener('contextmenu', (e) => e.preventDefault());
-    d.body.appendChild(dug); dugYerle();
+    d.body.appendChild(dug); kdugKur(); dugYerle();
     const b = d.querySelector('.ab-balon');
     if (b) new MutationObserver(dugYerle).observe(b, { attributes: true, attributeFilter: ['style', 'class', 'hidden'] });
     addEventListener('resize', dugYerle, { passive: true });
+  }
+  // IST-012: üçüncü yüzen düğme ✂ — dokun: sitede bölge kırp → beyaz sayfada YENİ SAYFA (+ Notlarım) · sağ tık / basılı tut: boş beyaz sayfa
+  let kdug = null;
+  function kdugKur() {
+    if (kdug || !dug) return;
+    kdug = d.createElement('button'); kdug.type = 'button'; kdug.className = 'abi-dug abb-kdug abi-ui'; kdug.innerHTML = IK.kirp;
+    kdug.title = 'Kırp → yeni sayfada aç (sağ tık / basılı tut: boş beyaz sayfa)'; kdug.setAttribute('aria-label', 'Ekranı kırp, yeni sayfada aç');
+    kdug.addEventListener('click', (e) => { e.preventDefault(); if (KL.acik) kapat(); beyazYukle((B) => (B.kirpYeni ? B.kirpYeni() : B.ac())); });
+    kdug.addEventListener('contextmenu', (e) => { e.preventDefault(); beyazYukle((B) => (B.yeniSayfa ? B.yeniSayfa() : B.ac())); });
+    d.body.appendChild(kdug);
   }
   function dugYerle() {
     if (!dug) return;
@@ -1055,7 +1076,9 @@ html[data-theme=dark] .abi-ayar select,html[data-tema=koyu] .abi-ayar select{bac
       x = sinir(r.left + (r.width - B) / 2, 6, W - B - 6);
       y = r.top - B - 10; if (y < 60) y = r.bottom + 10;
     }
-    dug.style.transform = `translate3d(${Math.round(x)}px,${Math.round(sinir(y, 6, innerHeight - B - 6))}px,0)`;
+    const yy = Math.round(sinir(y, 6, innerHeight - B - 6));
+    dug.style.transform = `translate3d(${Math.round(x)}px,${yy}px,0)`;
+    if (kdug) { let ky = yy - B - 8, kx = x; if (ky < 6) { ky = yy; kx = x - B - 8; } kdug.style.transform = `translate3d(${Math.round(kx)}px,${Math.round(ky)}px,0)`; }
   }
   function dugYaz() { if (dug) dug.setAttribute('aria-pressed', String(KL.acik)); }
 
@@ -1283,7 +1306,7 @@ html[data-theme=dark] .abi-ayar select,html[data-tema=koyu] .abi-ayar select{bac
           kap.addEventListener('change', (e) => {
             const i = e.target.closest('input[data-k]'); if (!i) return;
             yaz('ab:' + i.dataset.k, i.checked ? null : '0');
-            if (i.dataset.k === 'arac') { if (i.checked) dugKur(); else if (dug) { dug.remove(); dug = null; } }
+            if (i.dataset.k === 'arac') { if (i.checked) dugKur(); else if (dug) { dug.remove(); dug = null; if (kdug) { kdug.remove(); kdug = null; } } }
             d.dispatchEvent(new CustomEvent('abayar', { detail: { k: i.dataset.k, acik: i.checked } }));
           });
           return null;
@@ -1326,11 +1349,12 @@ html[data-theme=dark] .abi-ayar select,html[data-tema=koyu] .abi-ayar select{bac
     bildir();
   }
   // Akademi uygulamasının kalemi (t9kalem; komut tuşu N)
-  function beyazAc() { // IST-009: beyaz yüzen sayfa (ortak/beyaz.js, ilk basışta yüklenir)
-    if (window.AbBeyaz) { window.AbBeyaz.ac(); return; }
+  function beyazYukle(f) { // IST-009: beyaz yüzen sayfa (ortak/beyaz.js, ilk basışta yüklenir)
+    if (window.AbBeyaz) { f(window.AbBeyaz); return; }
     const s = d.createElement('script'); s.src = new URL('beyaz.js?v=' + SURUM, BETIK_SRC).href; s.async = true;
-    s.onload = () => { if (window.AbBeyaz) window.AbBeyaz.ac(); }; s.onerror = () => ipucu('Beyaz sayfa yüklenemedi; bağlantını denetle.'); d.head.appendChild(s);
+    s.onload = () => { if (window.AbBeyaz) f(window.AbBeyaz); }; s.onerror = () => ipucu('Beyaz sayfa yüklenemedi; bağlantını denetle.'); d.head.appendChild(s);
   }
+  function beyazAc() { beyazYukle((B) => B.ac()); }
   function akademiKalem() { window.dispatchEvent(new KeyboardEvent('keydown', { key: 'n', code: 'KeyN', bubbles: true, cancelable: true })); }
 
   // ---------- tuşlar ----------

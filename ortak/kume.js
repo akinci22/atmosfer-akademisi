@@ -37,6 +37,7 @@
   function anahtar(el, i) { return (el.id || el.getAttribute('data-kume') || (el.className && String(el.className).split(/\s+/)[0]) || el.tagName.toLowerCase()) + '#' + i; }
   function uygula(el, k) {
     const kapali = KAPALI.has(k), b = el.querySelector(':scope > .ab-kume-d');
+    if (!b) return;
     el.classList.toggle('ab-kume-kapali', kapali);
     const n = [...el.children].filter((c) => c !== b).length;
     b.setAttribute('aria-expanded', String(!kapali));
@@ -52,8 +53,9 @@
       if (!el.classList.contains('ab-kume') && !aday(el)) continue;
       const tip = anahtar(el, 0).split('#')[0], i = say.get(tip) || 0; say.set(tip, i + 1);
       const k = anahtar(el, i);
-      if (!el.classList.contains('ab-kume')) {
-        el.classList.add('ab-kume'); el.dataset.kumeK = k;
+      // IST-012: sayfa kümenin içini yeniden çizdiyse (sınav atölyesi şıkları / satırları) düğme gitmiş olur → yeniden kurulur
+      if (!el.classList.contains('ab-kume') || !el.querySelector(':scope > .ab-kume-d')) {
+        el.classList.add('ab-kume'); el.dataset.kumeK = el.dataset.kumeK || k;
         const b = d.createElement('button'); b.type = 'button'; b.className = 'ab-kume-d';
         b.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); const kk = el.dataset.kumeK; if (KAPALI.has(kk)) KAPALI.delete(kk); else KAPALI.add(kk); durumYaz(); uygula(el, kk); });
         el.prepend(b);
