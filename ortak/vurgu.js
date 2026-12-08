@@ -11,7 +11,7 @@
      seçici (önek / tam / sonek; boşluk farkına dayanıklı). Metin vurgusu CSS Highlight API (sayfanın DOM'una dokunmaz); formül / şekil
      kutusu ve not iğnesi konumlu atanın içinde (yoksa sabit katmanda, gezen kutunun kenarında kırpılır).
    Depo (localStorage, try/catch): ab:vg {v:1, o:[…]} · ab:vgrenk (son renk) · ab:vurgusag ('0' = sağ tık basılı tut kapalı) ·
-   ab:nottik ('0' = tekerlek tıkı kapalı). Dış kanca: window.__abVurgu. Hareket: prefers-reduced-motion ve html[data-hareket=az].
+   ab:vurgusol ('0' = SOL tık basılı tut kapalı; 8 Ara IST-011, varsayılan açık) · ab:nottik ('0' = tekerlek tıkı kapalı). Dış kanca: window.__abVurgu. Hareket: prefers-reduced-motion ve html[data-hareket=az].
    Sitenin bağlam menüsü (ortak/menu.js) için (8a): __abVurgu.secimden(aralık?) seçimi sözcüğe oturtup vurgular · ezber(öğe, metin?) «Ezber»
    kategorisine not ekler (ab:vg-kat kategori listesi; Notlarım'da kendi başlığı altında) · notEkle(x, y) tıklanan yere not. */
 (function () {
@@ -543,6 +543,7 @@
   const CSS_ = `
 ${RENK.map((r, i) => `::highlight(abv-${i}){background-color:rgba(${r[2]},.46)}`).join('\n')}
 ::highlight(abv-p){background-color:rgba(255,128,0,.6)}
+html.abv-solde,html.abv-solde *{-webkit-user-select:none!important;user-select:none!important}
 .abv-yuzey{position:fixed;inset:0;z-index:2147482012;cursor:crosshair;touch-action:none;-webkit-user-select:none;user-select:none;background:transparent}
 .abv-yuzey svg{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none}
 .abv-yuzey path{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:18;stroke-opacity:.45}
@@ -817,6 +818,20 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
   });
 
   // ---------- sağ tık basılı tut → vurgulayıcı ----------
+  // 8 Ara IST-011: SOL tık basılı tut da vurgulayıcı (varsayılan AÇIK; ab:vurgusol '0' = kapalı) — fare ve dokunmatik yüzey, tablette PC kipi dahil.
+  // Kısa tık, çift tık, hemen sürükleyerek metin seçme eskisi gibi; ~0,4 sn kıpırdamadan basılı tutunca vurgulayıcıya döner.
+  // Kendi işi olan yerde başlamaz: bağ, düğme, form, özet, tuval, svg şekil (formül hariç), video, iframe, sürüklenebilir öğe,
+  // imleci el / taşı / artı / boyut olan öğe; basışı sayfanın kendisi yuttuysa (preventDefault: harita, benzetim, sıralama).
+  const SOL_ENGEL = 'a[href], area[href], button, input, textarea, select, option, label, summary, video, audio, iframe, embed, object, canvas, [draggable="true"], [contenteditable], [role=button], [role=tab], [role=slider], [role=link], [role=menuitem], [role=option], [role=switch], [role=checkbox], [role=radio], [role=scrollbar], [role=separator], [role=gridcell]';
+  const SOL_IMLEC = /^(auto|default|text|vertical-text|help)$/;
+  function solUygun(t) {
+    if (t.closest(SOL_ENGEL)) return false;
+    const g = t.closest('svg'); if (g && !g.closest('mjx-container, .MathJax, .katex, .math')) return false;
+    let c = ''; try { c = getComputedStyle(t).cursor || ''; } catch (e) { c = ''; }
+    return !c || SOL_IMLEC.test(c);
+  }
+  let solYut = 0;
+  const secimYok = () => { try { const s = getSelection(); if (s && !s.isCollapsed) s.removeAllRanges(); } catch (e) { /* yok */ } };
   let TUT = null, yutMenu = 0, yz = null, yzYol = null, halka = null, et = null;
   function yuzeyAc() {
     stil(); azYaz();
@@ -838,19 +853,30 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
     d.body.appendChild(et); clearTimeout(et._z); et._z = setTimeout(() => { et.style.opacity = '0'; setTimeout(() => { if (et.style.opacity === '0') et.remove(); }, 260); }, 1100);
   }
   const yolD = (P) => { let s = `M${P[0]} ${P[1]}`; for (let i = 2; i < P.length; i += 2) s += `L${P[i]} ${P[i + 1]}`; return P.length < 4 ? s + 'h0.1' : s; };
-  function tutBitir() { if (TUT) { clearTimeout(TUT.zm); clearTimeout(TUT.hz); } TUT = null; halkaKapat(); }
+  function tutBitir() { if (TUT) { clearTimeout(TUT.zm); clearTimeout(TUT.hz); } TUT = null; halkaKapat(); H.classList.remove('abv-solde'); }
   addEventListener('pointerdown', (e) => {
-    if (e.pointerType !== 'mouse' || e.button !== 2) { if (TUT && !TUT.aktif) tutBitir(); return; }
+    const sol = e.button === 0;
+    if (e.pointerType !== 'mouse' || (e.button !== 2 && !sol)) { if (TUT && !TUT.aktif) tutBitir(); return; }
     if (TUT) tutBitir();
-    if (!acikMi('vurgusag') || kalemAcik()) return;
+    if (!acikMi(sol ? 'vurgusol' : 'vurgusag') || kalemAcik()) return;
+    if (sol && (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey)) return; // Ctrl+tık, Shift ile seçim genişletme eskisi gibi
     const t = e.target; if (!(t instanceof Element) || yaziAlani(t) || t.closest(UI)) return;
-    TUT = { id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, aktif: false, P: [] };
-    TUT.hz = setTimeout(() => { if (TUT && !TUT.aktif) halkaAc(TUT.x, TUT.y); }, 170);
+    if (sol && !solUygun(t)) return;
+    TUT = { id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, aktif: false, P: [], sol, m: sol ? 1 : 2, b: e.button };
+    TUT.hz = setTimeout(() => { if (TUT && !TUT.aktif) halkaAc(TUT.x, TUT.y); }, sol ? 200 : 170);
     TUT.zm = setTimeout(sagEtkin, 400);
   }, true);
+  // basışı sayfanın kendi işleyicisi yuttuysa (sürüklenen harita, benzetim, sıralama): sol basılı tut o hareketi bozmaz
+  const solEngel = (e) => { const T = TUT; if (T && T.sol && !T.aktif && e.defaultPrevented && e.button === 0) tutBitir(); };
+  addEventListener('pointerdown', solEngel); addEventListener('mousedown', solEngel);
+  addEventListener('click', (e) => { if (solYut && performance.now() - solYut < 450) { e.preventDefault(); e.stopImmediatePropagation(); solYut = 0; } }, true);
+  addEventListener('dragstart', (e) => { if (TUT && TUT.aktif) e.preventDefault(); }, true);
+  addEventListener('selectstart', (e) => { if (TUT && TUT.aktif && TUT.sol) e.preventDefault(); }, true);
   function sagEtkin() {
     const T = TUT; if (!T || T.aktif) return;
+    if (T.sol && kalemAcik()) { tutBitir(); return; }
     T.aktif = true; halkaKapat();
+    if (T.sol) { stil(); H.classList.add('abv-solde'); secimYok(); }
     yuzeyAc(); try { yz.setPointerCapture(T.id); } catch (x) { /* yok */ }
     T.P = [T.x, T.y]; yzYol.setAttribute('d', yolD(T.P));
     etGoster(T.x, T.y);
@@ -859,7 +885,8 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
     const T = TUT; if (!T || e.pointerId !== T.id) return;
     if (!T.aktif) { if (Math.hypot(e.clientX - T.x0, e.clientY - T.y0) > 8) tutBitir(); else { T.x = e.clientX; T.y = e.clientY; } return; }
     e.stopPropagation();
-    if ((e.buttons & 2) === 0) { sagSon(); return; }
+    if ((e.buttons & T.m) === 0) { sagSon(); return; }
+    if (T.sol) secimYok();
     const L = e.getCoalescedEvents ? e.getCoalescedEvents() : null;
     for (const c of (L && L.length ? L : [e])) { const n = T.P.length; if (Math.abs(c.clientX - T.P[n - 2]) + Math.abs(c.clientY - T.P[n - 1]) < 1) continue; T.P.push(Math.round(c.clientX * 10) / 10, Math.round(c.clientY * 10) / 10); }
     if (!T.raf) T.raf = requestAnimationFrame(() => { T.raf = 0; if (TUT === T) yzYol.setAttribute('d', yolD(T.P)); });
@@ -867,15 +894,16 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
   addEventListener('pointerup', (e) => {
     const T = TUT; if (!T || e.pointerId !== T.id) return;
     if (!T.aktif) { tutBitir(); return; }
-    if (e.button === 2 || (e.buttons & 2) === 0) { e.stopPropagation(); sagSon(); }
+    if (e.button === T.b || (e.buttons & T.m) === 0) { e.stopPropagation(); if (T.sol) e.preventDefault(); sagSon(); }
   }, true);
-  addEventListener('pointercancel', (e) => { if (TUT && e.pointerId === TUT.id) { const a = TUT.aktif; tutBitir(); yuzeyKapat(); if (a) yutMenu = performance.now(); } }, true);
+  addEventListener('pointercancel', (e) => { if (TUT && e.pointerId === TUT.id) { const T = TUT, a = T.aktif; tutBitir(); yuzeyKapat(); if (a) { if (T.sol) solYut = performance.now(); else yutMenu = performance.now(); } } }, true);
   function sagSon() {
     const T = TUT; TUT = null; if (!T) return;
-    clearTimeout(T.zm); clearTimeout(T.hz); yuzeyKapat();
-    if (T.iptal) { yutMenu = performance.now(); return; }
-    if (yolUzun(T.P) < 12) return; // sürüklemeden bırakıldı: menü (Windows'ta bırakışta gelir) eskisi gibi
-    yutMenu = performance.now();
+    clearTimeout(T.zm); clearTimeout(T.hz); yuzeyKapat(); H.classList.remove('abv-solde');
+    if (T.sol) { solYut = performance.now(); secimYok(); } // bırakışın tıkı alttaki öğeye gitmez
+    if (T.iptal) { if (!T.sol) yutMenu = performance.now(); return; }
+    if (yolUzun(T.P) < 12) return; // sürüklemeden bırakıldı: sağda menü (Windows'ta bırakışta gelir) eskisi gibi, solda hiçbir şey
+    if (!T.sol) yutMenu = performance.now();
     olustur(T.P);
   }
   addEventListener('contextmenu', (e) => {
@@ -884,7 +912,7 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
     if (TUT && !TUT.aktif) tutBitir(); // menü basışta geliyor (macOS / Linux): basılı tut yok, menü çalışsın
   }, true);
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && TUT && TUT.aktif) { e.preventDefault(); e.stopImmediatePropagation(); TUT.iptal = true; yuzeyKapat(); } }, true);
-  addEventListener('blur', () => { if (TUT) { const a = TUT.aktif; tutBitir(); yuzeyKapat(); if (a) yutMenu = performance.now(); } });
+  addEventListener('blur', () => { if (TUT) { const T = TUT, a = T.aktif; tutBitir(); yuzeyKapat(); if (a && !T.sol) yutMenu = performance.now(); } });
 
   // ---------- tekerlek tıkı → not ----------
   let ORTA = null;
@@ -1465,6 +1493,7 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
       K.menuEkle({ id: 'abv-liste', ad: 'İşaretlerim (vurgular)', ik: IK.liste, sec: () => panelAc('v') });
       if (NOT_ACIK) K.menuEkle({ id: 'abv-notlar', ad: 'Notlarım', ik: IK.not, sec: () => panelAc('n') });
       if (K.ayarEkle) {
+        K.ayarEkle(['vurgusol', 'Sol tıka basılı tut: vurgula', 'Farenin sol tuşunu ~0,4 sn kıpırdatmadan basılı tutup sürükle; bırakınca metne, formüle ya da şekle oturur. Kısa tık, çift tık ve hemen sürükleyerek seçme eskisi gibi.']);
         K.ayarEkle(['vurgusag', 'Sağ tıka basılı tut: vurgula', 'Masada sağ tuşu ~0,4 sn basılı tutup sürükle; bırakınca metne, formüle ya da şekle oturur. Tek sağ tık eskisi gibi menü.']);
         if (NOT_ACIK) K.ayarEkle(['nottik', 'Tekerlek tıkı: not bırak', 'Orta tuşla tıklanan yere bağlamını bilen not kutusu açılır (bağlarda tarayıcının yeni sekmesi kalır).']);
       }
