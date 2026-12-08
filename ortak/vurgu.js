@@ -1193,6 +1193,12 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
     return ['', y ? y.a : 'Akademi · ' + insan(P[P.length - 1] || 'Ana sayfa')];
   }
   function yolAd(yol, h) { // alt site yolu → [ders, okunur ad]
+    if (/^ortak\/pdf\/?$/.test(yol) && h) { // IST-010: sitenin PDF görüntüleyicisi → dosya adı + ders kodu
+      let f = String(h).split('/').pop(); try { f = decodeURIComponent(f); } catch (e) { /* bozuk */ }
+      f = f.replace(/\.pdf$/i, '').replace(/_/g, ' ').replace(/^MTO\s?316(?!\d)/i, 'MTO 351E');
+      const m = /^(MTO|ING|EKO)\s?(\d{3}E?)/i.exec(f);
+      return [m ? KOD_GOR(m[1].toUpperCase() + ' ' + m[2].toUpperCase()) : '', 'PDF · ' + f];
+    }
     const x = SAYFA_AD && (SAYFA_AD.get(yol) || SAYFA_AD.get(yol.replace(/\/$/, '')));
     const s0 = yol.split('/')[0], dd = YOLDERS[s0] || '';
     if (x) return [KOD_GOR(x.d || dd), x.a];

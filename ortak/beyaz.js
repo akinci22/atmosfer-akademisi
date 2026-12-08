@@ -18,7 +18,7 @@
   const r1 = (v) => Math.round(v * 10) / 10;
   const sinir = (v, a, b) => Math.max(a, Math.min(b, v));
   const yeniId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-  const yol = () => location.pathname.replace(/index\.html?$/i, '');
+  const yol = () => location.pathname.replace(/index\.html?$/i, '') + (location.hash.startsWith('#/') ? location.hash : ''); // #/… rotası (PDF görüntüleyici: dosya başına ayrı)
   const ANAH = () => 'ab:beyaz:' + yol();
   const FOSFOR = '#facc15';
   const renkler = () => (K() && K().renkler ? K().renkler() : ['#111827', '#1d4ed8', '#dc2626']);

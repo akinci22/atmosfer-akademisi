@@ -44,7 +44,9 @@
   'use strict';
   if (window.AbKalem) return;
   let UST = true; try { UST = window.self === window.top; } catch (e) { UST = false; }
-  if (!UST && !/\/ders-kitapligi\//.test(location.pathname)) return; // IST-006: gömülü Ders Kitaplığı'nda da çizer
+  // IST-010 (8 Ara): kalem HER belgede — iframe'ler dahil (tam ekran kabuk, yüzen pencere, PDF görüntüleyici, gömülü kitaplık).
+  // Küçük gömülü çerçevede (üst pencerenin %70'inden küçük) kendi yüzen kalem düğmesi çıkmaz: üstteki düğme / N tuşu / kalem dokunuşu yeter.
+  const GOMULU_KUCUK = (() => { if (UST) return false; try { const f = window.frameElement, r = f.getBoundingClientRect(), T = window.top; return r.width * r.height < 0.7 * T.innerWidth * T.innerHeight; } catch (e) { return true; } })();
   const d = document, H = d.documentElement, NS = 'http://www.w3.org/2000/svg';
   const BETIK_SRC = (d.currentScript && d.currentScript.src) || location.href;
   const SURUM = (/[?&]v=([\w.-]+)/.exec(BETIK_SRC) || [])[1] || '8a';
@@ -1033,7 +1035,7 @@ html[data-theme=dark] .abi-ayar select,html[data-tema=koyu] .abi-ayar select{bac
 
   let dug = null;
   function dugKur() {
-    if (dug || !acikMi('arac')) return;
+    if (dug || !acikMi('arac') || GOMULU_KUCUK) return;
     stil();
     dug = d.createElement('button'); dug.type = 'button'; dug.className = 'abi-dug abi-ui'; dug.innerHTML = IK.kalem;
     dug.setAttribute('aria-label', 'Kalem ve işaret araçları (N)'); dug.title = 'Kalem ve işaret araçları (N)'; dug.setAttribute('aria-pressed', 'false');

@@ -72,6 +72,7 @@
 
   // ---- PDF görüntüleyici (şifreli PDF tarayıcıda çözülür; blob adresi yalnız bu sekmede yaşar)
   let gorEl = null, sonUrl = null;
+  const GOR = new URL('../../ortak/pdf/', (document.currentScript && document.currentScript.src) || new URL('../ortak/kilit.js', location.href)).href;
   function kapat() {
     if (gorEl) { gorEl.remove(); gorEl = null; }
     if (sonUrl) { URL.revokeObjectURL(sonUrl); sonUrl = null; }
@@ -91,22 +92,17 @@
       if (!r.ok) throw new Error(String(r.status));
       const bayt = await coz(anahtar, new Uint8Array(await r.arrayBuffer()));
       sonUrl = URL.createObjectURL(new Blob([bayt], { type: 'application/pdf' }));
-      const adres = sonUrl + (s ? '#page=' + s : '');
+      // IST-010 (8 Ara 2026): tarayıcının kendi PDF görünümü yerine sitenin görüntüleyicisi (ortak/pdf/) — vurgu, not, kalem,
+      // Ctrl+Boşluk orada da çalışır; #/arastirma/defter/<ad>.pdf rotası defter başına ayrı not anahtarı verir.
+      const adres = GOR + '?f=' + encodeURIComponent(sonUrl) + (s ? '&s=' + s : '') + '#/arastirma/defter/' + encodeURIComponent(ad) + '.pdf';
       const sag = gorEl.querySelector('.kilit-pdf-sag');
       const a = document.createElement('a');
-      a.href = adres; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Yeni sekmede aç ↗';
+      a.href = adres; a.target = '_blank'; a.rel = 'opener'; a.textContent = 'Yeni sekmede aç ↗';
       sag.appendChild(a);
-      if (navigator.pdfViewerEnabled === false) {
-        ic.innerHTML = '';
-        const indir = document.createElement('a');
-        indir.className = 'kilit-pdf-indir'; indir.href = sonUrl; indir.download = ad + '.pdf'; indir.textContent = 'PDF\'i aç';
-        ic.appendChild(indir);
-      } else {
-        ic.innerHTML = '';
-        const fr = document.createElement('iframe');
-        fr.title = ad; fr.src = adres;
-        ic.appendChild(fr);
-      }
+      ic.innerHTML = '';
+      const fr = document.createElement('iframe');
+      fr.title = ad; fr.src = adres;
+      ic.appendChild(fr);
     } catch (err) {
       ic.innerHTML = '<p>PDF açılamadı.</p>';
     }

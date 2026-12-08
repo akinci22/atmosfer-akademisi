@@ -23,12 +23,12 @@
   let UST = true; try { UST = window.self === window.top; } catch (e) { UST = false; }
   const BETIK = document.currentScript;
   const KOK = new URL('..', BETIK && BETIK.src ? BETIK.src : location.href).href;
-  const SURUM = '8i';
+  const SURUM = '8j'; // IST-010: kalem iframe'lerde + PDF görüntüleyici
   // ORT3 (3 Ara): değişen vurgu.js / ctrltik.js / pencere.js ve ara-sayfa.json ayrı damgayla (önbellekte eskisi kalmasın).
   // ORT4 (aşama 4): pencere.js (mini Geri), yuzen.js (iframe C iletimi), menu.js (pencere Geri), ctrltik.js + ara-sayfa.json + ara-dizin.json
   // (ders süzgeci, İngilizce), vurgu.js (tek görünür kod MTO 351E) değişti → '8d'. ESZ5 ARA5: SURUM (akici.js … öbür modüller) '8d'; ctrltik.js ve
   // yeni ara-kart.js (arama motoru + cevap kartı) '8e'.
-  const SURUM3 = '8h';
+  const SURUM3 = '8i';
   const SURUM_D = { 'ctrltik.js': '8f', 'yuzen.js': SURUM3, 'menu.js': SURUM3, 'ara-kart.js': '8f' }; // ARA5: ctrltik + ara-kart değişti → 8e
   const oku = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const yaz = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* özel pencere */ } };
@@ -115,6 +115,22 @@ ${SB_INCE}{scrollbar-width:auto}
     kgSoz.then((K) => { if (K && sonra) sonra(K); });
   }
   window.__abKgYukle = kgYukle;
+  // ---------- IST-010 (8 Ara): sitedeki PDF'ler sitenin PDF görüntüleyicisinde açılır (ortak/pdf/) → vurgu, not, kalem, Ctrl+Boşluk, sağ tık PDF'te de ----------
+  (function () {
+    const GOR = KOK + 'ortak/pdf/';
+    const cevir = () => {
+      for (const a of document.querySelectorAll('a[href*=".pdf"]:not([data-ab-pdf-ham])')) {
+        let u; try { u = new URL(a.getAttribute('href'), location.href); } catch (e) { continue; }
+        if (u.origin !== location.origin || !/\.pdf$/i.test(u.pathname) || !u.href.startsWith(KOK)) continue;
+        const s = /(?:^|[#&])page=(\d+)/.exec(u.hash);
+        a.href = GOR + (s ? '?s=' + s[1] : '') + '#/' + u.pathname.slice(new URL(KOK).pathname.length);
+        a.dataset.abPdfHam = u.href;
+      }
+    };
+    let z = 0; const plan = () => { if (!z) z = setTimeout(() => { z = 0; cevir(); }, 400); };
+    const kur = () => { cevir(); try { new MutationObserver(plan).observe(document.body, { childList: true, subtree: true }); } catch (e) { /* yok */ } };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', kur, { once: true }); else kur();
+  })();
   // ---------- ETK7-B vurgu + not: ortak/vurgu.js boşta yüklenir (her belgede, gömülü kitaplık dahil) ----------
   (function () { const yukle = () => { if (window.__abVurgu || document.getElementById('abv-betik')) return; const s = document.createElement('script'); s.id = 'abv-betik'; s.src = `${KOK}ortak/vurgu.js?v=${SURUM3}`; s.async = true; (document.head || document.documentElement).appendChild(s); }; const bos = window.requestIdleCallback || ((f) => setTimeout(f, 900)); const basla = () => bos(yukle, { timeout: 2500 }); if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', basla, { once: true }); else basla(); })();
 
@@ -124,7 +140,8 @@ ${SB_INCE}{scrollbar-width:auto}
   etk7Yukle('menu.js'); etk7Yukle('yuzen.js'); etk7Yukle('terim.js');
   let kalemIstendi = false; // kalem.js tek kez yüklenir: boşta yükleyici de kalemin ilk dokunuşu da bunu çağırır
   // IST-006: gömülü Ders Kitaplığı (arama balonu / yüzen panel iframe'i) da okuma yüzeyidir → kalem orada da çizer
-  const kalemYukle = () => { if (kalemIstendi || window.AbKalem || (!UST && !/\/ders-kitapligi\//.test(location.pathname))) return; kalemIstendi = true; etk7Yukle('kalem.js'); };
+  const kalemYukle = () => { if (kalemIstendi || window.AbKalem) return; // IST-010: iframe'lerde de (tam ekran kabuk, pencere, PDF)
+    kalemIstendi = true; etk7Yukle('kalem.js'); };
   { const ylt = /^abpn:/.test(window.name || ''), bos = window.requestIdleCallback || ((f) => setTimeout(f, 1200)); if (ylt) etk7Yukle('ctrltik.js'); if (UST) etk7Yukle('tamekran.js'); bos(() => { if (!ylt) etk7Yukle('ctrltik.js'); kalemYukle(); }, { timeout: 4000 }); } // ARA5 A6: tam ekran düğmesi beklemeden // etk7a-yukle
   // SADE (2 Ara): çift tık koruması + ortak içindekiler (ortak/sade.js) — hemen (çift tık ilk etkileşimden önce kurulmalı)
   etk7Yukle('sade.js');
