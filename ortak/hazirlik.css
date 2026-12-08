@@ -73,3 +73,5 @@ html.hz-tur-acik{overflow:hidden}
 .hz-tablo thead th{background:var(--ince,#f6f7f9);font-size:13px}.hz-tablo tbody th{white-space:nowrap}
 .hz-uyari{margin:12px 0;padding:10px 12px;border:1px solid #fda29b;background:#fef3f2;border-radius:12px}
 .hz-uyari h3{margin:0 0 6px;font-size:16px;color:#b42318}.hz-uyari ul{margin:0;padding-left:20px}.hz-uyari li{margin:0 0 4px;line-height:1.5}
+/* uzun satır içi formül (ör. EKO «bilmeden girme») sayfayı yana taşırmasın: madde kendi içinde yana gezilir */
+.hz-bil ul{grid-template-columns:minmax(0,1fr)}.hz-bil label>span{min-width:0;overflow-x:auto;overflow-y:hidden}

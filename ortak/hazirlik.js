@@ -182,7 +182,12 @@ ${acil ? `<h3>Kendini dene</h3><p class="hz-tur-soru">${acil.soru}</p>` : ''}
 
   function basla() {
     kok = d.getElementById('hz-kok'); if (!kok) return;
-    fetch(new URL(kok.dataset.src || 'veri.json', location.href)).then((r) => r.json()).then(kur).catch((e) => { kok.innerHTML = '<p>Veri yüklenemedi.</p>'; console.warn('hazirlik:', e); });
+    // veri.json.kilit (yayıncı metni olan dersler): soru-cozum/ortak/kilit-ortak.js parola formu, anahtar atölyelerle ortak
+    const src = kok.dataset.src || 'veri.json', u = new URL(src, location.href), geri = d.querySelector('.ust .geri');
+    const al = /\.kilit$/.test(src)
+      ? (window.akKilit ? window.akKilit.jsonAl(u.href, { iste: true, ad: d.title.split(' · ')[0], geri: geri ? geri.href : '', geriAd: geri ? geri.textContent : '' }) : Promise.reject(new Error('kilit-ortak.js yok')))
+      : fetch(u).then((r) => r.json());
+    al.then((v) => { if (!v) throw new Error('veri açılmadı'); kur(v); }).catch((e) => { kok.innerHTML = '<p>Veri yüklenemedi.</p>'; console.warn('hazirlik:', e); });
   }
   // ESZ2 · İZ B3 (3 Ara 2026; ANA-KURALLAR 19 · 27): üstteki «… soru çözümleri» dönüş bağı geri simgesi (yazı imleçle); alt site ortak
   // yardımcısı ../alt-ortak/cubuk.js (AbAltCubuk) yüklenir. Yoksa bağ olduğu gibi kalır.
