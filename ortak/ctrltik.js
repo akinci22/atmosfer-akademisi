@@ -392,13 +392,34 @@ html.abpn-kip .abpn-hedef.abpn-yer{position:relative!important;inset:auto!import
       if (t) { girdi.value = t; try { girdi.setSelectionRange(t.length, t.length); } catch (x) { /* search türü */ } girdi.dispatchEvent(new Event('input', { bubbles: true })); }
     }
   }
+  // 9 Ara IST-013: Android (tablet + klavye) Ctrl+Boşluk'u kendisi yutar (klavye dili değişir), sayfaya hiç gelmez →
+  // yedekler: Ctrl+K (Akademi uygulamasında Ctrl+K zaten kendi arama paletini açar, ona dokunulmaz) ve Ctrl'e iki kez hızlı basış.
+  const akademiUyg = /\/akademi(\/|$)/.test(location.pathname);
+  const araTetik = (e) => {
+    if (!BOSLUK || !acikMi('ctrlbosluk') || yaziAlani(d.activeElement)) return false;
+    const T = ustCtrl(); if (!T) return false;
+    if (e) { e.preventDefault(); e.stopImmediatePropagation(); }
+    T.araAc(); return true;
+  };
   addEventListener('keydown', (e) => {
-    if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey || e.repeat || e.isComposing || (e.key !== ' ' && e.code !== 'Space')) return;
-    if (!BOSLUK || !acikMi('ctrlbosluk') || yaziAlani(d.activeElement)) return;
-    const T = ustCtrl(); if (!T) return;
-    e.preventDefault(); e.stopImmediatePropagation();
-    T.araAc();
+    if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey || e.repeat || e.isComposing) return;
+    const bos = e.key === ' ' || e.code === 'Space', kk = !akademiUyg && (e.code === 'KeyK' || e.key === 'k' || e.key === 'K');
+    if (bos || kk) araTetik(e);
   }, true);
+  // Ctrl × 2: iki kısa basış (her biri < 350 ms), aralarında < 450 ms, başka tuş / tık yok
+  const CC = { n: 0, t: 0, b: 0, temiz: false };
+  addEventListener('keydown', (e) => {
+    if (e.key === 'Control') { if (e.repeat) { CC.n = 0; CC.temiz = false; return; } CC.temiz = !e.shiftKey && !e.altKey && !e.metaKey; CC.b = performance.now(); return; }
+    CC.n = 0; CC.temiz = false;
+  }, true);
+  addEventListener('keyup', (e) => {
+    if (e.key !== 'Control') return;
+    const n = performance.now(), temiz = CC.temiz && n - CC.b < 350; CC.temiz = false;
+    if (!temiz) { CC.n = 0; return; }
+    if (CC.n && n - CC.t < 450) { CC.n = 0; araTetik(null); } else { CC.n = 1; CC.t = n; }
+  }, true);
+  addEventListener('pointerdown', () => { CC.n = 0; CC.temiz = false; }, { capture: true, passive: true });
+  addEventListener('blur', () => { CC.n = 0; CC.temiz = false; });
 
   window.AbCtrl = { _pencere: pencere, araAc, blokBul, blok: blokEl, ac: disAc, acilir, durumAktar, secici, surum: SV, yalit: () => (YALIT ? { sec: YALIT, hazir: !!window.__abpnHazir } : null) };
 })();

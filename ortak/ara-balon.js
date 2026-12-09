@@ -23,13 +23,13 @@
   let UST = true; try { UST = window.self === window.top; } catch (e) { UST = false; }
   const BETIK = document.currentScript;
   const KOK = new URL('..', BETIK && BETIK.src ? BETIK.src : location.href).href;
-  const SURUM = '8m'; // IST-012: tablette seçim şeridi, ✂ kırp → yeni sayfa düğmesi, beyaz sayfa v2 (IST-011: sol tık basılı tut → vurgu)
+  const SURUM = '9a'; // IST-013: tablette kalem ucu basılı tut → vurgu (kalem.js _birak), Ctrl+K / Ctrl×2 arama. IST-012: tablette seçim şeridi, ✂ kırp → yeni sayfa düğmesi, beyaz sayfa v2 (IST-011: sol tık basılı tut → vurgu)
   // ORT3 (3 Ara): değişen vurgu.js / ctrltik.js / pencere.js ve ara-sayfa.json ayrı damgayla (önbellekte eskisi kalmasın).
   // ORT4 (aşama 4): pencere.js (mini Geri), yuzen.js (iframe C iletimi), menu.js (pencere Geri), ctrltik.js + ara-sayfa.json + ara-dizin.json
   // (ders süzgeci, İngilizce), vurgu.js (tek görünür kod MTO 351E) değişti → '8d'. ESZ5 ARA5: SURUM (akici.js … öbür modüller) '8d'; ctrltik.js ve
   // yeni ara-kart.js (arama motoru + cevap kartı) '8e'.
-  const SURUM3 = '8m'; // IST-012 vurgu.js seçim şeridi + sessiz fotoğraflı not (IST-011 sol basılı tut)
-  const SURUM_D = { 'ctrltik.js': '8f', 'yuzen.js': SURUM3, 'menu.js': SURUM3, 'ara-kart.js': '8f' }; // ARA5: ctrltik + ara-kart değişti → 8e
+  const SURUM3 = '9a'; // IST-013 kalem ucu basılı tut · IST-012 vurgu.js seçim şeridi + sessiz fotoğraflı not (IST-011 sol basılı tut)
+  const SURUM_D = { 'ctrltik.js': '9a', 'yuzen.js': SURUM3, 'menu.js': SURUM3, 'ara-kart.js': '8f' }; // ARA5: ctrltik + ara-kart değişti → 8e
   const oku = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const yaz = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* özel pencere */ } };
   const okuJ = (k) => { try { const x = JSON.parse(oku(k) || 'null'); return x && typeof x === 'object' ? x : {}; } catch (e) { return {}; } };

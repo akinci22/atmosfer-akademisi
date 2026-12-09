@@ -1242,7 +1242,7 @@ html[data-theme=dark] .abi-ayar select,html[data-tema=koyu] .abi-ayar select{bac
     ['arac', 'Araç düğmesi', 'Arama balonunun üstündeki küçük kalem simgesi'],
     ['kalemtus', 'N tuşu: kalemi aç / kapa', 'Yazı alanı dışında; Akademi uygulamasında kendi kalemi'],
     ['ctrltik', 'Ctrl+tık: bölümü ayrı pencerede aç', 'Simülasyon, şekil, formül, soru, bağ … sayfa içinde ayrı pencere'],
-    ['ctrlbosluk', 'Ctrl+Boşluk: yeni arama paneli', 'Ayrı, bağımsız arama penceresi (en çok 3)'],
+    ['ctrlbosluk', 'Ctrl+Boşluk: yeni arama paneli', 'Ayrı, bağımsız arama penceresi (en çok 3). Tablette Ctrl+Boşluk klavye dilini değiştirir: Ctrl+K ya da Ctrl\'e iki kez hızlı bas'],
     ['tamekran', 'Telefonda otomatik tam ekran', 'İlk dokunuşta; çıkarsan o sayfa açıkken zorlanmaz'],
   ];
   const AYAR_EK = [];
@@ -1433,6 +1433,12 @@ html[data-theme=dark] .abi-ayar select,html[data-tema=koyu] .abi-ayar select{bac
     _dokun: (e) => dokunKarar(e), _parmakGez: () => !!(KL.yz && KL.yz.dataset.p === 'gez'),
     _tur: (x, y) => hedefTur(altindaki(x, y), { clientX: x, clientY: y }),
     _sifirla: () => { cizgiIptal(); DEPO.o.slice().forEach((o) => ogeSil(o, false)); KL.geri.length = 0; sakla(); plan(); }, // sınama: bu görünümün depo + geri yığını boşalır
+    // IST-013: vurgu.js kalem ucu basılı tut → bu dokunuşun çizgisi iz bırakmadan biter, işaretçi yakalaması bırakılır
+    _birak: (id) => {
+      const s = KL.s; if (!s || s.id !== id || s.bitti) return false;
+      try { if (KL.yz && KL.yz.hasPointerCapture && KL.yz.hasPointerCapture(id)) KL.yz.releasePointerCapture(id); } catch (x) { /* yok */ }
+      cizgiIptal(); return true;
+    },
     _durum: () => ({ acik: KL.acik, kip: KL.kip, n: DEPO.o.length, gorunur: [...OGE.values()].filter((it) => it.t).length, geri: KL.geri.length, dug: !!dug,
       oto: KL.oto, hap: KL.hap, stylus: KL.stylus, kapi: !!(KL.yz && KL.yz.classList.contains('abi-hazir')), ciziyor: !!KL.s, arac: KL.s ? KL.s.arac : '', parmak: PARMAK.size, kalinlik: DEPO.o.length ? DEPO.o[DEPO.o.length - 1].w : 0 }),
   };

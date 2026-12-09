@@ -864,27 +864,54 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
   }
   const yolD = (P) => { let s = `M${P[0]} ${P[1]}`; for (let i = 2; i < P.length; i += 2) s += `L${P[i]} ${P[i + 1]}`; return P.length < 4 ? s + 'h0.1' : s; };
   function tutBitir() { if (TUT) { clearTimeout(TUT.zm); clearTimeout(TUT.hz); } TUT = null; halkaKapat(); H.classList.remove('abv-solde'); }
+  // 9 Ara IST-013: tablette KALEM UCU da sol tık sayılır — kıpırdamadan ~0,45 sn bastırınca vurgulayıcı; hemen sürükleyince eskisi gibi mürekkep.
+  // Kalem doğrudan yazar (oto) dokunuşta çizgiye başlamış olur: basılı tut etkinleşince o çizgi iptal edilir (mürekkep kalmaz), vurgu başlar.
+  // Kalem kipli açıksa (araç çubuğundan / N) kalem çizer, vurgu karışmaz. Yan tuş (sağ tık) ve silgi ucu sayılmaz.
+  const KALEM_ORTU = '.abi-kapi, .abi-yuzey, .t9kalem-yas, .t9kalem-uc, .t9kalem-kapi, .abv-ui';
+  const kalemKipli = () => {
+    const c = H.classList;
+    if (c.contains('abi-kalemde') || c.contains('kalem-acik') || c.contains('t9kalem-tahta')) return true;
+    if (c.contains('t9kalem-acik') && !c.contains('t9kalem-oto')) return true;
+    return !!d.querySelector('.abi-yuzey, .t9kalem-ortu');
+  };
+  function ucAlti(x, y) { // kalemin saydam kapısının altındaki gerçek öğe
+    let L = []; try { L = d.elementsFromPoint(x, y); } catch (e) { L = []; }
+    for (const n of L) { if (n === H || n === d.body) return n; if (n.closest && n.closest(KALEM_ORTU)) continue; return n; }
+    return null;
+  }
+  function kalemCizgiBirak(id) { // kalemin bu dokunuşla başlattığı çizgiyi iz bırakmadan bitir (statik sayfa motoru ya da Akademi uygulaması)
+    try { const K = window.AbKalem; if (K && K._birak) K._birak(id); } catch (e) { /* yok */ }
+    try {
+      const O = window.__t9kalemOto; const s = O && O.durum ? O.durum() : null;
+      if (s && s.ciziyor) d.dispatchEvent(new PointerEvent('pointercancel', { pointerId: id, pointerType: 'pen', isPrimary: true, bubbles: true }));
+    } catch (e) { /* yok */ }
+  }
   addEventListener('pointerdown', (e) => {
     const sol = e.button === 0;
-    if (e.pointerType !== 'mouse' || (e.button !== 2 && !sol)) { if (TUT && !TUT.aktif) tutBitir(); return; }
+    const pen = e.pointerType === 'pen' && sol && !(e.buttons & 2) && !(e.buttons & 32);
+    if ((e.pointerType !== 'mouse' && !pen) || (e.button !== 2 && !sol)) { if (TUT && !TUT.aktif) tutBitir(); return; }
     if (TUT) tutBitir();
-    if (!acikMi(sol ? 'vurgusol' : 'vurgusag') || kalemAcik()) return;
+    if (!acikMi(sol ? 'vurgusol' : 'vurgusag') || (pen ? kalemKipli() : kalemAcik())) return;
     if (sol && (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey)) return; // Ctrl+tık, Shift ile seçim genişletme eskisi gibi
-    const t = e.target; if (!(t instanceof Element) || yaziAlani(t) || t.closest(UI)) return;
+    let t = e.target;
+    if (pen && t instanceof Element && t.closest(KALEM_ORTU)) t = ucAlti(e.clientX, e.clientY);
+    if (!(t instanceof Element) || yaziAlani(t) || t.closest(UI)) return;
     if (sol && !solUygun(t)) return;
-    TUT = { id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, aktif: false, P: [], sol, m: sol ? 1 : 2, b: e.button };
+    TUT = { id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, aktif: false, P: [], sol, pen, m: sol ? 1 : 2, b: e.button };
     TUT.hz = setTimeout(() => { if (TUT && !TUT.aktif) halkaAc(TUT.x, TUT.y); }, sol ? 200 : 170);
-    TUT.zm = setTimeout(sagEtkin, 400);
+    TUT.zm = setTimeout(sagEtkin, pen ? 450 : 400);
   }, true);
   // basışı sayfanın kendi işleyicisi yuttuysa (sürüklenen harita, benzetim, sıralama): sol basılı tut o hareketi bozmaz
-  const solEngel = (e) => { const T = TUT; if (T && T.sol && !T.aktif && e.defaultPrevented && e.button === 0) tutBitir(); };
+  // (kalem ucunda basışı kalem motoru yutar — o sayılmaz; harita / benzetim gibi yerlere kalem dokunuşu zaten solUygun'dan geçmez)
+  const solEngel = (e) => { const T = TUT; if (T && T.sol && !T.pen && !T.aktif && e.defaultPrevented && e.button === 0) tutBitir(); };
   addEventListener('pointerdown', solEngel); addEventListener('mousedown', solEngel);
   addEventListener('click', (e) => { if (solYut && performance.now() - solYut < 450) { e.preventDefault(); e.stopImmediatePropagation(); solYut = 0; } }, true);
   addEventListener('dragstart', (e) => { if (TUT && TUT.aktif) e.preventDefault(); }, true);
   addEventListener('selectstart', (e) => { if (TUT && TUT.aktif && TUT.sol) e.preventDefault(); }, true);
   function sagEtkin() {
     const T = TUT; if (!T || T.aktif) return;
-    if (T.sol && kalemAcik()) { tutBitir(); return; }
+    if (T.sol && (T.pen ? kalemKipli() : kalemAcik())) { tutBitir(); return; }
+    if (T.pen) kalemCizgiBirak(T.id);
     T.aktif = true; halkaKapat();
     if (T.sol) { stil(); H.classList.add('abv-solde'); secimYok(); }
     yuzeyAc(); try { yz.setPointerCapture(T.id); } catch (x) { /* yok */ }
@@ -906,7 +933,10 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
     if (!T.aktif) { tutBitir(); return; }
     if (e.button === T.b || (e.buttons & T.m) === 0) { e.stopPropagation(); if (T.sol) e.preventDefault(); sagSon(); }
   }, true);
-  addEventListener('pointercancel', (e) => { if (TUT && e.pointerId === TUT.id) { const T = TUT, a = T.aktif; tutBitir(); yuzeyKapat(); if (a) { if (T.sol) solYut = performance.now(); else yutMenu = performance.now(); } } }, true);
+  // kalem ucunda: sayfayı çekme / uzun basış seçimi / bağlam menüsü vurguyu bölmesin (yapay pointercancel = kalem motoruna giden iptal, bize değil)
+  addEventListener('touchmove', (e) => { if (TUT && TUT.pen && TUT.aktif && e.cancelable) e.preventDefault(); }, { capture: true, passive: false });
+  addEventListener('selectstart', (e) => { if (TUT && TUT.pen) e.preventDefault(); }, true);
+  addEventListener('pointercancel', (e) => { if (!e.isTrusted) return; if (TUT && e.pointerId === TUT.id) { const T = TUT, a = T.aktif; tutBitir(); yuzeyKapat(); if (a) { if (T.sol) solYut = performance.now(); else yutMenu = performance.now(); } } }, true);
   function sagSon() {
     const T = TUT; TUT = null; if (!T) return;
     clearTimeout(T.zm); clearTimeout(T.hz); yuzeyKapat(); H.classList.remove('abv-solde');
@@ -918,7 +948,7 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
   }
   addEventListener('contextmenu', (e) => {
     if (yutMenu && performance.now() - yutMenu < 1500) { e.preventDefault(); e.stopImmediatePropagation(); yutMenu = 0; return; }
-    if (TUT && TUT.aktif) { e.preventDefault(); e.stopImmediatePropagation(); return; }
+    if (TUT && (TUT.aktif || TUT.pen)) { e.preventDefault(); e.stopImmediatePropagation(); return; }
     if (TUT && !TUT.aktif) tutBitir(); // menü basışta geliyor (macOS / Linux): basılı tut yok, menü çalışsın
   }, true);
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && TUT && TUT.aktif) { e.preventDefault(); e.stopImmediatePropagation(); TUT.iptal = true; yuzeyKapat(); } }, true);
