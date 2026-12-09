@@ -589,7 +589,7 @@
   }
 
   // ---------- kalem doğrudan yazar (oto): hedef türü · kapı · sessiz oturum ----------
-  const SERT = 'a[href], area[href], button, input, select, textarea, summary, label, option, audio, video, iframe, embed, object, [contenteditable=""], [contenteditable="true"], [role=button], [role=link], [role=tab], [role=menuitem], [role=menuitemcheckbox], [role=menuitemradio], [role=option], [role=switch], [role=checkbox], [role=radio], [role=slider], [role=scrollbar], [role=combobox], [role=textbox], [draggable=true], .ab-balon, .ab-pencere, .ab-menu, .ab-cip, .ab-kulak, .ab-ipucu, .abp-bas, .abp-t, .abp-dug, .abv-ui, .abm-ui';
+  const SERT = 'a[href], area[href], button, input, select, textarea, summary, label, option, audio, video, iframe, embed, object, [contenteditable=""], [contenteditable="true"], [role=button], [role=link], [role=tab], [role=menuitem], [role=menuitemcheckbox], [role=menuitemradio], [role=option], [role=switch], [role=checkbox], [role=radio], [role=slider], [role=scrollbar], [role=combobox], [role=textbox], [draggable=true], .ab-balon, .ab-pencere, .ab-menu, .ab-cip, .ab-kulak, .ab-ipucu, .abp-bas, .abp-t, .abp-dug, .abv-ui, .abm-ui, .abt, [data-abt]';
   const YUMUSAK = '[onclick], [data-terim], [data-git]';
   // 0: denetim (kalem dokunuşu tarayıcıya kalır → tık) · 1: çizilir · 2: yumuşak (kıpırdamayan dokunuş = tık, sürükleme = çizgi)
   function hedefTur(el, e) {
@@ -765,11 +765,11 @@
     if (otoUi) otoUi();
     H.classList.remove('abi-ciziyor');
     if (KL.yz && KL.yz.classList.contains('abi-hazir')) kapiHazir(true, e.clientX, e.clientY); // kapı kalkış noktasında küçük kutu; 1,2 sn havada hareket yoksa iner
-    const nokta = s.uz < 6, sure = Date.now() - s.t0, menu = menuAcik();
+    const nokta = s.uz < 12, sure = Date.now() - s.t0, menu = menuAcik();
     if (nokta && (s.yum || menu)) { // kıpırdamayan dokunuş, yumuşak hedefte / menü açıldıysa: mürekkep yok; kısa ise tık
       const cizdi = s.arac === s.taban;
       parcaBit(s, e, true);
-      if (s.yum && !menu && cizdi && sure < 450 && s.yum.isConnected) tikla(s.yum, e);
+      if (s.yum && !menu && cizdi && sure < 650 && s.yum.isConnected) tikla(s.yum, e);
     } else {
       parcaBit(s, e, false);
       if (!nokta) tikYut(e);
