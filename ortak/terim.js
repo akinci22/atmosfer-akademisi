@@ -1201,10 +1201,15 @@ ${tam ? '' : `<div class="abt-cipler" role="group" aria-label="Kart bölümleri"
       ipEl.style.left = `${Math.round(Math.max(6, Math.min(r.left + r.width / 2 - w / 2, vw - w - 6)))}px`; ipEl.style.top = `${Math.round(top)}px`;
     });
   }
+  // v5.7 — Esc zinciri (ortak sözleşme window.__abEsc): Esc her basışta yalnız en üstteki katmanı kapatır
+  function escK() { return (window.__abEsc = window.__abEsc || { S: ['balon', 'terim', 'kart', 'vurgu', 'pencere', 'yan'], A: {} }); }
+  function escUst(ad) { const E = escK(); for (const k of E.S) { if (k === ad) return false; try { if (E.A[k] && E.A[k]()) return true; } catch (x) { /* yok */ } } return false; }
+  escK().A.terim = () => !!(ACIK && KART && !KART.hidden);
   function klavye(e) {
     if (e.key === 'Escape' && ACIK && KART && !KART.hidden) {
       const M = W.AbMenu; if (M && M.acik) return;
-      e.stopPropagation(); kapat(true); return;
+      if (e.repeat || e.defaultPrevented || escUst('terim')) return;
+      e.preventDefault(); e.stopPropagation(); kapat(true); return;
     }
     // kart içinde oklar düğmeler arasında gezer (sayfanın kendi ok kısayolları — ör. sonraki soru — tetiklenmez)
     if (KART && !KART.hidden && KART.contains(e.target) && /^Arrow(Right|Left|Down|Up)$/.test(e.key) && !e.altKey && !e.ctrlKey && !e.metaKey) {

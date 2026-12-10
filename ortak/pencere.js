@@ -148,10 +148,14 @@ html.abp-bolunmus body{padding-right:50vw;box-sizing:border-box}
   }
   // v5.5: Esc — odak pencerenin içinde olmasa da en üstteki pencere kapanır (başka katman Esc'i tüketmediyse)
   addEventListener('keydown', (e) => {
-    if (e.key !== 'Escape' || e.defaultPrevented || e.repeat || !L.length || (AO() && AO().menuAcik())) return;
+    if (e.key !== 'Escape' || e.defaultPrevented || e.repeat || !L.length || (AO() && AO().menuAcik()) || escUst('pencere')) return;
     const h = e.target; if (h && h.closest && h.closest('.abp')) return;
-    const ust = [...L].sort((a, b) => (+b.el.style.zIndex || 0) - (+a.el.style.zIndex || 0))[0]; if (ust) { e.preventDefault(); kapat(ust); }
+    const ust = L.filter((x) => !x.gizli).sort((a, b) => (+b.el.style.zIndex || 0) - (+a.el.style.zIndex || 0))[0]; if (ust) { e.preventDefault(); kapat(ust); }
   });
+  // v5.7 — Esc zinciri (ortak sözleşme window.__abEsc): Esc her basışta yalnız en üstteki katmanı kapatır
+  function escK() { return (window.__abEsc = window.__abEsc || { S: ['balon', 'terim', 'kart', 'vurgu', 'pencere', 'yan'], A: {} }); }
+  function escUst(ad) { const E = escK(); for (const k of E.S) { if (k === ad) return false; try { if (E.A[k] && E.A[k]()) return true; } catch (x) { /* yok */ } } return false; }
+  escK().A.pencere = () => L.some((x) => !x.gizli);   // kenara gizlenmiş pencere zincire girmez
   function surukleKur(p) {
     let s = null;
     const bas = (e, k) => {
@@ -348,11 +352,11 @@ html.abp-bolunmus body{padding-right:50vw;box-sizing:border-box}
     el.querySelector('.abp-x').addEventListener('click', () => kapat(p));
     el.querySelector('.abp-buy').addEventListener('click', () => kadAc(p));
     el.querySelector('.abp-olc').addEventListener('click', (e) => olcPanel(p, e.currentTarget));
-    { const f = el.querySelector('.abp-ic iframe'); if (f) f.addEventListener('load', () => { p.S = null; olcUygula(p); try { f.contentDocument.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !e.repeat) setTimeout(() => { if (!e.defaultPrevented && L.includes(p)) kapat(p); }, 0); }); } catch (x) { /* başka köken */ } }); }
+    { const f = el.querySelector('.abp-ic iframe'); if (f) f.addEventListener('load', () => { p.S = null; olcUygula(p); try { f.contentDocument.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !e.repeat) setTimeout(() => { if (!e.defaultPrevented && L.includes(p) && !escUst('pencere')) kapat(p); }, 0); }); } catch (x) { /* başka köken */ } }); }
     el.querySelector('.abp-men').addEventListener('click', (e) => menuAc(p, e.currentTarget, e.detail === 0));
     el.querySelector('.abp-geri').addEventListener('click', () => geri(p));
     el.addEventListener('load', (e) => { if (e.target && e.target.tagName === 'IFRAME' && e.target === gzCerceve(p)) gzYuk(p, e.target); }, true); // F3: pencere içi gezinti
-    el.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !e.defaultPrevented && !(AO() && AO().menuAcik())) { e.preventDefault(); e.stopPropagation(); kapat(p); } else if (geriTusu(e) && p.gz.i > 0) { e.preventDefault(); e.stopPropagation(); geri(p); } });
+    el.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !e.repeat && !e.defaultPrevented && !(AO() && AO().menuAcik()) && !escUst('pencere')) { e.preventDefault(); e.stopPropagation(); kapat(p); } else if (geriTusu(e) && p.gz.i > 0) { e.preventDefault(); e.stopPropagation(); geri(p); } });
     surukleKur(p);
     if (gzCerceve(p)) gzYokla(p, null);   // F3: ilk belge load'dan önce izlenir
     sonAcilan = p; sonAcilis = performance.now(); oneGetir(p);
