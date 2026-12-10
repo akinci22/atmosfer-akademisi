@@ -1119,16 +1119,18 @@ html.ab-kume-sol .ab-balon,html.ab-kume-sol .abi-dug,html.ab-kume-sol .ab-kulak{
     let ad = ''; try { const h = ifr.contentDocument.getElementById('ck-baslik'); ad = h ? ((h.firstChild && h.firstChild.textContent) || h.textContent) : ''; } catch (e) { /* */ }
     pnYukle().then((AP) => { if (AP) AP.ac({ anahtar: `ab:${d.kitap}/${d.kp}`, baslik: String(ad || d.kp).trim(), yer: pencere && pencere.getBoundingClientRect().left > innerWidth * 0.35 ? 'sol' : 'sag', url: `${KOK}ders-kitapligi/?gomulu=1&pn=1#${d.kitap}/k/${d.kp}` }); });
   }
+  // v5.3: sıfır yeni sekme — «yeni» istekleri yüzen pencerede açılır
+  const yeniPn = (url) => { pnYukle().then((AP) => { if (AP) AP.ac({ anahtar: `ab:u:${url}`, baslik: '', url }); else location.href = url; }); };
   window.addEventListener('message', (e) => {
     if (e.origin !== location.origin || !e.data || !e.data.ab) return;
     if (e.data.ab === 'secim') { secimDis(e); return; } // KURAL 29: pencere / çekmece iframe'indeki seçim
     if (!ifr || e.source !== ifr.contentWindow) { // ayrı penceredeki gömülü görünümden gelen bağ → bu sayfada aç
       const f = [...document.querySelectorAll('.abp iframe')].find((x) => x.contentWindow === e.source);
-      if (f && e.data.ab === 'git') { if (e.data.yeni) window.open(e.data.url, '_blank', 'noopener'); else location.href = e.data.url; }
+      if (f && e.data.ab === 'git') { if (e.data.yeni) yeniPn(e.data.url); else location.href = e.data.url; }
       return;
     }
     const d = e.data;
-    if (d.ab === 'git') { if (d.yeni) window.open(d.url, '_blank', 'noopener'); else { kapat(true); location.href = d.url; } }
+    if (d.ab === 'git') { if (d.yeni) yeniPn(d.url); else { kapat(true); location.href = d.url; } }
     else if (d.ab === 'durum') { sonDurum = d; if (d.kitap) yaz('ab:kitap', d.kitap); acBag.href = `${KOK}ders-kitapligi/#${d.kitap}/k/${d.kp}`; }
     else if (d.ab === 'kapat') kapat();
     else if (d.ab === 'odak') { girdi.focus(); girdi.select(); }
@@ -1475,6 +1477,7 @@ html.ab-kume-sol .ab-balon,html.ab-kume-sol .abi-dug,html.ab-kume-sol .ab-kulak{
 .ab-sy-lb{display:flex;flex-direction:column;gap:1px}
 .ab-sy-g{display:flex;flex-direction:column;gap:1px;margin:4px 0 2px}
 .ab-sy-gb{display:flex;align-items:center;gap:6px;margin:4px 8px 2px;font:700 12px/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#64748b}
+.ab-sy-gb{width:calc(100% - 16px);border:0;background:transparent;cursor:pointer;padding:6px 4px;border-radius:8px;text-align:left}.ab-sy-gb:hover,.ab-sy-gb:focus-visible{background:rgba(29,95,214,.08)}.ab-sy-gok{margin-left:auto;transition:transform .12s linear}.ab-sy-gb[aria-expanded=true] .ab-sy-gok{transform:rotate(90deg)}.ab-sy-kp>.ab-sy-s,.ab-sy-kp>.ab-sy-daha{display:none}
 .ab-sy-gb svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;color:#1d5fd6}
 .ab-sy-gs{font-weight:500;letter-spacing:0;opacity:.8;font-variant-numeric:tabular-nums}
 .ab-sy-ozet .ab-sy-s{font-size:16px;min-height:42px}
@@ -1534,9 +1537,11 @@ html.ab-kume-sol .ab-balon,html.ab-kume-sol .abi-dug,html.ab-kume-sol .ab-kulak{
     let L = [], ak = -1, sonQ = null, sec = OZ ? kapsamOku() : String(o.sec || sayfaDersi() || 'tum'), say = null, yedek = false;
     let suzAcik = false, kitapta = false, GR = [], acikG = new Set(), kartVar = false, sonOlc = null;
     const gecerli = (g) => g === 'tum' || !SYD.length || SYD.some((x) => x.g === g);
+    let klvGez = false;
     const isaretle = () => {
       liste.querySelectorAll('.ab-sy-s').forEach((e, i) => {
         const s = i === ak; e.classList.toggle('ab-sy-ak', s); e.setAttribute('aria-selected', String(s));
+        if (s) { const gk = e.closest('.ab-sy-kp'); if (gk && klvGez) { gk.classList.remove('ab-sy-kp'); GAC.add(gk.dataset.gid); const gb = gk.querySelector('.ab-sy-gb'); if (gb) gb.setAttribute('aria-expanded', 'true'); } }
         if (s && OZ) { const R = liste.getBoundingClientRect(), r = e.getBoundingClientRect(); if (r.top < R.top) liste.scrollTop -= R.top - r.top + 4; else if (r.bottom > R.bottom) liste.scrollTop += r.bottom - R.bottom + 4; }
         else if (s) { const y = e.offsetTop - liste.offsetTop; if (y < liste.scrollTop) liste.scrollTop = y; else if (y + e.offsetHeight > liste.scrollTop + liste.clientHeight) liste.scrollTop = y + e.offsetHeight - liste.clientHeight; }
       });
@@ -1591,6 +1596,7 @@ html.ab-kume-sol .ab-balon,html.ab-kume-sol .abi-dug,html.ab-kume-sol .ab-kulak{
       bar.hidden = OZ && !suzAcik; if (!bar.hidden) cipGoster();
     };
     // ARA5: satır ↔ grup çizimi. Kavram satırında İngilizce terim önde (kalın), Türkçesi soluk ikinci; ders kodu sağda.
+    const GAC = new Set();
     const OZ_GRUP = { kavram: ['Kavramlar ve terimler', 'terim'], soru: ['Sorular', 'soru'], sayfa: ['Sayfalar ve araçlar', 'site'] };
     const satirAd = (r) => { const x = r.o; return r.ak ? (x.e && x.a && normal(x.e) !== normal(x.a) ? `${x.e} · ${x.a}` : x.e || x.a) + (x.d ? ` · ${x.d}` : '') : syAd(x); };
     const satirHTML = (r, i) => {
@@ -1613,7 +1619,8 @@ html.ab-kume-sol .ab-balon,html.ab-kume-sol .abi-dug,html.ab-kume-sol .ab-kulak{
       lb.innerHTML = GR.map((g) => {
         const [ad, ik] = OZ_GRUP[g.id], S = g.gor.map((r) => satirHTML(r, i++)).join('');
         const daha = g.hep.length - g.gor.length;
-        return `<div class="ab-sy-g" role="group" aria-label="${syEsc(ad)}"><p class="ab-sy-gb" aria-hidden="true">${syIk(ik)}<span>${syEsc(ad)}</span><span class="ab-sy-gs">${g.hep.length}</span></p>${S}${daha > 0 ? `<button type="button" class="ab-sy-daha" data-g="${g.id}" aria-label="${syEsc(`${ad}: ${daha} sonuç daha`)}">${syIk('arti')}<span>+${daha} daha</span></button>` : ''}</div>`;
+        const kp = !GAC.has(g.id); /* v5.3: kategori akordiyonu varsayılan kapalı */
+        return `<div class="ab-sy-g${kp ? ' ab-sy-kp' : ''}" role="group" aria-label="${syEsc(ad)}" data-gid="${g.id}"><button type="button" class="ab-sy-gb" aria-expanded="${!kp}" data-gb="${g.id}">${syIk(ik)}<span>${syEsc(ad)}</span><span class="ab-sy-gs">${g.hep.length}</span><span class="ab-sy-gok" aria-hidden="true">▸</span></button>${S}${daha > 0 ? `<button type="button" class="ab-sy-daha" data-g="${g.id}" aria-label="${syEsc(`${ad}: ${daha} sonuç daha`)}">${syIk('arti')}<span>+${daha} daha</span></button>` : ''}</div>`;
       }).join('');
       // TAM5 (ARA5 bulgu 5): motor (ara-dizin.json) daha yüklenmediyse boş panel / «Eşleşme yok» yerine «Aranıyor…»
       const bekle = sonQ && !AKH() ? '<p class="ab-sy-yok ab-sy-bekle" role="status" aria-live="polite">Aranıyor…</p>' : '';
@@ -1756,7 +1763,9 @@ html.ab-kume-sol .ab-balon,html.ab-kume-sol .abi-dug,html.ab-kume-sol .ab-kulak{
       const g = B[j].dataset.g; secYap(g); const n = bar.querySelector(`.ab-sy-c[data-g="${g}"]`); if (n) n.focus();
     });
     liste.addEventListener('mousedown', (e) => { if (e.button === 0) e.preventDefault(); }); // odak arama kutusunda kalsın (oklar, Enter çalışmayı sürdürür)
+    window.addEventListener('keydown', (e) => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') klvGez = true; }, true);
     liste.addEventListener('click', (e) => {
+      const gb = e.target.closest('.ab-sy-gb'); if (gb) { const g = gb.parentElement, k = g.classList.toggle('ab-sy-kp'); gb.setAttribute('aria-expanded', String(!k)); if (k) GAC.delete(gb.dataset.gb); else GAC.add(gb.dataset.gb); return; }
       const d = e.target.closest('.ab-sy-daha, .ab-sy-kit');
       if (d && e.button === 0) {
         e.preventDefault(); e.stopPropagation();

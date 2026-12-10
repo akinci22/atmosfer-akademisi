@@ -785,19 +785,19 @@ html.abt-az .abt-kart{transition:none}
   function bolumHtml(i, t, V, tam) {
     if (i === 0) {
       const o = t.ornek;
-      if (!o || !o.tr) return '<h4>Gerçek olay</h4><p class="abt-yok">Bu terim için gerçek olay örneği henüz yok.</p>';
+      if (!o || !o.tr) return ''; /* v5.3: boş bölüm gösterilmez */
       const bas = o.kitap ? 'Kitaptan örnek' : o.kavram ? `Gerçek olay · ${esc(o.olay || 'konudan')}` : `Gerçek olay${o.olay ? ' · ' + esc(o.olay) : ''}`;
       return `<h4>${bas}</h4><p>${esc(o.tr)}</p>${o.en ? `<p class="abt-enm" lang="en">${esc(o.en)}</p>` : ''}${o.ktr && tam ? `<p class="abt-yok">Kitaptan: ${esc(o.ktr)}</p>` : ''}`;
     }
     if (i === 1) {
       const f = t.fark;
-      if (!f || !f.tr) return '<h4>Benzer kavramdan farkı</h4><p class="abt-yok">Bu terim için karşılaştırma henüz yok.</p>';
+      if (!f || !f.tr) return '';
       const hedef = f.ile && V.terim[f.ile];
       const ad = f.ad || (hedef ? hedef.tr : '');
       return `<h4>${ad ? `${esc(ad)} ile farkı` : 'Benzer kavramdan farkı'}</h4><p>${esc(f.tr)}</p>${f.en ? `<p class="abt-enm" lang="en">${esc(f.en)}</p>` : ''}${hedef ? `<button type="button" class="abt-git" data-id="${esc(f.ile)}">${esc(hedef.tr)} kartı${SIMGE.ok}</button>` : ''}`;
     }
     const k = t.kalip || {}, tr = k.tr || [], en = k.en || [];
-    if (!tr.length && !en.length) return '<h4>Soruda böyle geçer</h4><p class="abt-yok">Soru kalıpları henüz yok.</p>';
+    if (!tr.length && !en.length) return '';
     const li = (L) => (L.length ? `<ul>${L.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : '<p class="abt-yok">—</p>');
     return `<h4>Soruda böyle geçer</h4><div class="abt-kalip"><div><span class="abt-dil">TR</span>${li(tr)}</div><div lang="en"><span class="abt-dil">EN</span>${li(en)}</div></div>`;
   }
@@ -808,13 +808,14 @@ html.abt-az .abt-kart{transition:none}
       // görünen sembol: atomun ham metni (Δz), sade() anahtarı (\Deltaz) değil
       const sem = c.ara ? c.key : (c.ham || c.key || '?');
       return `<div class="abt-tut" aria-hidden="true"></div><div class="abt-ust"><span class="abt-sem">${sembolHtml(sem)}</span><div class="abt-adlar"><b class="abt-tr">${c.ara ? esc(c.ara) : 'Formül terimi'}</b></div>${kapat}</div>
-<p class="abt-hz">${c.ara ? 'Bu ifade terim sözlüğünde bulunamadı.' : 'Bu terimin kartı hazırlanıyor.'}</p>
+<p class="abt-hz">${c.ara ? 'Bu ifade terim sözlüğünde bulunamadı.' : 'Bu sembol için ayrı kart yok; sitede arayabilirsin.'}</p>
 <div class="abt-alt"><button type="button" class="abt-ara">${SIMGE.ara}Sitede ara: ‹${esc(c.ara || texUni(sem))}›</button></div>`;
     }
     const sem = (t.s || [])[0] || c.key || '';
     const acilan = tam ? 3 : (ACIK ? ACIK.acilan : 0);
-    const cip = BOLUM.map((B, i) => `<button type="button" class="abt-cip${!tam && i === acilan ? ' abt-sira' : ''}" data-b="${i}" aria-expanded="${i < acilan}" aria-controls="abt-b${i}"><b>${B.no}</b>${B.ad}</button>`).join('');
-    const bol = BOLUM.map((B, i) => `<section class="abt-bolum" id="${tam ? '' : 'abt-b' + i}" data-b="${i}"${i < acilan ? '' : ' hidden'}>${bolumHtml(i, t, V, tam)}</section>`).join('');
+    const BV = BOLUM.map((B, i) => !!bolumHtml(i, t, V, tam));
+    const cip = BOLUM.map((B, i) => `<button type="button" class="abt-cip${!tam && i === acilan ? ' abt-sira' : ''}" data-b="${i}"${BV[i] ? '' : ' hidden'} aria-expanded="${i < acilan}" aria-controls="abt-b${i}"><b>${B.no}</b>${B.ad}</button>`).join('');
+    const bol = BOLUM.map((B, i) => `<section class="abt-bolum" id="${tam ? '' : 'abt-b' + i}" data-b="${i}"${i < acilan && BV[i] ? '' : ' hidden'}>${bolumHtml(i, t, V, tam)}</section>`).join('');
     const alt = (c.alt || []).filter((x) => V.terim[x]).slice(0, 3);
     const baska = alt.length ? `<p class="abt-baska">Bu sembolün başka anlamı: ${alt.map((x) => `<button type="button" class="abt-git" data-id="${esc(x)}">${esc(V.terim[x].tr)}</button>`).join(' ')}</p>` : '';
     const tanim = tam && t.tanim && (t.tanim.tr || t.tanim.en) ? `<p class="abt-tanim">${esc(t.tanim.tr || '')}${t.tanim.en ? ` <span class="abt-enm" lang="en">${esc(t.tanim.en)}</span>` : ''}</p>` : '';
@@ -830,7 +831,7 @@ ${tam ? '' : `<div class="abt-cipler" role="group" aria-label="Kart bölümleri"
     ilgili(id, ders).then((R) => {
       const g = (ad, L) => (L && L.length ? `<div class="abt-ilg-g"><b>${ad}</b>${L.slice(0, 10).map((x, i) => (x.url ? `<a href="${esc(x.url)}">${esc(x.ad)}</a>` : `<button type="button" class="abt-ilg-o" data-ilg="${ad}:${i}">${esc(x.ad)}</button>`)).join('')}</div>` : '');
       const h = g('Sorular', R.soru) + g('Kavramlar', R.kavram) + g('Formüller', R.formul) + g('Karşılaştır', R.sayfa);
-      kap.innerHTML = h || '<p class="abt-yok">Bu terimle bağlı soru ya da kavram henüz yok.</p>';
+      kap.innerHTML = h || '<p class="abt-yok">Bağlı soru ya da kavram bulunmuyor.</p>';
       kap.__abtR = R;
     });
   }
@@ -1191,7 +1192,7 @@ ${tam ? '' : `<div class="abt-cipler" role="group" aria-label="Kart bölümleri"
     veriAl(b.ders).then((V) => {
       if (ipHedef !== t) return;
       const c = cozumle(b, t, V), x = c.id ? V.terim[c.id] : null;
-      const yazi = x ? [x.tr, x.en, x.birim].filter(Boolean).join(' · ') : `${texUni(c.ham || c.key, true) || '?'} · kartı hazırlanıyor`;
+      const yazi = x ? [x.tr, x.en, x.birim].filter(Boolean).join(' · ') : `${texUni(c.ham || c.key, true) || '?'}`;
       stil();
       if (!ipEl || !ipEl.isConnected) { ipEl = d.createElement('div'); ipEl.className = 'abt-ip'; ipEl.setAttribute('role', 'tooltip'); (d.body || H).appendChild(ipEl); }
       ipEl.textContent = yazi; ipEl.hidden = false; ipEl.classList.toggle('abt-koyu', koyuMu());

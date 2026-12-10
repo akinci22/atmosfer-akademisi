@@ -80,8 +80,8 @@
     const k = oku(`abp:${o.anahtar}`); if (k && k.w) return k;
     const vw = W(), vh = H(), n = L.length;
     if (tel()) { const y = 8 + n * 30; return { x: 8, y, w: vw - 16, h: Math.max(200, Math.round(vh * 0.45) - y - 8) }; } // telefonda üstte, ekranın üst %45'inde (alttaki panel ve araç satırı açık kalır)
-    const w = o.w || Math.min(560, vw * 0.42), h = o.h || Math.min(480, vh * 0.62);
-    return { x: o.yer === 'sol' ? 24 + n * 30 : Math.max(16, vw - w - 40 - n * 30), y: 80 + n * 30, w, h }; // yer: 'sol' → yan paneli örtmez
+    const w = o.w || Math.round(Math.min(920, vw * 0.6)), h = o.h || Math.round(Math.min(780, vh * 0.82)); /* v5.3: varsayılan büyük */
+    return { x: o.yer === 'sol' ? 24 + n * 30 : Math.max(16, vw - w - 40 - n * 30), y: Math.max(12, Math.min(80, vh - h - 16)) + n * 30, w, h }; // yer: 'sol' → yan paneli örtmez
   }
   function kapat(p) {
     const i = L.indexOf(p); if (i < 0) return;
@@ -310,7 +310,7 @@
     const p = { anahtar, baslik: o.baslik || '', el, g: {}, tutucu: null, kb: null, gizli: null, url: o.url || null, sabit: !!o.sabit, gz: { S: [], i: -1, bekle: null } };
     if (!AO()) el.querySelector('.abp-men').hidden = true;
     document.body.appendChild(el); L.push(p);
-    p.w0 = tel() ? W() - 16 : (o.w || Math.min(560, W() * 0.42));
+    p.w0 = tel() ? W() - 16 : (o.w || Math.round(Math.min(920, W() * 0.6)));
     const g = ilkYer({ ...o, anahtar }); yerlestir(p, g.x, g.y, g.w, g.h, false); oneGetir(p);
     const ic = el.querySelector('.abp-ic');
     if (o.url) { ic.classList.add('abp-cerceve'); const f = document.createElement('iframe'); if (o.cerceveAd) f.name = o.cerceveAd; f.src = o.url; f.title = o.baslik || 'Pencere'; ic.appendChild(f); }
