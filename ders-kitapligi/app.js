@@ -156,7 +156,7 @@
     const kat = window.DK_KATALOG || [];
     ana.innerHTML = `<p class="kod" style="color:var(--acc);font-weight:700;letter-spacing:.06em;font-size:14px;margin:0">BU DÖNEMİN METEOROLOJİ DERSLERİ</p>
       <h1>Ders Kitaplığı</h1>
-      <p class="alt">reMarkable'daki soru-çözüm kitaplarının çevrimiçi eşi. PDF'te hangi sayfadaysan buraya o sayfayı yaz: aynı soru açılır. Her çözüm adımının altındaki düğmelerle o adımdaki kavramın <b>tanımına, diyagramına, formülündeki terimlere, türetimine, animasyonuna ve koduna</b> tek tıkla geçersin; «← Soruya dön» seni hep geri getirir.</p>
+      <ul class="alt alt-madde"><li>reMarkable'daki soru-çözüm kitaplarının çevrimiçi eşi.</li><li>PDF'teki sayfa numarasını yaz: aynı soru açılır.</li><li>Her adımın altında: <b>tanım, diyagram, terimler, türetim, animasyon, kod</b>.</li><li>«← Soruya dön» seni hep geri getirir.</li></ul>
       <div class="kitaplar">${kat.map((k) => `<article class="kitap"><span class="kod"><span class="kitap-ik">${sim(KITAP_SIM[k.id] || 'raf')}</span>${kac(k.kod)} · ${kac(k.sinav)}</span><h2>${kac(k.ad)}</h2>
         <span class="sayi">${k.soru} soru · PDF ${k.pdf_sayfa} sayfa · ${k.kavram ? `${k.kavram} kavram` : 'kavram atlası hazırlanıyor'}</span>
         <div class="dugmeler"><a class="dugme" href="#${k.id}">${sim('akis')}Eş zamanlı takip</a>${k.pusula ? `<a class="dugme ikincil pu-dugme" href="#${k.id}/k/_pusula">${sim('pusula')}${kac(k.pusula)}</a>` : ''}<a class="dugme ikincil" href="${kac(k.pdf)}" target="_blank" rel="noopener">${sim('pdf')}PDF'i aç ↗</a>${k.id === 'mto302e' ? `<a class="dugme ikincil" href="../sinoptik-brifing/#soru-cozum">${sim('harita')}Katmanlı haritalar ↗</a>` : ''}</div></article>`).join('')}

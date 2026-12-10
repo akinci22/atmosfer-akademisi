@@ -1790,3 +1790,4 @@ span.t-ad[data-alt]:not(a .t-ad):not(button .t-ad){cursor:help}
 /* TAM5 B4: «Bu kavram başka yerde» şeridinin +n / Daralt düğmesi simge + sayı */
 .so-yer-daha{display:inline-flex;align-items:center;gap:4px}
 .so-yer-daha .ik{width:15px;height:15px}
+.alt-madde{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:6px}.alt-madde li{position:relative;padding-left:18px}.alt-madde li::before{content:"";position:absolute;left:2px;top:.62em;width:6px;height:6px;border-radius:50%;background:var(--vurgu,#1d5fd6)}
