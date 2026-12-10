@@ -82,8 +82,8 @@ tr:target{background:#fffbe6}
 /* TUR 2: balon çeviri, üç katman, çözülmüş örnek, bugün derste, ilgili konu */
 .ip{border-bottom:1.5px dotted #93a3b8;cursor:help;border-radius:3px}
 .ip:hover,.ip:focus-visible,.ip.acik{background:var(--odak-zemin);border-bottom-color:var(--odak)}
-#balon{position:fixed;z-index:60;max-width:min(380px,calc(100vw - 24px));background:#14181f;color:#fff;font-size:16px;line-height:1.45;padding:9px 12px;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.18);pointer-events:none}
-#balon::before{content:"TR";display:block;font-size:11px;letter-spacing:.08em;color:#9fb3cc;margin-bottom:2px}
+#balon{position:fixed;z-index:60;max-width:min(380px,calc(100vw - 24px));background:rgba(255,255,255,.96);color:#111827;border:1px solid rgba(15,23,42,.1);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);font-size:16px;line-height:1.45;padding:9px 12px;border-radius:12px;box-shadow:0 10px 30px rgba(15,23,42,.14);pointer-events:none}
+#balon::before{content:"TR";display:block;font-size:11px;letter-spacing:.08em;color:#64748b;margin-bottom:2px}
 .belge{background:var(--yuzey);border-left:4px solid var(--soluk);border-radius:8px;padding:10px 14px;font-size:16.5px}
 .katman{margin:.4em 0 1em}
 .kt-sira{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}

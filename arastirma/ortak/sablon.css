@@ -154,10 +154,10 @@ tr.bu-hafta-satir td{background:var(--vurgu-zemin)}
 .ip [data-i]{cursor:help;border-radius:3px}
 .ip [data-i]:hover,.ip [data-i].on{text-decoration:underline dotted var(--vurgu);text-decoration-thickness:1.5px;text-underline-offset:4px}
 .ip:focus-visible{outline:2px solid var(--vurgu);outline-offset:2px}
-#balon{position:fixed;z-index:60;left:0;top:0;max-width:min(400px,calc(100vw - 24px));background:#111827;color:#fff;border-radius:10px;padding:9px 12px;font-size:16px;line-height:1.4;pointer-events:none;box-shadow:0 6px 20px rgba(0,0,0,.16)}
+#balon{position:fixed;z-index:60;left:0;top:0;max-width:min(400px,calc(100vw - 24px));background:rgba(255,255,255,.96);color:#111827;border:1px solid rgba(15,23,42,.1);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:12px;padding:9px 12px;font-size:16px;line-height:1.4;pointer-events:none;box-shadow:0 10px 30px rgba(15,23,42,.14)}
 #balon b{display:block;font-weight:700}
-#balon .tur{font-weight:400;color:#c7d2fe}
-#balon small{display:block;margin-top:5px;font-size:13.5px;line-height:1.4;color:#cbd5e1}
+#balon .tur{font-weight:400;color:#4f46e5}
+#balon small{display:block;margin-top:5px;font-size:13.5px;line-height:1.4;color:#475569}
 
 /* merkez */
 .merkez-ic{max-width:1120px}
