@@ -575,7 +575,8 @@ html.ab-kume-sol .ab-balon,html.ab-kume-sol .abi-dug,html.ab-kume-sol .ab-kulak{
     const serbest = (y) => { const k = kumeKutu(y, B); if (alt != null && k.alt > alt) return false; for (let i = Math.floor((k.ust - 3) / ADIM); i <= Math.floor((k.alt + 3) / ADIM); i++) if (satir(i)) return false; return true; };
     if (serbest(y0)) return y0;
     const lo = 64, hi = H - B - 12;
-    for (let k = 1; k * ADIM <= H; k++) for (const y of [y0 + k * ADIM, y0 - k * ADIM]) if (y >= lo && y <= hi && serbest(y)) return y;
+    const t0 = performance.now(); /* v5.5d: süre bütçesi */
+    for (let k = 1; k * ADIM <= H; k++) { if (performance.now() - t0 > 120) break; for (const y of [y0 + k * ADIM, y0 - k * ADIM]) if (y >= lo && y <= hi && serbest(y)) return y; }
     return alt != null ? null : y0; // boş aralık yok: kullanıcının yeri
   }
   // TAM5 (dk4_f4): Ders Kitaplığı'nda alttan açılan çekmece (telefon) açıkken balon gizlidir ama kalem düğmesi kümede kalır.

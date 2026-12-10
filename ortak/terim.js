@@ -118,7 +118,7 @@
   function dersBul(el) {
     try { const e = el && el.closest ? el.closest('[data-ab-ders]') : null; if (e) return dersNorm(e.getAttribute('data-ab-ders')); } catch (e) { /* yok */ }
     if (dersFn) { try { const r = dersFn(el); if (r) return dersNorm(r); } catch (e) { /* yok */ } }
-    const meta = d.querySelector('meta[name="ab-ders"]'); if (meta && meta.content) return dersNorm(meta.content);
+    const meta = (d.head || d).querySelector('meta[name="ab-ders"]'); /* v5.5d */ if (meta && meta.content) return dersNorm(meta.content);
     const yol = location.pathname, hs = decodeURIComponent(location.hash || '');
     if (/\/ders-kitapligi\//.test(yol)) { const m = /^#([a-z0-9]+)/i.exec(hs); if (m) return dersNorm(m[1]); }
     let m = /\/soru-cozum\/([a-z0-9]+)\//i.exec(yol); if (m && m[1] !== 'ortak') return dersNorm(m[1]);
