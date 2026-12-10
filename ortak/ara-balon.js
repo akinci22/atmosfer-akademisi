@@ -556,7 +556,7 @@ html.ab-kume-sol .ab-balon,html.ab-kume-sol .abi-dug,html.ab-kume-sol .ab-kulak{
     return { ust, alt };
   }
   function etkAlt(x, y) { // (x, y) noktasında kümenin altında kalan en üstteki yabancı öğe etkileşimli mi
-    let L = []; try { L = document.elementsFromPoint(x, y); } catch (e) { return false; }
+    let L = []; try { const e1 = document.elementFromPoint(x, y); L = e1 ? [e1] : []; } catch (e) { return false; } /* v5.5e */
     const W = genis(), H = innerHeight;
     for (const el of L) {
       if (el.closest(KUME_YOK)) continue;
@@ -565,7 +565,12 @@ html.ab-kume-sol .ab-balon,html.ab-kume-sol .abi-dug,html.ab-kume-sol .ab-kulak{
     }
     return false;
   }
-  function bosY(x, y0, B, alt) { // alt verilirse küme bu çizginin altına inmez; o kısıtla yer yoksa null
+  function bosY(x, y0, B, alt) { // v5.5e: tarama sırasında kümenin kendi yüzeyleri isabet sınamasına girmez
+    const G = [...document.querySelectorAll(KUME_YOK)], P = G.map((e) => e.style.pointerEvents);
+    G.forEach((e) => { e.style.pointerEvents = 'none'; });
+    try { return bosY0(x, y0, B, alt); } finally { G.forEach((e, i) => { e.style.pointerEvents = P[i]; }); }
+  }
+  function bosY0(x, y0, B, alt) { // alt verilirse küme bu çizginin altına inmez; o kısıtla yer yoksa null
     const H = innerHeight, W = genis(), ADIM = 11, dolu = new Map();
     const sut = [x + 8, x + B / 2, x + B - 8].map((v) => sinir(Math.round(v), 1, W - 2));
     const satir = (i) => {
