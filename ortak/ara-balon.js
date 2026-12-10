@@ -29,7 +29,7 @@
   // (ders süzgeci, İngilizce), vurgu.js (tek görünür kod MTO 351E) değişti → '8d'. ESZ5 ARA5: SURUM (akici.js … öbür modüller) '8d'; ctrltik.js ve
   // yeni ara-kart.js (arama motoru + cevap kartı) '8e'.
   const SURUM3 = '9a'; // IST-013 kalem ucu basılı tut · IST-012 vurgu.js seçim şeridi + sessiz fotoğraflı not (IST-011 sol basılı tut)
-  const SURUM_D = { 'ctrltik.js': '9a', 'yuzen.js': SURUM3, 'menu.js': SURUM3, 'ara-kart.js': '8f' }; // ARA5: ctrltik + ara-kart değişti → 8e
+  const SURUM_D = { 'ctrltik.js': '9a', 'yuzen.js': SURUM3, 'menu.js': SURUM3, 'ara-kart.js': '8f', 'kalem.js': '9c', 'akici.js': '9c', 'vurgu.js': '9c', 'sade.js': '9c', 'terim.js': '9c' }; // HIZ 11 Ara: '9c' = başarım düzeltmeleri // ARA5: ctrltik + ara-kart değişti → 8e
   const oku = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const yaz = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* özel pencere */ } };
   const okuJ = (k) => { try { const x = JSON.parse(oku(k) || 'null'); return x && typeof x === 'object' ? x : {}; } catch (e) { return {}; } };
@@ -88,19 +88,26 @@ ${SB_INCE}{scrollbar-width:auto}
       clearTimeout(zam.get(el)); zam.set(el, setTimeout(() => { zam.delete(el); el.removeAttribute('data-ab-sb'); }, ms));
     };
     addEventListener('scroll', (e) => goster(e.target === document ? document.documentElement : e.target, 950), { capture: true, passive: true });
-    let raf = 0, sonE = null; // işaretçi bir gezerin çubuk şeridine gelince
+    let raf = 0, sonE = null, sbRw = 0, sbRwZ = 0, sbH = null, sbHZ = 0, sbG = []; // işaretçi bir gezerin çubuk şeridine gelince
+    addEventListener('resize', () => { sbRw = 0; sbH = null; }, { passive: true });
     addEventListener('mousemove', (e) => {
       sonE = e; if (raf) return;
       raf = requestAnimationFrame(() => {
         raf = 0; const ev = sonE; if (!ev) return;
-        const R = document.documentElement;
-        if (ev.clientX >= R.clientWidth - 1 && R.scrollHeight > innerHeight + 2) { goster(R, 800); return; }
-        let n = ev.target;
-        for (let i = 0; n && n.nodeType === 1 && n !== document.body && i < 7; i++, n = n.parentElement) {
-          if (n.clientWidth && n.offsetWidth - n.clientWidth > 6 && n.scrollHeight > n.clientHeight + 2) {
-            const r = n.getBoundingClientRect();
-            if (ev.clientX >= r.left + n.clientLeft + n.clientWidth - 1 && ev.clientX <= r.right) { goster(n, 800); return; }
+        // HIZ (11 Ara): kök genişliği ve hedefin gezen ataları önbellekte (aynı öğe üstünde gezerken her karede düzen okunmaz)
+        const R = document.documentElement, z = performance.now();
+        if (!sbRw || z - sbRwZ > 1500) { sbRw = R.clientWidth; sbRwZ = z; }
+        if (ev.clientX >= sbRw - 1) { if (R.scrollHeight > innerHeight + 2) goster(R, 800); return; }
+        if (ev.target !== sbH || z - sbHZ > 1500) {
+          sbH = ev.target; sbHZ = z; sbG = [];
+          let n = ev.target;
+          for (let i = 0; n && n.nodeType === 1 && n !== document.body && i < 7; i++, n = n.parentElement) {
+            if (n.clientWidth && n.offsetWidth - n.clientWidth > 6 && n.scrollHeight > n.clientHeight + 2) sbG.push(n);
           }
+        }
+        for (const n of sbG) {
+          const r = n.getBoundingClientRect();
+          if (ev.clientX >= r.left + n.clientLeft + n.clientWidth - 1 && ev.clientX <= r.right) { goster(n, 800); return; }
         }
       });
     }, { passive: true });
@@ -137,6 +144,8 @@ ${SB_INCE}{scrollbar-width:auto}
   // ETK7 (A): kalem her yerde (ortak/kalem.js) · Ctrl+tık ayrı pencere + Ctrl+Boşluk (ortak/ctrltik.js) · telefonda tam ekran (ortak/tamekran.js) — tembel, boşta
   const etk7Yukle = (ad) => { const s = document.createElement('script'); s.src = `${KOK}ortak/${ad}?v=${SURUM_D[ad] || SURUM}`; s.async = true; (document.head || document.documentElement).appendChild(s); };
   // ETKİLEŞİM (8a): sitenin bağlam menüsü + ipucu (menu.js) · yüzen pencere taşı / boyut + sürükleyerek sırala (yuzen.js) · formül terimleri (terim.js; formül yoksa boşta bekler) — her belge, hemen
+  // FERAH (11 Ara): site geneli yazı standardı (ortak/ferah.css) — sayfa kendi <link> satırını taşımıyorsa buradan eklenir
+  if (!document.querySelector('link[href*="ortak/ferah.css"]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = `${KOK}ortak/ferah.css?v=1`; (document.head || document.documentElement).appendChild(l); }
   etk7Yukle('menu.js'); etk7Yukle('yuzen.js'); etk7Yukle('terim.js');
   let kalemIstendi = false; // kalem.js tek kez yüklenir: boşta yükleyici de kalemin ilk dokunuşu da bunu çağırır
   // IST-006: gömülü Ders Kitaplığı (arama balonu / yüzen panel iframe'i) da okuma yüzeyidir → kalem orada da çizer
@@ -615,8 +624,12 @@ html.ab-kume-sol .ab-balon,html.ab-kume-sol .abi-dug,html.ab-kume-sol .ab-kulak{
   let kumeZ1 = 0, kumeZ2 = 0, sonGiris = 0;
   addEventListener('input', (e) => { if (e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) sonGiris = performance.now(); }, { capture: true, passive: true });
   const yaziyor = () => performance.now() - sonGiris < 450;
+  // HIZ (11 Ara): çok büyük sayfada (on binlerce öğe) her isabet sınaması pahalı → gezinme sonrası tek geçiş, biraz daha geç
+  let devSay = 0, devZ = 0;
+  const devSayfa = () => { const z = performance.now(); if (!devZ || z - devZ > 8000) { devZ = z; devSay = document.getElementsByTagName('*').length; } return devSay > 14000; };
   function kumePlan(sifirla) {
     if (!balon) return;
+    if (devSayfa()) { clearTimeout(kumeZ1); kumeZ1 = 0; clearTimeout(kumeZ2); kumeZ2 = setTimeout(function zd() { if (yaziyor()) { kumeZ2 = setTimeout(zd, 300); return; } (window.requestIdleCallback || setTimeout)(() => balonYerle('kume'), { timeout: 600 }); }, 520); return; }
     if (sifirla) { clearTimeout(kumeZ1); kumeZ1 = 0; }
     if (!kumeZ1) kumeZ1 = setTimeout(function z1() { if (yaziyor()) { kumeZ1 = setTimeout(z1, 300); return; } kumeZ1 = 0; balonYerle('kume'); }, 200);
     clearTimeout(kumeZ2); kumeZ2 = setTimeout(function z2() { if (yaziyor()) { kumeZ2 = setTimeout(z2, 300); return; } balonYerle('kume'); }, 650);

@@ -1,0 +1,164 @@
+/* ortak/ferah.css — ATMOSFER AKADEMİSİ FERAH YAZI STANDARDI (11 Ara 2026)
+   ÜRETİLEN DOSYA: elle düzenleme. Kaynak: forLM/_AKD-araclar/hizferah/ferah-taban.css (bu bölüm) + ferah_uret.cjs (ölçümden üretilen bölüm).
+   Standart (masa + telefon aynı):
+     · gövde metni satır aralığı ≥ 1,6 · çok satıra saran arayüz yazısı (düğme, kart, bağlantı, özet satırı) ≥ 1,5
+     · başlık: ≤ 22 px → ≥ 1,35 · 22–30 px → ≥ 1,25 · daha büyük → ≥ 1,15
+     · art arda gelen maddeler / paragraflar arasında boşluk: madde ≥ 0,45em · paragraf ≥ 0,7em (satır arasından belirgin büyük)
+     · okunacak yazı ≥ 13 px (program benzetimleri hariç)
+   Kapsam dışı: [data-ferah="yok"] içi, KaTeX / MathJax, SVG, program benzetimleri (HEC-HMS penceresi).
+   Yeniden üretim: node tara.cjs … → node ferah_uret.cjs <ölçüm klasörleri> */
+
+/* 1 · Taban: sayfa hiç değer vermediyse (özgüllük 0 → hiçbir sayfa kuralını ezmez) */
+:where(body) { line-height: 1.65; }
+/* (uygulama kabuğu html.t9tek-kok hariç: oradaki sahneler tek ekrana ölçülerek oturtuldu; orada yalnız ölçümden üretilen kurallar işler) */
+:where(html:not(.t9tek-kok)) :where(p, li:not(nav li, [role=menu] li, [role=listbox] li, [role=tablist] li, [role=toolbar] li), dd, blockquote, figcaption):not(.katex *, svg *, [data-ferah="yok"] *) { line-height: 1.65; }
+
+/* 2 · Sınıfsız (düz içerik) listeler ve paragraflar: art arda öğeler dip dibe durmaz */
+ul:not([class]) > li + li, ol:not([class]) > li + li { margin-top: 0.45em; }
+ul:not([class]) > li > ul:not([class]), ol:not([class]) > li > ul:not([class]), ul:not([class]) > li > ol:not([class]) { margin-top: 0.4em; }
+
+/* 3 · Satır sonu düzeni: başlıkta dengeli kırılma; uzun sözcük taşmaz */
+:where(h1, h2, h3, h4, h5, h6) { text-wrap: balance; }
+:where(p, li, dd, blockquote, figcaption) { overflow-wrap: break-word; }
+
+/* 4 · Harf aralığı: gövde yazısında sıkıştırma yok */
+:where(p, li, dd, blockquote) { letter-spacing: normal; word-spacing: normal; }
+
+/* 5a · Sınıfsız kalanlar (ölçümde görülen, sınıf taşımadığı için üreticinin kural yazamadığı zincirler) */
+ol > li > a, ul > li > a:not([class]), a > span > b, nav.ders-hub > a > span { line-height: 1.5 !important; }
+li > button > small { font-size: 13px !important; }
+
+/* ===== 5 · Ölçümden üretilen kurallar (111 imza) ===== */
+
+/* --- arastirma --- */
+div.kap > div.kv > h3:not([data-ferah="yok"] *),
+div.kap > div.yol-blok > h3:not([data-ferah="yok"] *) { line-height: 1.38 !important; }
+article.fk > h4 > a.defter:not([data-ferah="yok"] *),
+details.ek > div.ek-ic > h4.olay-ad:not([data-ferah="yok"] *),
+details.ek > summary > a.defter:not([data-ferah="yok"] *),
+div > p > a.vz-mkb:not([data-ferah="yok"] *),
+div.ek-ic > article.fk > h4:not([data-ferah="yok"] *),
+div.ek-ic > div.pratik > h4:not([data-ferah="yok"] *),
+div.es-bas > h1 > span.h1-alt:not([data-ferah="yok"] *),
+div.es-bas > nav.bolumler > button.bol:not([data-ferah="yok"] *),
+div.icerik > section.kart > h3.vz-kk-ad:not([data-ferah="yok"] *),
+div.kap > div.senin > h3:not([data-ferah="yok"] *),
+div.kap > h2 > a.defter:not([data-ferah="yok"] *),
+div.katlar > div.kat-sira > button.kat-dugme:not([data-ferah="yok"] *),
+div.vg-ic > h3 > small:not([data-ferah="yok"] *),
+div.vg-kay > p.vg-kay-alt > a.vz-mkb:not([data-ferah="yok"] *),
+div.vz-kl-pan > details.vz-kl-alan > summary:not([data-ferah="yok"] *),
+div.vz-mko > p > a.vz-mkb:not([data-ferah="yok"] *),
+div.vz-s > div.vz-sec > button:not([data-ferah="yok"] *),
+div.vz-sn > div.vz-sn-ust > h3:not([data-ferah="yok"] *),
+div.vz-sn > section.vz-sn-pan > h4:not([data-ferah="yok"] *),
+h3.vz-kk-ad > span.vz-esle-ac > a.vz-mkb:not([data-ferah="yok"] *),
+li.vg-p > p.vg-kaynak > a.vz-mkb:not([data-ferah="yok"] *),
+nav.ders-hub > a.dh-vize > span:not([data-ferah="yok"] *),
+ul > li > button.vg-is:not([data-ferah="yok"] *) { line-height: 1.5 !important; }
+details.cevap > ol.adim-l > li + li:not([data-ferah="yok"] *),
+details.cevap > ul.m > li + li:not([data-ferah="yok"] *),
+details.vg-kriz-d > ol > li + li:not([data-ferah="yok"] *),
+div > ul.m > li + li:not([data-ferah="yok"] *),
+div.ek-ic > ul.m > li + li:not([data-ferah="yok"] *),
+div.kap > ul.m > li + li:not([data-ferah="yok"] *),
+section.kap > ul.m > li + li:not([data-ferah="yok"] *),
+section.kart > ul.birinci > li + li:not([data-ferah="yok"] *),
+section.kart > ul.m > li + li:not([data-ferah="yok"] *),
+section.kart > ul.vg-buyuk > li + li:not([data-ferah="yok"] *) { margin-top: 0.45em !important; }
+details.vz-uc-m > div > p + p:not([data-ferah="yok"] *),
+details.vz-uc-m > div > p.vz-tr + p:not([data-ferah="yok"] *),
+div.vg-kayl > div.vg-kay > p + p:not([data-ferah="yok"] *),
+li.adim-k > div > p + p:not([data-ferah="yok"] *),
+ol.kaliplar > li.kalip > p.k-tr + p:not([data-ferah="yok"] *),
+ol.vz-cumle > li.vz-r-ad > p.vz-esle-ne + p:not([data-ferah="yok"] *),
+ol.vz-cumle > li.vz-r-an > p.vz-esle-ne + p:not([data-ferah="yok"] *),
+ol.vz-cumle > li.vz-r-kn > p.vz-esle-nasil + p:not([data-ferah="yok"] *),
+ol.vz-cumle > li.vz-r-kn > p.vz-esle-ne + p:not([data-ferah="yok"] *),
+section.kart > div.vz-uc > p.vz-uc-p + p:not([data-ferah="yok"] *),
+section.kart > div.yazacagin > p + p:not([data-ferah="yok"] *) { margin-top: 0.7em !important; }
+details.vz-kl-alan > summary > span.vz-kl-durum:not([data-ferah="yok"] *),
+div.vz-sn-uc > div.vz-sn-kut > b:not([data-ferah="yok"] *) { font-size: 13px !important; }
+
+/* --- bulut-fizigi-rehberi --- */
+div.gx-step-ust > div.gx-step-bas > h3:not([data-ferah="yok"] *) { line-height: 1.38 !important; }
+div.gx-sb-satir > div.gx-sb-ogeler > button.gx-sb-oge:not([data-ferah="yok"] *),
+dl.gdp-rc > div > dd:not([data-ferah="yok"] *),
+dl.gx-bilgi > div > dd:not([data-ferah="yok"] *),
+header.gx-sec-head > nav.gx-bcip > a:not([data-ferah="yok"] *),
+li > button.sba-n > b:not([data-ferah="yok"] *) { line-height: 1.5 !important; }
+
+/* --- cbs --- */
+section.kap > div.giris-yazi > h1:not([data-ferah="yok"] *) { line-height: 1.28 !important; }
+div.adim-yazi > div.adim-ust > h3:not([data-ferah="yok"] *) { line-height: 1.38 !important; }
+
+/* --- cfd-temelleri --- */
+details.kart > summary > span.kb:not([data-ferah="yok"] *) { line-height: 1.5 !important; }
+details.sa-derin > ul > li + li:not([data-ferah="yok"] *),
+div.kart > ul > li + li:not([data-ferah="yok"] *) { margin-top: 0.45em !important; }
+
+/* --- ders-notu --- */
+div.defter-kutu > ul > li + li:not([data-ferah="yok"] *),
+div.sinav-kutu > ul > li + li:not([data-ferah="yok"] *) { margin-top: 0.45em !important; }
+div.blm-ic > div.tren > p.tr + p:not([data-ferah="yok"] *) { margin-top: 0.7em !important; }
+
+/* --- harita-okulu --- */
+div > footer.foot > p + p:not([data-ferah="yok"] *) { margin-top: 0.7em !important; }
+
+/* --- hava-analizi-proje-rehberi --- */
+nav.gx-toc > div.gx-toc-sec > a.gx-toc-h:not([data-ferah="yok"] *),
+ol.sbs-par > li.s0 > span:not([data-ferah="yok"] *) { line-height: 1.5 !important; }
+
+/* --- hec-hms --- */
+div.mk-ust > div > h3:not([data-ferah="yok"] *) { line-height: 1.38 !important; }
+header.od-bas > div.pn-dugmeler > button.dugme:not([data-ferah="yok"] *),
+li.ak > div.ak-ust > h5:not([data-ferah="yok"] *) { line-height: 1.5 !important; }
+li.ak > div.soru > p.soru-et + p:not([data-ferah="yok"] *) { margin-top: 0.7em !important; }
+
+/* --- sinoptik-brifing --- */
+details.bolge > summary > span:not([data-ferah="yok"] *),
+div.lejant > button.lej > span:not([data-ferah="yok"] *) { line-height: 1.5 !important; }
+div.kalip-slayt > ul.ks-madde > li + li:not([data-ferah="yok"] *) { margin-top: 0.45em !important; }
+article.adim > details.o1-kd > p + p:not([data-ferah="yok"] *),
+div.sorular > div > p.s + p:not([data-ferah="yok"] *) { margin-top: 0.7em !important; }
+div.o1-sahne > figure.o1-gorsel > figcaption:not([data-ferah="yok"] *) { font-size: 13px !important; }
+
+/* --- soru-cozum --- */
+nav.hz-harita > a.hz-kare > b:not([data-ferah="yok"] *) { line-height: 1.5 !important; }
+div.bh-adim > ul > li + li:not([data-ferah="yok"] *),
+div.bh-iki > ul > li + li:not([data-ferah="yok"] *),
+div.hz-uyari > ul > li + li:not([data-ferah="yok"] *) { margin-top: 0.45em !important; }
+div > p.hz-cipler > span.hz-ol:not([data-ferah="yok"] *),
+section.metin > pre > code:not([data-ferah="yok"] *) { font-size: 13px !important; }
+
+/* --- uygulama --- */
+article.ency-page > section.ep-fig > h2:not([data-ferah="yok"] *),
+div.ak-sectors > section.ak-sector > h2:not([data-ferah="yok"] *),
+div.kb-kapi > section.kb-tam-grup > h2:not([data-ferah="yok"] *) { line-height: 1.38 !important; }
+a.kb-kart-bag > span.kb-kart-ad > b:not([data-ferah="yok"] *),
+a.t9tek-bag > span.t9tek-bag-m > small:not([data-ferah="yok"] *),
+a.y8-devam > span.y8-devam-m > b:not([data-ferah="yok"] *),
+article.kb-kart > a.kb-kart-bag > span.kb-kart-aciklama:not([data-ferah="yok"] *),
+button.av-navb > span > b:not([data-ferah="yok"] *),
+button.t9izle3-cagri-d > span.t9izle3-cagri-y > small:not([data-ferah="yok"] *),
+div > button.nl-sec > span:not([data-ferah="yok"] *),
+div.ak-chips > a.ak-chip > span:not([data-ferah="yok"] *),
+div.ency-figgrid > button.ency-figcard > b:not([data-ferah="yok"] *),
+div.fig-ctrl > label.fig-slider > b:not([data-ferah="yok"] *),
+div.fig-ctrl > label.fig-slider > span:not([data-ferah="yok"] *),
+div.kr-toolnav > button.kr-tn > small:not([data-ferah="yok"] *),
+div.og-items > a > b:not([data-ferah="yok"] *),
+div.sg-grid > button.sg-card > b.sg-t:not([data-ferah="yok"] *),
+div.t7-muf-ayar > div.ak-seg > button:not([data-ferah="yok"] *),
+div.t9tek-dk > a.t9tek-dk-ust > span:not([data-ferah="yok"] *),
+div.y8-dk-izgara > a.y8-dk > span.y8-dk-ad:not([data-ferah="yok"] *),
+header.av-head > div.av-head-t > small:not([data-ferah="yok"] *),
+header.nl-exhead > h3 > span:not([data-ferah="yok"] *),
+ul > li.d3 > a:not([data-ferah="yok"] *) { line-height: 1.5 !important; }
+details.kr-det > ul > li + li:not([data-ferah="yok"] *),
+div.av-call > ul > li + li:not([data-ferah="yok"] *),
+div.ex-given > ul > li + li:not([data-ferah="yok"] *),
+div.ex-steps > ol > li + li:not([data-ferah="yok"] *),
+div.mdl > ul.mdl-mad > li + li:not([data-ferah="yok"] *),
+section.ak-block > ul.ak-readlist > li + li:not([data-ferah="yok"] *),
+section.ep-fig > ul.ep-look > li + li:not([data-ferah="yok"] *) { margin-top: 0.45em !important; }

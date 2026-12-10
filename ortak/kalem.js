@@ -905,7 +905,14 @@
   }, true);
   // N7: pointerrawupdate (Chrome, güvenli köken) kalem noktalarını kare beklemeden verir; geldiyse aynı dokunuşun pointermove'u atlanır
   const RAW = 'onpointerrawupdate' in window;
-  if (RAW) addEventListener('pointerrawupdate', (e) => { const s = KL.s; if (s && e.pointerId === s.id && !s.gez) { s.raw = true; yzTasi(e); } }, { capture: true, passive: true });
+  // HIZ (11 Ara): ham olay dinleyicisi yalnız bir işaretçi basılıyken takılı (yoksa tarayıcı her fare kıpırtısını kare beklemeden ana iş parçacığına yollar)
+  if (RAW) {
+    const hamF = (e) => { const s = KL.s; if (s && e.pointerId === s.id && !s.gez) { s.raw = true; yzTasi(e); } };
+    const hamO = { capture: true, passive: true }; let hamAcik = false;
+    const hamAc = () => { if (!hamAcik) { hamAcik = true; addEventListener('pointerrawupdate', hamF, hamO); } };
+    const hamKapat = () => setTimeout(() => { if (hamAcik && !KL.s) { hamAcik = false; removeEventListener('pointerrawupdate', hamF, hamO); } }, 0);
+    addEventListener('pointerdown', hamAc, hamO); addEventListener('pointerup', hamKapat, hamO); addEventListener('pointercancel', hamKapat, hamO);
+  }
   addEventListener('pointermove', (e) => {
     const s = KL.s;
     if (s && e.pointerId === s.id) { if (!s.raw || s.gez) yzTasi(e); return; }

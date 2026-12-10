@@ -14,6 +14,11 @@
   const YEREL = 'select,textarea,input,[contenteditable=""],[contenteditable="true"],[data-akici="yok"],.abp,.ab-pencere,.ab-ic,.abm,.abv-p,.abi-ui,#cekmece,[data-yan],#ders-yan,[role=dialog],dialog,[data-pencere]';
   const CIZ = /(^|\s)(abi|kalem|t9kalem)-ciziyor(\s|$)/;
   let AYAR = oku('ab:akici') !== '0', A = null;
+  // HIZ (11 Ara 2026): yumuşatma her karede ana iş parçacığında çalışır. Sayfa ağırsa (sim çiziyor, yavaş cihaz) kareler düşer ve
+  // gezinme takılır; o durumda bu sekmede tekerlek tarayıcının kendi kaydırmasına bırakılır (bileşimcide, ana işten bağımsız akar).
+  let OTO = true, enAz = 0, yavas = 0;
+  try { OTO = sessionStorage.getItem('ab:akici-oto') !== '0'; } catch (e) { OTO = true; }
+  const birak = () => { OTO = false; dur(); try { sessionStorage.setItem('ab:akici-oto', '0'); } catch (e) { /**/ } W.removeEventListener('wheel', teker, { passive: false }); };
   const KS = { n: 0, top: 0, max: 0 }, wTo = W.scrollTo, eTo = EP.scrollTo, ON = new WeakMap();
   const kok = () => d.scrollingElement || H;
   const konum = (el) => (el === kok() ? W.scrollY : el.scrollTop);
@@ -25,7 +30,9 @@
     a.raf = 0;
     if (!a.el.isConnected || Math.abs(konum(a.el) - a.yaz) > 2) { dur(); return; }
     a.h = Math.max(0, Math.min(enCok(a.el), a.h));
-    const dt = Math.min(64, Math.max(1, t - a.t)), f = a.h - a.y; a.t = t;
+    const ham = t - a.t;
+    if (ham > 3 && ham < 200 && a.n++ > 0) { enAz = enAz ? Math.min(enAz * 1.01, ham) : ham; if (ham > enAz * 1.7 + 2) { if (++yavas >= 7) { git(a.el, a.h); birak(); return; } } else if (yavas > 0) yavas -= 0.2; }
+    const dt = Math.min(64, Math.max(1, ham)), f = a.h - a.y; a.t = t;
     a.y = Math.abs(f) < 0.5 || t0 - a.son > SON ? a.h : a.y + f * (1 - Math.exp(-dt / TAU));
     git(a.el, a.y); a.yaz = konum(a.el);
     const s = performance.now() - t0; KS.n++; KS.top += s; KS.max = Math.max(KS.max, s);
@@ -55,8 +62,8 @@
     }
     return null;
   }
-  W.addEventListener('wheel', (e) => {
-    if (!AYAR || e.defaultPrevented) return;
+  function teker(e) {
+    if (!AYAR || !OTO || e.defaultPrevented) return;
     if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || az() || CIZ.test(H.className)) { dur(); return; }
     const dy0 = e.deltaY, dx = e.deltaX;
     if (!dy0 || Math.abs(dx) > Math.abs(dy0)) return;
@@ -65,13 +72,14 @@
     if (A && (A.el !== el || Math.abs(y - A.yaz) > 2)) dur();
     if (!A) {
       if (!fare || (dy < 0 ? y <= 0 : y >= m - 0.5)) return;
-      A = { el, y, h: y, yaz: y, t: z, son: z, raf: 0 };
+      A = { el, y, h: y, yaz: y, t: z, son: z, raf: 0, n: 0 };
     }
     e.preventDefault();
     A.h = Math.max(0, Math.min(m, A.h + dy)); A.son = z;
     if (!fare) A.y = Math.max(0, Math.min(m, A.y + dy));
-    if (!A.raf) { A.t = z; A.raf = requestAnimationFrame(kare); }
-  }, { passive: false });
+    if (!A.raf) { A.t = z; A.n = 0; A.raf = requestAnimationFrame(kare); }
+  }
+  if (OTO) W.addEventListener('wheel', teker, { passive: false });
   for (const o of ['keydown', 'pointerdown', 'touchstart', 'hashchange', 'resize', 'blur']) W.addEventListener(o, dur, { capture: !0, passive: !0 });
   d.addEventListener('visibilitychange', dur);
   W.addEventListener('storage', (e) => { if (e.key === 'ab:akici') { AYAR = e.newValue !== '0'; if (!AYAR) dur(); } });
@@ -87,6 +95,6 @@
     acik: () => AYAR, durdur: dur,
     ac: () => { AYAR = true; yaz('ab:akici', '1'); bildir(); return true; },
     kapat: () => { AYAR = false; dur(); yaz('ab:akici', '0'); bildir(); return false; },
-    durum: () => ({ acik: AYAR, etkin: AYAR && !az(), suruyor: !!A, hedef: A ? A.h : null, kap: A ? (A.el === kok() ? 'kok' : A.el.tagName) : null, kare: { n: KS.n, ort: KS.n ? KS.top / KS.n : 0, enCok: KS.max } }),
+    durum: () => ({ acik: AYAR, oto: OTO, etkin: AYAR && OTO && !az(), suruyor: !!A, hedef: A ? A.h : null, kap: A ? (A.el === kok() ? 'kok' : A.el.tagName) : null, kare: { n: KS.n, ort: KS.n ? KS.top / KS.n : 0, enCok: KS.max } }),
   };
 })();
