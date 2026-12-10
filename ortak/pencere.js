@@ -32,6 +32,9 @@
 .abp-dug svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 .abp-dug.abp-geri{width:24px}.abp-dug.abp-geri svg{width:15px;height:15px;stroke-width:2.4}
 .abp-dug:disabled{opacity:.32;cursor:default;background:transparent!important;color:var(--ikincil,#5b6472)!important}
+.abp-kad{position:absolute;z-index:5;top:${KISA + 2}px;right:30px;display:flex;flex-direction:column;gap:2px;padding:3px;border:1px solid var(--cizgi,#d6dbe1);border-radius:10px;background:var(--zemin,#fff);box-shadow:0 6px 18px rgba(10,20,40,.2)}.abp-kad .abp-dug{font:700 18px/1 system-ui,sans-serif}
+.abp.abp-bol{border-radius:0}
+html.abp-bolunmus body{padding-right:50vw;box-sizing:border-box}
 .abp-ic{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:10px 12px}
 .abp-ic.abp-cerceve{padding:0;overflow:hidden}
 .abp-ic iframe{display:block;width:100%;height:100%;border:0;background:var(--zemin,#fff)}
@@ -86,6 +89,8 @@
   function kapat(p) {
     const i = L.indexOf(p); if (i < 0) return;
     L.splice(i, 1);
+    if (p.bol) { p.bol = null; if (!L.some((x) => x.bol)) document.documentElement.classList.remove('abp-bolunmus'); }
+    if (!L.length) document.documentElement.classList.remove('abp-surukle');
     if (p.gzZ) { clearInterval(p.gzZ); p.gzZ = 0; }
     try { if (p.tutucu && p.tutucu.dur) p.tutucu.dur(); } catch (e) { /* */ }
     if (p.kb) { try { p.kb.getir(true); const k = p.kb.hap(); if (k) k.remove(); } catch (e) { /* */ } }
@@ -105,12 +110,14 @@
     const og = [{ id: 'gizSag', ad: 'Sağa gizle', ik: I.gizSag || '' }, { id: 'gizSol', ad: 'Sola gizle', ik: I.gizSol || '' }, '-', { id: 'sifir', ad: 'Boyu ve yeri sıfırla', ik: '' }];
     if (L.length > 1) og.push({ id: 'hepsi', ad: `Bütün pencereleri kapat (${L.length})`, ik: '' });
     og.splice(og.indexOf('-'), 0, { id: 'buyut', ad: p.buyuk ? 'Eski boyuna' : 'Büyüt', ik: '' });
+    if (!tel()) og.splice(og.indexOf('-'), 0, { id: 'bol', ad: p.bol ? 'Bölmeyi bırak' : 'Sağa ikiye böl', ik: '' });
     og.push('-', { id: 'kapat', ad: 'Kapat', ik: I.x || '', kisa: 'Esc' });
     A.menu(btn, og, (id) => {
       A.menuKapat(false);
       if (id === 'kapat') kapat(p);
       else if (id === 'hepsi') [...L].forEach(kapat);
       else if (id === 'buyut') buyut(p);
+      else if (id === 'bol') { if (p.bol) bolBirak(p, true); else sagaBol(p); }
       else if (id === 'sifir') sifirla(p);
       else if (id === 'gizSag' || id === 'gizSol') gizle(p, id === 'gizSag' ? 'sag' : 'sol');
     }, klavye, { ad: 'Pencere seçenekleri' });
@@ -125,11 +132,32 @@
     const b = p.el.querySelector('.abp-buy'); if (b) { b.setAttribute('aria-pressed', String(!!p.buyuk)); b.title = p.buyuk ? 'Eski boyuna' : 'Büyüt'; b.setAttribute('aria-label', b.title); }
     oneGetir(p); document.dispatchEvent(new CustomEvent('abpencere', { detail: { tur: 'boy', anahtar: p.anahtar } }));
   }
+  // v5.5: sağa ikiye bölme (ekranın sağ yarısına kenetlenir; sayfa sol yarıda sürer) ve kademeli boy
+  function bolBirak(p, geri) { if (!p.bol) return; const g = p.bol; p.bol = null; p.el.classList.remove('abp-bol'); if (!L.some((x) => x.bol)) document.documentElement.classList.remove('abp-bolunmus'); if (geri) yerlestir(p, g.x, g.y, g.w, g.h, true); }
+  function sagaBol(p) { if (tel()) return; buyukBirak(p); L.forEach((x) => { if (x !== p) bolBirak(x, true); }); if (!p.bol) p.bol = { ...p.g }; const vw = W(), w = Math.round(vw / 2); p.el.classList.add('abp-bol'); yerlestir(p, vw - w, 0, w, H(), false); document.documentElement.classList.add('abp-bolunmus'); oneGetir(p); }
+  addEventListener('resize', () => L.forEach((x) => { if (x.bol) { const vw = W(), w = Math.round(vw / 2); yerlestir(x, vw - w, 0, w, H(), false); } }));
+  function kademe(p, y) { buyukBirak(p); bolBirak(p, false); const k = y > 0 ? 1.12 : 1 / 1.12, g = p.g, vw = W(), vh = H(); const w = sinir(g.w * k, Math.min(260, vw - 16), vw - 8), h = sinir(g.h * k, Math.min(200, vh - 16), vh - 8); yerlestir(p, sinir(g.x - (w - g.w) / 2, 4, Math.max(4, vw - w - 4)), sinir(g.y - (h - g.h) / 2, 4, Math.max(4, vh - h - 4)), w, h, true); }
+  function kadAc(p) {
+    let k = p.el.querySelector('.abp-kad'); const b = p.el.querySelector('.abp-buy');
+    if (k) { k.remove(); b.setAttribute('aria-expanded', 'false'); return; }
+    k = document.createElement('div'); k.className = 'abp-kad'; k.setAttribute('role', 'group'); k.setAttribute('aria-label', 'Pencere boyu');
+    k.innerHTML = '<button type="button" class="abp-dug" data-k="1" aria-label="Büyüt (+)" title="Büyüt (+)">+</button><button type="button" class="abp-dug" data-k="0" aria-label="Ekrana yay / eski boyuna" title="Ekrana yay / eski boyuna">⤢</button><button type="button" class="abp-dug" data-k="-1" aria-label="Küçült (−)" title="Küçült (−)">−</button>';
+    k.addEventListener('click', (e) => { const d = e.target.closest('button'); if (!d) return; const v = +d.dataset.k; if (v) kademe(p, v); else buyut(p); });
+    k.addEventListener('pointerdown', (e) => e.stopPropagation());
+    p.el.appendChild(k); b.setAttribute('aria-expanded', 'true');
+  }
+  // v5.5: Esc — odak pencerenin içinde olmasa da en üstteki pencere kapanır (başka katman Esc'i tüketmediyse)
+  addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || e.defaultPrevented || e.repeat || !L.length || (AO() && AO().menuAcik())) return;
+    const h = e.target; if (h && h.closest && h.closest('.abp')) return;
+    const ust = [...L].sort((a, b) => (+b.el.style.zIndex || 0) - (+a.el.style.zIndex || 0))[0]; if (ust) { e.preventDefault(); kapat(ust); }
+  });
   function surukleKur(p) {
     let s = null;
     const bas = (e, k) => {
       if (e.button) return;
       buyukBirak(p);
+      if (p.bol && k === 'tasi') { const g0 = p.bol; bolBirak(p, false); yerlestir(p, e.clientX - g0.w / 2, p.g.y, g0.w, g0.h, false); }
       s = { k, x0: e.clientX, y0: e.clientY, g: { ...p.g }, id: e.pointerId };
       e.currentTarget.setPointerCapture(e.pointerId); document.documentElement.classList.add('abp-surukle'); e.preventDefault();
     };
@@ -140,7 +168,7 @@
       else { if (s.k.includes('r')) w += dx; if (s.k.includes('l')) { w -= dx; x += dx; } if (s.k.includes('b')) h += dy; if (s.k === 'l' || s.k === 'bl') { const mw = Math.min(200, W() - 16); if (w < mw) { x -= mw - w; w = mw; } } }
       yerlestir(p, x, y, w, h, false);
     };
-    const bit = (e) => { if (!s || (e.pointerId !== undefined && e.pointerId !== s.id)) return; s = null; document.documentElement.classList.remove('abp-surukle'); yaz(`abp:${p.anahtar}`, p.g); };
+    const bit = (e) => { if (!s || (e.pointerId !== undefined && e.pointerId !== s.id)) return; const sk = s.k; s = null; document.documentElement.classList.remove('abp-surukle'); if (sk === 'tasi' && e.clientX !== undefined && e.clientX >= W() - 10 && !tel()) { sagaBol(p); return; } if (!p.bol) yaz(`abp:${p.anahtar}`, p.g); };
     const bs = p.el.querySelector('.abp-bas');
     bs.addEventListener('pointerdown', (e) => { if (!e.target.closest('button')) bas(e, 'tasi'); });
     bs.addEventListener('dblclick', (e) => { if (!e.target.closest('button')) { try { localStorage.removeItem(`abp:${p.anahtar}`); } catch (x) { /* */ } const g = ilkYer({ anahtar: '' }); yerlestir(p, g.x, g.y, g.w, g.h, false); } });
@@ -318,9 +346,9 @@
     el.addEventListener('pointerdown', () => oneGetir(p), true);
     el.addEventListener('focusin', () => odakOne(p));
     el.querySelector('.abp-x').addEventListener('click', () => kapat(p));
-    el.querySelector('.abp-buy').addEventListener('click', () => buyut(p));
+    el.querySelector('.abp-buy').addEventListener('click', () => kadAc(p));
     el.querySelector('.abp-olc').addEventListener('click', (e) => olcPanel(p, e.currentTarget));
-    { const f = el.querySelector('.abp-ic iframe'); if (f) f.addEventListener('load', () => { p.S = null; olcUygula(p); }); }
+    { const f = el.querySelector('.abp-ic iframe'); if (f) f.addEventListener('load', () => { p.S = null; olcUygula(p); try { f.contentDocument.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !e.repeat) setTimeout(() => { if (!e.defaultPrevented && L.includes(p)) kapat(p); }, 0); }); } catch (x) { /* başka köken */ } }); }
     el.querySelector('.abp-men').addEventListener('click', (e) => menuAc(p, e.currentTarget, e.detail === 0));
     el.querySelector('.abp-geri').addEventListener('click', () => geri(p));
     el.addEventListener('load', (e) => { if (e.target && e.target.tagName === 'IFRAME' && e.target === gzCerceve(p)) gzYuk(p, e.target); }, true); // F3: pencere içi gezinti
