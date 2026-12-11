@@ -566,6 +566,16 @@
     izYay(e);
   }
 
+  // motorlar kendi işaretçi dinleyicilerinin BAŞINDA çağırabilir: çekirdek bu olayı henüz görmediyse önce o işler → dinleyici sırasından bağımsız (yuttu / tusBasili hep güncel)
+  const ISLENDI = typeof WeakSet === 'function' ? new WeakSet() : null;
+  function isle(e) {
+    if (!e || typeof e !== 'object') return false;
+    if (ISLENDI) { if (ISLENDI.has(e)) return false; try { ISLENDI.add(e); } catch (_) {} }
+    const t = e.type;
+    if (t === 'pointerdown') pBas(e); else if (t === 'pointermove') pTasi(e); else if (t === 'pointerup' || t === 'pointercancel') pBit(e); else return false;
+    return true;
+  }
+
   // ───────────────────────── rol koruması: «yalnız çizim» / «vurgu + çizim» görevinde kalem HİÇBİR şeye tıklamaz
   const ARAYUZ = ['[data-kalem-arayuz]', '.abi-serit', '.abi-hap', '.abi-dug', '.abi-menu', '.abi-ip', '.abx'];
   const kendiMi = el => { try { return !!(el && el.closest && el.closest(ARAYUZ.join(','))); } catch (_) { return false; } };
@@ -617,7 +627,7 @@
     motorEkle, motorEtkin, eylem, panelAc, yukle, soyle, bagla, bagliMi, destekli, yetenek, yetenekYaz,
     arayuzEkle: sec => { if (typeof sec === 'string' && sec && ARAYUZ.indexOf(sec) < 0) ARAYUZ.push(sec); },
     kendiMi, yaziMi, kalemdenMi,
-    tani: { durdur: b => { TN.dur = !!b; return TN.dur; }, durdu: () => TN.dur, yuttu: pid => { const t = TN.yut.get(pid); return t !== undefined && now() - t < 1500; }, kalemAsagi: () => penSon.asagi, kalemSon: () => penSon.t, tusSon: () => TN.tusT, tusBasili: pid => !!(TN.pen && TN.pen.id === pid && TN.pen.tus && !TN.pen.hava) },
+    tani: { isle, durdur: b => { TN.dur = !!b; return TN.dur; }, durdu: () => TN.dur, yuttu: pid => { const t = TN.yut.get(pid); return t !== undefined && now() - t < 1500; }, kalemAsagi: () => penSon.asagi, kalemSon: () => penSon.t, tusSon: () => TN.tusT, tusBasili: pid => !!(TN.pen && TN.pen.id === pid && TN.pen.tus && !TN.pen.hava) },
     izle: f => { IZ.add(f); return () => IZ.delete(f); },
     _sifirOnbellek: () => { dp = null; onb = null; },
   });
@@ -625,8 +635,8 @@
   // ───────────────────────── dinleyiciler
   const pasif = { capture: true, passive: true };
   try {
-    W.addEventListener('pointerdown', pBas, pasif); W.addEventListener('pointermove', pTasi, pasif);
-    W.addEventListener('pointerup', pBit, pasif); W.addEventListener('pointercancel', pBit, pasif);
+    W.addEventListener('pointerdown', isle, pasif); W.addEventListener('pointermove', isle, pasif);
+    W.addEventListener('pointerup', isle, pasif); W.addEventListener('pointercancel', isle, pasif);
     ['click', 'auxclick', 'dblclick', 'contextmenu', 'mousedown', 'mouseup', 'selectstart', 'dragstart'].forEach(t => W.addEventListener(t, koru, true));
     W.addEventListener('storage', e => { if (!e || e.key == null || e.key === AN || e.key === ESKI || /^ab:(vurgusol|vurgusag|nottik|secimserit|kalem-cihaz)$/.test(e.key)) { dp = null; onb = null; uygula(); olay('abkalemx', { k: '*', neden: 'dis' }); } });
     D.addEventListener('abayar', () => { onb = null; uygula(); olay('abkalemx', { k: '*', neden: 'eski' }); });
