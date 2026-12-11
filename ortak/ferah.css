@@ -8,6 +8,27 @@
    Kapsam dışı: [data-ferah="yok"] içi, KaTeX / MathJax, SVG, program benzetimleri (HEC-HMS penceresi).
    Yeniden üretim: node tara.cjs … → node ferah_uret.cjs <ölçüm klasörleri> */
 
+/* 0 · Yazı ailesi: bütün alt sitelerde tek aile (Akademi uygulamasıyla aynı: IBM Plex Sans). Dosyalar ortak/yazi/ (düz: değişken ağırlık 100–700 · eğik: 400).
+   Kapsam dışı: HEC-HMS program benzetimi (.hms, .h-*), eş aralıklı / kod, formül (KaTeX, MathJax), ortak kabuk arayüzü (.ab-*, .abi-*, .abt-*, .abm*), okuma biçemi sınıfları (.vg-*).
+   Yüz tanımları yazi_kur.cjs ile üretilir (iki işaret arası elle düzenlenmez). Ölçüm: yazi_olc.cjs + yazi_ozet.cjs. */
+/* YAZI-YUZ-BAS */
+@font-face { font-family: "IBM Plex Sans"; font-style: italic; font-weight: 400; font-display: swap; src: url(yazi/plex-i-greek.woff2) format("woff2"); unicode-range: U+0370-0377,U+037A-037F,U+0384-038A,U+038C,U+038E-03A1,U+03A3-03FF; }
+@font-face { font-family: "IBM Plex Sans"; font-style: italic; font-weight: 400; font-display: swap; src: url(yazi/plex-i-latin-ext.woff2) format("woff2"); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: "IBM Plex Sans"; font-style: italic; font-weight: 400; font-display: swap; src: url(yazi/plex-i-latin.woff2) format("woff2"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: "IBM Plex Sans"; font-style: normal; font-weight: 100 700; font-display: swap; src: url(yazi/plex-greek.woff2) format("woff2"); unicode-range: U+0370-0377,U+037A-037F,U+0384-038A,U+038C,U+038E-03A1,U+03A3-03FF; }
+@font-face { font-family: "IBM Plex Sans"; font-style: normal; font-weight: 100 700; font-display: swap; src: url(yazi/plex-latin-ext.woff2) format("woff2"); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: "IBM Plex Sans"; font-style: normal; font-weight: 100 700; font-display: swap; src: url(yazi/plex-latin.woff2) format("woff2"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+/* YAZI-YUZ-SON */
+:root { --ab-yazi: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+/* alt sitelerin kendi aile değişkenleri → tek aile */
+:root { --font: var(--ab-yazi) !important; --font-display: var(--ab-yazi) !important; --yazi: var(--ab-yazi) !important; }
+.gx { --font: var(--ab-yazi) !important; }
+html body { font-family: var(--ab-yazi); }
+/* aileyi doğrudan veren içerik kuralları (ölçümde görülenler) */
+.okuma, .dg-svg text, .ag-d text, .terim-kart .ftk-et, .sa-adim > li::before, .sa-pn-sek button, .sa-acil-d, .uc-ic-cip, .uc-ic-katla, .tam-vekil button, .tam-hud { font-family: var(--ab-yazi) !important; }
+/* tarayıcı varsayılanında kalan denetimler gövde ailesini alır (özgüllük 0: sayfanın kendi kuralını ezmez) */
+:where(button, input, select, textarea, optgroup):where(:not(.hms *, [data-ferah="yok"] *)) { font-family: inherit; }
+
 /* 1 · Taban: sayfa hiç değer vermediyse (özgüllük 0 → hiçbir sayfa kuralını ezmez) */
 :where(body) { line-height: 1.65; }
 /* (uygulama kabuğu html.t9tek-kok hariç: oradaki sahneler tek ekrana ölçülerek oturtuldu; orada yalnız ölçümden üretilen kurallar işler) */
@@ -28,7 +49,7 @@ ul:not([class]) > li > ul:not([class]), ol:not([class]) > li > ul:not([class]), 
 ol > li > a, ul > li > a:not([class]), a > span > b, nav.ders-hub > a > span { line-height: 1.5 !important; }
 li > button > small { font-size: 13px !important; }
 
-/* ===== 5 · Ölçümden üretilen kurallar (111 imza) ===== */
+/* ===== 5 · Ölçümden üretilen kurallar (114 imza) ===== */
 
 /* --- arastirma --- */
 div.kap > div.kv > h3:not([data-ferah="yok"] *),
@@ -45,6 +66,8 @@ div.icerik > section.kart > h3.vz-kk-ad:not([data-ferah="yok"] *),
 div.kap > div.senin > h3:not([data-ferah="yok"] *),
 div.kap > h2 > a.defter:not([data-ferah="yok"] *),
 div.katlar > div.kat-sira > button.kat-dugme:not([data-ferah="yok"] *),
+div.kv > h3 > a.defter:not([data-ferah="yok"] *),
+div.senin > h3 > a.defter:not([data-ferah="yok"] *),
 div.vg-ic > h3 > small:not([data-ferah="yok"] *),
 div.vg-kay > p.vg-kay-alt > a.vz-mkb:not([data-ferah="yok"] *),
 div.vz-kl-pan > details.vz-kl-alan > summary:not([data-ferah="yok"] *),
@@ -154,6 +177,7 @@ div.t9tek-dk > a.t9tek-dk-ust > span:not([data-ferah="yok"] *),
 div.y8-dk-izgara > a.y8-dk > span.y8-dk-ad:not([data-ferah="yok"] *),
 header.av-head > div.av-head-t > small:not([data-ferah="yok"] *),
 header.nl-exhead > h3 > span:not([data-ferah="yok"] *),
+li.t9a-satir > div.t9a-ad > b:not([data-ferah="yok"] *),
 ul > li.d3 > a:not([data-ferah="yok"] *) { line-height: 1.5 !important; }
 details.kr-det > ul > li + li:not([data-ferah="yok"] *),
 div.av-call > ul > li + li:not([data-ferah="yok"] *),
