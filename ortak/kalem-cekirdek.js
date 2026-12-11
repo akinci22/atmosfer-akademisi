@@ -420,7 +420,27 @@
   // ───────────────────────── motorlar ve eylemler
   // motor: { ad, etkin: () => bool, eylem: (id, bag) => bool, ana?: bool }.  Özel eylemler: _iptal (süren çizgiyi izsiz bitir), _noktaSil (son noktayı geri al)
   const MOTOR = [];
-  function motorEkle(m) { if (!m || typeof m.eylem !== 'function') return () => {}; MOTOR.unshift(m); return () => { const i = MOTOR.indexOf(m); if (i >= 0) MOTOR.splice(i, 1); }; }
+  function motorEkle(m) { if (!m || typeof m.eylem !== 'function') return () => {}; MOTOR.unshift(m); olay('abkalemx', { k: '*', neden: 'motor' }); return () => { const i = MOTOR.indexOf(m); if (i >= 0) MOTOR.splice(i, 1); }; }
+  // hangi ayar / eylem BU belgede gerçekten uygulanıyor: motorlar ve modüller bildirir; panel yalnız bunları etkin gösterir
+  const BAGLI = new Set(['uc.dokunMs', 'uc.ciftMs', 'uc.esik', 'uc.tutMs', 'tus.kod', 'tus.dokun', 'tus.cift', 'tus.tut', 'tus.hava', 'tus.havaCift', 'uc.cift', 'parmak.iki', 'parmak.ikiCift', 'parmak.uc', 'parmak.herZaman', 'el.titresim', 'samsung.profil', 'rol.arayuz', 'rol.yazi']);
+  const OZ_EYLEM = ['yok', 'senaryoDongu', 'geri', 'ileri', 'ust', 'tamEkran', 'ayar'];
+  function bagla(l) { let d = false; (l || []).forEach(k => { if (HARITA[k] && !BAGLI.has(k)) { BAGLI.add(k); d = true; } }); if (d) olay('abkalemx', { k: '*', neden: 'bagla' }); }
+  const bagliMi = k => BAGLI.has(k);
+  function destekli(id) { // eylem (ör. 'geriAl', 'arac:kement') ya da tuşla tutulan araç ('tut:silgi') bu belgede yapılabiliyor mu
+    if (OZ_EYLEM.indexOf(id) >= 0 || /^senaryo:/.test(id)) return true;
+    return MOTOR.some(m => { try { return typeof m.destek === 'function' ? !!m.destek(id) : Array.isArray(m.destek) && m.destek.indexOf(id) >= 0; } catch (_) { return false; } });
+  }
+  // cihaz yeteneği: kalem olaylarından kendiliğinden öğrenilir (hover, basinc, egim, havaTus, temasTus) + «Tuşu öğret» sonuçları
+  let YT = null;
+  const yetenek = () => nesne(jp(oku('ab:kalem-yetenek')));
+  function yetenekYaz(o) { YT = Object.assign(yetenek(), nesne(o)); koy('ab:kalem-yetenek', JSON.stringify(YT)); olay('abkalemx', { k: '*', neden: 'yetenek' }); return YT; }
+  function ogren(ad) { if (!YT) YT = yetenek(); if (YT[ad]) return; const o = {}; o[ad] = 1; yetenekYaz(o); }
+  function penOgren(e, temas) {
+    const p = e.pressure || 0, b = e.buttons || 0;
+    if (temas) { if (p > 0 && p !== 0.5) ogren('basinc'); if (b & 34) ogren('temasTus'); }
+    else { if (!(p > 0)) ogren('hover'); if ((b & 35) !== 0 && !(p > 0)) ogren('havaTus'); }
+    if (e.tiltX || e.tiltY || (e.altitudeAngle > 0 && e.altitudeAngle < 1.5)) ogren('egim');
+  }
   function motorEtkin() { for (const m of MOTOR) { try { if (!m.etkin || m.etkin()) return m; } catch (_) {} } return null; }
   function motorCagir(id, bag) { const m = motorEtkin() || MOTOR.find(x => x.ana) || MOTOR[MOTOR.length - 1]; try { return !!(m && m.eylem(id, bag || {})); } catch (_) { return false; } }
   function soyle(metin) { try { if (W.AbKalem && W.AbKalem.ipucu) W.AbKalem.ipucu(metin); } catch (_) {} olay('abkalemx-soz', { metin }); }
@@ -490,7 +510,7 @@
       const tus = tusOlay || (TN.tusT > 0 && now() - TN.tusT < 250); // temasta tuş bilgisi gelmeyen tarayıcı: az önce havada basılı görüldüyse basılı say
       if (tusOlay) TN.tusT = now();
       const p = (TN.pen = { id: e.pointerId, x: e.clientX, y: e.clientY, t: now(), tus, hava, oynadi: false, tuttu: false, z: 0, h: e.target });
-      TN.hava = null;
+      TN.hava = null; penOgren(e, !hava);
       if (hava) yutEkle(p.id); // değmeden tuş: motorlar bu dokunuşu çizgi saymaz
       else if (tus && al('tus.tut') !== 'yok') p.z = W.setTimeout(() => {
         if (TN.pen !== p || p.oynadi) return;
@@ -506,8 +526,8 @@
   function pTasi(e) {
     if (e.pointerType === 'pen') {
       const p = TN.pen;
-      if (p && p.id === e.pointerId) { if (!p.oynadi && Math.hypot(e.clientX - p.x, e.clientY - p.y) > al('uc.esik')) { p.oynadi = true; W.clearTimeout(p.z); } }
-      else if (!p) { gordu(); havaBak(e); }
+      if (p && p.id === e.pointerId) { if (!p.hava) penOgren(e, true); if (!p.oynadi && Math.hypot(e.clientX - p.x, e.clientY - p.y) > al('uc.esik')) { p.oynadi = true; W.clearTimeout(p.z); } }
+      else if (!p) { gordu(); penOgren(e, false); havaBak(e); }
     } else if (e.pointerType === 'touch') {
       const q = TN.par.get(e.pointerId); if (q && TN.tur && !TN.tur.bozuk && Math.hypot(e.clientX - q.x, e.clientY - q.y) > 16) TN.tur.bozuk = true;
     }
@@ -592,7 +612,7 @@
     sema: () => ({ gruplar: GRUP.map(g => ({ id: g[0], ad: g[1], ac: g[2] })), ayarlar: SEMA.map(s => Object.assign({ k: s[0], grup: s[1], tip: s[2], on: s[3], ad: s[4], ac: s[5] }, s[6] || {})), eylemler: EYLEM.slice(), uclar: UC }),
     senaryo: () => depo().etkin, senaryolar, senaryoSec, senaryoYaz, senaryoKaldir, disa, ice,
     cihaz, hedefKarar, hedefTur, sikiMi, metinKarar, tusVar, silgiUcu, tusArac, basinc, tabanKalin, genislik, egimDerece, dengeleyici, avuc,
-    motorEkle, motorEtkin, eylem, panelAc, yukle, soyle,
+    motorEkle, motorEtkin, eylem, panelAc, yukle, soyle, bagla, bagliMi, destekli, yetenek, yetenekYaz,
     arayuzEkle: sec => { if (typeof sec === 'string' && sec && ARAYUZ.indexOf(sec) < 0) ARAYUZ.push(sec); },
     kendiMi, yaziMi, kalemdenMi,
     tani: { yuttu: pid => { const t = TN.yut.get(pid); return t !== undefined && now() - t < 1500; }, kalemAsagi: () => penSon.asagi, kalemSon: () => penSon.t, tusSon: () => TN.tusT, tusBasili: pid => !!(TN.pen && TN.pen.id === pid && TN.pen.tus && !TN.pen.hava) },
