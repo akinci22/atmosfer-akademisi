@@ -144,7 +144,6 @@
     ['serit.renk', 'serit', 'ac', true, 'Renkler şeritte görünsün', '', { eski: 'renkSerit' }],
     ['serit.mini', 'serit', 'ac', true, 'Kullanılmayınca şerit küçülsün', '', { eski: 'mini' }],
     ['serit.miniOlcek', 'serit', 'sec', 'kucuk', 'Küçükken boyutu', '', { eski: 'miniOlcek', esle: { cok: 'cok', kucuk: 'kucuk', orta: 'orta' }, s: [['cok', 'Çok küçük'], ['kucuk', 'Küçük'], ['orta', 'Orta']] }],
-    ['serit.dugmeler', 'serit', 'liste', ['kalem', 'fosfor', 'vurgu', 'not', 'silgi', 'geriAl', 'katman', 'beyaz', 'senaryo', 'diger'], 'Şeritteki düğmeler', 'Hangileri görünsün, hangi sırayla', { s: ARACLAR.concat([['geriAl', 'Geri al'], ['yinele', 'Yinele'], ['katman', 'Katmanlar'], ['beyaz', 'Yeni sayfa'], ['kirp', 'Kırp'], ['senaryo', 'Senaryo'], ['uc', 'Kalem ucu'], ['kalinlik', 'Kalınlık'], ['gizle', 'Gizle / göster'], ['diger', 'Diğer']]) }],
     ['serit.saydam', 'serit', 'sayi', 100, 'Şerit opaklığı', '', yz(40, 100, 5)],
     ['serit.gizle', 'serit', 'ac', false, 'Çizerken şeridi gizle', ''],
 
@@ -172,6 +171,7 @@
     ['vurgu.orta', 'vurgu', 'ac', true, 'Tekerlek tıkı: not bırak', '', { bayrak: 'nottik' }],
     ['vurgu.serit', 'vurgu', 'ac', true, 'Dokunarak seçince şerit: Vurgula · Not · Ara', '', { bayrak: 'secimserit' }],
     ['vurgu.kalemRenk', 'vurgu', 'sec', 'son', 'Kalemle vurgu rengi', '', { s: [['son', 'Son kullanılan'], ['sari', 'Sarı'], ['yesil', 'Yeşil'], ['mavi', 'Mavi'], ['pembe', 'Pembe']] }],
+    ['vurgu.kalemSec', 'vurgu', 'sec', 'hemen', 'Kalemle yazı seçince', 'S Pen tuşuna basılı tutup yazının üstünden geçince tarayıcı yazıyı seçer', { s: [['hemen', 'Hemen vurgula'], ['serit', 'Şerit çıksın: Vurgula · Not · Ara'], ['yok', 'Hiçbir şey yapma']] }],
     ['vurgu.sozcuk', 'vurgu', 'ac', true, 'Vurgu sözcük sınırına otursun', ''],
     ['vurgu.silgi', 'vurgu', 'ac', true, 'Silgiyle vurguya dokununca kaldır', ''],
 
@@ -507,6 +507,7 @@
   }
   function pBas(e) {
     if (e.pointerType === 'pen') {
+      TN.yut.delete(e.pointerId); // yeni temas temiz başlar: önceki hareketin «yutuldu» işareti bu vuruşa taşınmaz
       gordu(); if (e.isTrusted !== false) { penSon.asagi = true; penSon.x = e.clientX; penSon.y = e.clientY; penSon.t = now(); }
       const tusOlay = tusVar(e, true) || silgiUcu(e, true), hava = tusOlay && !((e.buttons || 0) & 1) && !(e.pressure > 0);
       const tus = tusOlay || (TN.tusT > 0 && now() - TN.tusT < 250); // temasta tuş bilgisi gelmeyen tarayıcı: az önce havada basılı görüldüyse basılı say
@@ -601,11 +602,15 @@
 
   // ───────────────────────── el ve cihaz yerleşimi: html öznitelikleri + CSS değişkenleri
   const DUGME = { kucuk: 36, orta: 44, buyuk: 52, cok: 60 };
+  let yanSon = null; // [taraf, arayüz ayarı, yan]
   function uygula() {
     const k = D.documentElement; if (!k || !k.setAttribute) return;
     const A = hepsi(), c = cihaz(), taraf = A['el.taraf'], ar = A['el.arayuz'];
     const ayni = ar === 'ayni' || (ar === 'oto' && (c.dar || !c.kalem));
-    const yan = ayni ? taraf : taraf === 'sag' ? 'sol' : 'sag';
+    let yan = ayni ? taraf : taraf === 'sag' ? 'sol' : 'sag';
+    // ayar paneli açıkken yalnız cihaz algısı değişti diye (ilk kalem dokunuşu) arayüz yan değiştirmesin; panel kapanınca X.yenile() düzeltir
+    let pa = false; try { const P = W.AbKalemX && W.AbKalemX.panel; pa = !!(P && P.acik && P.acik()); } catch (_) {}
+    if (pa && yanSon && yanSon[0] === taraf && yanSon[1] === ar && yanSon[2] !== yan) yan = yanSon[2]; else yanSon = [taraf, ar, yan];
     const koyOz = (ad, v) => { if (v) k.setAttribute(ad, v); else k.removeAttribute(ad); };
     koyOz('data-ab-el', taraf); koyOz('data-ab-yan', yan); koyOz('data-ab-rol', A.rol);
     koyOz('data-ab-tekel', A['el.tekEl'] ? '1' : ''); koyOz('data-ab-menualt', A['el.menuAlt'] ? '1' : '');
@@ -619,6 +624,72 @@
     } catch (_) {}
   }
 
+  // ───────────────────────── araç şeridi düzeni (Akademi uygulamasıyla ORTAK anahtar; şema: SERIT-SEMA.md)
+  // ab:kalem-serit = { v: 1, sira: [kimlik…], yer: { kimlik: 'serit' | 'diger' | 'gizli' } }. Varsayılan araç burada DURMAZ (arac.ilk).
+  const S_AN = 'ab:kalem-serit', S_YER = ['serit', 'diger', 'gizli'];
+  // [kimlik, varsayılan yer, ad, nerede: h = her yerde · u = yalnız Akademi uygulaması · s = yalnız sayfalar]
+  const S_OGE = [
+    ['kalem', 'serit', 'Kalem', 'h'], ['fosforlu', 'serit', 'Fosforlu', 'h'], ['vurgu', 'serit', 'Yazı vurgusu', 'h'], ['silgi', 'serit', 'Silgi', 'h'],
+    ['sekil', 'serit', 'Şekil', 'h'], ['metin', 'serit', 'Yazı', 'u'], ['not', 'serit', 'Not', 'h'], ['sec', 'serit', 'Kement', 'h'],
+    ['renk', 'serit', 'Renk', 'h'], ['boy', 'serit', 'Kalınlık', 'h'], ['geri', 'serit', 'Geri al', 'h'], ['yinele', 'serit', 'Yinele', 'h'],
+    ['bolge', 'diger', 'Bölge seç', 'u'], ['gecirgen', 'diger', 'Sayfayı kullan', 'u'], ['tahta', 'diger', 'Beyaz tahta', 'u'], ['kara', 'diger', 'Kara tahta', 'u'],
+    ['spot', 'diger', 'Spot ışığı', 'u'], ['gizle', 'diger', 'Çizimleri gizle', 'h'], ['temizle', 'diger', 'Sayfayı temizle', 'h'], ['beyaz', 'diger', 'Yeni sayfa', 'h'],
+    ['kirp', 'diger', 'Kırp', 'h'], ['notlarim', 'diger', 'Notlarım', 'h'],
+    ['lazer', 'diger', 'Lazer', 's'], ['katman', 'diger', 'Katmanlar', 's'], ['senaryo', 'diger', 'Senaryo', 's'], ['uc', 'diger', 'Kalem ucu', 's'],
+  ];
+  const S_ESLE = { fosforlu: 'fosfor', sec: 'kement', boy: 'kalinlik', geri: 'geriAl' }; // şerit kimliği → çekirdek araç / eylem adı (öbürleri aynı)
+  const S_AD = {}; S_OGE.forEach(o => { S_AD[o[0]] = o; });
+  let sOnb = null, sSon = null;
+  function sVarsayilan() { const yer = {}; S_OGE.forEach(o => { yer[o[0]] = o[1]; }); return { v: 1, sira: S_OGE.map(o => o[0]), yer }; }
+  function sOku() { // uygulamadaki okuyucuyla aynı kural: yinelenen atılır, eksik kimlik varsayılan yeriyle sona eklenir, geçersiz yer → varsayılan
+    if (sOnb) return sOnb;
+    const d = sVarsayilan(), h = jp(oku(S_AN)), fazla = { sira: [], yer: {} }; // fazla: bu sürümün tanımadığı kimlikler; yazarken KORUNUR
+    if (h && typeof h === 'object') {
+      const sira = [];
+      if (Array.isArray(h.sira)) h.sira.forEach(x => { if (typeof x !== 'string') return; if (S_AD[x]) { if (sira.indexOf(x) < 0) sira.push(x); } else if (fazla.sira.indexOf(x) < 0) fazla.sira.push(x); });
+      S_OGE.forEach(o => { if (sira.indexOf(o[0]) < 0) sira.push(o[0]); });
+      d.sira = sira;
+      const y = nesne(h.yer); for (const k in y) { if (S_YER.indexOf(y[k]) < 0) continue; if (S_AD[k]) d.yer[k] = y[k]; else fazla.yer[k] = y[k]; }
+    }
+    d.fazla = fazla; return (sOnb = d);
+  }
+  function sYaz(d) {
+    const e = sOku(), sira = [], yer = {}, dy = nesne(d && d.yer);
+    (d && Array.isArray(d.sira) ? d.sira : e.sira).forEach(x => { if (S_AD[x] && sira.indexOf(x) < 0) sira.push(x); });
+    S_OGE.forEach(o => { if (sira.indexOf(o[0]) < 0) sira.push(o[0]); yer[o[0]] = S_YER.indexOf(dy[o[0]]) >= 0 ? dy[o[0]] : e.yer[o[0]]; });
+    const tam = { v: 1, sira: sira.concat(e.fazla.sira), yer: Object.assign({}, e.fazla.yer, yer) };
+    sOnb = koy(S_AN, JSON.stringify(tam)) ? null : { v: 1, sira, yer, fazla: e.fazla }; // depo yazılamıyorsa (kapalı depolama) yalnız bu açılış
+    sSon = tam; try { D.dispatchEvent(new W.CustomEvent('abkalemserit', { detail: tam })); } catch (_) {}
+    return true;
+  }
+  function sTasi(id, yon) { // öğeyi kendi yerindeki (şerit / kutu / gizli) komşusuyla yer değiştirir
+    const d = sOku(); if (!S_AD[id]) return false;
+    const G = d.sira.filter(x => d.yer[x] === d.yer[id]), i = G.indexOf(id), k = G[i + (yon < 0 ? -1 : 1)];
+    if (i < 0 || !k) return false;
+    const sira = d.sira.slice(), a = sira.indexOf(id), b = sira.indexOf(k); sira[a] = k; sira[b] = id;
+    return sYaz({ sira, yer: d.yer });
+  }
+  function sYer(id, y) { // öğenin yerini değiştirir; yeni yerinde sona geçer
+    const d = sOku(); if (!S_AD[id] || S_YER.indexOf(y) < 0 || d.yer[id] === y) return false;
+    const sira = d.sira.filter(x => x !== id); let son = -1;
+    sira.forEach((x, i) => { if (d.yer[x] === y) son = i; });
+    sira.splice(son < 0 ? sira.length : son + 1, 0, id);
+    const yer = Object.assign({}, d.yer); yer[id] = y;
+    return sYaz({ sira, yer });
+  }
+  function sBurada(id) { // bu belgedeki motorlardan biri öğeyi şeridinde gösterebiliyor mu (motor.seritOge: [kimlik…]); bildiren yoksa bilinmiyor → evet
+    let bildiren = false, v = false;
+    MOTOR.forEach(m => { if (Array.isArray(m.seritOge)) { bildiren = true; if (m.seritOge.indexOf(id) >= 0) v = true; } });
+    return bildiren ? v : !!S_AD[id];
+  }
+  const SERIT = {
+    anahtar: S_AN, olay: 'abkalemserit', yerler: S_YER.slice(), esle: S_ESLE,
+    ogeler: () => S_OGE.map(o => ({ id: o[0], yer: o[1], ad: o[2], nerede: o[3] })),
+    al: () => { const d = sOku(); return { v: 1, sira: d.sira.slice(), yer: Object.assign({}, d.yer) }; },
+    liste: y => { const d = sOku(); return d.sira.filter(x => d.yer[x] === y); },
+    varsayilan: sVarsayilan, yaz: sYaz, tasi: sTasi, yer: sYer, sifirla: () => sYaz(sVarsayilan()), burada: sBurada,
+  };
+
   // ───────────────────────── dışa açılan yüz
   const X = (W.AbKalemX = {
     surum: 1, _engel: 0, _son: null,
@@ -631,6 +702,7 @@
     kendiMi, yaziMi, kalemdenMi,
     tani: { isle, durdur: b => { TN.dur = !!b; return TN.dur; }, durdu: () => TN.dur, yuttu: pid => { const t = TN.yut.get(pid); return t !== undefined && now() - t < 1500; }, kalemAsagi: () => penSon.asagi, kalemSon: () => penSon.t, tusSon: () => TN.tusT, tusBasili: pid => !!(TN.pen && TN.pen.id === pid && TN.pen.tus && !TN.pen.hava) },
     izle: f => { IZ.add(f); return () => IZ.delete(f); },
+    serit: SERIT, yenile: uygula,
     _sifirOnbellek: () => { dp = null; onb = null; },
   });
 
@@ -642,6 +714,8 @@
     ['click', 'auxclick', 'dblclick', 'contextmenu', 'mousedown', 'mouseup', 'selectstart', 'dragstart'].forEach(t => W.addEventListener(t, koru, true));
     W.addEventListener('storage', e => { if (!e || e.key == null || e.key === AN || e.key === ESKI || /^ab:(vurgusol|vurgusag|nottik|secimserit|kalem-cihaz)$/.test(e.key)) { dp = null; onb = null; uygula(); olay('abkalemx', { k: '*', neden: 'dis' }); } });
     D.addEventListener('abayar', () => { onb = null; uygula(); olay('abkalemx', { k: '*', neden: 'eski' }); });
+    D.addEventListener('abkalemserit', e => { if (!(e && e.detail && e.detail === sSon)) sOnb = null; sSon = null; olay('abkalemx', { k: 'serit', neden: 'serit' }); });
+    W.addEventListener('storage', e => { if (e && (e.key == null || e.key === S_AN)) { sOnb = null; olay('abkalemx', { k: 'serit', neden: 'dis' }); } });
     if (W.matchMedia) { const m = W.matchMedia('(max-width: 640px)'); if (m && m.addEventListener) m.addEventListener('change', uygula); }
   } catch (_) {}
   modelSor(); uygula();
