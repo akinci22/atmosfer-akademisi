@@ -6,7 +6,7 @@
      Boşluk+sürükle, kalem görülmüş cihazda tek parmak.
    · Kalem ucu basıncıyla incelip kalınlaşan çizgi (dolu kontur), fosfor «çarp» karışımıyla (altındaki yazı ve kırpılan görsel okunur),
      silgi, geri al / yinele (Ctrl+Z / Ctrl+Y), kalınlık (ince / orta / kalın), katmanlar ve son kullanılan araç kalem motoruyla (window.AbKalem) ortak.
-   · ✂ Kırp: bölge seç → tutamaklarla ayarla / taşı → «Yeni sayfada aç» ya da «Bu sayfaya ekle». Yüksek çözünürlük (html2canvas, cdnjs; ekran
+   · ✂ Kırp: bölge seç → tutamaklarla ayarla / taşı → «Yeni sayfada aç» ya da «Bu sayfaya ekle». Yüksek çözünürlük (html2canvas-pro, ortak/vendor/ altından; ekran
      yoğunluğunun 1,5 katı, en az 2×); sayfadaki vurgular (CSS Highlight, html2canvas çizmez) görüntüye «çarp» karışımıyla basılır → vurgulu yazı okunur.
      Yeni sayfaya kırpılan bölge Notlarım'a da fotoğraflı not olur (bölgedeki yazının başı notun metni).
    · ◐ Temiz ekran · 📌 Notlarıma (sayfanın görüntüsü).
@@ -467,10 +467,22 @@ html[data-ab-temiz=saydam] [data-ab-tz]:hover,html[data-ab-temiz=kucuk] [data-ab
 
   // ---------- kırp ----------
   let h2cP = null;
-  const h2c = () => (window.html2canvas ? Promise.resolve(window.html2canvas) : h2cP || (h2cP = new Promise((ok, no) => {
-    const s = d.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'; s.async = true;
-    s.onload = () => (window.html2canvas ? ok(window.html2canvas) : no(new Error('yok'))); s.onerror = () => { h2cP = null; no(new Error('yüklenemedi')); }; d.head.appendChild(s);
+  // Kırpma kitaplığı depodan (ortak/vendor/) yüklenir: site kökünün güvenlik kuralı (script-src 'self') dış kökenden betiğe izin vermez.
+  // html2canvas-pro 2.6.5 (MIT): yeni renk yazımlarını (color-mix, oklch …) da çözer.
+  const H2C_YOL = 'vendor/html2canvas-pro.min.js?v=2.6.5';
+  const h2cHata = (tur, ic) => { const e = new Error(tur); e.ab = tur; if (ic) e.ic = ic; return e; };
+  const h2c = () => (typeof window.html2canvas === 'function' ? Promise.resolve(window.html2canvas) : h2cP || (h2cP = new Promise((ok, no) => {
+    let adres = ''; try { const ben = ME || (d.querySelector('script[src*="beyaz.js"]') || {}).src || ''; adres = ben ? new URL(H2C_YOL, ben).href : ''; } catch (e) { adres = ''; }
+    if (!adres) { h2cP = null; no(h2cHata('yuk')); return; }
+    const s = d.createElement('script'); s.src = adres; s.async = true;
+    s.onload = () => (typeof window.html2canvas === 'function' ? ok(window.html2canvas) : (h2cP = null, no(h2cHata('yuk')))); s.onerror = () => { h2cP = null; no(h2cHata('yuk')); }; d.head.appendChild(s);
   })));
+  const kirpHataMetni = (e) => {
+    try { window.AbBeyaz._sonHata = String((e && (e.ic || e)) || ''); console.warn('[kırp]', e && (e.ic || e)); } catch (x) { /* yok */ }
+    if (e && e.ab === 'yuk') return 'Kırpma aracı yüklenemedi; bağlantını denetleyip yeniden dene.';
+    if (e && e.ab === 'buyuk') return 'Bu bölge çok büyük; daha küçük bir yer seç.';
+    return 'Bu bölge çizilemedi; biraz daha küçük ya da başka bir yer seçmeyi dene.';
+  };
   const KUI = '.abb-kirpo, .abp[data-abp="ab-beyaz"], .abi-serit, .abi-dug, .abi-ip, .abi-yuzey, .abi-kapi, .abi-ui, .abv-ui, .abv-pin, .ab-balon, .ab-cip, .abm, .ab-menu';
   // hedef: 'yeni' (yeni sayfa + Notlarım) | 'ekle' (açık sayfaya ekle)
   function kirpSec(hedef) {
@@ -506,7 +518,7 @@ html[data-ab-temiz=saydam] [data-ab-tz]:hover,html[data-ab-temiz=kucuk] [data-ab
       const r = { left: R.l, top: R.t, width: R.r - R.l, height: R.b - R.t };
       mesgul = true; sc.hidden = true; ey.hidden = true; ort.classList.add('abb-r'); ip.innerHTML = '<span>Kırpılıyor…</span>'; ip.style.pointerEvents = 'none';
       ort.style.pointerEvents = 'none'; const metin = metinTopla(r); ort.style.pointerEvents = ''; // yalnız görünen (üstte duran) yazı
-      yakala(r).then((cv) => kirpBitti(k, r, cv, metin, () => { ort.remove(); }, bitir)).catch(() => { bitir(); ipucu('Bu bölge kırpılamadı (bağlantı ya da tarayıcı engeli).'); });
+      yakala(r).then((cv) => kirpBitti(k, r, cv, metin, () => { ort.remove(); }, bitir)).catch((e) => { bitir(); ipucu(kirpHataMetni(e)); });
     };
     const tus = (e) => {
       if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); bitir(); }
@@ -607,7 +619,10 @@ html[data-ab-temiz=saydam] [data-ab-tz]:hover,html[data-ab-temiz=kucuk] [data-ab
       x: r.left + scrollX, y: r.top + scrollY, width: r.width, height: r.height, scrollX: 0, scrollY: -scrollY,
       windowWidth: H.clientWidth, windowHeight: innerHeight, scale: sc, useCORS: true, logging: false, backgroundColor: '#ffffff',
       ignoreElements: (el) => !!(el.nodeType === 1 && el.matches && el.matches(KUI)),
-    })).then((cv) => { try { vurguBas(cv.getContext('2d'), window, r, cv.width / r.width, 0, 0, 2); } catch (e) { /* vurgu basılamadı: görüntü yine de var */ } return cv; });
+    })).then((cv) => {
+      if (!cv || !cv.width || !cv.height) throw h2cHata('buyuk');
+      try { vurguBas(cv.getContext('2d'), window, r, cv.width / r.width, 0, 0, 2); } catch (e) { /* vurgu basılamadı: görüntü yine de var */ } return cv;
+    }, (e) => { throw (e && e.ab ? e : h2cHata('ciz', e)); });
   }
   const tuvalUri = (cv, enCok, tur) => {
     let c2 = cv; const k = Math.min(1, enCok / Math.max(cv.width, cv.height));
