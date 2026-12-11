@@ -34,6 +34,7 @@
   const IK = {
     ara: '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>',
     don: '<path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5"/><path d="M4.5 4.5V9H9"/>', ok: '<path d="m9 6 6 6-6 6"/>',
+    yu: '<path d="M6 14l6-6 6 6"/>', as: '<path d="M6 10l6 6 6-6"/>',
     sol: '<path d="m14.5 6-6 6 6 6"/>', sag: '<path d="m9.5 6 6 6-6 6"/>', arti: '<path d="M12 5v14M5 12h14"/>',
   };
   function simge(ad) { const s = h('span', { c: 'abxa-ik', 'aria-hidden': 'true' }); s.innerHTML = '<svg viewBox="0 0 24 24">' + IK[ad] + '</svg>'; return s; }
@@ -239,6 +240,29 @@ html[data-ab-tekel] .abxa-kutu{height:max(340px,var(--ab-erisim,55vh))}
 .abxa-tut{flex:none;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 0 3px;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none}
 .abxa-tut-cubuk{width:40px;height:5px;border-radius:3px;background:var(--xc)}
 .abxa-tut-ad{font:650 13px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--xs)}
+.abxa-araniyor .abxa-ara-gizle.abxa-ara-goster{display:block}
+.abxa-sd{display:flex;flex-direction:column;gap:12px;margin:0 0 14px;min-width:0}
+.abxa-sd-yerler{display:flex;flex-direction:column;gap:10px;min-width:0}
+.abxa-sd h4.abxa-sd-bas{font-weight:650;font-size:16px}
+.abxa-sd h5{margin:0 0 4px;font:inherit;font-weight:650;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px}
+.abxa-sd h5 small{color:var(--xs)}
+.abxa-sd-ac{margin:0;color:var(--xs);font-size:13px}
+.abxa-sd-yer{border:1px solid var(--xc);border-radius:12px;padding:8px 10px;background:var(--xy);min-width:0}
+.abxa-sd ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.abxa-sd li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:4px 0;border-top:1px solid var(--xc);min-width:0}
+.abxa-sd li:first-child{border-top:0}
+.abxa-sd-ad{flex:1 1 8.5rem;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px;font-weight:600;overflow-wrap:anywhere}
+.abxa-sd-ko{display:flex;align-items:center;gap:6px;flex:0 0 auto;max-width:100%}
+.abxa-sd-b{display:inline-flex;align-items:center;justify-content:center;min-width:var(--ab-dug,44px);min-height:var(--ab-dug,44px);padding:0;border:1px solid var(--xc);border-radius:10px;background:var(--xz);color:var(--xt);cursor:pointer}
+.abxa-sd-b:hover{background:var(--xy)}
+.abxa-sd-b:disabled{opacity:.4;cursor:default}
+.abxa-sd select{min-height:var(--ab-dug,44px);min-width:0;max-width:100%;padding:4px 8px;border:1px solid var(--xc);border-radius:10px;background:var(--xz);color:var(--xt);font-size:15px}
+.abxa-sd-roz{font-size:12px;font-weight:600;line-height:1.5;padding:0 8px;border-radius:999px;background:var(--xa2);color:var(--xt)}
+.abxa-sd-not{font-size:12px;font-weight:400;color:var(--xs);opacity:.85}
+.abxa-sd-bos{margin:0;color:var(--xs);font-size:13px}
+.abxa-sd .abxa-d{min-height:var(--ab-dug,44px)}
+.abxa-sd-vars{display:flex;flex-direction:column;gap:6px;border-top:1px dashed var(--xc);padding-top:10px}
+.abxa-sd-vd{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
 @media (prefers-reduced-motion:no-preference){.abxa-kutu{transition:transform .24s cubic-bezier(.2,.8,.2,1)}.abxa-kutu.abxa-surukleniyor{transition:none}.abxa-perde{transition:opacity .2s}.abxa-anahtar-top,.abxa-bolum-b>.abxa-ik{transition:transform .14s}}
 @supports (background:color-mix(in srgb,red 10%,transparent)){.abxa,.abxa-sayfa,html[data-theme=dark] .abxa,html[data-tema=koyu] .abxa{--xa2:color-mix(in srgb,var(--xa) 15%,transparent)}}`;
   function bicemKoy() {
@@ -627,7 +651,7 @@ html[data-ab-tekel] .abxa-kutu{height:max(340px,var(--ab-erisim,55vh))}
         let n = 0, d = 0, d2 = 0;
         for (const c of B.liste.children) { n++; const S = P.satir.get(c.getAttribute('data-k')); if (S && S.degisik) d++; if (S && S.degis) d2++; }
         if (B.ekG && B.ekG.guncelle) { try { B.ekG.guncelle(A); } catch (_) {} }
-        B.bos = !n; B.el.hidden = B.bos;
+        B.bos = !n && !(B.ekG && B.ekG.dolu); B.el.hidden = B.bos;
         const m = d ? d + ' değişik' : ''; if (B.say.textContent !== m) { B.say.textContent = m; B.say.hidden = !d; }
         B.sifir.disabled = !d2 && !B.sifir.hasAttribute('data-emin');
       } else if (B.guncelle) { try { B.guncelle(A); } catch (_) {} }
@@ -757,7 +781,13 @@ html[data-ab-tekel] .abxa-kutu{height:max(340px,var(--ab-erisim,55vh))}
     let ozelVar = false, deneme = false;
     P.bolum.forEach(B => {
       let v = false;
-      if (B.grup) { for (const c of B.liste.children) { const S = P.satir.get(c.getAttribute('data-k')); if (S && S.gorunur) { v = true; break; } } }
+      if (B.grup) {
+        for (const c of B.liste.children) { const S = P.satir.get(c.getAttribute('data-k')); if (S && S.gorunur) { v = true; break; } }
+        if (B.ekG && B.ekG.suz) {   // grubun özel içeriği (ör. araç şeridi düzenleyicisi) aramada kendi metniyle bulunur
+          let m = false; try { m = var_ && !!B.ekG.suz(ara ? uyar : null, P.suz); } catch (_) {}
+          B.ek.classList.toggle('abxa-ara-goster', m); if (m) { v = true; ozelVar = true; }
+        }
+      }
       else if (var_) { v = B.suz ? !!B.suz(ara ? uyar : null, P.suz) : ara && !P.suz && uyar(B.ara); if (v) ozelVar = true; }
       const acik = P.acik.has(B.id), ic = !B.bos && !B.el.hidden && (var_ ? v : acik);
       B.el.classList.toggle('abxa-acik', acik); B.el.classList.toggle('abxa-var', var_ && v);
@@ -933,7 +963,9 @@ html[data-ab-tekel] .abxa-kutu{height:max(340px,var(--ab-erisim,55vh))}
     }
     const o = p.onceki;
     try { if (o && o.isConnected && o !== D.body && typeof o.focus === 'function') o.focus({ preventScroll: true }); } catch (_) {}
+    yenileIste();
   }
+  function yenileIste() { try { if (X.yenile) X.yenile(); } catch (_) {} }   // çekirdek, panel açıkken arayüzün yanını sabit tutar: kapanınca yerleşimi yeniden uygular
   function kapat() {
     if (!P) return false;
     if (P.tur === 'pencere' && W.AbPencere && W.AbPencere.kapat) { try { W.AbPencere.kapat(ANAHTAR); } catch (_) {} if (P) yokEt(); return true; }
@@ -952,11 +984,11 @@ html[data-ab-tekel] .abxa-kutu{height:max(340px,var(--ab-erisim,55vh))}
       kokKur(); esle();
       if (pencereMi()) { try { pencereKur(); } catch (_) {} }
       if (!P.kok.isConnected) sayfaKur();
-      const onX = () => esleIste(); D.addEventListener('abkalemx', onX); P.son.push(() => D.removeEventListener('abkalemx', onX));
+      const onX = e => { if (e && e.detail && e.detail.k === 'serit') seritGuncelle(); else esleIste(); }; D.addEventListener('abkalemx', onX); P.son.push(() => D.removeEventListener('abkalemx', onX));
       if (grup) grupAc(grup);
     } catch (err) {
       try { if (W.console && W.console.error) W.console.error('kalem-ayar', err); } catch (_) {}
-      const p = P; if (p) { try { p.son.forEach(f => f()); if (p.kap) p.kap.remove(); } catch (_) {} } P = null; return false;
+      const p = P; if (p) { try { p.son.forEach(f => f()); if (p.kap) p.kap.remove(); } catch (_) {} } P = null; yenileIste(); return false;
     }
     return true;
   }
@@ -1049,6 +1081,90 @@ html[data-ab-tekel] .abxa-kutu{height:max(340px,var(--ab-erisim,55vh))}
     });
     return B;
   });
+
+  // Araç şeridi düzenleyicisi (Akademi uygulamasındaki ile aynı metinler, aynı anahtar: ab:kalem-serit). Grubun en üstünde.
+  const SD = {
+    bas: 'Araç şeridi', ac: 'Her aracın sırasını ve yerini seç: şeritte dursun, «Diğer» kutusuna insin ya da hiç görünmesin.',
+    yer: { serit: 'Şeritte', diger: '«Diğer» kutusunda', gizli: 'Gizli' }, kisa: { serit: 'Şeritte', diger: 'Kutuda', gizli: 'Gizli' },
+    yukari: 'Öne al', asagi: 'Arkaya al', yerAd: 'Yeri', bos: 'Burada araç yok.', sifirla: 'Varsayılan düzene dön', sifirSoru: 'Emin misin? Düzeni döndür',
+    roz: { u: 'yalnız uygulamada', s: 'yalnız sayfalarda' }, yok: 'bu sayfada yok',
+    vars: 'Varsayılan araç', varsAc: 'Kalem açılınca ve kalem ucu sayfaya doğrudan değince bu araçla başlanır.', degistir: 'Değiştir', son: 'Son kullanılan',
+  };
+  function seritGuncelle() { const B = P && P.bolum.get('serit'); if (B && B.ekG && B.ekG.guncelle) { try { B.ekG.guncelle(X.hepsi()); } catch (_) {} } }
+  GRUP_EK.serit = () => {
+    const SR = X.serit; if (!SR || !SR.ogeler) return null;
+    const ogeler = SR.ogeler(), ADI = {}; ogeler.forEach(o => { ADI[o.id] = o; });
+    const KOK = h('div', { c: 'abxa-sd', 'data-sd': '1' });
+    const baslik = h('h4', { c: 'abxa-sd-bas', t: SD.bas }), ac = h('p', { c: 'abxa-sd-ac', t: SD.ac });
+    const yerKap = {}; const yerE = h('div', { c: 'abxa-sd-yerler' });
+    SR.yerler.forEach(y => { yerKap[y] = h('div', { c: 'abxa-sd-yer', 'data-yer': y }); yerE.appendChild(yerKap[y]); });
+    const sifirD = h('button', { type: 'button', c: 'abxa-d abxa-ince', 'data-is': 'sifirla', t: SD.sifirla });
+    onayli(sifirD, SD.sifirSoru, () => { try { SR.sifirla(); bildir('Araç şeridi varsayılan düzene döndü.'); } catch (_) {} });
+    const varsM = h('span', { c: 'abxa-sd-vm' }), varsD = h('button', { type: 'button', c: 'abxa-d abxa-ince', 'data-is': 'vars-git', t: SD.degistir });
+    const vars = h('div', { c: 'abxa-sd-vars', 'data-sd-vars': '1' }, h('div', { c: 'abxa-ad', t: SD.vars }), h('small', { c: 'abxa-ack', t: SD.varsAc }), h('div', { c: 'abxa-sd-vd' }, varsM, varsD));
+    ekle(KOK, [baslik, ac, yerE, h('div', { c: 'abxa-dugmeler' }, sifirD), vars]);
+    const ARAMA = duz([SD.bas, SD.ac, 'sira yer serit diger kutu gizli gizle sirala one al arkaya al varsayilan arac', ogeler.map(o => o.ad).join(' ')].join(' '));
+    let imza = null;
+    const varsayilanMi = () => { try { return JSON.stringify(SR.al()) === JSON.stringify(SR.varsayilan()); } catch (_) { return true; } };
+    function aracAdi(A) {
+      const t = SM.ayarlar.find(x => x.k === 'arac.ilk'), v = A['arac.ilk'], o = t && Array.isArray(t.s) ? t.s.find(x => x[0] === v) : null;
+      return v === 'son' || !o ? SD.son : o[1];
+    }
+    function satir(id, i, n, y) {
+      const o = ADI[id], ad = o.ad, burada = (() => { try { return SR.burada(id); } catch (_) { return true; } })();
+      const roz = SD.roz[o.nerede] ? h('span', { c: 'abxa-sd-roz', t: SD.roz[o.nerede] }) : null;
+      const not = !roz && !burada ? h('span', { c: 'abxa-sd-not', t: SD.yok }) : null;
+      const yu = h('button', { type: 'button', c: 'abxa-sd-b', 'data-is': 'yukari', title: SD.yukari, 'aria-label': ad + ': ' + SD.yukari, disabled: i === 0 }, simge('yu'));
+      const as = h('button', { type: 'button', c: 'abxa-sd-b', 'data-is': 'asagi', title: SD.asagi, 'aria-label': ad + ': ' + SD.asagi, disabled: i === n - 1 }, simge('as'));
+      const sec = h('select', { 'data-is': 'yer', 'aria-label': ad + ': ' + SD.yerAd }, SR.yerler.map(k => h('option', { value: k, t: SD.kisa[k], selected: k === y })));
+      yu.addEventListener('click', () => { if (SR.tasi(id, -1)) bildir('«' + ad + '» öne alındı.'); });
+      as.addEventListener('click', () => { if (SR.tasi(id, 1)) bildir('«' + ad + '» arkaya alındı.'); });
+      sec.addEventListener('change', () => { const k = sec.value; if (SR.yer(id, k)) bildir('«' + ad + '» ' + (k === 'serit' ? 'şeride alındı.' : k === 'diger' ? '«Diğer» kutusuna alındı.' : 'gizlendi.')); });
+      return h('li', { 'data-oge': id }, h('span', { c: 'abxa-sd-ad' }, ad, roz, not), h('span', { c: 'abxa-sd-ko' }, yu, as, sec));
+    }
+    function ciz(A) {
+      const kal = SR.al(); let burada = ''; ogeler.forEach(o => { try { burada += SR.burada(o.id) ? '1' : '0'; } catch (_) { burada += '1'; } });
+      const im = JSON.stringify([kal.sira, kal.yer, burada]);
+      if (im !== imza) {
+        imza = im;
+        const ak = D.activeElement, iceride = !!(ak && ak !== KOK && KOK.contains(ak) && ak.closest('li[data-oge]'));
+        const kimlikO = iceride ? ak.closest('li[data-oge]').getAttribute('data-oge') : '', is = iceride ? ak.getAttribute('data-is') : '';
+        const y0 = iceride ? ak.getBoundingClientRect().top : 0, capa = iceride ? null : (P ? capaAl() : null);
+        SR.yerler.forEach(y => {
+          const K = yerKap[y], L = SR.liste(y).filter(id => ADI[id]); K.textContent = '';
+          K.appendChild(h('h5', { id: P.on + 'sd-' + y }, SD.yer[y], h('small', { t: String(L.length) })));
+          if (!L.length) K.appendChild(h('p', { c: 'abxa-sd-bos', t: SD.bos }));
+          else K.appendChild(h('ul', { 'aria-labelledby': P.on + 'sd-' + y }, L.map((id, i) => satir(id, i, L.length, y))));
+        });
+        if (iceride) {
+          const li = KOK.querySelector('li[data-oge="' + kimlikO + '"]');
+          if (li) {
+            let b = li.querySelector('[data-is="' + is + '"]');
+            if (!b || b.disabled) b = li.querySelector('[data-is="yukari"]:not(:disabled)') || li.querySelector('[data-is="asagi"]:not(:disabled)') || li.querySelector('[data-is="yer"]');
+            if (b) { try { b.focus({ preventScroll: true }); } catch (_) {} const d = b.getBoundingClientRect().top - y0; if (P && Math.abs(d) > 0.5) P.govde.scrollTop += d; }
+          }
+        } else if (capa) capaKoy(capa);
+      }
+      const vm = SD.vars + ': ' + aracAdi(A); if (varsM.textContent !== vm) varsM.textContent = vm;
+      varsD.hidden = !P.satir.get('arac.ilk');
+    }
+    varsD.addEventListener('click', () => {   // «Varsayılan araç» satırı «Kalem» grubundadır: oraya götürür ve denetimine odaklanır
+      const S = P && P.satir.get('arac.ilk'); if (!S) return;
+      if (P.ara) aramaTemizle();
+      const id = S.t.grup; P.acik.add(id); SON.acik = Array.from(P.acik); suzUygula();
+      const git = () => {
+        if (!P || !S.el.isConnected) return;
+        P.govde.scrollTop += S.el.getBoundingClientRect().top - P.govde.getBoundingClientRect().top - 8;
+        try { (S.el.querySelector('.abxa-den button,.abxa-den input,.abxa-den select') || P.govde).focus({ preventScroll: true }); } catch (_) {}
+      };
+      git(); raf(git);
+    });
+    return {
+      el: KOK, dolu: true,
+      guncelle: A => { if (!P) return; ciz(A); },
+      suz: (uyar, suz) => (uyar ? uyar(ARAMA) : !!suz && !varsayilanMi()),
+    };
+  };
 
   // Samsung S Pen: grubun üstünde kısa rehber (araştırmaya dayanır; cihazda doğrulanmadıkça kesin yazılmaz)
   GRUP_EK.samsung = () => {
