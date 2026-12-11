@@ -503,13 +503,25 @@ html[data-ab-temiz=saydam] [data-ab-tz]:hover,html[data-ab-temiz=kucuk] [data-ab
       Object.assign(sc.style, { left: R.l + 'px', top: R.t + 'px', width: R.r - R.l + 'px', height: R.b - R.t + 'px' });
       sc.querySelector('b').textContent = `${Math.round(R.r - R.l)} × ${Math.round(R.b - R.t)}`;
     };
+    // yakınlaştırılmış sayfada (görsel görünüm ≠ yerleşim görünümü) şerit ve ipucu görünen alanda kalır; ölçek 1/s ile okunur boyda tutulur
+    const gg = () => { const v = window.visualViewport; if (!v || !(v.width > 0)) return { l: 0, t: 0, w: vw(), h: vh(), s: 1 }; return { l: v.offsetLeft || 0, t: v.offsetTop || 0, w: v.width, h: v.height, s: v.scale || 1 }; };
+    const ipYer = () => {
+      const g = gg(); if (Math.abs(g.s - 1) < 0.02 && !g.l && !g.t) { ip.style.removeProperty('left'); ip.style.removeProperty('top'); ip.style.removeProperty('transform'); ip.style.removeProperty('max-width'); return; }
+      ip.style.left = g.l + g.w / 2 + 'px'; ip.style.top = g.t + 12 / g.s + 'px'; ip.style.transformOrigin = '50% 0'; ip.style.transform = `translateX(-50%) scale(${1 / g.s})`; ip.style.maxWidth = Math.max(160, g.w * g.s - 16) + 'px';
+    };
     const eylem = () => {
       if (!R || M) { ey.hidden = true; return; }
-      ey.hidden = false; const w = ey.offsetWidth, h = ey.offsetHeight;
-      let y = R.b + 12; if (y + h > vh() - 8) y = R.t - h - 12; if (y < 8) y = Math.max(8, R.b - h - 10);
-      ey.style.left = sinir((R.l + R.r) / 2 - w / 2, 8, vw() - w - 8) + 'px'; ey.style.top = y + 'px';
+      ey.hidden = false; const g = gg(), k = 1 / g.s, bos = Math.abs(g.s - 1) < 0.02 && !g.l && !g.t;
+      ey.style.transformOrigin = '0 0'; ey.style.transform = bos ? '' : `scale(${k})`;
+      const w = ey.offsetWidth * (bos ? 1 : k), h = ey.offsetHeight * (bos ? 1 : k), m = 8 * (bos ? 1 : k);
+      const ust = bos ? 0 : g.t, alt = bos ? vh() : g.t + g.h, sol = bos ? 0 : g.l, sag = bos ? vw() : g.l + g.w, a12 = 12 * (bos ? 1 : k);
+      let y = R.b + a12; if (y + h > alt - m) y = R.t - h - a12; if (y < ust + m) y = Math.max(ust + m, Math.min(R.b - h - 10, alt - h - m));
+      y = sinir(y, ust + m, Math.max(ust + m, alt - h - m));
+      ey.style.left = sinir((R.l + R.r) / 2 - w / 2, sol + m, Math.max(sol + m, sag - w - m)) + 'px'; ey.style.top = y + 'px';
     };
-    const bitir = () => { ort.remove(); removeEventListener('keydown', tus, true); if (pel) pel.style.visibility = ''; };
+    const vvGun = () => { if (mesgul) return; ipYer(); if (R && !M) eylem(); };
+    const VV = window.visualViewport; if (VV && VV.addEventListener) { VV.addEventListener('resize', vvGun); VV.addEventListener('scroll', vvGun); } ipYer();
+    const bitir = () => { ort.remove(); removeEventListener('keydown', tus, true); if (VV && VV.removeEventListener) { VV.removeEventListener('resize', vvGun); VV.removeEventListener('scroll', vvGun); } if (pel) pel.style.visibility = ''; };
     const yap = (k) => {
       if (mesgul) return;
       if (k === 'vaz') { bitir(); return; }
@@ -612,14 +624,223 @@ html[data-ab-temiz=saydam] [data-ab-tz]:hover,html[data-ab-temiz=kucuk] [data-ab
       }
     }
   }
+  // ---- kırpma çizimi: ekranda görünenle aynı olsun (kopya belge üzerinde düzeltmeler; her biri başarısızsa kırpma yine de çizilir) ----
+  const ATLAMA = /^(STYLE|LINK|META|SCRIPT|NOSCRIPT|TEMPLATE|OPTION|OPTGROUP|TITLE|BASE|HEAD|DEFS|SYMBOL|CLIPPATH|MASK|PATTERN|LINEARGRADIENT|RADIALGRADIENT|FILTER|MARKER|STOP)$/i;
+  const SVGKAP = 'defs,symbol,clipPath,mask,pattern,linearGradient,radialGradient,filter,marker';
+  let kapaliBilgi = new WeakMap(); // ebeveyn → {ozet: ilk <summary>, cv: content-visibility hidden mı}
+  // K-A: kapalı <details> içeriği ile content-visibility:hidden ebeveynin çocukları çizilmez (ekranda görünmüyor)
+  function gizliMi(el) {
+    if (!el || el.nodeType !== 1) return false;
+    if (el.matches && el.matches(KUI)) return true;
+    const p = el.parentElement; if (!p || ATLAMA.test(el.tagName)) return false;
+    let b = kapaliBilgi.get(p);
+    if (!b) {
+      b = { ozet: null, cv: false };
+      try { if (p.tagName === 'DETAILS') b.ozet = Array.prototype.find.call(p.children, (c) => c.tagName === 'SUMMARY') || null; } catch (e) { /* yok */ }
+      try { const v = p.ownerDocument.defaultView.getComputedStyle(p).contentVisibility; b.cv = v === 'hidden'; } catch (e) { /* yok */ }
+      kapaliBilgi.set(p, b);
+    }
+    const kapali = p.tagName === 'DETAILS' && !p.open && el !== b.ozet;
+    if (!kapali && !b.cv) return false;
+    try { if (String(el.tagName).toLowerCase() === 'svg' && el.querySelector(SVGKAP)) return false; } catch (e) { /* yok */ } // başka yerden başvurulan tanımlar kalsın
+    return true;
+  }
+  const ham = (s) => String(s || '').trim();
+  // K-B: <summary> işaretini sayı yerine ok olarak çiz
+  function ozetOku(kd, kw) {
+    for (const sm of kd.querySelectorAll('summary')) {
+      try {
+        const cs = kw.getComputedStyle(sm); if (cs.display !== 'list-item' || !/^disclosure/.test(cs.listStyleType)) continue;
+        let ic = 'normal'; try { ic = ham(kw.getComputedStyle(sm, '::marker').content) || 'normal'; } catch (e) { ic = 'normal'; }
+        if (ic !== 'normal') continue; // site kendi işaretini çiziyor
+        const ac = sm.parentElement && sm.parentElement.hasAttribute('open');
+        sm.style.setProperty('list-style', 'none', 'important');
+        sm.insertBefore(kd.createTextNode(ac ? '▾ ' : '▸ '), sm.firstChild);
+      } catch (e) { /* bu özet olduğu gibi kalsın */ }
+    }
+  }
+  // K-G: <input type=range> sayı yerine ray + dolu kısım + tutamak
+  function surguOku(kd, kw) {
+    for (const g of kd.querySelectorAll('input[type="range"]')) {
+      try {
+        const cs = kw.getComputedStyle(g), q = g.getBoundingClientRect(); if (!(q.width > 2 && q.height > 2)) continue;
+        const mn = parseFloat(g.getAttribute('min')); const mx = parseFloat(g.getAttribute('max')); const lo = isFinite(mn) ? mn : 0, hi = isFinite(mx) ? mx : 100;
+        const vv = parseFloat(g.value); const oran = hi > lo ? Math.max(0, Math.min(1, ((isFinite(vv) ? vv : (lo + hi) / 2) - lo) / (hi - lo))) : 0;
+        let renk = cs.accentColor; if (!renk || renk === 'auto') renk = '#0075ff'; if (g.disabled) renk = '#9ca3af';
+        const dik = q.height > q.width * 1.5, uz = dik ? q.height : q.width, kal = dik ? q.width : q.height, tut = Math.max(10, Math.min(18, kal - 2)), ray = Math.max(3, Math.min(6, tut / 3));
+        const dv = kd.createElement('div'); dv.setAttribute('data-abk-surgu', '');
+        for (const k of ['display', 'position', 'top', 'right', 'bottom', 'left', 'zIndex', 'marginTop', 'marginRight', 'marginBottom', 'marginLeft', 'flexGrow', 'flexShrink', 'alignSelf', 'justifySelf', 'gridColumn', 'gridRow', 'transform', 'verticalAlign', 'opacity']) { try { dv.style[k] = cs[k]; } catch (e) { /* yok */ } }
+        if (!dv.style.display || dv.style.display === 'inline') dv.style.display = 'inline-block';
+        if (cs.position === 'static') dv.style.position = 'relative';
+        Object.assign(dv.style, { boxSizing: 'border-box', width: q.width + 'px', height: q.height + 'px', flexBasis: 'auto', padding: '0', border: '0', background: 'none' });
+        const ek = (st) => { const e = kd.createElement('div'); e.style.cssText = 'position:absolute;box-sizing:border-box;' + st; dv.appendChild(e); return e; };
+        const yer = tut / 2 + (uz - tut) * oran;
+        if (dik) { // dik sürgü: aşağıdan yukarı dolar
+          ek(`left:${(kal - ray) / 2}px;top:0;width:${ray}px;height:${uz}px;border-radius:${ray}px;background:#d1d5db`);
+          ek(`left:${(kal - ray) / 2}px;top:${uz - yer}px;width:${ray}px;height:${yer}px;border-radius:${ray}px;background:${renk}`);
+          ek(`left:${(kal - tut) / 2}px;top:${uz - yer - tut / 2}px;width:${tut}px;height:${tut}px;border-radius:50%;background:${renk}`);
+        } else {
+          ek(`top:${(kal - ray) / 2}px;left:0;width:${uz}px;height:${ray}px;border-radius:${ray}px;background:#d1d5db`);
+          ek(`top:${(kal - ray) / 2}px;left:0;width:${yer}px;height:${ray}px;border-radius:${ray}px;background:${renk}`);
+          ek(`top:${(kal - tut) / 2}px;left:${yer - tut / 2}px;width:${tut}px;height:${tut}px;border-radius:50%;background:${renk}`);
+        }
+        g.parentNode.replaceChild(dv, g);
+      } catch (e) { /* bu sürgü olduğu gibi kalsın */ }
+    }
+  }
+  // CSS maskesi → arka plan tarifi (simge rengi = öğenin arka plan rengi); maske yoksa ya da büyükse null
+  function maskeTarifi(cs) {
+    const mi = ham(cs.maskImage || cs.webkitMaskImage); if (!mi || mi === 'none') return null;
+    const w = parseFloat(cs.width), h = parseFloat(cs.height); if (!(w >= 1 && h >= 1) || w > 96 || h > 96) return null;
+    const renk = cs.backgroundColor && cs.backgroundColor !== 'rgba(0, 0, 0, 0)' ? cs.backgroundColor : (cs.color || '#000');
+    const tek = (v) => ham(v).replace(/\s*,.*$/, '');
+    const o = { renk, arka: null, boyut: tek(cs.maskSize || cs.webkitMaskSize), konum: tek(cs.maskPosition || cs.webkitMaskPosition), yin: tek(cs.maskRepeat || cs.webkitMaskRepeat) };
+    const um = /url\(\s*(?:"((?:[^"\\]|\\.)*)"|'((?:[^'\\]|\\.)*)'|([^)]*))\s*\)/i.exec(mi), kaynak = um ? (um[1] || um[2] || um[3] || '') : '';
+    if (/^data:image\/svg\+xml/i.test(kaynak)) {
+      let svg = ''; try { const k = kaynak.indexOf(','), bas = kaynak.slice(0, k), ve = kaynak.slice(k + 1); svg = /;base64/i.test(bas) ? atob(ve) : decodeURIComponent(ve); } catch (e) { svg = ''; }
+      if (svg) {
+        svg = svg.replace(/(fill|stroke)\s*=\s*(["'])\s*(black|#000000|#000|currentColor|rgb\(\s*0\s*,\s*0\s*,\s*0\s*\))\s*\2/gi, `$1=$2${renk}$2`).replace(/(fill|stroke)\s*:\s*(black|#000000|#000|currentColor)/gi, `$1:${renk}`);
+        if (!/<svg[^>]*\sfill\s*=/i.test(svg)) svg = svg.replace(/<svg/i, `<svg fill="${renk}"`);
+        if (!/<svg[^>]*\swidth\s*=/i.test(svg)) svg = svg.replace(/<svg/i, `<svg width="${Math.round(w * 100) / 100}" height="${Math.round(h * 100) / 100}"`); // ölçüsüz SVG kitaplıkta sıfır boyda çizilir
+        o.arka = 'url("data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg) + '")';
+      }
+    } else if (kaynak) o.arka = 'url("' + kaynak.replace(/"/g, '%22') + '")';
+    return o;
+  }
+  // sahte öğeler (::before / ::after) kopyada gerçek öğeye çevrilir, o sırada maske bilgisi kaybolur → asıl belgede önceden taranır, kopyada o sahte öğeye uygulanır
+  function maskeOnTara(win, r) {
+    const mt = new Map(), isa = []; let m = 0;
+    const kes = (q) => q.right > r.left - 120 && q.left < r.left + r.width + 120 && q.bottom > r.top - 120 && q.top < r.top + r.height + 120;
+    let n = 0;
+    for (const el of win.document.body.querySelectorAll('*')) {
+      if (n++ > 30000) break;
+      try {
+        if (el.matches && el.matches(KUI)) continue; const q = el.getBoundingClientRect(); if (!kes(q)) continue;
+        for (const ps of ['::before', '::after']) {
+          let pc = null; try { pc = win.getComputedStyle(el, ps); } catch (e) { pc = null; }
+          if (!pc || pc.content === 'none' || pc.content === 'normal') continue;
+          const po = maskeTarifi(pc); if (!po) continue;
+          let id = el.getAttribute('data-abk-m'); if (!id) { id = String(++m); el.setAttribute('data-abk-m', id); isa.push(el); mt.set(id, {}); }
+          mt.get(id)[ps] = po;
+        }
+      } catch (e) { /* bu öğe atlansın */ }
+    }
+    return { mt, isa };
+  }
+  function maskeUygula(kd, mt) {
+    for (const e of kd.querySelectorAll('[data-abk-m]')) {
+      try {
+        const t = mt.get(e.getAttribute('data-abk-m')); e.removeAttribute('data-abk-m'); if (!t) continue;
+        for (const ps of ['::before', '::after']) {
+          const o = t[ps]; if (!o) continue;
+          const c = e.querySelector(':scope > .___html2canvas___pseudoelement_' + (ps === '::before' ? 'before' : 'after')); if (!c) continue;
+          const imp = (k, v) => c.style.setProperty(k, v, 'important');
+          imp('-webkit-mask-image', 'none'); imp('mask-image', 'none');
+          if (o.arka) { imp('background-image', o.arka); imp('background-color', 'transparent'); if (o.boyut) imp('background-size', o.boyut); if (o.konum) imp('background-position', o.konum); if (o.yin) imp('background-repeat', o.yin); }
+        }
+      } catch (x) { /* bu simge olduğu gibi kalsın */ }
+    }
+  }
+  // kopya belge taraması (tek geçiş): (1) çok değerli `contain` (kitaplık tek değer bekler, aksi hâlde TÜM çizim «çizilemedi» olur) → tek anahtar sözcük;
+  // (2) çizilen bölgenin dışında kalan backdrop-filter kapatılır (kitaplık boş tuvale çizmeye çalışıp çöküyor); (3) K-H: CSS mask ile yapılan simgeler
+  // (küçük öğeler ve ::before / ::after) dolu kare çizilmesin → maske arka plan olarak çizilir
+  function kopyaTara(kd, kw, r) {
+    const kes = (q, pay) => q.right > r.left - pay && q.left < r.left + r.width + pay && q.bottom > r.top - pay && q.top < r.top + r.height + pay;
+    let n = 0;
+    for (const el of kd.body.querySelectorAll('*')) {
+      if (n++ > 30000) break;
+      try {
+        const cs = kw.getComputedStyle(el), st = el.style, imp = (k, v) => st.setProperty(k, v, 'important');
+        const ct = ham(cs.contain);
+        if (ct && ct !== 'none' && /\s/.test(ct)) imp('contain', /\bpaint\b/.test(ct) ? 'paint' : /\blayout\b/.test(ct) ? 'layout' : /\bsize\b/.test(ct) ? 'size' : 'none');
+        const q = el.getBoundingClientRect(), ic = kes(q, 0);
+        const bf = ham(cs.backdropFilter || cs.webkitBackdropFilter);
+        if (bf && bf !== 'none' && !(q.width > 0 && q.height > 0 && ic)) { imp('backdrop-filter', 'none'); imp('-webkit-backdrop-filter', 'none'); }
+        if (!kes(q, 120)) continue;
+        const o = maskeTarifi(cs); // öğenin kendisi
+        if (o) { imp('-webkit-mask-image', 'none'); imp('mask-image', 'none'); if (o.arka) { imp('background-image', o.arka); imp('background-color', 'transparent'); if (o.boyut) imp('background-size', o.boyut); if (o.konum) imp('background-position', o.konum); if (o.yin) imp('background-repeat', o.yin); } }
+      } catch (e) { /* bu öğe olduğu gibi kalsın */ }
+    }
+  }
+  // ---- ortam: WebGL / 2B tuval ve video kareleri, aynı kökenli çerçeveler ----
+  const KUTU_OZ = ['display', 'position', 'top', 'right', 'bottom', 'left', 'zIndex', 'float', 'margin', 'verticalAlign', 'flex', 'alignSelf', 'justifySelf', 'order', 'gridArea', 'transform', 'transformOrigin', 'opacity', 'borderRadius', 'borderWidth', 'borderStyle', 'borderColor', 'maxWidth', 'maxHeight', 'minWidth', 'minHeight', 'clipPath', 'mixBlendMode'];
+  function kutuStil(el, win) { // öğenin yerleşim özellikleri → yerine konacak tuval için satır içi biçem
+    let cs = null, q = null; try { cs = win.getComputedStyle(el); q = el.getBoundingClientRect(); } catch (e) { return ''; }
+    const L = []; for (const k of KUTU_OZ) { try { const v = cs[k]; if (v) L.push(k.replace(/[A-Z]/g, (c) => '-' + c.toLowerCase()) + ':' + v); } catch (e) { /* yok */ } }
+    return L.join(';') + `;visibility:${cs.visibility || 'visible'}!important;box-sizing:border-box;width:${Math.round(q.width * 100) / 100}px;height:${Math.round(q.height * 100) / 100}px`;
+  }
+  const kare = () => new Promise((ok) => { let b = false; const f = () => { if (!b) { b = true; ok(); } }; try { requestAnimationFrame(f); } catch (e) { f(); } setTimeout(f, 160); }); // WebGL tuvali yalnız çizim karesinde okunabilir
+  const bosMu = (c) => { try { const x = document.createElement('canvas'); x.width = 8; x.height = 8; const g = x.getContext('2d'); g.drawImage(c, 0, 0, 8, 8); const v = g.getImageData(0, 0, 8, 8).data; for (let i = 3; i < v.length; i += 4) if (v[i]) return false; return true; } catch (e) { return false; } };
+  function ortamAl(win, r, derin, sc) {
+    const dd = win.document, y = { tuval: [], video: [], cerceve: [] };
+    const kes = (q) => q.width > 0 && q.height > 0 && q.right > r.left && q.left < r.left + r.width && q.bottom > r.top && q.top < r.top + r.height;
+    const tuvaller = [], videolar = [], cercevler = [];
+    try { for (const c of dd.querySelectorAll('canvas')) { if (c.width < 16 || c.height < 16 || c.matches(KUI) || c.closest(KUI)) continue; if (kes(c.getBoundingClientRect())) tuvaller.push(c); } } catch (e) { /* yok */ }
+    try { for (const v of dd.querySelectorAll('video')) { if (v.closest(KUI)) continue; if (kes(v.getBoundingClientRect())) videolar.push(v); } } catch (e) { /* yok */ }
+    if (derin > 0) { try { for (const f of dd.querySelectorAll('iframe')) { if (f.closest(KUI) || !kes(f.getBoundingClientRect())) continue; let fw = null; try { fw = f.contentWindow; if (!fw || !fw.document || !fw.document.body) continue; } catch (e) { continue; } cercevler.push([f, fw]); } } catch (e) { /* yok */ } }
+    const al = () => {
+      const kopya = (c) => { const k = document.createElement('canvas'); k.width = c.width; k.height = c.height; k.getContext('2d').drawImage(c, 0, 0); return k; };
+      for (const c of tuvaller) { try { let k = kopya(c); y.tuval.push({ el: c, snap: k }); } catch (e) { y.tuval.push({ el: c, snap: null }); } }
+      for (const v of videolar) {
+        try {
+          const q = v.getBoundingClientRect(), k = document.createElement('canvas'), z = Math.min(2, sc); k.width = Math.max(1, Math.round(q.width * z)); k.height = Math.max(1, Math.round(q.height * z));
+          const g = k.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, k.width, k.height);
+          const vw = v.videoWidth, vh = v.videoHeight; if (vw && vh && v.readyState >= 2) {
+            const cs = win.getComputedStyle(v), of = cs.objectFit || 'fill'; let dw = k.width, dh = k.height;
+            if (of === 'contain' || of === 'scale-down') { const f = Math.min(k.width / vw, k.height / vh); dw = vw * f; dh = vh * f; } else if (of === 'cover') { const f = Math.max(k.width / vw, k.height / vh); dw = vw * f; dh = vh * f; } else if (of === 'none') { dw = vw * z; dh = vh * z; }
+            g.drawImage(v, (k.width - dw) / 2, (k.height - dh) / 2, dw, dh);
+          }
+          y.video.push({ el: v, snap: k, stil: kutuStil(v, win) });
+        } catch (e) { y.video.push({ el: v, snap: null }); }
+      }
+    };
+    // WebGL tuvali boşsa bir kare daha beklenir (sayfanın kendi çizim döngüsü o karede çizer)
+    const dene = (kalan) => kare().then(() => { al(); if (kalan > 0 && y.tuval.some((t) => t.snap && bosMu(t.snap))) { y.tuval = []; y.video = []; return dene(kalan - 1); } });
+    const onl = (tuvaller.length || videolar.length) ? dene(2) : Promise.resolve();
+    return onl.then(() => cercevler.reduce((p, [f, fw]) => p.then(() => {
+      let q = null; try { q = f.getBoundingClientRect(); } catch (e) { q = { width: 0, height: 0 }; }
+      const w = Math.max(1, fw.innerWidth), h = Math.max(1, fw.innerHeight), z = Math.max(1, Math.min(sc, 3, 3600 / Math.max(w, h)));
+      return cek(fw, { left: 0, top: 0, width: w, height: h }, z, derin - 1, false).then((cv) => { y.cerceve.push({ el: f, cv, stil: kutuStil(f, win) }); }, () => { y.cerceve.push({ el: f, cv: null, stil: kutuStil(f, win) }); });
+    }), Promise.resolve())).then(() => y);
+  }
+  // bir pencerenin (üst belge ya da çerçeve) görünümünden bölge çizer → tuval (vurgular dahil değil)
+  function cek(win, r, sc, derin, guvenli, y0) {
+    const dd = win.document, HH = dd.documentElement, sx = win.scrollX, sy = win.scrollY, isa = [];
+    return (y0 ? Promise.resolve(y0) : ortamAl(win, r, derin, sc)).then((y) => {
+      // iç gezdirilen kaplar: kopyada aynı konuma getirilsin
+      try { for (const e of dd.body.querySelectorAll('*')) { if (e.scrollTop || e.scrollLeft) { e.setAttribute('data-abk-g', Math.round(e.scrollLeft * 100) / 100 + ',' + Math.round(e.scrollTop * 100) / 100); isa.push(e); } } } catch (e) { /* yok */ }
+      for (const [ad, L] of [['c', y.tuval], ['v', y.video], ['f', y.cerceve]]) L.forEach((t, i) => { try { t.el.setAttribute('data-abk-' + ad, String(i)); isa.push(t.el); } catch (e) { /* yok */ } });
+      let mk = { mt: new Map(), isa: [] }; try { mk = maskeOnTara(win, r); } catch (e) { /* yok */ }
+      const temizle = () => { for (const e of isa.concat(mk.isa)) { try { for (const a of ['data-abk-g', 'data-abk-m', 'data-abk-c', 'data-abk-v', 'data-abk-f']) e.removeAttribute(a); } catch (x) { /* yok */ } } };
+      const yer = (kd, e, t, cv) => { // öğeyi aynı kutudaki tuvalle değiştir
+        const c = kd.createElement('canvas'); if (cv) { c.width = cv.width; c.height = cv.height; c.getContext('2d').drawImage(cv, 0, 0); } else { c.width = 2; c.height = 2; }
+        c.setAttribute('style', t.stil || ''); e.parentNode.replaceChild(c, e);
+      };
+      return h2c().then((h2) => h2(dd.body, {
+        x: r.left + sx, y: r.top + sy, width: r.width, height: r.height, scrollX: sx, scrollY: sy, // belge koordinatı + gerçek gezdirme: fixed / sticky öğeler ekrandaki yerinde çizilir
+        windowWidth: HH.clientWidth, windowHeight: win.innerHeight, scale: sc, useCORS: true, logging: false, backgroundColor: '#ffffff',
+        ignoreElements: gizliMi,
+        onclone: (kd) => {
+          const kw = kd.defaultView;
+          try { const st = kd.createElement('style'); st.textContent = '*,*::before,*::after{scroll-behavior:auto!important;animation-duration:0s!important;animation-delay:0s!important;animation-iteration-count:1!important;transition:none!important}'; /* animasyonlar kopyada baştan başlar: bitmiş hâlde çizilsin */ kd.head.appendChild(st); kw.scrollTo(sx, sy); } catch (e) { /* yok */ }
+          try { for (const e of kd.querySelectorAll('[data-abk-g]')) { const v = String(e.getAttribute('data-abk-g')).split(','); e.scrollLeft = +v[0] || 0; e.scrollTop = +v[1] || 0; e.removeAttribute('data-abk-g'); } } catch (e) { /* yok */ }
+          try { for (const e of kd.querySelectorAll('canvas[data-abk-c]')) { const t = y.tuval[+e.getAttribute('data-abk-c')]; e.removeAttribute('data-abk-c'); if (t && t.snap) { e.width = t.snap.width; e.height = t.snap.height; e.getContext('2d').drawImage(t.snap, 0, 0); } } } catch (e) { /* yok */ }
+          try { for (const e of kd.querySelectorAll('video[data-abk-v]')) { const t = y.video[+e.getAttribute('data-abk-v')]; if (t && t.snap) yer(kd, e, t, t.snap); } } catch (e) { /* yok */ }
+          try { for (const e of kd.querySelectorAll('iframe[data-abk-f]')) { const t = y.cerceve[+e.getAttribute('data-abk-f')]; if (t) yer(kd, e, t, t.cv); } } catch (e) { /* yok */ }
+          try { ozetOku(kd, kw); } catch (e) { /* yok */ }
+          try { surguOku(kd, kw); } catch (e) { /* yok */ }
+          try { maskeUygula(kd, mk.mt); } catch (e) { /* yok */ }
+          try { kopyaTara(kd, kw, r); } catch (e) { /* yok */ }
+          if (guvenli) { try { const st = kd.createElement('style'); st.textContent = '*,*::before,*::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}'; kd.head.appendChild(st); } catch (e) { /* yok */ } }
+        },
+      })).then((cv) => { temizle(); return cv; }, (e) => { temizle(); if (!guvenli && !(e && e.ab)) return cek(win, r, sc, derin, true, y); throw e; }); // ilk deneme çizilemediyse bulanıklıksız bir kez daha
+    });
+  }
   function yakala(r) {
     const dpr = devicePixelRatio || 1, en = Math.max(r.width, r.height);
     const sc = Math.max(1, Math.min(4, Math.max(2, dpr * 1.5), 4200 / en, Math.sqrt(16e6 / Math.max(1, r.width * r.height))));
-    return h2c().then((h2) => h2(d.body, {
-      x: r.left + scrollX, y: r.top + scrollY, width: r.width, height: r.height, scrollX: 0, scrollY: -scrollY,
-      windowWidth: H.clientWidth, windowHeight: innerHeight, scale: sc, useCORS: true, logging: false, backgroundColor: '#ffffff',
-      ignoreElements: (el) => !!(el.nodeType === 1 && el.matches && el.matches(KUI)),
-    })).then((cv) => {
+    kapaliBilgi = new WeakMap();
+    return cek(window, r, sc, 2, false).then((cv) => {
       if (!cv || !cv.width || !cv.height) throw h2cHata('buyuk');
       try { vurguBas(cv.getContext('2d'), window, r, cv.width / r.width, 0, 0, 2); } catch (e) { /* vurgu basılamadı: görüntü yine de var */ } return cv;
     }, (e) => { throw (e && e.ab ? e : h2cHata('ciz', e)); });
@@ -635,7 +856,7 @@ html[data-ab-temiz=saydam] [data-ab-tz]:hover,html[data-ab-temiz=kucuk] [data-ab
     // yeni sayfa: önce Notlarım (bölgenin üstündeki öğeye bağlı; beyaz pencere henüz gizliyken), sonra pencere
     kaldir();
     let notOk = false; const v = window.__abVurgu;
-    if (v && v.not) { try { v.not(r.left + Math.min(14, r.width / 2), r.top + Math.min(14, r.height / 2), tuvalUri(cv, 1800, 'jpg'), { sessiz: true, m: '✂ Kırpılan bölge' + (metin ? ` — «${metin}${metin.length >= 140 ? '…' : ''}»` : '') }); notOk = true; } catch (e) { notOk = false; } }
+    if (v && v.not) { try { v.not(r.left + Math.min(14, r.width / 2), r.top + Math.min(14, r.height / 2), tuvalUri(cv, 1800, 'jpg'), { sessiz: true, m: '✂ Kırpılan bölge' + (metin ? ` — «${metin}${metin.length >= 140 ? '…' : ''}»` : ''), ek: { kb: [r1(r.left + scrollX), r1(r.top + scrollY), r1(r.width), r1(r.height), r1(scrollX), r1(scrollY)] } }); notOk = true; } catch (e) { notOk = false; } }
     bitir();
     ac(() => {
       const w = Math.max(600, Math.round(r.width + 80)), s = yeniSayfa(w); s.h = Math.max(Math.round(w * 1.414), Math.ceil(r.height + 480));
@@ -724,6 +945,6 @@ html[data-ab-temiz=saydam] [data-ab-tz]:hover,html[data-ab-temiz=kucuk] [data-ab
     ac: () => ac(), acik, temiz, kirp: (h) => kirpSec(h === 'ekle' ? 'ekle' : 'yeni'), kirpYeni: () => kirpSec('yeni'),
     yeniSayfa: () => ac(() => sayfaEkle(yeniSayfa())),
     _veri: () => { const s = SY(); return JSON.parse(JSON.stringify(Object.assign({}, s || { o: [], g: [] }, { a: V.a, n: V.s.length, z: V.z }))); },
-    _ciz: hepsiniCiz, _z: () => Z, _yakala: (r) => yakala(r).then((cv) => tuvalUri(cv, 4200, 'png')), _zAyarla: (z, x, y) => zAyarla(z, x, y), _sayfaGit: (i) => sayfaGit(i, true),
+    _ciz: hepsiniCiz, _z: () => Z, _maske: (r) => { const o = maskeOnTara(window, r); const t = [...o.mt.entries()]; o.isa.forEach((e) => e.removeAttribute('data-abk-m')); return t; }, _yakala: (r) => yakala(r).then((cv) => tuvalUri(cv, 4200, 'png')), _zAyarla: (z, x, y) => zAyarla(z, x, y), _sayfaGit: (i) => sayfaGit(i, true),
   };
 })();
