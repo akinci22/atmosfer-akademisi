@@ -577,7 +577,9 @@
   }
 
   // ───────────────────────── rol koruması: «yalnız çizim» / «vurgu + çizim» görevinde kalem HİÇBİR şeye tıklamaz
-  const ARAYUZ = ['[data-kalem-arayuz]', '.abi-serit', '.abi-hap', '.abi-dug', '.abi-menu', '.abi-ip', '.abx'];
+  const ARAYUZ = ['[data-kalem-arayuz]', '.abi-serit', '.abi-hap', '.abi-dug', '.abi-menu', '.abi-ip', '.abx',
+    // Akademi uygulamasının kendi kalem arayüzü (sıkı görevde kalem bunları kullanabilsin)
+    '.t9kalem-hud', '.t9kalem-serit', '.t9kalem-hap', '.t9kalem-secbar', '.t9kalem-tamyer', '.t9kalem-girdi', '.t9kalem-kart', '.t9kalem-kapi'];
   const kendiMi = el => { try { return !!(el && el.closest && el.closest(ARAYUZ.join(','))); } catch (_) { return false; } };
   const yaziMi = el => { try { return !!(el && el.closest && el.closest('input:not([type=button]):not([type=submit]):not([type=checkbox]):not([type=radio]):not([type=range]), textarea, [contenteditable=""], [contenteditable="true"]')); } catch (_) { return false; } };
   function kalemdenMi(e) {

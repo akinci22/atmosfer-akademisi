@@ -29,7 +29,7 @@
   // (ders süzgeci, İngilizce), vurgu.js (tek görünür kod MTO 351E) değişti → '8d'. ESZ5 ARA5: SURUM (akici.js … öbür modüller) '8d'; ctrltik.js ve
   // yeni ara-kart.js (arama motoru + cevap kartı) '8e'.
   const SURUM3 = '9a'; // IST-013 kalem ucu basılı tut · IST-012 vurgu.js seçim şeridi + sessiz fotoğraflı not (IST-011 sol basılı tut)
-  const SURUM_D = { 'ctrltik.js': '9a', 'yuzen.js': SURUM3, 'menu.js': SURUM3, 'ara-kart.js': '8f', 'kalem.js': '9d', 'akici.js': '9c', 'vurgu.js': '9c', 'sade.js': '9c', 'terim.js': '9c' }; // HIZ 11 Ara: '9c' = başarım düzeltmeleri // ARA5: ctrltik + ara-kart değişti → 8e
+  const SURUM_D = { 'ctrltik.js': '9a', 'yuzen.js': SURUM3, 'menu.js': SURUM3, 'ara-kart.js': '8f', 'kalem.js': '9e', 'kalem-cekirdek.js': 'x1', 'kalem-ayar.js': 'x1', 'akici.js': '9c', 'vurgu.js': '9c', 'sade.js': '9c', 'terim.js': '9c' }; // HIZ 11 Ara: '9c' = başarım düzeltmeleri // ARA5: ctrltik + ara-kart değişti → 8e
   const oku = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const yaz = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* özel pencere */ } };
   const okuJ = (k) => { try { const x = JSON.parse(oku(k) || 'null'); return x && typeof x === 'object' ? x : {}; } catch (e) { return {}; } };
@@ -149,9 +149,55 @@ ${SB_INCE}{scrollbar-width:auto}
   etk7Yukle('menu.js'); etk7Yukle('yuzen.js'); etk7Yukle('terim.js');
   let kalemIstendi = false; // kalem.js tek kez yüklenir: boşta yükleyici de kalemin ilk dokunuşu da bunu çağırır
   // IST-006: gömülü Ders Kitaplığı (arama balonu / yüzen panel iframe'i) da okuma yüzeyidir → kalem orada da çizer
+  // KALEM X (11 Ara): kalem çekirdeği (ortak/kalem-cekirdek.js → window.AbKalemX: ayar + görev + hareket) her belgede, iframe'ler dahil.
+  // Kalem kullanılan ya da kalem ayarı yapılmış cihazda hemen; değilse ilk kalem olayında ya da kalem.js ile birlikte. Tek betik: #abx-betik (kalem.js aynı kimliğe bakar).
+  const cekirdekYukle = () => { if (window.AbKalemX || document.getElementById('abx-betik')) return; const s = document.createElement('script'); s.id = 'abx-betik'; s.src = `${KOK}ortak/kalem-cekirdek.js?v=${SURUM_D['kalem-cekirdek.js']}`; s.async = true; (document.head || document.documentElement).appendChild(s); };
+  if (oku('ab:kalem-x') != null || oku('ab:kalem-gordu') === '1') cekirdekYukle();
+  else { const ilkKalem = (e) => { if (e.pointerType !== 'pen') return; removeEventListener('pointerdown', ilkKalem, true); removeEventListener('pointermove', ilkKalem, true); cekirdekYukle(); }; addEventListener('pointerdown', ilkKalem, { capture: true, passive: true }); addEventListener('pointermove', ilkKalem, { capture: true, passive: true }); }
   const kalemYukle = () => { if (kalemIstendi || window.AbKalem) return; // IST-010: iframe'lerde de (tam ekran kabuk, pencere, PDF)
-    kalemIstendi = true; etk7Yukle('kalem.js'); };
+    kalemIstendi = true; cekirdekYukle(); etk7Yukle('kalem.js'); };
   { const ylt = /^abpn:/.test(window.name || ''), bos = window.requestIdleCallback || ((f) => setTimeout(f, 1200)); if (ylt) etk7Yukle('ctrltik.js'); if (UST) etk7Yukle('tamekran.js'); bos(() => { if (!ylt) etk7Yukle('ctrltik.js'); kalemYukle(); }, { timeout: 4000 }); } // ARA5 A6: tam ekran düğmesi beklemeden // etk7a-yukle
+  // ---------- kalemin ilk dokunuşu: kalem.js henüz yoksa olaylar kuyruğa girer, kalem.js hemen yüklenir ve kuyruğu oynatır ----------
+  // window.__abKalemErken = [{x, y, t, pid, basinc, tus, tip: 'bas' | 'tasi' | 'bit' | 'iptal'}] (kalem.js erkenOynat ile aynı alanlar);
+  // kalem.js devralınca kuyruk { devralindi: true } olur ve buradaki işleyiciler susar.
+  // KALEM X: iframe belgelerinde de çalışır (eskiden «!UST» dönüşünden sonraydı). Kalemin görevi «parmak gibi» ise kuyruk dolmaz;
+  // «yalnız çizim / vurgu + çizim» ise «kalemle doğrudan yaz» kapalıyken de dolar (çekirdek o görevlerde açık sayar).
+  {
+    const kalemX = () => { try { const X = window.AbKalemX; return X ? X.hepsi() : null; } catch (e) { return null; } };
+    const kalemOto = (A) => {
+      if (A) return A.rol !== 'fare' && !!A.oto;
+      // çekirdek henüz yüklenmedi: görev ayarı varsa kuyruk dolar, kararı kalem.js oynatırken verir
+      try { const a = JSON.parse(oku('ab:kalem-ayar') || 'null'); return !(a && a.oto === false) || oku('ab:kalem-x') != null; } catch (e) { return true; }
+    };
+    let izPid = null;
+    const kuyruk = () => {
+      let q = null; try { q = window.__abKalemErken; } catch (e) { q = null; }
+      if (q && q.devralindi) return null;
+      if (!Array.isArray(q)) { q = []; window.__abKalemErken = q; }
+      return q;
+    };
+    const koy = (e, tip) => {
+      const q = kuyruk(); if (!q) { izPid = null; return; }
+      if (tip === 'tasi' && q.length >= 800) return; // sınır: uzun bekleyişte bellek şişmesin (bitiş her zaman girer)
+      q.push({ x: e.clientX, y: e.clientY, t: e.timeStamp, pid: e.pointerId, basinc: e.pressure, tus: e.buttons, tip });
+    };
+    addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'pen' || window.AbKalem) return;
+      const A = kalemX(); if (!kalemOto(A)) return;
+      if (yaziAlani(e.target) && !(A && (A.rol === 'ciz' || A.rol === 'cizvurgu') && !A['rol.yazi'])) return; // yazı alanı: yalnız «kalem tıklamaz» görevinde çizilir
+      if (!kuyruk()) return;
+      izPid = e.pointerId; koy(e, 'bas'); kalemYukle();
+    }, { capture: true, passive: true });
+    addEventListener('pointermove', (e) => {
+      if (izPid == null || e.pointerId !== izPid) return;
+      if (window.AbKalem && !Array.isArray(window.__abKalemErken)) { izPid = null; return; }
+      let L = null; try { L = e.getCoalescedEvents ? e.getCoalescedEvents() : null; } catch (x) { L = null; }
+      if (L && L.length) L.forEach((c) => koy(c, 'tasi')); else koy(e, 'tasi');
+    }, { capture: true, passive: true });
+    const bit = (tip) => (e) => { if (izPid == null || e.pointerId !== izPid) return; izPid = null; koy(e, tip); };
+    addEventListener('pointerup', bit('bit'), { capture: true, passive: true });
+    addEventListener('pointercancel', bit('iptal'), { capture: true, passive: true });
+  }
   // SADE (2 Ara): çift tık koruması + ortak içindekiler (ortak/sade.js) — hemen (çift tık ilk etkileşimden önce kurulmalı)
   etk7Yukle('sade.js');
   // 2 Ara: seçenek kümesi küçült/aç (kume.js) her belgede; soru-güdümlü anlatım (soru-anlat.js) verisi olan her belgede (Akademi dahil)
@@ -369,38 +415,7 @@ ${SB_INCE}{scrollbar-width:auto}
     return;
   }
 
-  // ---------- kalemin ilk dokunuşu: kalem.js henüz yoksa olaylar kuyruğa girer, kalem.js hemen yüklenir ve kuyruğu oynatır ----------
-  // window.__abKalemErken = [{x, y, t, pid, basinc, tus, tip: 'bas' | 'tasi' | 'bit' | 'iptal'}] (kalem.js erkenOynat ile aynı alanlar);
-  // kalem.js devralınca kuyruk { devralindi: true } olur ve buradaki işleyiciler susar.
-  {
-    const kalemOto = () => { try { const a = JSON.parse(oku('ab:kalem-ayar') || 'null'); return !(a && a.oto === false); } catch (e) { return true; } };
-    let izPid = null;
-    const kuyruk = () => {
-      let q = null; try { q = window.__abKalemErken; } catch (e) { q = null; }
-      if (q && q.devralindi) return null;
-      if (!Array.isArray(q)) { q = []; window.__abKalemErken = q; }
-      return q;
-    };
-    const koy = (e, tip) => {
-      const q = kuyruk(); if (!q) { izPid = null; return; }
-      if (tip === 'tasi' && q.length >= 800) return; // sınır: uzun bekleyişte bellek şişmesin (bitiş her zaman girer)
-      q.push({ x: e.clientX, y: e.clientY, t: e.timeStamp, pid: e.pointerId, basinc: e.pressure, tus: e.buttons, tip });
-    };
-    addEventListener('pointerdown', (e) => {
-      if (e.pointerType !== 'pen' || window.AbKalem || !kalemOto() || yaziAlani(e.target)) return;
-      if (!kuyruk()) return;
-      izPid = e.pointerId; koy(e, 'bas'); kalemYukle();
-    }, { capture: true, passive: true });
-    addEventListener('pointermove', (e) => {
-      if (izPid == null || e.pointerId !== izPid) return;
-      if (window.AbKalem && !Array.isArray(window.__abKalemErken)) { izPid = null; return; }
-      let L = null; try { L = e.getCoalescedEvents ? e.getCoalescedEvents() : null; } catch (x) { L = null; }
-      if (L && L.length) L.forEach((c) => koy(c, 'tasi')); else koy(e, 'tasi');
-    }, { capture: true, passive: true });
-    const bit = (tip) => (e) => { if (izPid == null || e.pointerId !== izPid) return; izPid = null; koy(e, tip); };
-    addEventListener('pointerup', bit('bit'), { capture: true, passive: true });
-    addEventListener('pointercancel', bit('iptal'), { capture: true, passive: true });
-  }
+  // (kalemin ilk dokunuşu kuyruğu yukarıda, «!UST» dalından önce: iframe belgelerinde de çalışır)
 
   const DK_YEREL = !!document.getElementById('cekmece') && !!document.getElementById('ck-ara'); // Ders Kitaplığı'nın kendi sayfası (yerel çekmece)
   const D = Object.assign({ kenar: 'sag', yo: 0.74, gizli: false, kip: 'yuzen', yan: 'sag', p: null, ah: 0.6, bw: 0 }, okuJ('ab:durum'));
