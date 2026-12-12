@@ -48,7 +48,7 @@
     },
     hassas: { esik: 14, balonEsik: 25, ileri: false, dokunSec: true, bekleSec: false, gorselMerkezIptal: true, bekleGeri: { acik: true, ms: 2000 } },
     gorsel: { bulanik: 'hafif', boy: 'orta', buyume: '1.25/0.8', etiket: 'hep', yolIzi: 'dikey', titresim: true, yuvaYon: 'serbest', arti: true },
-    fare: { icIce: 'birak-bas' },
+    fare: { icIce: 'surdur' }, // Akın 12 Ara: basılı tutup çekerek iç içe gez (bırak-yeniden-bas Ayarlar'da)
     kenar: { yan: 'oto', yo: 0.74, gizli: false, boy: 52, soluk: false, yer: 'dikey' },
     arac: { davranis: 'gir' },
   };
@@ -908,7 +908,12 @@
   const TUS_SAHIP = [];
   let KISA = null; // React: W'nin eski sahibi (kalem.tahta) — AbCark.kisaTus(fn)
   const tusSahibiVar = (e) => TUS_SAHIP.some((f) => safe(() => f(e), false));
-  function tusAyar() { return Object.assign({}, VARS.tetik.klavye, ayarAl('tetik.klavye') || {}); }
+  function tusAyar() {
+    const V = VARS.tetik.klavye, A = Object.assign({}, V, ayarAl('tetik.klavye') || {});
+    if (A.alternatif === V.alternatif && A.tetik !== V.tetik) A.alternatif = 'Shift+' + A.tetik; // açma tuşu değişince Shift'lisi de onu izler
+    if (A.giris === A.tetik) A.giris = V.giris;
+    return A;
+  }
   function tusEsit(e, spec, kipsiz) {
     if (!spec) return false;
     const p = String(spec).split('+'); const kod = p.pop();
