@@ -1170,7 +1170,7 @@
   // çekirdek bu olayı henüz görmediyse önce o işler: X.tani.yuttu / tusBasili dinleyici sırasından bağımsız günceldir
   const xIsle = (e) => { if (X) { try { X.tani.isle(e); } catch (x) { /* yok */ } } };
   addEventListener('pointerdown', (e) => {
-    xIsle(e); tusGec(false);
+    xIsle(e); const gec = !!tusGecZ; tusGec(false); // gec: bu basış inerken açık yüzey geçirgendi (tuş az önce havada basılıydı)
     const t = e.pointerType;
     yut = null; // önceki dokunuşun tarayıcı tıkı (varsa) çoktan geldi: yeni dokunuşun tıkı yutulmaz
     if (t === 'touch') { parmakBas(e); return; }
@@ -1179,6 +1179,12 @@
     if (KL.yz && e.target === KL.yz) { // yüzey / kapı kendi işleyicisinde; «kalem tıklamaz» görevinde burada işlenir ve olay sayfaya gitmez
       if (sikiMi()) { yzBas(e); e.stopPropagation(); }
       return;
+    }
+    // Yüzey geçirgenken inen kalem: isabet alttaki sayfa öğesine düştü, oysa yüzey oradaydı → çizgi burada başlar (görev ne olursa olsun), sayfaya tık gitmez.
+    // Yüzeyin ÜSTÜNDEKİ öğeler (şerit, menü, pencere) kendi dokunuşunu alır: sınıf kalktığı için elementFromPoint onları verir.
+    if (gec && kipli() && !e.erken && !havaTus(e) && KL.yz && !(KL.s && !KL.s.bitti)) {
+      let ust = null; try { ust = d.elementFromPoint(e.clientX, e.clientY); } catch (x) { ust = null; }
+      if (ust === KL.yz) { yutOlay(e); yzBas(e); return; }
     }
     kalemBas(e, false);
   }, true);
