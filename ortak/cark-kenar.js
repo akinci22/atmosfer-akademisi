@@ -12,6 +12,7 @@
   const C = w.AbCark;
   if (!C) { w.__abCarkKenar = 0; return; }
   let UST = true; try { UST = w === w.top; } catch (e) { UST = false; }
+  if (!UST && C._ana) UST = true; // kabuk çerçevesi asıl belge (üstte çark yok)
   if (!UST) return;
   const H = d.documentElement;
   const safe = (f, y) => { try { return f(); } catch (e) { return y; } };
@@ -66,6 +67,8 @@ html.ab-kume-sol .abc-kolon,html.ab-kume-sol .abc-kulak,html.ab-kume-sol .abc-ha
     if (B && B.length) return { duzen, liste: B.map((b) => (b.eylem ? { eylem: b.eylem } : { dugum: b.dugum })) };
     if (duzen === 'yok') return { duzen, liste: [] };
     if (duzen === 'cark-gecis') return { duzen, liste: [{ dugum: kok }, { eylem: 'gecis-vurgu-ciz' }] };
+    if (duzen === 'cark-vurgu') return { duzen, liste: [{ dugum: kok }, { eylem: 'vurgula-sec' }] }; // İ-12: çark + tek dokunuşta seçerek vurgula
+    if (duzen === 'vurgu') return { duzen, liste: [{ eylem: 'vurgula-sec' }] }; // İ-12: «hep seçerek vurgulayan» tek baloncuk
     if (duzen === 'araclar') {
       const n = D.dugum[kok]; const y = (n && n.yuva) || {};
       const L = ['up', 'left', 'right', 'down', 'upLeft', 'upRight', 'downLeft', 'downRight'].map((k) => y[k]).filter((id) => id && id !== '-' && D.dugum[id] && !D.dugum[id].sil).map((id) => ({ dugum: id }));
@@ -142,13 +145,15 @@ html.ab-kume-sol .abc-kolon,html.ab-kume-sol .abc-kulak,html.ab-kume-sol .abc-ha
   // ── yerleşim ──────────────────────────────────────────────────────────────────
   const sagPay = () => { let v = 0; try { v = parseFloat(getComputedStyle(H).getPropertyValue('--ab-sag')) || 0; } catch (e) { v = 0; } return Math.max(0, Math.min(v, (innerWidth || 800) * 0.6)); };
   const altPay = () => { let v = 16; try { v = parseFloat(getComputedStyle(H).getPropertyValue('--ab-alt')) || 16; } catch (e) { v = 16; } return v; };
-  function araKutu() {
-    const a = d.querySelector('.ab-balon');
+  function araKutuIn(D) {
+    const a = D && D.querySelector('.ab-balon');
     if (!a || !a.getClientRects().length) return null;
-    const cs = getComputedStyle(a); if (cs.visibility === 'hidden' || +cs.opacity === 0 || cs.display === 'none') return null;
+    const cs = D.defaultView.getComputedStyle(a); if (cs.visibility === 'hidden' || +cs.opacity === 0 || cs.display === 'none') return null;
     const r = a.getBoundingClientRect(); if (r.width < 10) return null;
     return r;
   }
+  // kabuk çerçevesi asıl belgeyse Ara balonu üst belgede de olabilir (kabuk tam ekran, (0,0) → koordinat aynı)
+  function araKutu() { return araKutuIn(d) || (C._kabukAna ? safe(() => araKutuIn(w.top.document), null) : null); }
   // Ara balonunun hemen üstündeki görünür eski düğmeler (uygulamada ✂): kolon bunların da üstüne dizilir, üst üste binmez
   function araUst(ara) {
     let u = ara.top;

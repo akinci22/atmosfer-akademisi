@@ -488,8 +488,15 @@
       return this;
     }
 
+    /** [EK] görsel merkez basış noktasına yakın mı (kıstırma merkezi ötelemediyse) → yalnız o zaman «merkezde bırak = boş». */
+    _mIptalUygun(x, y) {
+      const A = this.ayar;
+      return !this.merkez || Math.hypot(x - this.merkez.x, y - this.merkez.y) <= 2 * A.gorselMerkezR;
+    }
+
     _ortala(x, y) {
       const s = this._s;
+      s.mIptal = this._mIptalUygun(x, y);
       s.trail = { x, y };
       s.base = { x, y };
       s.origin = this._norm(x, y); // BS :2523-2525 (advance'te origin = parmak)
@@ -516,6 +523,7 @@
       s.dwellKey = null;
       s.endDragAt = null;
       s.tapStart = { x, y, t: now };
+      s.mIptal = this._mIptalUygun(x, y); // [EK] İ-10: kenardaki baloncuktan / kıstırılmış merkezden uzakta başlayan basışta «merkezde bırak = boş» yok
       s.tempo = 0;
       s.lastMove = null;
       s.lastDist = 0;
@@ -583,6 +591,7 @@
       if (A.merkezMiknatisi && this._merkezTik(mag)) return this._son(r, onceki, now);
       if (
         A.gorselMerkezIptal &&
+        s.mIptal !== false &&
         this.merkez &&
         Math.hypot(x - this.merkez.x, y - this.merkez.y) < A.gorselMerkezR
       ) {
@@ -822,6 +831,7 @@
       const snapped = s.snapped;
       if (
         A.gorselMerkezIptal &&
+        s.mIptal !== false &&
         this.merkez &&
         Math.hypot(x - this.merkez.x, y - this.merkez.y) < A.gorselMerkezR
       ) {

@@ -12,7 +12,7 @@
   const w = window, d = document;
   if (w.__abCarkSecim) return;
   const C = w.AbCark;
-  if (!C || w.top !== w) return;
+  if (!C || (w.top !== w && !C._ana)) return; // kabuk çerçevesi asıl belge olabilir (üstte çark yok)
   w.__abCarkSecim = 1;
   const safe = (f, y) => { try { return f(); } catch (e) { return y; } };
   const V = () => w.__abVurgu || null;

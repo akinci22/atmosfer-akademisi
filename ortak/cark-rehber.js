@@ -12,6 +12,7 @@
   const w = window, d = document;
   if (w.__abCarkRehber) return;
   let UST = true; try { UST = w === w.top; } catch (e) { UST = false; }
+  if (!UST && w.AbCark && w.AbCark._ana) UST = true; // kabuk çerçevesi asıl belge (üstte çark yok)
   if (!UST) return;
   const C = w.AbCark;
   if (!C) return;
@@ -174,7 +175,7 @@
   const DOKUN = (c) => c !== 'masa';
   const fiil = (c) => (DOKUN(c) ? { tik: 'dokun', tikla: 'dokun', imlec: 'parmağının' } : { tik: 'tıkla', tikla: 'tıkla', imlec: 'imlecin' });
   const KONULAR = [
-    { id: 'ac', ad: 'Çarkı aç', simge: 'cark', kisa: (V, c) => (DOKUN(c) ? 'Kenardaki baloncuğa dokun ya da sürükle' : 'Basılı tut, baloncuk ya da ' + V.K), kur: konuAc },
+    { id: 'ac', ad: 'Çarkı aç', simge: 'cark', kisa: (V, c) => (DOKUN(c) ? 'Kenardaki baloncuğa dokun, basılı tut ya da sürükle' : 'Basılı tut, baloncuk ya da ' + V.K), kur: konuAc },
     { id: 'cek', ad: 'Yöne çek, bırak', simge: 'ileri', kisa: () => 'Yön yeter; ortada bırak = vazgeç', kur: konuCek },
     { id: 'icice', ad: 'İç içe menüler', simge: 'menu', kisa: () => 'Alt kümeye in, geri çık', kur: konuIcice },
     { id: 'klavye', ad: 'Klavyeyle', simge: 'klavye', sabit: 'masa', kisa: (V) => V.K + ' basılı + oklar + ' + V.E, kur: konuKlavye },
@@ -216,6 +217,9 @@
       Z.bekle(500); Y.imlec(600, 150, 175); a1.k = Z.t; Z.bekle(500);
       const a2 = adim('Ortaya ya da çarktan uzağa dokun: kapanır · yakına dokunmak o yöndeki parçayı seçer');
       Y.imlec(500, 60, 205); Y.tik(); Y.kapa(); a2.k = Z.t - 160; Z.bekle(300);
+      const a2b = adim('Ya da baloncuğu basılı tut: çark açılır, parmağını kaldırınca açık kalır');
+      Y.imlec(700, BAL.x, BAL.y); Z.an({ bas: 1 }); Z.bekle(420); Y.ac(BAL.x, BAL.y, 'kok'); a2b.k = Z.t + 120;
+      Z.bekle(500); Z.an({ bas: 0 }); Z.bekle(500); Y.imlec(500, 60, 205); Y.tik(); Y.kapa(); Z.bekle(300);
     }
     if (surukAcar) {
       const a3 = adim((dokunAcar ? 'Ya da baloncuğu' : 'Baloncuğu') + ' basılı tutup sürükle: çark parmağının altında açılır' + (dokunAcar ? '' : ' (dokunarak açma şu an kapalı)'));
@@ -225,7 +229,7 @@
       if (!dokunAcar) { const a4 = adim('Ortada bırak: kapanır, hiçbir şey seçilmez'); a4.k = Z.t + 60; Z.bekle(300); }
       Z.an({ bas: 0, iz: 0 }); Y.kapa(); Z.bekle(400);
     }
-    return { K: Z.kareler(), adimlar: A, tuslar: [], not: 'Baloncuk: ' + ({ ikisi: 'dokun ya da sürükle', dokun: 'yalnız dokun', surukle: 'yalnız sürükle' }[V.mobilAcilis] || V.mobilAcilis),
+    return { K: Z.kareler(), adimlar: A, tuslar: [], not: 'Baloncuk: ' + ({ ikisi: 'dokun, basılı tut ya da sürükle', dokun: 'dokun ya da basılı tut', surukle: 'yalnız sürükle' }[V.mobilAcilis] || V.mobilAcilis),
       dene: [dokunAcar && { id: 'dokun', ad: 'Baloncuğa dokunarak aç' }, surukAcar && { id: 'surukle', ad: 'Baloncuktan sürükleyerek aç' }, { id: 'kapat', ad: 'Çarkı kapat' }].filter(Boolean) };
   }
 
@@ -1002,6 +1006,7 @@
   }
   function tanitKur() {
     if (lsOku(GORDU)) return;
+    if (navigator.webdriver && !lsOku('ab:cark-tanit-sina')) return; // otomasyon: tanıtım kartı başka takımların sayfa öğelerini örtmesin (rehber sınaması 'ab:cark-tanit-sina' ile açar)
     let n = 0;
     const bekle = () => {
       if (lsOku(GORDU) || KAT || TANIT) return;

@@ -24,12 +24,15 @@
     ['ara-cark', 'Ara + Çark', 'Kenarda arama ve çark baloncuğu'],
     ['tek', 'Tek baloncuk', 'Alt köşede tek çark baloncuğu, tek elle'],
     ['cark-gecis', 'Çark + geçiş', 'Çarkın altında Vurgula ↔ Çiz geçişi'],
+    ['cark-vurgu', 'Çark + vurgula', 'Çarkın altında tek dokunuşla seçerek vurgula'],
+    ['vurgu', 'Yalnız vurgula', 'Tek baloncuk: dokununca seçerek vurgula açılır (çark basılı tut / W ile)'],
     ['araclar', 'Araç baloncukları', 'Kökteki her eylem ayrı baloncuk'],
     ['yok', 'Baloncuk yok', 'Yalnız fare ve klavye (dokunmatikte önerilmez)'],
   ];
   const HAZIR_ACIK = {
     varsayilan: 'Kalem · Seçerek vurgula · Seçim · boş yuva',
-    vurgulayan: 'Seçerek vurgula · Notlarım · Seçim · Ara',
+    vurgulayan: 'Seçerek vurgula · Notlarım · Seçim · Ara; altında doğrudan vurgula baloncuğu',
+    'yalniz-vurgu': 'Tek baloncuk: dokununca seçerek vurgula; çark basılı tutarak',
     'ciz-vurgu': 'Kalem · Fosforlu · Kırp → çiz · Diğer; altında geçiş baloncuğu',
     'cok-ciz': 'Kalem · Seçerek vurgula · Silgi · Diğer etkileşimler',
     'tek-el': 'Başparmak çeyreğinde dört yuva, köşede tek baloncuk',
@@ -138,7 +141,7 @@
   const suAnki = () => safe(() => C.duzen.profil(), 'masa');
   function eylemListesi() {
     const b = safe(() => C.baglam(), null);
-    const L = safe(() => C.eylemler(), []).map((T) => ({ id: T.id, ad: T.ad || T.id, simge: T.simge, grup: T.grup || 'diger', tur: T.tur, uygun: T.uygunMu !== false }));
+    const L = safe(() => C.eylemler(), []).map((T) => ({ id: T.id, ad: T.ad || T.id, simge: T.simge, grup: T.grup || 'diger', tur: T.tur, uygun: T.uygunMu !== false, kisayol: typeof T.kisayol === 'string' ? T.kisayol : '' }));
     const var1 = new Set(L.map((x) => x.id));
     for (const id of EK_EYLEM) {
       if (var1.has(id)) continue;
@@ -236,6 +239,8 @@
       const V = D(); const A = anaOf(S.p); const dz = A.duzen || 'ara-cark'; const k = A.kok || 'd_kok';
       if (dz === 'yok') return [];
       if (dz === 'cark-gecis') return [{ dugum: k }, { eylem: 'gecis-vurgu-ciz' }];
+      if (dz === 'cark-vurgu') return [{ dugum: k }, { eylem: 'vurgula-sec' }];
+      if (dz === 'vurgu') return [{ eylem: 'vurgula-sec' }];
       if (dz === 'araclar') { const y = (V.dugum[k] || {}).yuva || {}; const L = KUME[8].map((x) => y[x]).filter((id) => id && id !== '-' && V.dugum[id] && !V.dugum[id].sil).map((id) => ({ dugum: id })); return L.length ? L : [{ dugum: k }]; }
       return [{ dugum: k }];
     }
@@ -326,9 +331,9 @@
     }
     function katalogListe() {
       const q = kucuk(S.ara).trim();
-      const L = eylemListesi().filter((e) => (!S.grup || e.grup === S.grup) && (!S.yalniz || e.uygun) && (!q || kucuk(e.ad).includes(q) || kucuk(e.id).includes(q)));
+      const L = eylemListesi().filter((e) => (!S.grup || e.grup === S.grup) && (!S.yalniz || e.uygun) && (!q || kucuk(e.ad).includes(q) || kucuk(e.id).includes(q) || (e.kisayol && kucuk(e.kisayol).replace(/\s|\+/g, '').includes(q.replace(/\s|\+/g, '')))));
       if (!L.length) return '<p class="abca-not">Eşleşen eylem yok.</p>';
-      return L.map((e) => `<button type="button" role="listitem" class="abca-ey${e.uygun ? '' : ' abca-soluk'}" data-is="ey" data-ey="${esc(e.id)}" aria-pressed="${S.elde === e.id}">${simgeHtml(e.simge || e.ad)}<span>${esc(e.ad)}${e.uygun ? '' : ' · bu sayfada yok'}</span><small>${esc(GRUP[e.grup] || e.grup)}</small></button>`).join('');
+      return L.map((e) => `<button type="button" role="listitem" class="abca-ey${e.uygun ? '' : ' abca-soluk'}" data-is="ey" data-ey="${esc(e.id)}" aria-pressed="${S.elde === e.id}">${simgeHtml(e.simge || e.ad)}<span>${esc(e.ad)}${e.kisayol ? ' · ' + esc(e.kisayol) : ''}${e.uygun ? '' : ' · bu sayfada yok'}</span><small>${esc(GRUP[e.grup] || e.grup)}</small></button>`).join('');
     }
     function balonHtml() {
       const A = anaOf(S.p); const dz = A.duzen || 'ara-cark';
@@ -574,6 +579,8 @@
       if (!P || typeof P.ac !== 'function') return kutuAc();
       if (P.odakla && P.odakla('ab-cark-ayar')) return;
       P.ac({ anahtar: 'ab-cark-ayar', baslik: 'Çark ve baloncuklar', w: 560, h: 740, ciz: (kap) => { const s = kur(kap, { gomulu: true }); return { dur: s }; } });
+      // İ-11: telefonda (dar ekran) düzenleyici ekrana yayılarak açılır — yuvalar ve eylem listesi ilk ekranda görünsün
+      if (Math.min(innerWidth, innerHeight) < 600 && typeof P.buyut === 'function') safe(() => { if (!P.buyut('ab-cark-ayar')) P.buyut('ab-cark-ayar'); });
     };
     if (w.AbPencere) return ac(w.AbPencere);
     if (!BETIK) return kutuAc();

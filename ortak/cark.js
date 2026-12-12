@@ -9,13 +9,22 @@
   'use strict';
   const w = window, d = document;
   if (w.AbCark) return;
-  const SURUM = 'c5';
+  const SURUM = 'c6';
   const BETIK = (d.currentScript && d.currentScript.src) || '';
   const SORGU = BETIK.indexOf('?') > 0 ? BETIK.slice(BETIK.indexOf('?')) : '?v=' + SURUM;
   const yanAdres = (ad) => { try { return new URL(ad + SORGU, BETIK || location.href).href; } catch (e) { return ad; } };
   const betik = (ad, ok, hata) => { const s = d.createElement('script'); s.src = yanAdres(ad); s.async = true; if (ok) s.onload = ok; if (hata) s.onerror = hata; (d.head || d.documentElement).appendChild(s); return s; };
   const simdi = () => performance.now();
   let UST = true; try { UST = w === w.top; } catch (e) { UST = false; }
+  // KABUK = ASIL BELGE (tam ekran kabuğu, çerçeve adı 'abkabuk'; Akın ilk dokunuştan sonra siteyi hep burada görür): çerçeve çarkı TAM kurar
+  // (baloncuk, basılı tut, W, seçim, rehber), üst belgenin çarkı kabuk açıkken geri çekilir (kolonu gizli). Sınama kaçışı:
+  // localStorage 'ab:cark-kabuk-elci'='1' → eski ELÇİ yolu (üst çark kabuk içeriği adına; iç içe iframe elçisi bununla sınanır).
+  let KABUK_ANA = false;
+  if (!UST) { try { if (w.name === 'abkabuk' && w.parent === w.top && localStorage.getItem('ab:cark-kabuk-elci') !== '1') { UST = true; KABUK_ANA = true; } } catch (e) { /* başka köken */ } }
+  if (KABUK_ANA) { // üst belge: kabuk kendi çarkını taşıyor → üstün kolonu kabuğun üstüne çıkmaz
+    const isaret = (on) => { try { w.top.document.documentElement.classList.toggle('abc-kabuk-kendi', on); } catch (e) { /* yok */ } };
+    isaret(true); addEventListener('pagehide', () => isaret(false)); addEventListener('pageshow', () => isaret(true));
+  }
   const safe = (f, yedek) => { try { return f(); } catch (e) { return yedek; } };
   const kopya = (o) => JSON.parse(JSON.stringify(o));
   const DIRS = ['up', 'down', 'left', 'right', 'upLeft', 'upRight', 'downLeft', 'downRight'];
@@ -51,6 +60,7 @@
     fare: { icIce: 'surdur' }, // Akın 12 Ara: basılı tutup çekerek iç içe gez (bırak-yeniden-bas Ayarlar'da)
     kenar: { yan: 'oto', yo: 0.74, gizli: false, boy: 52, soluk: false, yer: 'dikey' },
     arac: { davranis: 'gir' },
+    cizim: { dogrudan: false }, // İ-28/32: sayfaya doğrudan çizim (eski) varsayılan KAPALI; kalem.js K3 gelince AbKalem.cizimIzni() asıl kaynak olur
   };
 
   function varsayilanDugumler(t) {
@@ -362,7 +372,30 @@
     r = Math.max(GEO ? GEO.SABIT.MIN_RADIUS : 70, r);
     O = { d: Math.round(dd), r: Math.round(r), sim: Math.round(t.sim * Math.min(1, dd / t.d) * (k > 1 ? k : 1)), et: t.et };
   }
-  const merkezKistir = (p) => GEO.merkezKistir(p, EKRAN, O.r, O.d);
+  // yöne duyarlı kıstırma: yalnız parçası olan yanlarda yer ayrılır (tek el çeyreği, kenardaki baloncuk) → çark parmağın / imlecin yerine yakın açılır (İ-14)
+  const merkezKistir = (p, sv) => {
+    const m = GEO.merkezKistir(p, EKRAN, O.r, O.d);
+    const yon = sv && sv.cocuk && sv.cocuk.size ? [...sv.cocuk.keys()] : null;
+    if (!yon) return m;
+    const pay = GEO.SABIT.EDGE_MARGIN, yd = O.d / 2, MR = 28;
+    let xlo = MR + pay, xhi = EKRAN.w - MR - pay, ylo = MR + pay, yhi = EKRAN.h - MR - pay;
+    for (const dir of yon) {
+      const v = GEO.DIR_VECTORS[dir]; if (!v) continue;
+      const ox = v.dx * O.r, oy = v.dy * O.r;
+      xlo = Math.max(xlo, pay + yd - ox); xhi = Math.min(xhi, EKRAN.w - pay - yd - ox);
+      ylo = Math.max(ylo, pay + yd - oy); yhi = Math.min(yhi, EKRAN.h - pay - yd - oy);
+    }
+    const k = (v, lo, hi, yedek) => (lo > hi ? yedek : Math.min(hi, Math.max(lo, v)));
+    return { x: k(p.x, xlo, xhi, m.x), y: k(p.y, ylo, yhi, m.y) };
+  };
+  // baloncuktan açılış: baloncuk tarafındaki parça baloncuğun üstüne düşmesin (ikinci dokunuş istemeden o parçayı seçmesin)
+  function kacinMerkez(m, k, sv) {
+    if (!k || anaAl().duzen === 'tek') return m;
+    const bx = k.left + k.width / 2, pay = O.r + O.d / 2 + 6;
+    const x = bx > EKRAN.w / 2 ? Math.min(m.x, k.left - pay) : Math.max(m.x, k.right + pay);
+    const m2 = merkezKistir({ x, y: m.y }, sv);
+    return Math.abs(m2.x - x) < 1 ? m2 : m;
+  }
   function izleyiciKur() {
     const tekEl = anaAl().duzen === 'tek';
     const bg = ayarAl('hassas.bekleGeri') || {};
@@ -410,6 +443,7 @@
     o = o || {};
     if (!GEO) { geoYukle(() => ac(nokta, kok, o)); return false; }
     if (!d.body) return false;
+    if (UST && !KABUK_ANA && !o.elci && d.documentElement.classList.contains('ab-kabuk-acik') && d.documentElement.classList.contains('abc-kabuk-kendi')) return false; // kabuk kendi çarkını taşıyor: üstte görünmez çark açılmaz
     domKur();
     if (G.acik) kapat('yeniden');
     ELCI = o.elci || kabukBaglam(); // ELÇİ (A7): iframe adına açılış (ya da kabuk içeriği) → eylemler o belgede
@@ -427,7 +461,7 @@
     const p = nokta || IMLEC || { x: EKRAN.w / 2, y: EKRAN.h / 2 };
     G.acik = true; G.yigin = []; G.buBasisActi = false; G.pid = null; G.acilis = { x: p.x, y: p.y }; G.son = { x: p.x, y: p.y };
     const sv = seviyeKur(kn); G.yigin.push(sv);
-    IZ.ac(sv.geo, merkezKistir(p));
+    IZ.ac(sv.geo, kacinMerkez(merkezKistir(p, sv), o.kacin, sv));
     gorselUygula();
     PERDE.classList.add('abc-acik'); PERDE.setAttribute('aria-hidden', 'false');
     ciz(true);
@@ -451,7 +485,7 @@
   function kapatSonra(neden, fn) { kapat(neden); requestAnimationFrame(() => safe(fn)); }
   function gir(n, p) {
     const sv = seviyeKur(n); G.yigin.push(sv);
-    IZ.seviyeDegistir(sv.geo, p, merkezKistir(p));
+    IZ.seviyeDegistir(sv.geo, p, merkezKistir(p, sv));
     ciz(true);
     olay('seviye', { yol: G.yigin.map((s) => s.n.id) });
   }
@@ -460,7 +494,7 @@
     while (G.yigin.length > n) G.yigin.pop();
     const sv = seviyeKur(ust().n); G.yigin[G.yigin.length - 1] = sv; // taze durum (geçiş yüzleri)
     p = p || IZ.merkez;
-    IZ.seviyeDegistir(sv.geo, p, merkezKistir(p));
+    IZ.seviyeDegistir(sv.geo, p, merkezKistir(p, sv));
     ciz(true);
     olay('seviye', { yol: G.yigin.map((s) => s.n.id) });
   }
@@ -890,14 +924,28 @@
       if (G.acik) { kapat('baloncuk'); return; }
       if (!GEO) { geoYukle(() => {}); return; }
       safe(() => el.setPointerCapture(e.pointerId));
-      B = { aj: new GEO.AcmaJesti({ esik: +ayarAl('hassas.balonEsik') || 25 }), pid: e.pointerId, giris: e.pointerType === 'pen' ? 'kalem' : e.pointerType === 'mouse' ? 'fare' : 'parmak' };
+      B = { aj: new GEO.AcmaJesti({ esik: +ayarAl('hassas.balonEsik') || 25 }), pid: e.pointerId, giris: e.pointerType === 'pen' ? 'kalem' : e.pointerType === 'mouse' ? 'fare' : 'parmak', son: { x: e.clientX, y: e.clientY } };
       B.aj.bas(e.clientX, e.clientY, simdi());
+      // İ-9: baloncuğu basılı tutmak da çarkı açar (kıpırdamadan bırakınca açık kalır; yöne çekip bırakınca seçer)
+      if (ayarAl('tetik.mobilAcilis') !== 'surukle') { const kb = B; B.z = setTimeout(() => { if (B === kb) balonTut(kb); }, Math.max(250, +ayarAl('tetik.balonTutMs') || 380)); }
+    };
+    const balonTut = (kb) => {
+      if (G.acik) return;
+      B = null;
+      const k = el.getBoundingClientRect(), c = { x: k.left + k.width / 2, y: k.top + k.height / 2 };
+      if (!ac(c, typeof o.kok === 'function' ? o.kok() : o.kok, { giris: kb.giris, neden: 'tut', kacin: k })) return;
+      const p = kb.son || c;
+      G.pid = kb.pid; G.buBasisActi = false; G.son = { x: p.x, y: p.y };
+      IZ.bas(p.x, p.y, simdi()); IZ._s.tapStart = null; zamanBaslat();
+      safe(() => PERDE.setPointerCapture(kb.pid));
+      titre(); ciz(false);
     };
     const hareket = (e) => {
       if (!B || e.pointerId !== B.pid || G.acik) return;
+      B.son = { x: e.clientX, y: e.clientY };
       const r = B.aj.hareket(e.clientX, e.clientY, simdi());
       if (r && r.tur === 'ac' && ayarAl('tetik.mobilAcilis') !== 'dokun') {
-        const kb = B; B = null;
+        const kb = B; B = null; clearTimeout(kb.z);
         const p = { x: e.clientX, y: e.clientY };
         if (!ac(p, typeof o.kok === 'function' ? o.kok() : o.kok, { giris: kb.giris, neden: 'surukle' })) return;
         G.pid = kb.pid; G.buBasisActi = true; G.son = p;
@@ -908,14 +956,14 @@
     };
     const birak = (e) => {
       if (!B || e.pointerId !== B.pid) return;
-      const r = B.aj.birak(e.clientX, e.clientY, simdi()); const kb = B; B = null;
+      const r = B.aj.birak(e.clientX, e.clientY, simdi()); const kb = B; B = null; clearTimeout(kb.z);
       e.preventDefault(); e.stopPropagation();
       if (r.tur === 'dokun' && ayarAl('tetik.mobilAcilis') !== 'surukle') {
         const k = el.getBoundingClientRect();
-        ac({ x: k.left + k.width / 2, y: k.top + k.height / 2 }, typeof o.kok === 'function' ? o.kok() : o.kok, { giris: kb.giris, neden: 'dokun', bekle: true });
+        ac({ x: k.left + k.width / 2, y: k.top + k.height / 2 }, typeof o.kok === 'function' ? o.kok() : o.kok, { giris: kb.giris, neden: 'dokun', bekle: true, kacin: k });
       }
     };
-    const iptal = (e) => { if (B && e.pointerId === B.pid) { B.aj.iptal(); B = null; } };
+    const iptal = (e) => { if (B && e.pointerId === B.pid) { clearTimeout(B.z); B.aj.iptal(); B = null; } };
     el.addEventListener('pointerdown', bas);
     el.addEventListener('pointermove', hareket);
     el.addEventListener('pointerup', birak);
@@ -1056,6 +1104,9 @@
 
   function ustCark() {
     if (UST) return null;
+    try { // kabuk açık ve kendi çarkını taşıyorsa iç çerçeveler (yüzen pencere vb.) kabuğun çarkına devreder
+      const T = w.top; if (T.document.documentElement.classList.contains('ab-kabuk-acik')) { const KW = T.frames.abkabuk, KC = KW && KW !== w && KW.AbCark; if (KC && KC !== AbCark && KC._ana && KC._elci && typeof KC._elci.ac === 'function') return KC; }
+    } catch (e) { /* başka köken */ }
     try { const U = w.top.AbCark; return U && U !== AbCark && U._elci && typeof U._elci.ac === 'function' ? U : null; } catch (e) { return null; }
   }
   // pencerenin görünüm başlangıcı + ölçeği, üst belge koordinatında (iç içe iframe, kenarlık, dolgu, transform ölçeği)
@@ -1254,7 +1305,7 @@
   // ── üst taraf: kabuk görünürlüğü + çerçeveye tuş iletimi (kendi cark.js'i olmayan aynı kökenli iframe'ler) ──
   if (UST) {
     // kabuk (ortak/kabuk.js) açıkken `body>:not(iframe.ab-kabuk)` gizlenir → çarkın kendi öğeleri görünür kalır, kolon kabuğun üstünde
-    const K1 = 'html.ab-kabuk-acik body>';
+    const K1 = 'html.ab-kabuk-acik:not(.abc-kabuk-kendi) body>'; // kabuk kendi çarkını taşıyorsa (KABUK_ANA) üstün öğeleri gizli kalır
     const KABUK_CSS = ['.abc-perde.abc-acik', '.abc-ipucu.abc-ipucu', '.abc-tut.abc-tut', '.abc-kolon.abc-kolon', '.abc-kulak.abc-kulak', '.abc-hap.abc-hap', '.abca-kutu.abca-kutu', '.abca-hayalet.abca-hayalet'].map((s) => K1 + s).join(',') + '{visibility:visible!important}'
       + K1 + '.abc-kolon.abc-kolon{z-index:2147483100!important}' + K1 + '.abc-kulak.abc-kulak,' + K1 + '.abc-hap.abc-hap{z-index:2147483101!important}' + K1 + '.abca-kutu.abca-kutu{z-index:2147483200!important}';
     const kabukStil = () => { if (d.getElementById('abc-elci-stil') || !d.head) return; const s = d.createElement('style'); s.id = 'abc-elci-stil'; s.textContent = KABUK_CSS; d.head.appendChild(s); };
@@ -1276,9 +1327,10 @@
   // Hazır düzenler (§9.4; AKTARIM §8.1). '@id' = eylem düğümü; {ad, simge, alt:{…}} = alt düğüm.
   const HAZIR = {
     varsayilan: { ad: 'Varsayılan', duzen: 'ara-cark' },
-    vurgulayan: { ad: 'Vurgulayan', duzen: 'ara-cark', kok: { up: '@vurgula-sec', left: '@notlarim', right: '@secim', down: '@ara' } },
-    'ciz-vurgu': { ad: 'Çizen + vurgulayan', duzen: 'cark-gecis', kok: { up: '@kalem', left: '@x:arac:fosfor', right: '@kirp', down: { ad: 'Diğer', simge: 'i:diger', alt: { up: '@x:arac:silgi', left: '@secim', right: '@notlarim', down: '@ara', upRight: '@tam-ekran' } } } },
-    'cok-ciz': { ad: 'Çok çizen', duzen: 'ara-cark', kok: { up: '@kalem', right: '@vurgula-sec', down: '@x:arac:silgi', left: { ad: 'Diğer', simge: 'i:diger', alt: { up: '@x:arac:fosfor', left: '@x:arac:sekil', right: '@kirp', down: '@secim', upLeft: '@notlarim' } } } },
+    vurgulayan: { ad: 'Vurgulayan', duzen: 'cark-vurgu', kok: { up: '@vurgula-sec', left: '@notlarim', right: '@secim', down: '@ara' } },
+    'yalniz-vurgu': { ad: 'Yalnız vurgulayan', duzen: 'vurgu', kok: { up: '@vurgula-sec', left: '@notlarim', right: '@secim', down: '@ara' } },
+    'ciz-vurgu': { ad: 'Çizen + vurgulayan', duzen: 'cark-gecis', kok: { up: '@kalem', left: '@x:arac:fosfor', right: '@kirp', down: { ad: 'Diğer', simge: 'i:diger', alt: { up: '@x:arac:silgi', left: '@secim', right: '@notlarim', down: '@ara' } } } }, // İ-16: alt kümeler de 4 parça
+    'cok-ciz': { ad: 'Çok çizen', duzen: 'ara-cark', kok: { up: '@kalem', right: '@vurgula-sec', down: '@x:arac:silgi', left: { ad: 'Diğer', simge: 'i:diger', alt: { up: '@x:arac:fosfor', left: '@secim', right: '@kirp', down: '@notlarim' } } } }, // İ-16: 4 parça (şekil Kalem › Araç'ta)
     'tek-el': { ad: 'Tek el', duzen: 'tek', kok: { up: '@kalem', upLeft: '@vurgula-sec', left: '@secim', downLeft: { ad: 'Diğer', simge: 'i:diger', alt: { up: '@ara', upLeft: '@notlarim', left: '@tam-ekran', downLeft: '@geri-sayfa' } } } },
     okuyucu: { ad: 'Okuyucu', duzen: 'ara-cark', kok: { up: '@ara', left: '@notlarim', right: '@tam-ekran', down: '@pencerede-ac' } },
     klavye: { ad: 'Klavye', duzen: 'yok', kok: { up: '@kalem', upRight: '@vurgula-sec', right: '@secim', downRight: '@ara', down: '@notlarim', downLeft: '@kirp', left: '@tam-ekran', upLeft: '@geri-sayfa' } },
@@ -1404,6 +1456,7 @@
     _cizKipKur(fn) { if (typeof fn === 'function') cizKipFn = fn; },
     solHedef, __tus: (e) => tusIsle(e), klavye: (e) => tusIsle(e),
     _elci: ELCI_API, // ELÇİ (A7): iframe'deki cark.js bunu çağırır (aynı köken)
+    _ana: UST, _kabukAna: KABUK_ANA, // asıl belge mi (üst belge ya da üstünde çark olmayan kabuk çerçevesi) → cark-kenar / rehber / seçim buna bakar
     tusSahibi(fn) { if (typeof fn !== 'function') return () => {}; TUS_SAHIP.push(fn); return () => { const i = TUS_SAHIP.indexOf(fn); if (i >= 0) TUS_SAHIP.splice(i, 1); }; },
     kisaTus(fn) { KISA = typeof fn === 'function' ? fn : null; },
     baloncukBagla,
