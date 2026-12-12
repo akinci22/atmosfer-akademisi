@@ -29,7 +29,7 @@
   // (ders süzgeci, İngilizce), vurgu.js (tek görünür kod MTO 351E) değişti → '8d'. ESZ5 ARA5: SURUM (akici.js … öbür modüller) '8d'; ctrltik.js ve
   // yeni ara-kart.js (arama motoru + cevap kartı) '8e'.
   const SURUM3 = '9a'; // IST-013 kalem ucu basılı tut · IST-012 vurgu.js seçim şeridi + sessiz fotoğraflı not (IST-011 sol basılı tut)
-  const SURUM_D = { 'ctrltik.js': '9a', 'yuzen.js': SURUM3, 'menu.js': SURUM3, 'ara-kart.js': '8f', 'kalem.js': '9g', 'kalem-cekirdek.js': 'x3', 'kalem-ayar.js': 'x3', 'akici.js': '9c', 'vurgu.js': '9c', 'sade.js': '9c', 'terim.js': '9c' }; // HIZ 11 Ara: '9c' = başarım düzeltmeleri // ARA5: ctrltik + ara-kart değişti → 8e
+  const SURUM_D = { 'ctrltik.js': '9a', 'yuzen.js': SURUM3, 'menu.js': SURUM3, 'ara-kart.js': '8f', 'kalem.js': '9g', 'kalem-cekirdek.js': 'x3', 'kalem-ayar.js': 'x3', 'akici.js': '9c', 'vurgu.js': '9d', 'sade.js': '9c', 'terim.js': '9c' }; // HIZ 11 Ara: '9c' = başarım düzeltmeleri // ARA5: ctrltik + ara-kart değişti → 8e
   const oku = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const yaz = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* özel pencere */ } };
   const okuJ = (k) => { try { const x = JSON.parse(oku(k) || 'null'); return x && typeof x === 'object' ? x : {}; } catch (e) { return {}; } };
@@ -139,7 +139,7 @@ ${SB_INCE}{scrollbar-width:auto}
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', kur, { once: true }); else kur();
   })();
   // ---------- ETK7-B vurgu + not: ortak/vurgu.js boşta yüklenir (her belgede, gömülü kitaplık dahil) ----------
-  (function () { const yukle = () => { if (window.__abVurgu || document.getElementById('abv-betik')) return; const s = document.createElement('script'); s.id = 'abv-betik'; s.src = `${KOK}ortak/vurgu.js?v=${SURUM3}`; s.async = true; (document.head || document.documentElement).appendChild(s); }; const bos = window.requestIdleCallback || ((f) => setTimeout(f, 900)); const basla = () => bos(yukle, { timeout: 2500 }); if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', basla, { once: true }); else basla(); })();
+  (function () { const yukle = () => { if (window.__abVurgu || document.getElementById('abv-betik')) return; const s = document.createElement('script'); s.id = 'abv-betik'; s.src = `${KOK}ortak/vurgu.js?v=${SURUM_D['vurgu.js'] || SURUM3}`; s.async = true; (document.head || document.documentElement).appendChild(s); }; const bos = window.requestIdleCallback || ((f) => setTimeout(f, 900)); const basla = () => bos(yukle, { timeout: 2500 }); if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', basla, { once: true }); else basla(); })();
 
   // ETK7 (A): kalem her yerde (ortak/kalem.js) · Ctrl+tık ayrı pencere + Ctrl+Boşluk (ortak/ctrltik.js) · telefonda tam ekran (ortak/tamekran.js) — tembel, boşta
   const etk7Yukle = (ad) => { const s = document.createElement('script'); s.src = `${KOK}ortak/${ad}?v=${SURUM_D[ad] || SURUM}`; s.async = true; (document.head || document.documentElement).appendChild(s); };
@@ -1432,7 +1432,7 @@ html.ab-kume-sol .ab-balon,html.ab-kume-sol .abi-dug,html.ab-kume-sol .ab-kulak{
   let vgSoz = null;
   const vurguAl = () => window.__abVurgu ? Promise.resolve(window.__abVurgu) : (vgSoz = vgSoz || new Promise((coz) => {
     let s = document.getElementById('abv-betik');
-    if (!s) { s = document.createElement('script'); s.id = 'abv-betik'; s.src = `${KOK}ortak/vurgu.js?v=${SURUM3}`; s.async = true; (document.head || document.documentElement).appendChild(s); }
+    if (!s) { s = document.createElement('script'); s.id = 'abv-betik'; s.src = `${KOK}ortak/vurgu.js?v=${SURUM_D['vurgu.js'] || SURUM3}`; s.async = true; (document.head || document.documentElement).appendChild(s); }
     let n = 0; const bak = () => { if (window.__abVurgu) coz(window.__abVurgu); else if (++n < 60) setTimeout(bak, 100); else { vgSoz = null; coz(null); } }; bak();
   }));
   function syKomut(c) {
