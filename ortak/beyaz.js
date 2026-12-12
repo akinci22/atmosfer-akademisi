@@ -197,7 +197,7 @@ html[data-ab-temiz=saydam] [data-ab-tz]:hover,html[data-ab-temiz=kucuk] [data-ab
     if (kag) kag.dataset.a = arac;
   }
   function ciz(kap, p) {
-    stil(); yukle(); arac = aracIlk(); geri.length = 0; ileri.length = 0; ZM.clear(); ZSIG.clear();
+    stil(); yukle(); arac = aracIlk(); oncekiArac = ''; geri.length = 0; ileri.length = 0; ZM.clear(); ZSIG.clear();
     kap.innerHTML = `<div class="abb-arac" data-ab-ic="" role="toolbar" aria-label="Beyaz sayfa araçları">
 <button type="button" data-b="kalem" title="Kalem" aria-label="Kalem">${IK.kalem}</button>${renkler().map((r, i) => `<button type="button" class="abb-rk" data-b="renk" data-r="${i}" title="Renk ${i + 1}" aria-label="Renk ${i + 1}"><i style="--r:${r}"></i></button>`).join('')}
 <button type="button" data-b="fosfor" title="Fosforlu kalem (altındaki yazı okunur)" aria-label="Fosforlu kalem">${IK.fosfor}</button><button type="button" data-b="silgi" title="Silgi (yazılan katmanda)" aria-label="Silgi">${IK.silgi}</button>
@@ -355,8 +355,10 @@ html[data-ab-temiz=saydam] [data-ab-tz]:hover,html[data-ab-temiz=kucuk] [data-ab
   function bas(e) {
     xIsle(e);
     const tip = e.pointerType || 'mouse';
+    // bitişi gelmemiş «havada tuş» durumu (kalem tuş basılıyken uzaklaştı) yeni basışı engellemesin; avuç (parmak) kısa süre yine sayılmaz
+    if (S && S.hava && (tip !== 'touch' || performance.now() - S.t > 2500)) S = null;
     if (tip === 'pen' && (havaBasis(e) || xYut(e.pointerId))) { // uç sonradan değerse çizgi o andan başlar (yur)
-      e.preventDefault(); if (!S) { S = { id: e.pointerId, hava: true, tip }; try { svg.setPointerCapture(e.pointerId); } catch (x) { /* yok */ } }
+      e.preventDefault(); if (!S) { S = { id: e.pointerId, hava: true, tip, t: performance.now() }; try { svg.setPointerCapture(e.pointerId); } catch (x) { /* yok */ } }
       return;
     }
     basla(e, tip);
@@ -386,7 +388,12 @@ html[data-ab-temiz=saydam] [data-ab-tz]:hover,html[data-ab-temiz=kucuk] [data-ab
     xIsle(e);
     if (e.pointerType === 'touch' && PT.has(e.pointerId)) { PT.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (PZ) { sikYur(); return; } }
     if (!S || e.pointerId !== S.id) return;
-    if (S.hava) { if (temasVar(e) && !xYut(e.pointerId)) { S = null; basla(e, 'pen'); } return; } // havada basılan tuşla gelen basış: uç değdi, çizgi buradan
+    if (S.hava) { // havada basılan tuşla gelen basış: uç değdiyse çizgi buradan; tuş bırakılmış görünüyorsa (bitiş olayı kaçtı) durum kapanır
+      S.t = performance.now();
+      if (!e.buttons && !(e.pressure > 0)) S = null;
+      else if (temasVar(e) && !xYut(e.pointerId)) { S = null; basla(e, 'pen'); }
+      return;
+    }
     if (S.kay) { kag.scrollTop -= e.clientY - S.y; kag.scrollLeft -= e.clientX - S.x; S.x = e.clientX; S.y = e.clientY; return; }
     const L = e.getCoalescedEvents ? e.getCoalescedEvents() : null, md = 0.5 / Z;
     for (const ev of (L && L.length ? L : [e])) {
