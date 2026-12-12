@@ -296,7 +296,7 @@
   // acik: şerit açık (kipli ya da kalem-yalnız) · oto: kalem-yalnız (parmak / fare sayfanın) · hap: kalemle sessizce açılmış oturum (solar)
   function ilkKip() { const v = kalemAyar(true).varsayilan, k = v === 'son' ? oku('ab:kalem-son') : v; return KIP_SAKLA.includes(k) ? k : 'kalem'; }
   const KL = { acik: false, oto: false, hap: false, kip: ilkKip(), renk: sinir(+(oku('ab:krenk') || 0) || 0, 0, 2), geri: [], yz: null, islak: null, sr: null, s: null, stylus: false };
-  let DEPO = { v: 1, o: [] };
+  let DEPO = { v: 1, o: [] }, sonHam = null; // sonHam: bu belgenin depodan son okuduğu / depoya son yazdığı ham dize (dışarıdan değişti mi?)
   const anahtar = () => 'abk:' + yol();
   function yolD(p) {
     if (p.length < 4) return `M${p[0]} ${p[1]}h0.01`;
@@ -333,15 +333,38 @@
     if (L.length > IZ_SINIR) L = L.sort(izSira).slice(L.length - IZ_SINIR); // sınır aşılırsa en eski izler gider (dizi sırası değil, zaman)
     DEPO.x = L;
   }
-  function yukle() {
-    const v = okuJ(anahtar());
+  function depoAl() {
+    sonHam = oku(anahtar());
+    let v = null; try { v = JSON.parse(sonHam || 'null'); } catch (e) { v = null; }
     DEPO = v && Array.isArray(v.o) ? v : { v: 1, o: [] };
     // aynı kimlik iki kez gelmişse (eşitleme birleşimi) en yeni damgalı kalır; izi «silindi» olan çizgi düşer
     const M = izHarita(), tek = new Map(); let at = false; // at: düşecek öğe var (yoksa depoya hiç dokunulmaz)
     for (const o of DEPO.o) { if (!o || o.i == null) continue; const q = M.get(o.i); if (q && q.x) { at = true; continue; } const e = tek.get(o.i); if (e) at = true; if (!e || (+o.t || 0) > (+e.t || 0)) tek.set(o.i, o); }
     if (at) DEPO.o = DEPO.o.filter((o) => !o || o.i == null || tek.get(o.i) === o);
-    DEPO.o.forEach(ogeKur);
-    if (DEPO.o.length) { gozle(); plan(); }
+  }
+  function yukle() { depoAl(); DEPO.o.forEach(ogeKur); if (DEPO.o.length) { gozle(); plan(); } }
+  // Depo DIŞARIDAN değişince (başka sekme, yüzen pencere ya da tam ekran kabuğunun çerçevesindeki aynı sayfa, eşitleme birleşimi) bellek tazelenir:
+  // yoksa buradaki bir sonraki yazış oradaki çizgiyi ezer, orada silinen burada durur. Aynı kimlikli çizginin NESNESİ korunur (geri al yığını ona bağlı).
+  let tazeZ = 0;
+  function depoTazele() {
+    clearTimeout(tazeZ); tazeZ = 0;
+    if (KL.s && !KL.s.bitti) { tazeZ = setTimeout(depoTazele, 350); return; } // çizgi sürerken dokunma
+    if (oku(anahtar()) === sonHam) return;
+    const eski = new Map(); for (const o of DEPO.o) if (o && o.i != null) eski.set(o.i, o);
+    depoAl();
+    const duran = new Set();
+    DEPO.o = DEPO.o.map((o) => {
+      if (!o || o.i == null) return o;
+      duran.add(o.i);
+      const e = eski.get(o.i), it = OGE.get(o.i);
+      if (!e || !it) { if (it) { it.g.remove(); OGE.delete(o.i); } ogeKur(o); return o; }
+      for (const k of Object.keys(e)) delete e[k];
+      Object.assign(e, o);
+      const cz = it.ic.firstChild; if (cz) { cz.setAttribute('d', yolD(e.p)); cz.setAttribute('stroke', e.r); cz.setAttribute('stroke-width', e.w); }
+      return e;
+    });
+    for (const [i, it] of [...OGE]) if (it.tur === 'k' && !duran.has(i)) { it.g.remove(); OGE.delete(i); }
+    katUygula(); gozle(); plan();
   }
   // IST-009 KATMANLAR: DEPO.k = [{i, a (ad), g (gizli)}], DEPO.ak = yazılan katman. Eski çizgiler 'k1'. Silgi ve temizle yalnız yazılan katmanda.
   const katlar = () => (Array.isArray(DEPO.k) && DEPO.k.length ? DEPO.k : [{ i: 'k1', a: 'Katman 1' }]);
@@ -375,7 +398,8 @@
     if (j.length > 600000 && Array.isArray(DEPO.x) && DEPO.x.length > 300) { DEPO.x = DEPO.x.slice().sort(izSira).slice(-300); j = JSON.stringify(DEPO); } // yer daralınca canlı çizgiden önce eski izler gider
     while (j.length > 600000 && DEPO.o.length > 1) { const x = DEPO.o.shift(); const it = OGE.get(x.i); if (it) { it.g.remove(); OGE.delete(x.i); } j = JSON.stringify(DEPO); }
     const dolu = DEPO.o.length || (Array.isArray(DEPO.k) && DEPO.k.length > 1) || (Array.isArray(DEPO.x) && DEPO.x.length); // silinenlerin izi de saklanır (eşitlemede dirilmesin)
-    if (!yaz(anahtar(), dolu ? j : null) && dolu) ipucu('Tarayıcı depolaması dolu ya da kapalı: çizim yalnız bu açılışta kalır.');
+    const ham = dolu ? j : null;
+    if (yaz(anahtar(), ham)) sonHam = ham; else if (dolu) ipucu('Tarayıcı depolaması dolu ya da kapalı: çizim yalnız bu açılışta kalır.');
   }
   function cizgiEkle(P, f, w) {
     if (P.length === 2) P.push(P[0] + 0.1, P[1] + 0.1);
@@ -399,13 +423,13 @@
   }
   const BOLUT = 600;
   function ogeSil(o, geriye) {
-    const i = DEPO.o.indexOf(o); if (i >= 0) DEPO.o.splice(i, 1);
+    let i = DEPO.o.indexOf(o); if (i < 0) i = DEPO.o.findIndex((x) => x && x.i === o.i); if (i >= 0) DEPO.o.splice(i, 1); // nesne başkaysa (depo dışarıdan yenilendi) kimlikle bulunur
     const it = OGE.get(o.i); if (it) { it.g.remove(); OGE.delete(o.i); }
     izYaz(o.i, true);
     if (geriye) KL.geri.push({ t: 'sil', o });
   }
   const ogeGeri = (o) => { if (!o || OGE.has(o.i)) return; DEPO.o.push(o); ogeKur(o); izYaz(o.i, false); }; // silinen çizgi yerine döner (izi «duruyor» olur)
-  const renkYaz = (o, r) => { o.r = r; o.t = Date.now(); const it = OGE.get(o.i); if (it && it.ic.firstChild) it.ic.firstChild.setAttribute('stroke', r); }; // damga: eşitlemede eski renkli kopya yenilir
+  const renkYaz = (o0, r) => { const o = DEPO.o.includes(o0) ? o0 : (DEPO.o.find((x) => x && x.i === o0.i) || o0); o.r = r; o.t = Date.now(); const it = OGE.get(o.i); if (it && it.ic.firstChild) it.ic.firstChild.setAttribute('stroke', r); }; // damga: eşitlemede eski renkli kopya yenilir
   function geriAl(sessiz) {
     const a = KL.geri.pop(); if (!a) { if (sessiz !== true) ipucu('Geri alınacak çizim yok.'); return; }
     if (a.t === 'ek') ogeSil(a.o, false);
@@ -1757,6 +1781,8 @@ html[data-theme=dark] .abi-ayar select,html[data-tema=koyu] .abi-ayar select{bac
   // çekirdek bağlıyken ayar değişimini o duyurur (abkalemx: eski anahtar, tek ayar paneli, senaryo, başka sekme); bağlı değilken eski yol
   d.addEventListener('abayar', (e) => { if (!X && e.detail && e.detail.k === 'kalem-ayar') ayarDegisti(); });
   addEventListener('storage', (e) => { if (!X && e.key === 'ab:kalem-ayar') ayarDegisti(); });
+  addEventListener('storage', (e) => { if (e.key === null || e.key === anahtar()) depoTazele(); }); // aynı sayfa başka belgede çizildi / silindi
+  addEventListener('ab-esitle-geldi', () => { try { depoTazele(); } catch (e) { /* yok */ } }); // eşitleme bu belgede depoyu güncelledi (storage olayı aynı belgede doğmaz)
   d.addEventListener('abkalemx', (e) => { const n = e.detail && e.detail.neden; if (X && n !== 'motor' && n !== 'bagla' && n !== 'yetenek') ayarDegisti(); });
   function ayarAc() {
     const ac2 = (AP) => {
