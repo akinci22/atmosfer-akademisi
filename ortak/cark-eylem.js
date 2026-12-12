@@ -243,7 +243,6 @@
   E('ileri-sayfa', { ad: 'İleri', simge: 'i:ileri', grup: 'gezinme', calistir: () => { history.forward(); return true; } });
   E('ayarlar-cark', {
     ad: 'Çarkı düzenle', simge: 'i:cark', grup: 'diger',
-    uygun: () => !!w.AbCarkAyar, yokIpucu: 'Düzenleyici yakında geliyor',
     calistir: () => { C.duzenleyiciKur(null, { pencere: true }); return true; },
   });
 })();

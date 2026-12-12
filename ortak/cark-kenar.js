@@ -54,6 +54,7 @@ html.ab-kume-sol .abc-kolon,html.ab-kume-sol .abc-kulak,html.ab-kume-sol .abc-ha
   function baloncuklar() {
     const D = C.duzen.al(); const P = D.profiller[C.duzen.profil()] || {}; const A = P.ana || {};
     const kok = A.kok || 'd_kok'; const duzen = A.duzen || 'ara-cark';
+    if (duzen === 'yok') return { duzen, liste: [] };
     const B = P.baloncuk && typeof P.baloncuk === 'object' ? Object.values(P.baloncuk).filter((b) => b && !b.sil && b.dugum !== 'ara').sort((a, b) => (a.sira || 0) - (b.sira || 0)) : null;
     if (B && B.length) return { duzen, liste: B.map((b) => (b.eylem ? { eylem: b.eylem } : { dugum: b.dugum })) };
     if (duzen === 'yok') return { duzen, liste: [] };
@@ -159,8 +160,8 @@ html.ab-kume-sol .abc-kolon,html.ab-kume-sol .abc-kulak,html.ab-kume-sol .abc-ha
       if (yUst < 8) yUst = ara.bottom + 10;
     } else {
       x = yan === 'sag' ? Wd - sag - 12 - boy : 12;
-      const yo = typeof k.yo === 'number' ? k.yo : 0.74;
-      yUst = Math.round(yo * Hd - yuk / 2);
+      if (k.yer === 'kose') yUst = Hd - altPay() - yuk; // köşe: alt köşeden yukarı doğru
+      else { const yo = typeof k.yo === 'number' ? k.yo : 0.74; yUst = Math.round(yo * Hd - yuk / 2); }
     }
     yUst = Math.max(8, Math.min(Hd - yuk - 8, yUst));
     x = Math.max(4, Math.min(Wd - boy - 4, x));
@@ -232,7 +233,7 @@ html.ab-kume-sol .abc-kolon,html.ab-kume-sol .abc-kulak,html.ab-kume-sol .abc-ha
     yerle();
     return true;
   }
-  C.kenar = { gizle: () => gizle(false), goster: () => goster(false), cevir: () => (GIZLI ? goster(false) : gizle(false)), gizliMi: () => GIZLI, yenile: () => KOLON && yenidenKur(), kolon: () => KOLON, yerle };
+  C.kenar = { gizle: () => gizle(false), goster: () => goster(false), cevir: () => (GIZLI ? goster(false) : gizle(false)), gizliMi: () => GIZLI, yenile: () => KOLON && yenidenKur(), kolon: () => KOLON, yerle, liste: () => baloncuklar() };
 
   // ── olaylar ───────────────────────────────────────────────────────────────────
   d.addEventListener('abcark', (e) => {
@@ -240,7 +241,7 @@ html.ab-kume-sol .abc-kolon,html.ab-kume-sol .abc-kulak,html.ab-kume-sol .abc-ha
     if (t === 'duzen' && KOLON) {
       // yalnız baloncuk listesi / boy / yan değişince yeniden kur; gizli bayrağı (başka sekme / cihaz) yerinde eşitlenir
       if (imza() !== IMZA) yenidenKur();
-      else { const g = !!kenarAyar().gizli && !KOLON.hidden && H.getAttribute('data-ab-cark-duzen') !== 'tek'; if (g !== GIZLI) (g ? gizle(true) : goster(true)); }
+      else { const g = !!kenarAyar().gizli && !KOLON.hidden && H.getAttribute('data-ab-cark-duzen') !== 'tek'; if (g !== GIZLI) (g ? gizle(true) : goster(true)); else yerleSonra(); }
     }
     if (t === 'calistir' || t === 'kapat') setTimeout(yuzTazele, 30);
   });

@@ -1021,6 +1021,23 @@
     D.dugum[id] = { id, tur: 'alt', ad: kokMu ? 'Çark' : spec.ad, simge: kokMu ? 'i:cark' : spec.simge || 'i:diger', yuva, t, sil: 0 };
     return id;
   }
+  // dışarıdan gelen tam düzeni (yedek / içe al) bugünün damgasıyla yaz: eşitlemede eski t'ler yeni bulut kopyasına yenilmesin;
+  // şu an olup gelende olmayan düğümler sil:1 (dirilmez, IST-004). Kaplara t yazılmaz (esitle sözleşmesi).
+  function bolumDamga(B, t) { const o = Object.assign({}, B); if (o.baloncuk && nesne(o.baloncuk)) { const q = {}; for (const k of Object.keys(o.baloncuk)) q[k] = Object.assign({}, o.baloncuk[k], { t }); return Object.assign(o, { baloncuk: q }); } return nesne(o) ? Object.assign(o, { t }) : o; }
+  function profilDamga(P, t, eski) {
+    const Q = {};
+    for (const b of Object.keys(P || {})) Q[b] = b === 'baloncuk' ? bolumDamga({ baloncuk: P[b] }, t).baloncuk : (nesne(P[b]) ? Object.assign({}, P[b], { t }) : P[b]);
+    if (eski && nesne(eski.baloncuk)) { Q.baloncuk = Q.baloncuk || {}; for (const k of Object.keys(eski.baloncuk)) if (!Q.baloncuk[k]) Q.baloncuk[k] = Object.assign({}, eski.baloncuk[k], { sil: 1, t }); }
+    return Q;
+  }
+  function damgala(V) {
+    const t = Date.now(); const N = normal(kopya(V));
+    for (const id of Object.keys(N.dugum)) N.dugum[id] = Object.assign({}, N.dugum[id], { t });
+    for (const id of Object.keys(DUZEN.dugum)) if (!N.dugum[id]) N.dugum[id] = Object.assign({}, DUZEN.dugum[id], { sil: 1, t });
+    for (const p of PROFILLER) N.profiller[p] = profilDamga(N.profiller[p], t, DUZEN.profiller[p]);
+    N.profilKip = Object.assign({}, N.profilKip, { t });
+    return N;
+  }
   function yedekAl() {
     const Y = jsonOku('ab:cark-yedek') || {}; const t = Date.now();
     Y[t] = kopya(DUZEN);
@@ -1036,7 +1053,7 @@
     hazirlar: () => Object.keys(HAZIR).map((k) => ({ id: k, ad: HAZIR[k].ad, duzen: HAZIR[k].duzen })),
     hazir(ad, o) {
       const H = HAZIR[ad]; if (!H) return false;
-      yedekAl(); const t = Date.now(); const P = o && o.tum ? PROFILLER : [profil()];
+      yedekAl(); const t = Date.now(); const P = o && o.tum ? PROFILLER : [o && PROFILLER.includes(o.profil) ? o.profil : profil()];
       let kok = 'd_kok';
       if (ad === 'varsayilan') Object.assign(DUZEN.dugum, varsayilanDugumler(t));
       else kok = agacYaz(DUZEN, H.kok, t, true);
@@ -1044,7 +1061,7 @@
       duzenYaz(); return true;
     },
     sifirla(o) {
-      yedekAl(); const t = Date.now(); const P = o && o.tum ? PROFILLER : [profil()];
+      yedekAl(); const t = Date.now(); const P = o && o.tum ? PROFILLER : [o && PROFILLER.includes(o.profil) ? o.profil : profil()];
       Object.assign(DUZEN.dugum, varsayilanDugumler(t));
       P.forEach((p) => { const Q = {}; Q.ana = { kok: 'd_kok', duzen: 'ara-cark', t }; for (const b of Object.keys(VARS)) Q[b] = Object.assign(kopya(VARS[b]), { t }); DUZEN.profiller[p] = Q; });
       duzenYaz(); return true;
@@ -1053,11 +1070,43 @@
     iceAl(json) {
       const v = typeof json === 'string' ? safe(() => JSON.parse(json), null) : json;
       if (!nesne(v) || v.v !== 1 || !nesne(v.dugum)) return false;
-      yedekAl(); DUZEN = normal(v); duzenYaz(); return true;
+      yedekAl(); DUZEN = damgala(v); duzenYaz(); return true;
     },
     yedekler: () => { const Y = jsonOku('ab:cark-yedek') || {}; return Object.keys(Y).filter((k) => Y[k] && !Y[k].sil).sort().map((k) => ({ z: +k, duzen: Y[k] })); },
     dugumYaz(n) { if (!n || !n.id) return false; DUZEN.dugum[n.id] = Object.assign({ sil: 0 }, n, { t: Date.now() }); duzenYaz(); return true; },
     dugumSil(id) { const n = DUZEN.dugum[id]; if (!n) return false; DUZEN.dugum[id] = Object.assign({}, n, { sil: 1, t: Date.now() }); duzenYaz(); return true; },
+    // ── düzenleyici yardımcıları (cark-ayar.js) ──
+    dugum: (id) => { const n = dugumHam(id); return n ? kopya(n) : null; },
+    cocuklar(id) {
+      const n = dugumHam(id); if (!n) return [];
+      const T = n.eylem ? eylemTanim(n.eylem) : null;
+      return cocuklar(n, T).filter((c) => c.id.indexOf('v:arti/') !== 0).map((c) => ({ dir: c.dir, id: c.id, sanal: SANAL.has(c.id) }));
+    },
+    // araç düğümünün sanal özellik alt çarkını (T.ozellik) gerçek düğümlere çevir → kullanıcı düzenleyebilir (İ-8)
+    somutla(id) {
+      const n = DUZEN.dugum[id]; if (!n || n.sil) return false;
+      const T = n.eylem ? eylemTanim(n.eylem) : null;
+      const ch = cocuklar(n, T).filter((c) => c.id.indexOf('v:arti/') !== 0);
+      if (!ch.some((c) => SANAL.has(c.id))) return true;
+      const t = Date.now();
+      const yap = (sid) => {
+        const v = SANAL.get(sid); const yid = yeniId(); const m = { id: yid, tur: v.tur, t, sil: 0 };
+        if (v.eylem) m.eylem = v.eylem;
+        if (v.tur === 'alt' || !eylemTanim(v.eylem)) { if (v.ad) m.ad = v.ad; if (v.simge) m.simge = v.simge; } // eylem yüzü tanımdan canlı gelir (renk değişince güncel kalır)
+        if (v.yuva) { m.yuva = {}; for (const k of Object.keys(v.yuva)) m.yuva[k] = yap(v.yuva[k]); }
+        DUZEN.dugum[yid] = m; return yid;
+      };
+      const yuva = Object.assign({}, n.yuva || {});
+      for (const c of ch) yuva[c.dir] = SANAL.has(c.id) ? yap(c.id) : c.id;
+      DUZEN.dugum[id] = Object.assign({}, n, { yuva, t }); duzenYaz(); return true;
+    },
+    geriGetir(z) { const Y = jsonOku('ab:cark-yedek') || {}; const V = Y[z]; if (!nesne(V) || V.sil || V.v !== 1) return false; yedekAl(); DUZEN = damgala(V); duzenYaz(); return true; },
+    profilKopyala(k, h) {
+      if (!PROFILLER.includes(k) || !PROFILLER.includes(h) || k === h) return false;
+      yedekAl(); DUZEN.profiller[h] = profilDamga(kopya(DUZEN.profiller[k] || {}), Date.now(), DUZEN.profiller[h]); duzenYaz(); return true;
+    },
+    hepsiAyni(acik) { DUZEN.profilKip = { k: acik ? 'tek' : 'ayri', t: Date.now() }; duzenYaz(); return profil(); },
+    aracMi: (eid) => { const T = eylemTanim(eid); return !!(T && T.tur === 'arac') || ARACLAR.test(eid || ''); },
     yeniId,
   };
 
@@ -1101,7 +1150,7 @@
       }
       return null;
     },
-    kokId, yan: yanAl,
+    kokId, yan: yanAl, simgeHtml, simgeler: () => Object.keys(SVG_YOL),
     _yerelSolUygun: yerelSolUygun,
     _durum: () => ({ acik: G.acik, giris: G.giris, yol: G.yigin.map((s) => s.n.id), iz: IZ ? IZ.durum() : null, sonKare: G.sonKare, olcu: Object.assign({}, O), ekran: Object.assign({}, EKRAN), tut: !!TUT, klavye: { basili: K.basili, bekliyor: K.bekliyor }, geo: !!GEO }),
     _parcalar: () => DIRS.filter((dir) => G.acik && ust() && ust().cocuk.has(dir)).map((dir) => { const c = ust() && ust().cocuk.get(dir); const k = PARCA[dir].getBoundingClientRect(); return { dir, ad: c && c.yuz ? c.yuz.ad : '', x: k.left + k.width / 2, y: k.top + k.height / 2, uygun: c ? c.uygun : false, secili: PARCA[dir].classList.contains('abc-secili') }; }),
