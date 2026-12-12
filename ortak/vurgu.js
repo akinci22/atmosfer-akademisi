@@ -36,7 +36,7 @@
   const yaziAlani = (el) => !!(el && el.closest && el.closest('input, textarea, select, [contenteditable=""], [contenteditable="true"]'));
   const UI = '.abv-ui, .abv-p, .abi-ui, .abi-yuzey, .abi-sayfa, .abi-kat, .ab-balon, .ab-pencere, .ab-menu, .ab-cip, .ab-kulak, .ab-ipucu, .abp-bas, .abp-t, .t9kalem-yas, .t9kalem-uc, .t9klavye-menu, .t9klavye-perde, .abm, .abe';
   const CARK = '.abc-baloncuk, [data-ab-cark]'; // çark baloncuğu (başka modül kurar; ad kesinleşince yalnız burası değişir): kendi arayüzümüz gibi yok sayılır
-  const ORTU = '.abi-kapi, .abi-yuzey, .t9kalem-yas, .t9kalem-uc, .t9kalem-kapi, .t9kalem-ortu'; // kalemin saydam katmanları: altındaki yazı aranırken geçilir
+  const ORTU = '.abi-kapi, .abi-yuzey, .t9kalem-yas, .t9kalem-uc, .t9kalem-kapi, .t9kalem-ortu, .t9kalem-sayfa, .t9kalem-svg'; // kalemin saydam katmanları: altındaki yazı aranırken geçilir
   const kendi = (n) => { const e = n && (n.nodeType === 1 ? n : n.parentElement); return !!(e && e.closest && e.closest('.abv-ui')); };
   // kalem «açık» = kipli oturum ya da süren çizgi; kalem-yalnız oturum (html.abi-oto / kalem-oto / t9kalem-oto: parmak ve fare serbest) açık sayılmaz
   const kalemAcik = () => {
@@ -784,7 +784,9 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
     const yeni = ETK.map((x) => x[0]).filter((x) => e.has(x)); if (yeni.length) o.e = yeni; else delete o.e;
     sakla(); kutular();
   }
-  function renkVer(id, i) { const o = bul(id); if (!o) return; o.c = sinir(i, 0, RENK.length - 1); renk = o.c; yaz('ab:vgrenk', String(renk)); kipRenk(); sakla(); bagla(false); boya(); kutular(); }
+  function renkVer(id, i) { const o = bul(id); if (!o) return; o.c = sinir(i, 0, RENK.length - 1); renk = o.c; yaz('ab:vgrenk', String(renk)); kipRenk(); renkDuyur(); sakla(); bagla(false); boya(); kutular(); }
+  // son renk başka yüzlere de duyurulur (uygulama şeridindeki renk noktası, Ayarlar); dinleyiciler depoya yazmaz, yalnız yeniden boyar
+  function renkDuyur() { try { d.dispatchEvent(new CustomEvent('abayar', { detail: { k: 'vgrenk', v: renk } })); } catch (e) { /* yok */ } }
   let SON_SIL = null;
   function sil(id, sessiz) {
     try { FDB.sil(id).catch(() => {}); } catch (e) { /* yok */ }
@@ -930,6 +932,8 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
     if (pen && t instanceof Element && t.closest(KALEM_ORTU)) t = ucAlti(e.clientX, e.clientY);
     if (!(t instanceof Element) || yaziAlani(t) || t.closest(UI) || t.closest(CARK)) return;
     if (sol && !solUygun(t)) return;
+    if (pen && d.documentElement.classList.contains('abc-cizkip')) return; // çarkın kırp-çiz kipi: kalem sürüklemesi kırpar, basılı tut vurgusu başlamaz
+    { const C = window.AbCark; if (C && C.solHedef && C.solHedef(e, t, { sol, pen })) return; } // çark bu basışı aldı (boşta / işarette); yazı üstünde varsayılan ayarda vurgu aynen sürer
     TUT = { id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, aktif: false, P: [], sol, pen, m: sol ? 1 : 2, b: e.button };
     TUT.hz = setTimeout(() => { if (TUT && !TUT.aktif) halkaAc(TUT.x, TUT.y); }, sol ? 200 : 170);
     TUT.zm = setTimeout(sagEtkin, pen ? 450 : 400);
@@ -1740,6 +1744,7 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
     secimden, ezber, notEkle: (x, y) => notYukle((N) => N.yeni(x, y)), kategoriler: katlar, secimSeridi: () => ssAcik(),
     secKip, // seçerek vurgula kipi: secKip(true / false) aç / kapat, secKip() durum
     secimiVurgula: () => { const D = secimDurumu(); return D ? hemenVurgula(D.r, false) : null; }, // var olan seçimi «Vurgulandı · Geri al» yoluyla
+    solUygun, SEKIL, carkKanca: 1, // çark: sol basılı tutta hedef sınıflaması tek yerden (carkKanca: pointerdown'da AbCark.solHedef soruluyor)
     // sınama / tanı: işaretin ekrandaki kutuları (metin aralığı satırları ya da öğe kutusu)
     _kutu: (id) => { const c = CANLI.get(id); if (!c || !gecerli(c)) return []; let L = []; try { L = c.r ? [...c.r.getClientRects()] : c.el ? [c.el.getBoundingClientRect()] : []; } catch (e) { L = []; } return L.filter((q) => q.width > 0.5 || q.height > 0.5).map((q) => [Math.round(q.left), Math.round(q.top), Math.round(q.width), Math.round(q.height)]); },
   };
@@ -1751,7 +1756,10 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
   addEventListener('hashchange', () => { for (const c of CANLI.values()) c.dene = 0; setTimeout(() => bagla(true), 60); });
   addEventListener('popstate', () => setTimeout(() => bagla(true), 60));
   d.addEventListener('ab:icerik', () => { for (const c of CANLI.values()) c.dene = 0; if (!CANLI.size && DEPO.o.length) { stil(); azYaz(); } setTimeout(() => bagla(true), 30); });
-  addEventListener('storage', (e) => { if (e.key === 'ab:vg') yenidenBagla(); });
+  // yazı vurgusu rengi başka yerden seçildi (uygulama şeridi, Ayarlar, başka sekme): bellek de izler → sıradaki vurgu (tuşla seçerek vurgulama dahil) o renkle çıkar
+  const renkAl = (v) => { const i = sinir(+v || 0, 0, RENK.length - 1); if (i !== renk) { renk = i; kipRenk(); } };
+  d.addEventListener('abayar', (e) => { const x = e.detail; if (x && x.k === 'vgrenk') renkAl(x.v); });
+  addEventListener('storage', (e) => { if (e.key === 'ab:vg') yenidenBagla(); else if (e.key === 'ab:vgrenk') renkAl(e.newValue); });
   d.addEventListener('visibilitychange', () => { if (!d.hidden && CANLI.size) bagla(false); });
   const ilk = () => { stil(); azYaz(); bagla(true); };
   if (DEPO.o.length || okuS('ab:vg-git')) { if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', ilk, { once: true }); else ilk(); }

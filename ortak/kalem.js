@@ -75,7 +75,7 @@
   // ---------- kalem çekirdeği (ortak/kalem-cekirdek.js → window.AbKalemX): ayar, görev (rol), hareket ----------
   // X bağlanınca ayar ve görev oradan okunur; çekirdek yoksa / yüklenemezse X null kalır ve eski davranış aynen sürer (her kullanım korumalı).
   let X = null;
-  const X_SURUM = 'x3'; // ara-balon.js SURUM_D['kalem-cekirdek.js'] ile aynı
+  const X_SURUM = 'x4'; // ara-balon.js SURUM_D['kalem-cekirdek.js'] ile aynı
   const XA = () => { if (!X) return null; try { return X.hepsi(); } catch (e) { return null; } };
   const sikiRol = (r) => r === 'ciz' || r === 'cizvurgu'; // «kalem tıklamaz» görevleri
   const rolAl = () => { const A = XA(); return A ? A.rol : 'akilli'; };
@@ -231,7 +231,7 @@
       if (n.nodeType !== 1 || /^(SCRIPT|STYLE|LINK|META|TEMPLATE|NOSCRIPT|BR)$/i.test(n.tagName) || n instanceof SVGElement || kendi(n)) continue;
       const s = getComputedStyle(n);
       if (s.display === 'none') continue;
-      if (s.position === 'fixed') { if (!n.matches('.ab-balon, .ab-ipucu, .ab-kulak')) L.push({ n, y: false, ust: parseFloat(s.top) }); continue; } // yalnız sabit örtüler (çekmece, pencere, sabit üst çubuk); yapışkan kenar sütunu içeriği örtmez
+      if (s.position === 'fixed') { if (!n.matches('.ab-balon, .ab-ipucu, .ab-kulak, .abc-kolon, .abc-kulak, .abc-perde')) L.push({ n, y: false, ust: parseFloat(s.top) }); continue; } // yalnız sabit örtüler (çekmece, pencere, sabit üst çubuk); yapışkan kenar sütunu içeriği örtmez
       for (let i = 0; i < n.children.length; i++) yig.push(n.children[i]);
     }
     ORTU = L; ortuT = Date.now(); ortuKirli = false;
@@ -672,7 +672,7 @@
   }
 
   // ---------- kalem doğrudan yazar (oto): hedef türü · kapı · sessiz oturum ----------
-  const SERT = 'a[href], area[href], button, input, select, textarea, summary, label, option, audio, video, iframe, embed, object, [contenteditable=""], [contenteditable="true"], [role=button], [role=link], [role=tab], [role=menuitem], [role=menuitemcheckbox], [role=menuitemradio], [role=option], [role=switch], [role=checkbox], [role=radio], [role=slider], [role=scrollbar], [role=combobox], [role=textbox], [draggable=true], .ab-balon, .ab-pencere, .ab-menu, .ab-cip, .ab-kulak, .ab-ipucu, .abp-bas, .abp-t, .abp-dug, .abv-ui, .abm-ui, .abt, [data-abt]';
+  const SERT = 'a[href], area[href], button, input, select, textarea, summary, label, option, audio, video, iframe, embed, object, [contenteditable=""], [contenteditable="true"], [role=button], [role=link], [role=tab], [role=menuitem], [role=menuitemcheckbox], [role=menuitemradio], [role=option], [role=switch], [role=checkbox], [role=radio], [role=slider], [role=scrollbar], [role=combobox], [role=textbox], [draggable=true], .ab-balon, .ab-pencere, .ab-menu, .ab-cip, .ab-kulak, .ab-ipucu, .abp-bas, .abp-t, .abp-dug, .abv-ui, .abm-ui, .abt, [data-abt], .abc-kolon, .abc-baloncuk, .abc-kulak, [data-ab-cark]';
   const YUMUSAK = '[onclick], [data-terim], [data-git]';
   // 0: denetim (kalem dokunuşu tarayıcıya kalır → tık) · 1: çizilir · 2: yumuşak (kıpırdamayan dokunuş = tık, sürükleme = çizgi)
   function hedefTur(el, e) {
@@ -707,6 +707,10 @@
     return false;
   };
   const otoUygun = () => !kipli() && !akademi() && !uyg() && !digerKalem() && !okumaKalemi();
+  // çarkın kırp-çiz kipi (cark-eylem.js, html.abc-cizkip): kalem / fare sürüklemesi kırpmayı başlatır, sayfaya çizgi düşmez.
+  // Kapı yine kurulur (kalem sürüklemesinde tarayıcı sayfayı çekmesin); kalem oturumu ile kip aynı anda açık kalmaz.
+  const carkCiz = () => H.classList.contains('abc-cizkip');
+  const carkCizHedef = (el) => { try { return !(el && el.closest && el.closest('a[href], button, input, textarea, select, label, [contenteditable=""], [contenteditable="true"]')); } catch (x) { return false; } };
 
   // ---------- kalemin görevi (rol; çekirdekten) ----------
   // akilli: yukarıdaki sınıflama birebir · ciz / cizvurgu («kalem tıklamaz»): kalem HER hedefte çizer, olay sayfaya gitmez;
@@ -771,10 +775,14 @@
   }
   function engelTopla(x, y) { // uç çevresindeki dokunulabilir denetim kutuları (satır satır kırılan bağda her satır ayrı) + kalemin kendi araç çubukları
     const L = [];
+    // kendi arayüzü: görünmeyen ya da dokunuş almayan öğe engel değildir (kapalı çark perdesi bütün ekranı kaplar; engel sayılırsa kapı hiç kurulmaz)
+    const dokunulur = (n) => { try { const s = getComputedStyle(n); return s.visibility !== 'hidden' && s.pointerEvents !== 'none'; } catch (e) { return true; } };
     const al = (n, kendiUi) => {
+      let acik = null;
       for (const q of n.getClientRects()) {
         if (q.width < 1 || q.height < 1 || q.right <= x - ENGEL_ALAN || q.left >= x + ENGEL_ALAN || q.bottom <= y - ENGEL_ALAN || q.top >= y + ENGEL_ALAN) continue;
-        if (!kendiUi && !vurulur(n, q, x, y)) continue;
+        if (kendiUi) { if (acik === null) acik = dokunulur(n); if (!acik) return; }
+        else if (!vurulur(n, q, x, y)) continue;
         L.push({ l: q.left - 1, t: q.top - 1, r: q.right + 1, b: q.bottom + 1 });
       }
     };
@@ -821,9 +829,11 @@
   function kapiBak() {
     const k = kapiSon; kapiSon = null; if (!k || KL.s) return;
     kapiT = performance.now();
-    if (!kalemAyar().oto || !otoUygun()) { kapiHazir(false); return; } // oto: «parmak gibi» görevinde kapalı, «kalem tıklamaz» görevlerinde açık sayılır
+    const ck = carkCiz(); // çarkın kırp-çiz kipi: görev / «doğrudan yaz» ayarı ne olursa olsun kapı kurulur
+    if (ck ? (kipli() || digerKalem() || okumaKalemi()) : (!kalemAyar().oto || !otoUygun())) { kapiHazir(false); return; } // oto: «parmak gibi» görevinde kapalı, «kalem tıklamaz» görevlerinde açık sayılır
     yuzeyKur();
-    kapiHazir(hedefRol(altindaki(k.x, k.y), { clientX: k.x, clientY: k.y }) > 0, k.x, k.y);
+    const alt = altindaki(k.x, k.y);
+    kapiHazir(ck ? carkCizHedef(alt) : hedefRol(alt, { clientX: k.x, clientY: k.y }) > 0, k.x, k.y);
   }
   let kapiBekle = 0;
   function penHavada(e) { // kalem havada gezerken (basılı değil)
@@ -879,6 +889,10 @@
     if (havaTus(e)) { if (sk) yutOlay(e); return; }
     if (kipli()) { // şerit açık: yüzeyin üstünde kalan öğelere (pencere, balon …) gelen kalem dokunuşu da çizer («kalem tıklamaz» görevinde)
       if (sk && !kapida && !e.erken && hedefRol(e.target, e, A)) { yutOlay(e); yzBas(e); }
+      return;
+    }
+    if (carkCiz()) { // çarkın kırp-çiz kipi: sürüklemeyi çark kırpmaya çevirir, sayfaya çizgi düşmez; kapıya düşen kıpırdamayan dokunuş alttaki öğeye tık olarak geçer
+      if (kapida && !sk) aktar = { id: e.pointerId, el: altindaki(e.clientX, e.clientY), x: e.clientX, y: e.clientY, t: Date.now() };
       return;
     }
     const AY = kalemAyar(true);
@@ -1659,6 +1673,7 @@ html[data-theme=dark] .abi-ayar select,html[data-tema=koyu] .abi-ayar select{bac
     if (!KL.acik && okumaKalemi() && (!k || k === 'kalem')) { try { window.__kalem.ac(); return; } catch (x) { /* okuma kalemi yoksa ortak açılır */ } } // tam ekran okumada tek kalem: okumanınki
     if (akademi() && (!k || k === 'kalem') && !DIS.size) { akademiKalem(); return; }
     if (KL.acik && k) { kipSec(k); return; }
+    try { const C = window.AbCark; if (C && typeof C.cizKip === 'function' && C.cizKip()) C.cizKip(false); } catch (x) { /* çark yok */ } // kalem açılınca çarkın kırp-çiz kipi kapanır
     const AY = kalemAyar(true), oto = !akademi() && kalemle !== false && (KL.hap || kalemle === true || (KL.acik && KL.oto)) && AY.oto && !AY.parmak;
     otoTemizle(); cizgiIptal();
     KL.hap = false; KL.acik = true; KL.oto = oto;
@@ -1679,6 +1694,7 @@ html[data-theme=dark] .abi-ayar select,html[data-tema=koyu] .abi-ayar select{bac
     const A = window.__abOrtak; if (A && A.menuAcik && A.menuAcik()) A.menuKapat(false);
     bildir();
   }
+  d.addEventListener('abcizkip', (e) => { if (e.detail && e.detail.acik && (KL.acik || KL.hap)) kapat(); }); // çarkın kırp-çiz kipi açılınca sayfadaki kalem oturumu kapanır
   // Akademi uygulamasının kalemi (t9kalem; komut tuşu N)
   function beyazYukle(f) { // IST-009: beyaz yüzen sayfa (ortak/beyaz.js, ilk basışta yüklenir)
     if (window.AbBeyaz) { f(window.AbBeyaz); return; }
@@ -1849,7 +1865,7 @@ html[data-theme=dark] .abi-ayar select,html[data-tema=koyu] .abi-ayar select{bac
   window.AbKalem = {
     ac: (k) => ac(k, false), kapat, acik: () => KL.acik, kip: () => KL.kip, geriAl: () => geriAl(), temizle, yerles: plan,
     ayar: () => Object.assign({}, kalemAyar(true)), ayarYaz: (p) => kalemAyarYaz(p), kalemAyarAc,
-    katlar: () => katlar().map((x) => ({ ...x })), aktifKat, katGizli, katMenu: (b) => katMenu(b, false), beyaz: beyazAc,
+    katlar: () => katlar().map((x) => ({ ...x })), aktifKat, katGizli, katMenu: (b) => katMenu(b, false), beyaz: beyazAc, beyazYukle: (f) => beyazYukle(typeof f === 'function' ? f : () => {}), // beyaz.js'i bu betiğin sürüm ekiyle yükler (tek adres; çark da bunu kullanır)
     renkler: () => KR.map((r) => r[0]), renk: () => KL.renk, renkSec: (i) => { KL.renk = sinir(+i || 0, 0, KR.length - 1); yaz('ab:krenk', String(KL.renk)); seritDurum(); },
     aracYaz: (k) => { if (KIP_SAKLA.includes(k)) { yaz('ab:kalem-son', k); if (kipVar(k)) { KL.kip = k; if (KL.yz && (KL.acik || KL.hap)) KL.yz.dataset.k = k; seritDurum(); } } },
     kalinlik: (s0) => kalinlik(s0), tercih: () => tercihKip(),

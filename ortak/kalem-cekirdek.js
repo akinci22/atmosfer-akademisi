@@ -266,6 +266,8 @@
   }
   const al = k => hepsi()[k];
   function sakla(neden, k, v) { koy(AN, JSON.stringify(dp)); onb = null; uygula(); olay('abkalemx', { k, v, neden }); }
+  // sec.senaryo: değer o senaryoya yazılır · sec.acik: varsayılana eşit değer de kullanıcının açık seçimi olarak saklanır (kaynak 'kullanici' kalır;
+  // «özel» değeri tam varsayılana getiren arayüzler için). Değer olduğu gibi saklanır: sayı yuvarlanmaz, renk yazımı değiştirilmez.
   function yaz(k, v, sec) {
     const s = HARITA[k]; if (!s) return false;
     const g = gecerli(s, v); if (g === undefined) return false;
@@ -273,7 +275,7 @@
     if (sid) senaryoDuz(sid)[k] = g;
     else if (senaryoU(d.etkin)[k] !== undefined) senaryoDuz(d.etkin)[k] = g; // etkin senaryo bu ayarı eziyor: değişiklik senaryoya yazılır
     else if (eskiYaz(s, g)) delete d.k[k];
-    else if (esit(g, s[3]) && eskiOku(s, nesne(jp(oku(ESKI)))) === undefined) delete d.k[k]; // varsayılana dönüş: yalnız eski ayar başka bir şey dayatmıyorsa silinir
+    else if (!(sec && sec.acik) && esit(g, s[3]) && eskiOku(s, nesne(jp(oku(ESKI)))) === undefined) delete d.k[k]; // varsayılana dönüş: yalnız eski ayar başka bir şey dayatmıyorsa silinir
     else d.k[k] = g;
     sakla('yaz', k, g); return true;
   }
@@ -568,7 +570,8 @@
     else if (h) { TN.hava = null; if (!h.kul && t - h.t < 600 && Math.hypot(x - h.x, y - h.y) < 60) havaErtele(h.x, h.y); }
   }
   function pBas(e) {
-    TN.iz = false; if (TN.sec) secKapat(); // gerçek bir basış geldi: tarayıcının yuttuğu temas / tuşla seçim söz konusu değil
+    // gerçek bir basış geldi: tarayıcının yuttuğu temas / tuşla seçim söz konusu değil. Tuşla seçim SÜRERKEN ekrana değen el (avuç) izlemeyi kapatmaz.
+    if (!(e.pointerType === 'touch' && TN.sec)) { TN.iz = false; if (TN.sec) secKapat(); }
     if (e.pointerType === 'pen') {
       if (TN.bek) TN.bek.f(); // bekleyen «havada tuş» eylemi çizgi başlamadan uygulanır
       TN.yut.delete(e.pointerId); // yeni temas temiz başlar: önceki hareketin «yutuldu» işareti bu vuruşa taşınmaz
@@ -700,6 +703,7 @@
 
   // ───────────────────────── rol koruması: «yalnız çizim» / «vurgu + çizim» görevinde kalem HİÇBİR şeye tıklamaz
   const ARAYUZ = ['[data-kalem-arayuz]', '.abi-serit', '.abi-hap', '.abi-dug', '.abi-menu', '.abi-ip', '.abx',
+    '[data-ab-cark]', // çark (yön menüsü): araç girişi orada; sıkı görevde de kalem çarkı kullanabilsin
     // Akademi uygulamasının kendi kalem arayüzü (sıkı görevde kalem bunları kullanabilsin)
     '.t9kalem-hud', '.t9kalem-serit', '.t9kalem-hap', '.t9kalem-secbar', '.t9kalem-tamyer', '.t9kalem-girdi', '.t9kalem-kart', '.t9kalem-kapi'];
   const kendiMi = el => { try { return !!(el && el.closest && el.closest(ARAYUZ.join(','))); } catch (_) { return false; } };
@@ -814,7 +818,7 @@
   // ───────────────────────── dışa açılan yüz
   const X = (W.AbKalemX = {
     surum: 1, _engel: 0, _son: null,
-    al, hepsi, yaz, sifirla, kaynak: k => (hepsi()._kaynak || {})[k] || '',
+    al, hepsi, yaz, yazAcik: true, sifirla, kaynak: k => (hepsi()._kaynak || {})[k] || '', // yazAcik: yaz(k, v, { acik: true }) var
     sema: () => ({ gruplar: GRUP.map(g => ({ id: g[0], ad: g[1], ac: g[2] })), ayarlar: SEMA.map(s => Object.assign({ k: s[0], grup: s[1], tip: s[2], on: s[3], ad: s[4], ac: s[5] }, s[6] || {})), eylemler: EYLEM.slice(), uclar: UC }),
     senaryo: () => depo().etkin, senaryolar, senaryoSec, senaryoYaz, senaryoKaldir, disa, ice,
     cihaz, hedefKarar, hedefTur, sikiMi, metinKarar, tusVar, silgiUcu, tusArac, basinc, tabanKalin, genislik, egimDerece, dengeleyici, avuc,

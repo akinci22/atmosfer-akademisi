@@ -29,7 +29,7 @@
   // (ders süzgeci, İngilizce), vurgu.js (tek görünür kod MTO 351E) değişti → '8d'. ESZ5 ARA5: SURUM (akici.js … öbür modüller) '8d'; ctrltik.js ve
   // yeni ara-kart.js (arama motoru + cevap kartı) '8e'.
   const SURUM3 = '9a'; // IST-013 kalem ucu basılı tut · IST-012 vurgu.js seçim şeridi + sessiz fotoğraflı not (IST-011 sol basılı tut)
-  const SURUM_D = { 'ctrltik.js': '9a', 'yuzen.js': SURUM3, 'menu.js': SURUM3, 'ara-kart.js': '8f', 'kalem.js': '9g', 'kalem-cekirdek.js': 'x3', 'kalem-ayar.js': 'x3', 'akici.js': '9c', 'vurgu.js': '9d', 'sade.js': '9c', 'terim.js': '9c' }; // HIZ 11 Ara: '9c' = başarım düzeltmeleri // ARA5: ctrltik + ara-kart değişti → 8e
+  const SURUM_D = { 'ctrltik.js': '9a', 'yuzen.js': SURUM3, 'menu.js': SURUM3, 'ara-kart.js': '8f', 'kalem.js': '9h', 'kalem-cekirdek.js': 'x4', 'kalem-ayar.js': 'x4', 'akici.js': '9c', 'vurgu.js': '9e', 'cark.js': 'c1', 'sade.js': '9c', 'terim.js': '9c' }; // HIZ 11 Ara: '9c' = başarım düzeltmeleri // ARA5: ctrltik + ara-kart değişti → 8e
   const oku = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const yaz = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* özel pencere */ } };
   const okuJ = (k) => { try { const x = JSON.parse(oku(k) || 'null'); return x && typeof x === 'object' ? x : {}; } catch (e) { return {}; } };
@@ -147,6 +147,10 @@ ${SB_INCE}{scrollbar-width:auto}
   // FERAH (11 Ara): site geneli yazı standardı (ortak/ferah.css) — sayfa kendi <link> satırını taşımıyorsa buradan eklenir
   if (!document.querySelector('link[href*="ortak/ferah.css"]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = `${KOK}ortak/ferah.css?v=1`; (document.head || document.documentElement).appendChild(l); }
   etk7Yukle('menu.js'); etk7Yukle('yuzen.js'); etk7Yukle('terim.js');
+  // ÇARK (IST-014): sitenin gezinme + araç girişi (ortak/cark.js; yanındaki cark-*.js dosyalarını kendi sürüm ekiyle kendisi yükler).
+  // Şimdilik yalnız statik sayfalar: Akademi uygulamasının kökünde çarkın uygulama köprüsü hazır olana dek yüklenmez.
+  const uygKok = () => { try { return document.documentElement.getAttribute('data-ab-kalem') === 'uygulama' || !!window.__akKomutTus || !!document.querySelector('meta[name="atmosfer-akademisi"][content="tek-kok"]'); } catch (e) { return false; } };
+  if (!uygKok()) etk7Yukle('cark.js');
   let kalemIstendi = false; // kalem.js tek kez yüklenir: boşta yükleyici de kalemin ilk dokunuşu da bunu çağırır
   // IST-006: gömülü Ders Kitaplığı (arama balonu / yüzen panel iframe'i) da okuma yüzeyidir → kalem orada da çizer
   // KALEM X (11 Ara): kalem çekirdeği (ortak/kalem-cekirdek.js → window.AbKalemX: ayar + görev + hareket) her belgede, iframe'ler dahil.
@@ -254,6 +258,7 @@ ${SB_INCE}{scrollbar-width:auto}
   // yakalama evresi: tutulan boşluğun tekrarlarını yut, Shift'i izle, kipe ve menüye tuşları önce ver
   addEventListener('keydown', (e) => {
     { const M = window.AbMenu; if (M && M.__tus && M.__tus(e)) return; } // sitenin bağlam menüsü açıksa tuşlar önce ona (oklar, Enter, Esc, boşluk)
+    { const C = window.AbCark; if (C && C.__tus && C.__tus(e)) return; } // çark: W basılı + oklar / E / Esc (çark açıkken ya da W tutulurken)
     if (e.key === 'Shift') { if (!shiftT) shiftT = performance.now(); return; }
     if (e.key === ' ') {
       if (tut) {
@@ -567,12 +572,15 @@ html.ab-kume-sol .ab-balon,html.ab-kume-sol .abi-dug,html.ab-kume-sol .ab-kulak{
   // ---------- yüzen düğme kümesi (mavi ara balonu + kalem düğmesi) hiçbir düğmeyi örtmez ----------
   // Sağ kenarda --ab-sag (html üstünde; sayfa verir: yana yerleşik çekmece genişliği) kadar içeri durur; kümenin altında etkileşimli
   // bir öğe kalıyorsa dikeyde en yakın boş aralığa kayar (11 px adım, 3 sütun; kendi yüzeyleri ve sade.js çizgileri yok sayılır).
-  const KUME_YOK = '.ab-balon, .abi-dug, .ab-ic, .abm, .abe';
+  const KUME_YOK = '.ab-balon, .abi-dug, .ab-ic, .abm, .abe, .abc-kolon, .abc-baloncuk, .abc-kulak';
   const KUME_ETK = 'a[href], button, input, select, textarea, summary, label, [role=button], [role=tab], [role=slider], [role=switch], [role=checkbox], [role=menuitem], [tabindex]:not([tabindex="-1"]), [onclick], .ab-kulak';
   const sagPay = () => { let v = 0; try { v = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ab-sag')) || 0; } catch (e) { v = 0; } return Math.max(0, Math.min(v, genis() - 80)); };
   function kumeKutu(y, B) { // kümenin dikey aralığı: balon + (varsa) 10 px üstündeki 40 px kalem düğmesi (üstte yer yoksa altında)
     const dg = document.querySelector('.abi-dug');
     let ust = y, alt = y + B;
+    // çark kolonu (.abc-kolon; çark kipinde kalem düğmesi ve ✂ gizlidir): balonun 10 px üstüne dizilir, boyu baloncuk sayısına bağlı
+    const kol = document.querySelector('.abc-kolon');
+    if (kol && !kol.hidden && kol.getClientRects().length) { const h = kol.getBoundingClientRect().height; ust = Math.min(ust, y - 10 - h); }
     if (dg && !dg.hidden && dg.getClientRects().length) {
       const dy = y - 50 < 60 ? y + B + 10 : y - 50; ust = Math.min(ust, dy); alt = Math.max(alt, dy + 40);
       // uygulamada (html[data-ab-kalem=uygulama]) kalem düğmesi yoktur, ✂ onun yerinde durur: üstünde ikinci bir düğme payı ayrılmaz
@@ -679,7 +687,7 @@ html.ab-kume-sol .ab-balon,html.ab-kume-sol .abi-dug,html.ab-kume-sol .ab-kulak{
   let solZ = 0, solZ2 = 0;
   function kumeSolBak() {
     const H = document.documentElement;
-    const K = [balon, document.querySelector('.abi-dug'), document.querySelector('.abb-kdug'), kulak].filter((el) => el && !el.hidden && el.getClientRects().length).map((el) => el.getBoundingClientRect());
+    const K = [balon, document.querySelector('.abi-dug'), document.querySelector('.abb-kdug'), kulak, ...document.querySelectorAll('.abc-baloncuk, .abc-kulak')].filter((el) => el && !el.hidden && el.getClientRects().length).map((el) => el.getBoundingClientRect());
     let ortu = false;
     if (K.length) for (const m of document.querySelectorAll(ORTU)) {
       const r = acikKutu(m); if (!r) continue;
