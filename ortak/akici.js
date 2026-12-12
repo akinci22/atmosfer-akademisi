@@ -4,7 +4,9 @@
   'use strict';
   if (window.AbAkici) return;
   let UST = true; try { UST = window.self === window.top; } catch (e) { UST = false; }
-  if (!UST) return;
+  // tam ekran kabuğunun çerçevesi («abkabuk») sayfanın asıl belgesidir: akıcı gezinme orada da çalışır
+  let KABUKTA = false; try { KABUKTA = !UST && window.name === 'abkabuk' && window.parent === window.top; } catch (e) { KABUKTA = false; }
+  if (!UST && !KABUKTA) return;
   const W = window, d = document, H = d.documentElement, EP = Element.prototype;
   const oku = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const yaz = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /**/ } };

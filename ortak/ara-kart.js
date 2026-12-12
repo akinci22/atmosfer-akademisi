@@ -21,6 +21,12 @@
   const KOK = SRC ? new URL('../', SRC).href : new URL('/', location.href).href;
   const SV = (() => { try { return new URL(SRC).searchParams.get('v') || '8e'; } catch (e) { return '8e'; } })();
   const UST = (() => { try { return window.top === window; } catch (e) { return false; } })();
+  // Tam ekran kabuğu (ortak/kabuk.js): kabuk çerçevesi («abkabuk») sayfanın ASIL belgesidir (kabuk açıkken üst belgenin gövdesi görünmez) → arayüz burada kurulur.
+  // UST = tarayıcının gerçek üst belgesi · ANA = arayüzün sahibi belge (üst belge ya da kabuk çerçevesi) · asilW() = iç çerçevenin isteklerini devrettiği pencere
+  // (kabuk açıksa kabuk çerçevesi, değilse üst belge; çağrı anında bakılır).
+  let KABUKTA = false; try { KABUKTA = !UST && window.name === 'abkabuk' && window.parent === window.top; } catch (e) { KABUKTA = false; }
+  const ANA = UST || KABUKTA;
+  const asilW = () => { if (ANA) return window; const T = window.top; try { if (T.document.documentElement.classList.contains('ab-kabuk-acik')) { const k = T.frames.abkabuk; if (k && k !== window && k.document) return k; } } catch (e) { /* başka köken */ } return T; };
   const HARF = { 'ç': 'c', 'ğ': 'g', 'ı': 'i', 'ö': 'o', 'ş': 's', 'ü': 'u', 'â': 'a', 'î': 'i', 'û': 'u' };
   const normal = (s) => String(s || '').toLocaleLowerCase('tr').replace(/[çğıöşüâîû]/g, (c) => HARF[c]).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -283,7 +289,7 @@
   function ustPencere(url, baslik) {
     let u = new URL(url, KOK);
     if (u.href.startsWith(KOK + 'ders-kitapligi/') && /\/k\//.test(u.hash)) { u.searchParams.set('gomulu', '1'); u.searchParams.set('pn', '1'); }
-    let W = window; try { W = window.top; void W.document; } catch (e) { W = window; }
+    let W = window; try { W = asilW(); void W.document; } catch (e) { W = window; }
     const w = Math.min(980, W.innerWidth * 0.62), h = W.innerHeight * 0.8;
     try { if (W.AbCtrl && W.AbCtrl._pencere) { W.AbCtrl._pencere({ anahtar: 'ab7b:' + u.href, baslik, url: u.href, w, h }); return true; } } catch (e) { /* başka köken */ }
     try { if (W.AbPencere && W.AbPencere.ac) { W.AbPencere.ac({ anahtar: 'abak:' + u.href, baslik, url: u.href, w, h }); return true; } } catch (e) { /* yok */ }
@@ -292,7 +298,7 @@
   function git(yer, ev) {
     const url = typeof yer === 'string' ? yer : yer && yer.url; if (!url) return;
     if (ev && (ev.ctrlKey || ev.metaKey)) { if (ustPencere(url, (yer && yer.ad) || '')) return; }
-    let W = window; try { W = UST ? window : window.top; void W.location.href; } catch (e) { W = window; }
+    let W = window; try { W = asilW(); void W.location.href; } catch (e) { W = window; }
     const u = new URL(url, KOK);
     if (u.origin + u.pathname + u.search === W.location.origin + W.location.pathname + W.location.search && u.hash) W.location.hash = u.hash; else W.location.href = u.href;
   }

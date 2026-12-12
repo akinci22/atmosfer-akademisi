@@ -42,6 +42,12 @@
   if (window.AbMenu) return;
   const d = document, H = d.documentElement, SURUM = '8b';
   let UST = true; try { UST = window.self === window.top; } catch (e) { UST = false; }
+  // Tam ekran kabuğu (ortak/kabuk.js): kabuk çerçevesi («abkabuk») sayfanın ASIL belgesidir (kabuk açıkken üst belgenin gövdesi görünmez) → arayüz burada kurulur.
+  // UST = tarayıcının gerçek üst belgesi · ANA = arayüzün sahibi belge (üst belge ya da kabuk çerçevesi) · asilW() = iç çerçevenin isteklerini devrettiği pencere
+  // (kabuk açıksa kabuk çerçevesi, değilse üst belge; çağrı anında bakılır).
+  let KABUKTA = false; try { KABUKTA = !UST && window.name === 'abkabuk' && window.parent === window.top; } catch (e) { KABUKTA = false; }
+  const ANA = UST || KABUKTA;
+  const asilW = () => { if (ANA) return window; const T = window.top; try { if (T.document.documentElement.classList.contains('ab-kabuk-acik')) { const k = T.frames.abkabuk; if (k && k !== window && k.document) return k; } } catch (e) { /* başka köken */ } return T; };
   const BETIK = d.currentScript;
   const KOK = new URL('..', BETIK && BETIK.src ? BETIK.src : location.href).href;
   const EKAD = 'kay' + 'det';            // sözleşmedeki tanıtma adı (kaynak metinde bölünmüş yazılır)
@@ -53,7 +59,8 @@
   const azHareket = () => !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) || H.dataset.hareket === 'az' || oku('ab:hareket') === 'az';
   const MAC = /Mac|iPhone|iPad|iPod/.test(navigator.platform || '');
   const DOKUNUR = (navigator.maxTouchPoints || 0) > 0 || 'ontouchstart' in window;
-  const ustW = () => { try { return UST ? window : window.top; } catch (e) { return window; } };
+  const ustW = () => { try { return asilW(); } catch (e) { return window; } };
+  const tepeAl = (ad) => { try { const w = window.top; if (w[ad]) return w[ad]; } catch (e) { /* başka köken */ } return window[ad] || null; }; // gerçek üst belgenin işi (tam ekran)
   const ustAl = (ad) => { try { const w = ustW(); if (w[ad]) return w[ad]; } catch (e) { /* başka köken */ } return window[ad] || null; };
   const YAZI = 'input, textarea, select, [contenteditable=""], [contenteditable="true"], [contenteditable="plaintext-only"]';
   const yaziAlani = (el) => !!(el && el.closest && el.closest(YAZI));
@@ -418,17 +425,18 @@ html.abm-dok :is(a[href],img,button,summary,[role=button],[role=tab],figure,canv
 
   // hangi gösterici: üst belge (aynı köken, aynı sürüm) — yoksa bu belge
   function gostericiSec() {
-    if (UST) return G;
+    if (ANA) return G;
     try {
-      const T = window.top, M = T.AbMenu, fe = T.document.fullscreenElement;
+      const T = asilW(), M = T.AbMenu, fe = T.document.fullscreenElement;
       if (M && M.__g && M.surum === SURUM && !(fe && fe.tagName === 'IFRAME')) return M.__g;
     } catch (e) { /* başka köken */ }
     return G;
   }
-  function otele() { // bu belgenin (0, 0) noktası üst belgede nerede (+ ölçek)
+  function otele() { // bu belgenin (0, 0) noktası asıl belgede (üst belge ya da kabuk çerçevesi) nerede (+ ölçek)
     let x = 0, y = 0, k = 1, w = window;
     try {
-      while (w !== w.top && w.frameElement) {
+      const A = asilW();
+      while (w !== A && w !== w.top && w.frameElement) {
         const f = w.frameElement, r = f.getBoundingClientRect(), s = f.offsetWidth ? r.width / f.offsetWidth : 1;
         x = r.left + (f.clientLeft + x) * s; y = r.top + (f.clientTop + y) * s; k *= s; w = w.parent;
       }
@@ -437,8 +445,8 @@ html.abm-dok :is(a[href],img,button,summary,[role=button],[role=tab],figure,canv
   }
   let UZAK = null; // bu belgenin isteğiyle üst belgede açık duran menünün göstericisi
   const aktifG = () => (G.acik() ? G : UZAK && UZAK.acik() ? UZAK : null);
-  const herhangiAcik = () => { if (G.acik() || (UZAK && UZAK.acik())) return true; if (!UST) { try { const M = window.top.AbMenu; return !!(M && M.__g && M.__g.acik()); } catch (e) { return false; } } return false; };
-  function hepsiniKapat(neden) { let v = G.kapat(neden); if (UZAK) { try { v = UZAK.kapat(neden) || v; } catch (e) { /* yok */ } UZAK = null; } if (!UST) { try { const M = window.top.AbMenu; if (M && M.__g && M.__g.acik()) v = M.__g.kapat(neden) || v; } catch (e) { /* yok */ } } return v; }
+  const herhangiAcik = () => { if (G.acik() || (UZAK && UZAK.acik())) return true; if (!ANA) { try { const M = asilW().AbMenu; return !!(M && M.__g && M.__g.acik()); } catch (e) { return false; } } return false; };
+  function hepsiniKapat(neden) { let v = G.kapat(neden); if (UZAK) { try { v = UZAK.kapat(neden) || v; } catch (e) { /* yok */ } UZAK = null; } if (!ANA) { try { const M = asilW().AbMenu; if (M && M.__g && M.__g.acik()) v = M.__g.kapat(neden) || v; } catch (e) { /* yok */ } } return v; }
 
   // =====================================================================================================================
   // BAĞLAM + SAĞLAYICILAR
@@ -707,7 +715,7 @@ html.abm-dok :is(a[href],img,button,summary,[role=button],[role=tab],figure,canv
 
   // 8) sayfa (her zaman en altta)
   ekle('_sayfa', (h) => {
-    const L = [], A = ustAl('AraBalon'), S = ustAl('__abSade'), TE = ustAl('__abTamEkran'), K = ustAl('AbKalem'), V = window.__abVurgu;
+    const L = [], A = ustAl('AraBalon'), S = ustAl('__abSade'), TE = tepeAl('__abTamEkran'), K = ustAl('AbKalem'), V = window.__abVurgu;
     if (A && A.ac) L.push({ id: 'sayfa-ara', ad: 'Ara', simge: IK.ara, calistir: () => A.ac({ odak: true }) });
     let icVar = false; try { icVar = !!(S && (S.icEtkin !== false) && S.ic && S.ic.durum && S.ic.durum().var); } catch (e) { icVar = false; }
     if (icVar) L.push({ id: 'sayfa-ic', ad: 'İçindekiler', simge: IK.liste, calistir: () => (S.ac || S.ic.ac)() });
@@ -866,7 +874,7 @@ html.abm-dok :is(a[href],img,button,summary,[role=button],[role=tab],figure,canv
     if (e.target instanceof Node && G.icinde(e.target)) return; // menünün kendi listesi
     const z = simdi(); if (z - kaySon > 500) kayBas = z; kaySon = z; // 500 ms: yoğun ana iş parçacığında yumuşak ötelemenin adımları seyrekleşir
     if (G.acik() && !ACIK.sayfa && gezinmeYeni(ACIK.t0)) G.kapat('gezinme');
-    else if (!UST && UZAK && UZAK.acik() && gezinmeYeni(sonAcilis)) hepsiniKapat('gezinme');
+    else if (!ANA && UZAK && UZAK.acik() && gezinmeYeni(sonAcilis)) hepsiniKapat('gezinme');
   }, { capture: true, passive: true });
   addEventListener('resize', () => { // alttan sayfa (dokunmatik) açık kalır: tam ekrana geçiş / klavye / yön değişimi onu kapatmasın
     const g = aktifG(); let sayfa = false; try { const D = g && g.durum(); sayfa = !!(D && D.sayfa); } catch (e) { sayfa = false; }

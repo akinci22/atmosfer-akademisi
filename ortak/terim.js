@@ -94,7 +94,8 @@
     } catch (e) { /* yok */ }
     return false;
   }
-  const ustW = () => { try { if (W.top && W.top !== W && W.top.document) return W.top; } catch (e) { /* başka köken */ } return W; };
+  // asıl pencere: tam ekran kabuğunda (ortak/kabuk.js) kabuk çerçevesi («abkabuk») sayfanın asıl belgesidir → kendisi; onun içindeki çerçeveler ona, öbürleri üst belgeye sorar
+  const ustW = () => { try { const T = W.top; if (T && T !== W && T.document) { if (W.name === 'abkabuk' && W.parent === T) return W; if (T.document.documentElement.classList.contains('ab-kabuk-acik')) { const k = T.frames.abkabuk; if (k && k !== W && k.document) return k; } return T; } } catch (e) { /* başka köken */ } return W; };
   const ustAl = (ad) => { try { const w = ustW(); if (w[ad]) return w[ad]; } catch (e) { /* başka köken */ } return W[ad] || null; };
   const IK = (p) => `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">${p}</svg>`;
   const SIMGE = {

@@ -26,6 +26,12 @@
   const d = document, H = d.documentElement;
   const EKAD = 'kay' + 'det';            // sözleşmedeki tanıtma adı (kaynak metinde bölünmüş yazılır)
   let UST = true; try { UST = window.self === window.top; } catch (e) { UST = false; }
+  // Tam ekran kabuğu (ortak/kabuk.js): kabuk çerçevesi («abkabuk») sayfanın ASIL belgesidir (kabuk açıkken üst belgenin gövdesi görünmez) → arayüz burada kurulur.
+  // UST = tarayıcının gerçek üst belgesi · ANA = arayüzün sahibi belge (üst belge ya da kabuk çerçevesi) · asilW() = iç çerçevenin isteklerini devrettiği pencere
+  // (kabuk açıksa kabuk çerçevesi, değilse üst belge; çağrı anında bakılır).
+  let KABUKTA = false; try { KABUKTA = !UST && window.name === 'abkabuk' && window.parent === window.top; } catch (e) { KABUKTA = false; }
+  const ANA = UST || KABUKTA;
+  const asilW = () => { if (ANA) return window; const T = window.top; try { if (T.document.documentElement.classList.contains('ab-kabuk-acik')) { const k = T.frames.abkabuk; if (k && k !== window && k.document) return k; } } catch (e) { /* başka köken */ } return T; };
   const oku = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const yazD = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { /* depolama kapalı */ } };
   const sinir = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -126,7 +132,7 @@ html.aby-surukle iframe{pointer-events:none}
 
   function cAyarla(v, uzak) {
     v = !!v;
-    if (!UST && !uzak) { try { const T = window.top.AbYuzen; if (T && T.__tus) T.__tus('c', v); } catch (e) { /* başka köken */ } }
+    if (!ANA && !uzak) { try { const T = asilW().AbYuzen; if (T && T.__tus) T.__tus('c', v); } catch (e) { /* başka köken */ } }
     if (v === cb) return;
     cb = v;
     if (v) baslat(); else if (!surus) { clearTimeout(gorZ); gorZ = 0; gorAcik = false; esitle(); }
@@ -138,11 +144,12 @@ html.aby-surukle iframe{pointer-events:none}
     cAyarla(true);
   }, true);
   addEventListener('keyup', (e) => { if (e.key === 'c' || e.key === 'C' || e.code === 'KeyC') cAyarla(false); }, true);
-  addEventListener('blur', () => { cAyarla(false); if (UST) setTimeout(icOdak, 0); });
+  addEventListener('blur', () => { cAyarla(false); if (ANA) setTimeout(icOdak, 0); });
   // ESZ4 F5: odak aynı kökenli bir iframe'e (yüzen pencere, arama paneli, çekmece) geçince ya da iframe yeni belge yükleyince o belgeye
   // C tuşu izleyicisi eklenir — iframe sayfası ortak katmanı (yuzen.js) yüklemese ya da henüz yüklemediyse de C üst belgede kipi açar.
   // Belgenin kendi yuzen.js'i de iletir; cAyarla aynı değeri ikinci kez görünce bir şey yapmaz.
   function icBagla(f) {
+    if (UST && f && f.name === 'abkabuk') return; // tam ekran kabuğunun çerçevesi asıl belgedir: C tuşunu kendi yuzen.js'i işler (gizli üst belge ikinci kez işlemesin)
     let w = null; try { w = f && f.contentWindow; if (!w || w.__abyC || !w.document) return; } catch (e) { return; }   // başka köken
     w.__abyC = true;
     const yz = (e) => { try { const a = w.document.activeElement; return yaziAlani(e.target) || yaziAlani(a); } catch (x) { return false; } };
@@ -152,7 +159,7 @@ html.aby-surukle iframe{pointer-events:none}
     w.addEventListener('pagehide', () => cAyarla(false, true));
   }
   function icOdak() { const a = d.activeElement; if (a && a.tagName === 'IFRAME') icBagla(a); }
-  if (UST) {
+  if (ANA) {
     d.addEventListener('load', (e) => { const t = e.target; if (t && t.tagName === 'IFRAME') icBagla(t); }, true);
     d.addEventListener('focusin', icOdak);
   }
@@ -216,7 +223,7 @@ html.aby-surukle iframe{pointer-events:none}
     try { s.kal.releasePointerCapture(s.id); } catch (x) { /* */ }
     if (!cb) esitle();
   }
-  const ustKalkan = () => { if (UST) return false; try { const T = window.top.AbYuzen; return !!(T && T.durum().kalkan); } catch (e) { return false; } };
+  const ustKalkan = () => { if (ANA) return false; try { const T = asilW().AbYuzen; return !!(T && T.durum().kalkan); } catch (e) { return false; } };
   addEventListener('contextmenu', (e) => {
     if (surus || simdi() - sagBit < 450 || (cb && (KAL.size || ustKalkan()))) { e.preventDefault(); e.stopImmediatePropagation(); }
   }, true);

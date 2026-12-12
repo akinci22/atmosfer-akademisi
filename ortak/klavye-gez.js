@@ -13,6 +13,9 @@
   if (window.__klavyeGez) return;
   const doc = document, R = doc.documentElement;
   let UST = true; try { UST = window.self === window.top; } catch (e) { UST = false; }
+  // Tam ekran kabuğunun çerçevesi («abkabuk») sayfanın asıl belgesidir: üst belgedeki gibi davranır (ANA)
+  let KABUKTA = false; try { KABUKTA = !UST && window.name === 'abkabuk' && window.parent === window.top; } catch (e) { KABUKTA = false; }
+  const ANA = UST || KABUKTA;
   const SEC = 'a[href],area[href],button,input:not([type=hidden]),select,textarea,summary,iframe.ab-if,[tabindex]:not([tabindex="-1"]),[role=button],[role=link],[role=tab],[role=menuitem],[role=menuitemradio],[role=menuitemcheckbox],[role=option],[role=checkbox],[role=radio],[role=switch],[role=slider],[contenteditable=""],[contenteditable=true],video[controls],audio[controls],label:has(> input[type=checkbox]),label:has(> input[type=radio])';
   const YON = { ArrowUp: 'yukari', ArrowDown: 'asagi', ArrowLeft: 'sol', ArrowRight: 'sag' };
   const azH = () => (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) || R.dataset.hareket === 'az';
@@ -71,7 +74,7 @@ html.kg-acik [data-kg-odak]:focus,html.kg-acik [data-kg-odak]:focus-visible{outl
   }
   function ortuler(sc) { // kapsamın dışında kalan, üstte yüzen paneller (altındaki öğeler atlanır)
     const L = [];
-    if (!UST) return L;
+    if (!ANA) return L;
     for (const s of ['.ab-pencere:not([hidden]):not(.ab-kapali)', '.ab-menu:not([hidden])']) { const x = doc.querySelector(s); if (x && !x.hasAttribute('aria-hidden') && !sc.contains(x) && !x.contains(sc)) L.push({ el: x, r: x.getBoundingClientRect() }); }
     const ck = doc.getElementById('cekmece');
     if (ck && !ck.hidden && doc.body.classList.contains('ck-acik') && !ck.contains(sc) && getComputedStyle(ck).position === 'fixed') L.push({ el: ck, r: ck.getBoundingClientRect() });
@@ -94,7 +97,7 @@ html.kg-acik [data-kg-odak]:focus,html.kg-acik [data-kg-odak]:focus-visible{outl
     const ae = doc.activeElement;
     const modal = [...doc.querySelectorAll('[aria-modal="true"],dialog[open]')].filter((x) => x.getClientRects().length && !x.closest('[hidden]') && !x.hasAttribute('aria-hidden')).pop();
     if (modal) return modal;
-    if (UST) {
+    if (ANA) {
       const p = doc.querySelector('.ab-pencere:not([hidden]):not(.ab-kapali)');
       if (p && !p.hasAttribute('aria-hidden') && (p.contains(ae) || (cur && p.contains(cur)))) return p;
       const ck = doc.getElementById('cekmece');
@@ -203,7 +206,7 @@ html.kg-acik [data-kg-odak]:focus,html.kg-acik [data-kg-odak]:focus-visible{outl
     if (!c) { const a = baslangic(L, yon); if (a) git(a.el, yon); else bosIlerle(yon, sc); return; }
     const en = enIyi(L, c.getBoundingClientRect(), yon, c);
     if (en) { git(en.el, yon, c.getBoundingClientRect()); return; }
-    if (!UST && disariCik(yon, c.getBoundingClientRect())) return;
+    if (!ANA && disariCik(yon, c.getBoundingClientRect())) return;
     bosIlerle(yon, sc); itele(yon);
   }
   function bosIlerle(yon, sc) { // yönde öğe yok: dikeyde biraz ilerlet (metni okumak için)
@@ -295,7 +298,7 @@ html.kg-acik [data-kg-odak]:focus,html.kg-acik [data-kg-odak]:focus-visible{outl
   function birak() { const ae = doc.activeElement; if (ae && ae.blur) { isaretle(ae); ae.blur(); goster(); } }
 
   function duyur(on, kisa) {
-    if (!UST || !doc.body) return;
+    if (!ANA || !doc.body) return;
     kur();
     if (!hud) { hud = doc.createElement('div'); hud.className = 'kg-hud'; hud.setAttribute('aria-hidden', 'true'); doc.body.appendChild(hud); }
     hud.innerHTML = on ? `${KLAVYE}<span>Klavyeyle gez</span>${kisa ? '' : '<span class="kg-s">oklar gezer</span><kbd>Enter</kbd><span class="kg-s">seçer</span><kbd>Esc</kbd><span class="kg-s">çıkar</span>'}` : `${KLAVYE}<span>Klavyeyle gez kapandı</span>`;

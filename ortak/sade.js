@@ -26,6 +26,9 @@
   const bos = () => false;
   if (oku('ab:sade') === '0') { window.__abSade = { kapali: true, icEtkin: false, kaynak: bos, yenile: bos, ac: bos, kapat: bos }; hazir(); return; }
   let UST = true; try { UST = window.self === window.top; } catch (e) { UST = false; }
+  // Tam ekran kabuğunun çerçevesi («abkabuk») sayfanın asıl belgesidir: ortak içindekiler orada da kurulur (ANA)
+  let KABUKTA = false; try { KABUKTA = !UST && window.name === 'abkabuk' && window.parent === window.top; } catch (e) { KABUKTA = false; }
+  const ANA = UST || KABUKTA;
 
   // ---------- 1) çift tık ----------
   const TEK = 'a[href], button, summary, [role=button], [role=tab], [role=menuitem], [role=link], label, input[type=checkbox], input[type=radio], input[type=button], input[type=submit]';
@@ -50,7 +53,7 @@
 
   let KAYNAK = null;
   window.__abSade = { cift: sayac, icEtkin: false, kaynak: (fn) => { KAYNAK = typeof fn === 'function' ? fn : null; return false; }, yenile: bos, ac: bos, kapat: bos };
-  if (!UST || /^abpn:/.test(window.name || '') || oku('ab:icindekiler') === '0' || /[?&]gomulu=1/.test(location.search)) { hazir(); return; }
+  if (!ANA || /^abpn:/.test(window.name || '') || oku('ab:icindekiler') === '0' || /[?&]gomulu=1/.test(location.search)) { hazir(); return; }
 
   // ---------- 2) ortak içindekiler ----------
   const AD = 'ab-ic';

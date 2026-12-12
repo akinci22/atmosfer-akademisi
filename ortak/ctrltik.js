@@ -16,6 +16,12 @@
   'use strict';
   if (window.AbCtrl) return;
   let UST = true; try { UST = window.self === window.top; } catch (e) { UST = false; }
+  // Tam ekran kabuğu (ortak/kabuk.js): kabuk çerçevesi («abkabuk») sayfanın ASIL belgesidir (kabuk açıkken üst belgenin gövdesi görünmez) → arayüz burada kurulur.
+  // UST = tarayıcının gerçek üst belgesi · ANA = arayüzün sahibi belge (üst belge ya da kabuk çerçevesi) · asilW() = iç çerçevenin isteklerini devrettiği pencere
+  // (kabuk açıksa kabuk çerçevesi, değilse üst belge; çağrı anında bakılır).
+  let KABUKTA = false; try { KABUKTA = !UST && window.name === 'abkabuk' && window.parent === window.top; } catch (e) { KABUKTA = false; }
+  const ANA = UST || KABUKTA;
+  const asilW = () => { if (ANA) return window; const T = window.top; try { if (T.document.documentElement.classList.contains('ab-kabuk-acik')) { const k = T.frames.abkabuk; if (k && k !== window && k.document) return k; } } catch (e) { /* başka köken */ } return T; };
   const BETIK = document.currentScript;
   const SRC = BETIK && BETIK.src ? BETIK.src : location.href;
   const KOK = new URL('..', SRC).href;
@@ -28,7 +34,7 @@
   const FORMUL = '.katex-display, mjx-container, .MathJax_Display, .formul-kap, [data-tex], .katex, math';
   const KONTROL = 'input:not([type=hidden]), select, textarea, button, [role=slider]';
   const BOSLUK = true; // ETK6-4 Ctrl+Boşluk açık
-  const ust = () => { try { return UST ? window : window.top; } catch (e) { return window; } };
+  const ust = () => { try { return asilW(); } catch (e) { return window; } };
   const ustCtrl = () => { try { return ust().AbCtrl || null; } catch (e) { return null; } };
   const SV = (() => { try { return new URL(SRC).searchParams.get('v') || '8a'; } catch (e) { return '8a'; } })(); // pencere.js bu dosyanın sürümüyle
 
@@ -122,7 +128,7 @@ html.abpn-kip .abpn-hedef.abpn-yer{position:relative!important;inset:auto!import
     return p;
   }
   // pencere iframe'inden gelen Esc → o pencereyi kapat (gömülü kitaplık {ab:'kapat'} yollar)
-  if (UST) window.addEventListener('message', (e) => {
+  if (ANA) window.addEventListener('message', (e) => {
     if (e.origin !== location.origin || !e.data || e.data.ab !== 'kapat') return;
     const f = [...d.querySelectorAll('.abp iframe')].find((x) => x.contentWindow === e.source); if (!f) return;
     const pn = f.closest('.abp'); if (pn && pn.dataset.abp && window.AbPencere) window.AbPencere.kapat(pn.dataset.abp);
@@ -132,7 +138,7 @@ html.abpn-kip .abpn-hedef.abpn-yer{position:relative!important;inset:auto!import
   const buyukMu = (el) => { const r = el.getBoundingClientRect(); return r.height > innerHeight * 1.6 || r.width * r.height > innerWidth * innerHeight * 1.5; };
   const disSvg = (s) => { while (s && s.parentElement && s.parentElement.closest('svg')) s = s.parentElement.closest('svg'); return s; };
   function blokBul(t) {
-    if (UST && d.getElementById('cekmece')) { const pk = t.closest('.pn-kap, .pn-sar'); const b = pk && pk.querySelector(':scope > .pn-ac'); if (b) return { tur: 'dk', b }; }
+    if (ANA && d.getElementById('cekmece')) { const pk = t.closest('.pn-kap, .pn-sar'); const b = pk && pk.querySelector(':scope > .pn-ac'); if (b) return { tur: 'dk', b }; }
     let f = t.closest(FORMUL);
     if (f) { while (f.parentElement && f.parentElement.closest(FORMUL)) f = f.parentElement.closest(FORMUL); return { tur: 'formul', el: f }; }
     let s = t.closest('canvas, svg, img, video, picture');
@@ -193,7 +199,7 @@ html.abpn-kip .abpn-hedef.abpn-yer{position:relative!important;inset:auto!import
     const by = !!(o && o.buyut);
     if (B.tur === 'dk') { B.b.click(); return true; }
     const el = B.el, r = el.getBoundingClientRect(), W = ust(), iw = W.innerWidth, ih = W.innerHeight;
-    if (UST && (B.tur === 'formul' || B.tur === 'sekil' || B.tur === 'klon')) {
+    if (ANA && (B.tur === 'formul' || B.tur === 'sekil' || B.tur === 'klon')) {
       stil();
       const k = B.tur === 'formul' ? 1.6 : 1.2;
       T._pencere({ anahtar: `ab7k:${location.pathname}${location.hash}|${secici(el)}`, baslik: baslikBul(el, B.tur), w: sinir(r.width * k + 40, 320, iw - 16), h: sinir(r.height * k + 80, 200, ih * 0.86), ciz: klonCiz(el, B.tur), buyut: by });
@@ -293,7 +299,7 @@ html.abpn-kip .abpn-hedef.abpn-yer{position:relative!important;inset:auto!import
     if (t.closest('.ab-sy, .abv-p') || eleme(t)) return; // sayfa / araç satırları ve İşaretlerim: kendi Ctrl + tık'ları (yüzen pencere)
     const a = t.closest('a[href]');
     if (a && !/^(#|javascript:)?$/i.test((a.getAttribute('href') || '').trim())) {
-      if (!UST) return; // E8 (3 Ara): pencere içi sayfada bağa Ctrl + tık = yeni tarayıcı sekmesi (ara-balon.js, yakalama evresinde önce çalışır)
+      if (!ANA) return; // E8 (3 Ara): pencere içi sayfada bağa Ctrl + tık = yeni tarayıcı sekmesi (ara-balon.js, yakalama evresinde önce çalışır)
       e.preventDefault(); e.stopImmediatePropagation(); bagAc(a); return;
     }
     const B = blokBul(t); if (!B) return;
@@ -301,7 +307,7 @@ html.abpn-kip .abpn-hedef.abpn-yer{position:relative!important;inset:auto!import
     ac(B, e);
   }, true);
   // Ctrl+tık'ın tarayıcıdaki yan etkisi (seçim) olmasın
-  addEventListener('mousedown', (e) => { if ((e.ctrlKey || e.metaKey) && e.button === 0 && !e.shiftKey && acikMi('ctrltik') && e.target && e.target.closest && !e.target.closest('a[href], ' + YAN + ', ' + ABUI) && !yaziAlani(e.target) && !(UST && e.target.closest('.abp'))) { const s = window.getSelection && window.getSelection(); if (s && !s.isCollapsed) s.removeAllRanges(); } }, true);
+  addEventListener('mousedown', (e) => { if ((e.ctrlKey || e.metaKey) && e.button === 0 && !e.shiftKey && acikMi('ctrltik') && e.target && e.target.closest && !e.target.closest('a[href], ' + YAN + ', ' + ABUI) && !yaziAlani(e.target) && !(ANA && e.target.closest('.abp'))) { const s = window.getSelection && window.getSelection(); if (s && !s.isCollapsed) s.removeAllRanges(); } }, true);
 
   // ---------- Ctrl+Boşluk: yeni ayrı arama paneli ----------
   const YOL = { 'harita-okulu': 'mto302e', 'sinoptik-brifing': 'mto302e', 'hava-analizi-proje-rehberi': 'mto302e', 'hec-hms': 'mto316', 'hidrometeoroloji-quiz': 'mto316', 'cfd-temelleri': 'mto303e', 'bulut-fizigi-rehberi': 'mto342e' };

@@ -5977,7 +5977,7 @@
   // menüde «Pencerede aç» yüzen pencereyi açar. Kullanıcının kendi tık / dokunuşu (isTrusted) yerinde pencere kalır.
   window.addEventListener('click', (e) => {
     const a = e.target && e.target.closest && e.target.closest('.so-yer .so-yer-c[href]'); if (!a || e.button || e.shiftKey || e.altKey) return;
-    if (e.ctrlKey || e.metaKey || !e.isTrusted) { e.preventDefault(); e.stopImmediatePropagation(); try { (window.top === window ? window : window.top).location.assign(a.href); } catch (x) { location.assign(a.href); } return; }
+    if (e.ctrlKey || e.metaKey || !e.isTrusted) { e.preventDefault(); e.stopImmediatePropagation(); try { const T = window.top; let W = T; if (T !== window) { try { const k = T.document.documentElement.classList.contains('ab-kabuk-acik') ? T.frames.abkabuk : null; if (k && k.document) W = k; } catch (z) { W = T; } } W.location.assign(a.href); } catch (x) { location.assign(a.href); } return; } // tam ekran kabuğu açıksa bağ kabuğun çerçevesinde açılır (üst belge gezinirse tam ekran düşer)
     if (soYerPencere(a)) { e.preventDefault(); e.stopImmediatePropagation(); }
   }, true);
   const YER_SIM = { kavram: 'atlas', terim: 'terim', formul: 'formul', soru: 'sorular', sayfa: 'ic', arac: 'hesap', sim: 'anim', lab: 'anim', harita: 'harita', atlas: 'atlas', kitap: 'raf' };
