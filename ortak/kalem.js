@@ -313,9 +313,33 @@
     if (katGizli(o.k)) g.classList.add('abi-kgiz'); // katman gizli (plan() satır içi display'i yönetir; sınıf ayrı)
     OGE.set(o.i, it); return it;
   }
+  // Silinen çizginin izi: DEPO.x = [{ i, t, x: 1 | 0 }]. Çizgi `o` dizisinden gerçekten çıkar (eski okuyucular değişmez); eşitleme hiçbir şeyi
+  // silmeden birleştirdiği için çizgiyi `o`'ya geri ekleyebilir → yüklemede izi «silindi» olan kimlik yine düşer. Geri alınca aynı kimliğe
+  // x: 0 + yeni zaman yazılır (kimlik başına en yeni iz geçerli).
+  // İz yalnız eşitleme kullanılan cihazda yazılır (ab:esitle-durum = eşitleme en az bir kez çalışmış) ya da depo zaten iz taşıyorsa;
+  // eşitleme kullanmayanda depo biçimi eskisiyle aynı kalır (boşalan sayfanın anahtarı silinir).
+  const IZ_SINIR = 4000, izSira = (a, b) => (+a.t || 0) - (+b.t || 0);
+  const esitlemeVar = () => oku('ab:esitle-durum') != null;
+  function izHarita() {
+    const M = new Map();
+    for (const q of Array.isArray(DEPO.x) ? DEPO.x : []) { if (!q || q.i == null) continue; const e = M.get(q.i); if (!e || (+q.t || 0) >= (+e.t || 0)) M.set(q.i, q); }
+    return M;
+  }
+  function izYaz(i, sil) {
+    if (!esitlemeVar() && !(Array.isArray(DEPO.x) && DEPO.x.length)) return;
+    const E = Array.isArray(DEPO.x) ? DEPO.x : []; let son = 0, L = [];
+    for (const q of E) { if (!q) continue; if (q.i === i) son = Math.max(son, +q.t || 0); else L.push(q); }
+    L.push({ i, t: Math.max(Date.now(), son + 1), x: sil ? 1 : 0 }); // öbür cihazın saati ileride olsa da buradaki son işlem en yeni iz olur
+    if (L.length > IZ_SINIR) L = L.sort(izSira).slice(L.length - IZ_SINIR); // sınır aşılırsa en eski izler gider (dizi sırası değil, zaman)
+    DEPO.x = L;
+  }
   function yukle() {
     const v = okuJ(anahtar());
     DEPO = v && Array.isArray(v.o) ? v : { v: 1, o: [] };
+    // aynı kimlik iki kez gelmişse (eşitleme birleşimi) en yeni damgalı kalır; izi «silindi» olan çizgi düşer
+    const M = izHarita(), tek = new Map(); let at = false; // at: düşecek öğe var (yoksa depoya hiç dokunulmaz)
+    for (const o of DEPO.o) { if (!o || o.i == null) continue; const q = M.get(o.i); if (q && q.x) { at = true; continue; } const e = tek.get(o.i); if (e) at = true; if (!e || (+o.t || 0) > (+e.t || 0)) tek.set(o.i, o); }
+    if (at) DEPO.o = DEPO.o.filter((o) => !o || o.i == null || tek.get(o.i) === o);
     DEPO.o.forEach(ogeKur);
     if (DEPO.o.length) { gozle(); plan(); }
   }
@@ -348,8 +372,9 @@
   }
   function sakla() {
     let j = JSON.stringify(DEPO);
+    if (j.length > 600000 && Array.isArray(DEPO.x) && DEPO.x.length > 300) { DEPO.x = DEPO.x.slice().sort(izSira).slice(-300); j = JSON.stringify(DEPO); } // yer daralınca canlı çizgiden önce eski izler gider
     while (j.length > 600000 && DEPO.o.length > 1) { const x = DEPO.o.shift(); const it = OGE.get(x.i); if (it) { it.g.remove(); OGE.delete(x.i); } j = JSON.stringify(DEPO); }
-    const dolu = DEPO.o.length || (Array.isArray(DEPO.k) && DEPO.k.length > 1);
+    const dolu = DEPO.o.length || (Array.isArray(DEPO.k) && DEPO.k.length > 1) || (Array.isArray(DEPO.x) && DEPO.x.length); // silinenlerin izi de saklanır (eşitlemede dirilmesin)
     if (!yaz(anahtar(), dolu ? j : null) && dolu) ipucu('Tarayıcı depolaması dolu ya da kapalı: çizim yalnız bu açılışta kalır.');
   }
   function cizgiEkle(P, f, w) {
@@ -376,14 +401,18 @@
   function ogeSil(o, geriye) {
     const i = DEPO.o.indexOf(o); if (i >= 0) DEPO.o.splice(i, 1);
     const it = OGE.get(o.i); if (it) { it.g.remove(); OGE.delete(o.i); }
+    izYaz(o.i, true);
     if (geriye) KL.geri.push({ t: 'sil', o });
   }
+  const ogeGeri = (o) => { if (!o || OGE.has(o.i)) return; DEPO.o.push(o); ogeKur(o); izYaz(o.i, false); }; // silinen çizgi yerine döner (izi «duruyor» olur)
+  const renkYaz = (o, r) => { o.r = r; o.t = Date.now(); const it = OGE.get(o.i); if (it && it.ic.firstChild) it.ic.firstChild.setAttribute('stroke', r); }; // damga: eşitlemede eski renkli kopya yenilir
   function geriAl(sessiz) {
     const a = KL.geri.pop(); if (!a) { if (sessiz !== true) ipucu('Geri alınacak çizim yok.'); return; }
     if (a.t === 'ek') ogeSil(a.o, false);
     else if (a.t === 'ekler') a.L.forEach((o) => ogeSil(o, false));
-    else if (a.t === 'sil') { DEPO.o.push(a.o); ogeKur(a.o); }
-    else if (a.t === 'temiz') a.L.forEach((o) => { DEPO.o.push(o); ogeKur(o); });
+    else if (a.t === 'sil') ogeGeri(a.o);
+    else if (a.t === 'temiz') a.L.forEach(ogeGeri);
+    else if (a.t === 'renk') a.L.forEach((x) => renkYaz(x[0], x[1]));
     sakla(); gozle(); plan();
   }
   function temizle() {
@@ -413,6 +442,91 @@
       }
     }
     if (n) { sakla(); plan(); }
+  }
+
+  // ---------- çarkın seçim aracı (cark-secim.js) için: çizgi isabeti · dikdörtgen · işaretle (sil) / geri al · renk ----------
+  // Bölütlenmiş çizgi (o.g) tek çizgidir: kimliği ilk parçanın kimliği. Varsayılan yalnız yazılan katman; { tum: true } bütün görünür katmanlar.
+  function kGruplar(tum) {
+    const G = new Map();
+    if (H.classList.contains('abi-gizle')) return G; // çizimler gizliyken seçilecek bir şey yok
+    if (planli) hemenYerles();
+    for (const it of OGE.values()) {
+      if (it.tur !== 'k' || !it.t) continue;
+      const o = it.o;
+      if (katGizli(o.k) || (!tum && (o.k || 'k1') !== aktifKat())) continue;
+      const a = o.g || o.i; let g = G.get(a);
+      if (!g) { g = { i: a, g: o.g || '', katman: o.k || 'k1', L: [], l: Infinity, t: Infinity, r: -Infinity, b: -Infinity }; G.set(a, g); }
+      g.L.push(it);
+      const p = o.p, h = (o.w || 2) / 2, ox = it.t[0], oy = it.t[1];
+      for (let j = 0; j + 1 < p.length; j += 2) { const X = p[j] + ox, Y = p[j + 1] + oy; if (X - h < g.l) g.l = X - h; if (X + h > g.r) g.r = X + h; if (Y - h < g.t) g.t = Y - h; if (Y + h > g.b) g.b = Y + h; }
+    }
+    return G;
+  }
+  const kSonuc = (g) => ({ i: g.i, g: g.g, katman: g.katman, kutu: { left: r1(g.l), top: r1(g.t), right: r1(g.r), bottom: r1(g.b) } });
+  const bolutSon = (p, j) => (j + 3 < p.length ? [p[j + 2], p[j + 3]] : [p[j], p[j + 1]]);
+  function kIsabet(x, y, sec) {
+    const out = [];
+    for (const g of kGruplar(!!(sec && sec.tum)).values()) {
+      if (x < g.l - 12 || x > g.r + 12 || y < g.t - 12 || y > g.b + 12) continue;
+      let vur = false;
+      for (const it of g.L) {
+        const o = it.o, lx = x - it.t[0], ly = y - it.t[1], esik = Math.max(10, o.w / 2 + 5), p = o.p;
+        for (let j = 0; j + 1 < p.length; j += 2) { const b = bolutSon(p, j); if (uzak(lx, ly, p[j], p[j + 1], b[0], b[1]) <= esik) { vur = true; break; } }
+        if (vur) break;
+      }
+      if (vur) out.push(kSonuc(g));
+    }
+    return out;
+  }
+  function bolutKeser(ax, ay, bx, by, r) { // bölüt dikdörtgenin içinden geçiyor mu (uçları dışarıda kalsa da)
+    let t0 = 0, t1 = 1; const dx = bx - ax, dy = by - ay;
+    const P = [-dx, dx, -dy, dy], Q = [ax - r.left, r.right - ax, ay - r.top, r.bottom - ay];
+    for (let k = 0; k < 4; k++) {
+      if (P[k] === 0) { if (Q[k] < 0) return false; continue; }
+      const t = Q[k] / P[k];
+      if (P[k] < 0) { if (t > t1) return false; if (t > t0) t0 = t; } else { if (t < t0) return false; if (t < t1) t1 = t; }
+    }
+    return true;
+  }
+  function kKutuIcinde(r, sec) {
+    const out = []; if (!r) return out;
+    for (const g of kGruplar(!!(sec && sec.tum)).values()) {
+      if (g.r < r.left || g.l > r.right || g.b < r.top || g.t > r.bottom) continue;
+      let ic = false;
+      for (const it of g.L) {
+        const p = it.o.p, ox = it.t[0], oy = it.t[1];
+        for (let j = 0; j + 1 < p.length; j += 2) { const b = bolutSon(p, j); if (bolutKeser(p[j] + ox, p[j + 1] + oy, b[0] + ox, b[1] + oy, r)) { ic = true; break; } }
+        if (ic) break;
+      }
+      if (ic) out.push(kSonuc(g));
+    }
+    return out;
+  }
+  const ISARET = new Map(); // çizgi kimliği → geri al girdisi (yalnız bu açılışta); çizgi depodan çıkar, izi kalır (eşitlemede dirilmez)
+  const kParcalar = (i) => DEPO.o.filter((o) => o && (o.i === i || o.g === i));
+  function kIsaretle(i) {
+    const L = kParcalar(i); if (!L.length) return false;
+    if (KL.s && !KL.s.bitti) cizgiIptal();
+    const a = { t: 'temiz', L };
+    L.forEach((o) => ogeSil(o, false)); KL.geri.push(a); ISARET.set(i, a); // Ctrl+Z de geri getirir (aynı girdi)
+    sakla(); plan(); return true;
+  }
+  function kIsaretKaldir(i) {
+    const a = ISARET.get(i); if (!a) return false; ISARET.delete(i);
+    const j = KL.geri.indexOf(a); if (j < 0) return false; // «geri al» ile zaten dönmüş
+    KL.geri.splice(j, 1); a.L.forEach(ogeGeri);
+    sakla(); gozle(); plan(); return true;
+  }
+  // seçim aracının beş rengi (vurgu.js RENK sırası): fosforlu çizgide vurgu tonu, kalem çizgisinde aynı rengin koyusu; '#rrggbb' doğrudan
+  const SEC_RENK = [['#ffd43b', '#b45309'], ['#69db7c', '#15803d'], ['#74c0fc', '#1d4ed8'], ['#f783ac', '#be185d'], ['#ffa94d', '#c2410c']];
+  function kRenkVer(i, v) {
+    const L = kParcalar(i); if (!L.length) return false;
+    const dogrudan = typeof v === 'string' && /^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(v) ? v : '';
+    if (typeof v === 'string' && !dogrudan && !/^\d+$/.test(v)) return false; // geçersiz renk dizesi çizgiyi görünmez yapmasın
+    const sira = SEC_RENK[sinir(+v || 0, 0, SEC_RENK.length - 1)];
+    const eski = L.map((o) => [o, o.r]);
+    L.forEach((o) => renkYaz(o, dogrudan || sira[o.f ? 0 : 1]));
+    KL.geri.push({ t: 'renk', L: eski }); sakla(); return true;
   }
 
   // ---------- çizim yüzeyi (kipli açılışta her işaretçi) + kapı (kalem-yalnız oturumda yalnız kalem) ----------
@@ -709,7 +823,8 @@
   const otoUygun = () => !kipli() && !akademi() && !uyg() && !digerKalem() && !okumaKalemi();
   // çarkın kırp-çiz kipi (cark-eylem.js, html.abc-cizkip): kalem / fare sürüklemesi kırpmayı başlatır, sayfaya çizgi düşmez.
   // Kapı yine kurulur (kalem sürüklemesinde tarayıcı sayfayı çekmesin); kalem oturumu ile kip aynı anda açık kalmaz.
-  const carkCiz = () => H.classList.contains('abc-cizkip');
+  // Seçim kipi (cark-secim.js, html.abc-seckip) aynı kuralla çalışır: kalem ucu çizmez, dokunuş / sürükleme seçim aracına geçer.
+  const carkCiz = () => H.classList.contains('abc-cizkip') || H.classList.contains('abc-seckip');
   const carkCizHedef = (el) => { try { return !(el && el.closest && el.closest('a[href], button, input, textarea, select, label, [contenteditable=""], [contenteditable="true"]')); } catch (x) { return false; } };
 
   // ---------- kalemin görevi (rol; çekirdekten) ----------
@@ -1673,7 +1788,7 @@ html[data-theme=dark] .abi-ayar select,html[data-tema=koyu] .abi-ayar select{bac
     if (!KL.acik && okumaKalemi() && (!k || k === 'kalem')) { try { window.__kalem.ac(); return; } catch (x) { /* okuma kalemi yoksa ortak açılır */ } } // tam ekran okumada tek kalem: okumanınki
     if (akademi() && (!k || k === 'kalem') && !DIS.size) { akademiKalem(); return; }
     if (KL.acik && k) { kipSec(k); return; }
-    try { const C = window.AbCark; if (C && typeof C.cizKip === 'function' && C.cizKip()) C.cizKip(false); } catch (x) { /* çark yok */ } // kalem açılınca çarkın kırp-çiz kipi kapanır
+    try { const C = window.AbCark; if (C && typeof C.cizKip === 'function' && C.cizKip()) C.cizKip(false); if (C && C.secim && C.secim.acik && C.secim.acik()) C.secim.kapat(); } catch (x) { /* çark yok */ } // kalem açılınca çarkın kırp-çiz ve seçim kipi kapanır
     const AY = kalemAyar(true), oto = !akademi() && kalemle !== false && (KL.hap || kalemle === true || (KL.acik && KL.oto)) && AY.oto && !AY.parmak;
     otoTemizle(); cizgiIptal();
     KL.hap = false; KL.acik = true; KL.oto = oto;
@@ -1695,6 +1810,7 @@ html[data-theme=dark] .abi-ayar select,html[data-tema=koyu] .abi-ayar select{bac
     bildir();
   }
   d.addEventListener('abcizkip', (e) => { if (e.detail && e.detail.acik && (KL.acik || KL.hap)) kapat(); }); // çarkın kırp-çiz kipi açılınca sayfadaki kalem oturumu kapanır
+  d.addEventListener('abcseckip', (e) => { if (e.detail && e.detail.acik && (KL.acik || KL.hap)) kapat(); }); // seçim kipi de öyle
   // Akademi uygulamasının kalemi (t9kalem; komut tuşu N)
   function beyazYukle(f) { // IST-009: beyaz yüzen sayfa (ortak/beyaz.js, ilk basışta yüklenir)
     if (window.AbBeyaz) { f(window.AbBeyaz); return; }
@@ -1875,11 +1991,15 @@ html[data-theme=dark] .abi-ayar select,html[data-tema=koyu] .abi-ayar select{bac
     ayarEkle(a) { if (Array.isArray(a) && a[0] && !AYAR_EK.find((x) => x[0] === a[0]) && !AYARLAR.find((x) => x[0] === a[0])) AYAR_EK.push(a); },
     ayarAc, ipucu, goster,
     capa: { bul: capaBul, secici, rota, olc, sec: bulSec, altindaki },
+    // çarkın seçim aracı: çizgi isabeti [{ i, g, katman, kutu }] · dikdörtgen · işaretle (sil) / geri al · renk (0–4 ya da '#rrggbb');
+    // secKipTanir: seçim kipinde (html.abc-seckip) kalem ucu çizmez, dokunuş / sürükleme seçim aracına geçer
+    isabet: (x, y, sec) => kIsabet(x, y, sec), kutuIcinde: (r, sec) => kKutuIcinde(r, sec), isaretle: (i) => kIsaretle(i), isaretKaldir: (i) => kIsaretKaldir(i),
+    renkVer: (i, v) => kRenkVer(i, v), metinUstu: (x, y) => metinUstu(x, y), secKipTanir: 1,
     // N7 sınama / ölçüm: olay işleme süresi ve çizim karesi aralığı (ms); dokunma kararı (sahte TouchEvent ile)
     _olcum: () => ({ islem: ozetle(OLC.islem), kare: ozetle(OLC.kare), raw: RAW }), _olcSifirla: () => { OLC.islem = []; OLC.kare = []; },
     _dokun: (e) => dokunKarar(e), _parmakGez: () => !!(KL.yz && KL.yz.dataset.p === 'gez'),
     _tur: (x, y) => hedefTur(altindaki(x, y), { clientX: x, clientY: y }),
-    _sifirla: () => { cizgiIptal(); DEPO.o.slice().forEach((o) => ogeSil(o, false)); KL.geri.length = 0; sakla(); plan(); }, // sınama: bu görünümün depo + geri yığını boşalır
+    _sifirla: () => { cizgiIptal(); DEPO.o.slice().forEach((o) => ogeSil(o, false)); KL.geri.length = 0; delete DEPO.x; ISARET.clear(); sakla(); plan(); }, // sınama: bu görünümün depo + geri yığını boşalır
     // IST-013: vurgu.js kalem ucu basılı tut → bu dokunuşun çizgisi iz bırakmadan biter, işaretçi yakalaması bırakılır
     _birak: (id) => {
       const s = KL.s; if (!s || s.id !== id || s.bitti) return false;

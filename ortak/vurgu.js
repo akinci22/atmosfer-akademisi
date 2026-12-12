@@ -272,11 +272,32 @@
 
   // ---------- depo ----------
   let DEPO = { v: 1, o: [] };
-  function depoOku() { try { const v = JSON.parse(oku('ab:vg') || 'null'); DEPO = v && Array.isArray(v.o) ? v : { v: 1, o: [] }; } catch (e) { DEPO = { v: 1, o: [] }; } DEPO.o.forEach((o) => { if (o && o.d) o.d = KOD_GOR(o.d); }); }
+  // Silinen işaretin izi: DEPO.x = [{ id, ts, sil: 1 | 0 }]. İşaret `o` dizisinden gerçekten çıkar (eski okuyucular değişmez); eşitleme hiçbir şeyi
+  // silmeden birleştirdiği için onu `o`'ya geri ekleyebilir → okurken izi «silindi» olan kimlik yine düşer. Geri alınca sil: 0 + yeni zaman.
+  // İz yalnız eşitleme kullanılan cihazda yazılır (ab:esitle-durum = eşitleme en az bir kez çalışmış) ya da depo zaten iz taşıyorsa;
+  // eşitleme kullanmayanda depo biçimi eskisiyle aynı kalır.
+  const IZ_SINIR = 3000;
+  const esitlemeVar = () => oku('ab:esitle-durum') != null;
+  function izYaz(id, silindi) {
+    if (!esitlemeVar() && !(Array.isArray(DEPO.x) && DEPO.x.length)) return;
+    const E = Array.isArray(DEPO.x) ? DEPO.x : []; let son = 0, L = [];
+    for (const q of E) { if (!q) continue; if (q.id === id) son = Math.max(son, +q.ts || 0); else L.push(q); }
+    L.push({ id, ts: Math.max(Date.now(), son + 1), sil: silindi ? 1 : 0 }); // öbür cihazın saati ileride olsa da buradaki son işlem en yeni iz olur
+    if (L.length > IZ_SINIR) L = L.sort((a, b) => (+a.ts || 0) - (+b.ts || 0)).slice(L.length - IZ_SINIR); // sınır aşılırsa en eski izler gider
+    DEPO.x = L;
+  }
+  function izSuz() {
+    if (!Array.isArray(DEPO.x) || !DEPO.x.length) return;
+    const M = new Map(); for (const q of DEPO.x) { if (!q || q.id == null) continue; const e = M.get(q.id); if (!e || (+q.ts || 0) >= (+e.ts || 0)) M.set(q.id, q); }
+    DEPO.o = DEPO.o.filter((o) => { const q = o && M.get(o.id); return !(q && q.sil); });
+  }
+  function depoOku() { try { const v = JSON.parse(oku('ab:vg') || 'null'); DEPO = v && Array.isArray(v.o) ? v : { v: 1, o: [] }; } catch (e) { DEPO = { v: 1, o: [] }; } izSuz(); DEPO.o.forEach((o) => { if (o && o.d) o.d = KOD_GOR(o.d); }); }
   function sakla() {
     let j = JSON.stringify(DEPO);
+    if (j.length > 1500000 && Array.isArray(DEPO.x) && DEPO.x.length > 300) { DEPO.x = DEPO.x.slice().sort((a, b) => (+a.ts || 0) - (+b.ts || 0)).slice(-300); j = JSON.stringify(DEPO); } // yer daralınca canlı işaretten önce eski izler gider
     while (j.length > 1500000 && DEPO.o.length > 1) { DEPO.o.shift(); j = JSON.stringify(DEPO); }
-    if (!yaz('ab:vg', DEPO.o.length ? j : null) && DEPO.o.length) ipucu('Tarayıcı depolaması dolu ya da kapalı: işaret yalnız bu açılışta kalır.');
+    const dolu = DEPO.o.length || (Array.isArray(DEPO.x) && DEPO.x.length); // silinenlerin izi de saklanır (eşitlemede dirilmesin)
+    if (!yaz('ab:vg', dolu ? j : null) && DEPO.o.length) ipucu('Tarayıcı depolaması dolu ya da kapalı: işaret yalnız bu açılışta kalır.');
     d.dispatchEvent(new CustomEvent('abvurgu', { detail: { n: DEPO.o.length } }));
     if (PANEL) PANEL.yaz();
   }
@@ -791,10 +812,65 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
   function sil(id, sessiz) {
     try { FDB.sil(id).catch(() => {}); } catch (e) { /* yok */ }
     const i = DEPO.o.findIndex((x) => x.id === id); if (i < 0) return;
-    const [o] = DEPO.o.splice(i, 1); SON_SIL = { o, i };
+    const [o] = DEPO.o.splice(i, 1); SON_SIL = { o, i }; izYaz(id, true);
     const c = CANLI.get(id); if (c) { birak(c); CANLI.delete(id); }
     sakla(); boya(); kutular(); kartKapat();
-    if (!sessiz) ipucu(o.t === 'n' ? 'Not silindi.' : 'Vurgu silindi.', 'Geri al', () => { if (!SON_SIL) return; DEPO.o.splice(Math.min(SON_SIL.i, DEPO.o.length), 0, SON_SIL.o); SON_SIL = null; sakla(); bagla(true); });
+    if (!sessiz) ipucu(o.t === 'n' ? 'Not silindi.' : 'Vurgu silindi.', 'Geri al', () => { if (!SON_SIL) return; DEPO.o.splice(Math.min(SON_SIL.i, DEPO.o.length), 0, SON_SIL.o); izYaz(SON_SIL.o.id, false); SON_SIL = null; sakla(); bagla(true); });
+  }
+  // ---------- çarkın seçim aracı (cark-secim.js): isabet · dikdörtgen · işaretle (sil) / geri al · kategori ----------
+  function isaretKutular(c) { // işaretin ekrandaki dikdörtgenleri: yazı satır satır · formül / şekil vurgulanan bölge · not iğnesi
+    if (!gecerli(c)) return [];
+    let L = [];
+    try {
+      if (c.o.t === 'n') L = c.pin && c.pin.isConnected && !c.pin.hidden ? [c.pin.getBoundingClientRect()] : [];
+      else if (c.r) L = [...c.r.getClientRects()];
+      else { const k = hedefKutu(c); if (k) L = [{ left: k.l, top: k.t, right: k.l + k.w, bottom: k.t + k.h, width: k.w, height: k.h }]; }
+    } catch (e) { L = []; }
+    return L.filter((q) => q.width > 0.5 && q.height > 0.5);
+  }
+  const birlesik = (L) => { let l = Infinity, t = Infinity, r = -Infinity, b = -Infinity; for (const q of L) { l = Math.min(l, q.left); t = Math.min(t, q.top); r = Math.max(r, q.right); b = Math.max(b, q.bottom); } return { left: l, top: t, right: r, bottom: b }; };
+  function isabet(x, y) { // → [{ id, t, kutu }]
+    const out = [];
+    for (const c of CANLI.values()) {
+      const L = isaretKutular(c), p = c.o.t === 'm' ? 1 : c.o.t === 'n' ? 8 : 0;
+      if (L.some((q) => x >= q.left - p && x <= q.right + p && y >= q.top - p && y <= q.bottom + p)) out.push({ id: c.o.id, t: c.o.t, kutu: birlesik(L) });
+    }
+    return out;
+  }
+  function kutuIcinde(r) {
+    const out = []; if (!r) return out;
+    for (const c of CANLI.values()) {
+      const L = isaretKutular(c);
+      if (L.some((q) => !(q.right < r.left || q.left > r.right || q.bottom < r.top || q.top > r.bottom))) out.push({ id: c.o.id, t: c.o.t, kutu: birlesik(L) });
+    }
+    return out;
+  }
+  const ISARET = new Map(); // kimlik → { o, i }: geri almak için, yalnız bu açılışta
+  function isaretle(id) { // ipucu göstermeden sil; isaretKaldir(id) geri getirir (çoklu seçimde çark kendi «Geri al» şeridini gösterir)
+    const i = DEPO.o.findIndex((x) => x && x.id === id); if (i < 0) return false;
+    const eski = ISARET.get(id); if (eski) clearTimeout(eski.z);
+    const [o] = DEPO.o.splice(i, 1); izYaz(id, true);
+    const s = { o, i, z: 0 }; ISARET.set(id, s);
+    const c = CANLI.get(id); if (c) { birak(c); CANLI.delete(id); }
+    sakla(); boya(); kutular(); kartKapat();
+    // geri alma süresi geçince notun fotoğrafı da gider; yalnız bu silmenin kendi girdisi hâlâ duruyorsa (araya geri al + yeniden sil girmediyse)
+    s.z = setTimeout(() => { if (ISARET.get(id) !== s) return; ISARET.delete(id); if (!bul(id)) { try { FDB.sil(id).catch(() => {}); } catch (e) { /* yok */ } } }, 9000);
+    return true;
+  }
+  function isaretKaldir(id) {
+    const s = ISARET.get(id); if (!s) return false; ISARET.delete(id); clearTimeout(s.z);
+    if (bul(id)) return false;
+    DEPO.o.splice(Math.min(s.i, DEPO.o.length), 0, s.o); izYaz(id, false);
+    sakla(); bagla(true); return true;
+  }
+  function katVer(id, ad) { // işaretin Notlarım kategorisi; uygulamanın açık eşlemesi (ab:vg-kat → e) başka kategori gösteriyorsa o da güncellenir
+    const o = bul(id); ad = tek(ad).slice(0, 60); if (!o || !ad) return false;
+    o.kat = ad; katEkle(ad);
+    try {
+      const L = JSON.parse(oku('ab:vg-kat') || 'null');
+      if (L && !Array.isArray(L) && Array.isArray(L.k) && L.e && typeof L.e === 'object' && L.e[id]) { const k = L.k.find((q) => q && q.ad === ad); if (k && L.e[id] !== k.id) { L.e[id] = k.id; yaz('ab:vg-kat', JSON.stringify(L)); } }
+    } catch (e) { /* biçim farklı */ }
+    sakla(); return true;
   }
 
   // ---------- vurgu kartı: renk · not · sil · İşaretlerim ----------
@@ -932,7 +1008,7 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
     if (pen && t instanceof Element && t.closest(KALEM_ORTU)) t = ucAlti(e.clientX, e.clientY);
     if (!(t instanceof Element) || yaziAlani(t) || t.closest(UI) || t.closest(CARK)) return;
     if (sol && !solUygun(t)) return;
-    if (pen && d.documentElement.classList.contains('abc-cizkip')) return; // çarkın kırp-çiz kipi: kalem sürüklemesi kırpar, basılı tut vurgusu başlamaz
+    if (pen && (H.classList.contains('abc-cizkip') || H.classList.contains('abc-seckip'))) return; // çarkın kırp-çiz / seçim kipi: kalem sürüklemesi kırpar ya da seçer, basılı tut vurgusu başlamaz
     { const C = window.AbCark; if (C && C.solHedef && C.solHedef(e, t, { sol, pen })) return; } // çark bu basışı aldı (boşta / işarette); yazı üstünde varsayılan ayarda vurgu aynen sürer
     TUT = { id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, aktif: false, P: [], sol, pen, m: sol ? 1 : 2, b: e.button };
     TUT.hz = setTimeout(() => { if (TUT && !TUT.aktif) halkaAc(TUT.x, TUT.y); }, sol ? 200 : 170);
@@ -1297,6 +1373,7 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
       if (!c.pin || !c.pin.isConnected || c.kap !== kb.kap || c.pinSabit !== kb.sabit) {
         if (c.pin) c.pin.remove();
         const b = d.createElement('button'); b.type = 'button'; b.className = 'abv-pin abv-ui'; b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9h10M7 13h7"/></svg>';
+        b.dataset.id = c.o.id; // seçim aracı iğneyi kimliğiyle eşler
         b.setAttribute('aria-label', 'Not: ' + (tek(c.o.m) || 'boş').slice(0, 80)); b.title = tek(c.o.m).slice(0, 160) || 'Not';
         b.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); ac(c.o.id); });
         b.addEventListener('pointerdown', (e) => e.stopPropagation());
@@ -1484,7 +1561,12 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
         if (ciz) cizim.push({ dis: 'ak', t: 'c', id: 'akc:' + r, r, n: ciz, x: isFinite(x0) ? x0 : 0, y: isFinite(y0) ? y0 : 0, w: isFinite(x1) ? x1 - x0 : 0, h: isFinite(y1) ? y1 - y0 : 0, p: ad, d: dd, s: '#/' + r, c: 2 });
       } else if (k.startsWith('abk:') && k !== 'abk:gizli') {
         let v = null; try { v = JSON.parse(oku(k) || 'null'); } catch (e) { v = null; }
-        const O = v && Array.isArray(v.o) ? v.o : []; if (!O.length) continue;
+        let O = v && Array.isArray(v.o) ? v.o : [];
+        if (O.length && Array.isArray(v.x) && v.x.length) { // izi «silindi» olan çizgi (eşitleme depoya geri eklemiş olabilir) sayılmaz
+          const M = new Map(); for (const q of v.x) { if (!q || q.i == null) continue; const e = M.get(q.i); if (!e || (+q.t || 0) >= (+e.t || 0)) M.set(q.i, q); }
+          O = O.filter((o) => { const q = o && M.get(o.i); return !(q && q.x); });
+        }
+        if (!O.length) continue;
         let yol = k.slice(4); yol = yol.startsWith(KOKYOL) ? yol.slice(KOKYOL.length) : yol.replace(/^\/+/, '');
         const G = new Map();
         for (const o of O) { if (!o) continue; const h = o.h || ''; if (!G.has(h)) G.set(h, []); G.get(h).push(o); }
@@ -1615,7 +1697,7 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
       let L = (sek === 'n' ? N : sek === 'c' ? C : sek === 't' ? V.concat(N) : V).slice();
       if (bu) L = L.filter((o) => K.has(o.s));
       if (q) { const k = kucuk(q); L = L.filter((o) => kucuk([ozet(o), o.b, o.sb, o.d, KOD_ES[o.d] || '', o.p, o.y, etkSem(o), etkAd(o), etkL(o).includes('geri') ? 'geri bak sonra bak' : ''].join(' ')).includes(k)); }
-      const dersOf = (o) => (o.t === 'n' && o.kat) || KOD_GOR(o.d) || 'Genel', konuOf = (o) => (o.dis ? o.p || 'Sayfa' : baglamSatir(o) || o.p || 'Sayfa');
+      const dersOf = (o) => (!o.dis && o.kat) || KOD_GOR(o.d) || 'Genel', konuOf = (o) => (o.dis ? o.p || 'Sayfa' : baglamSatir(o) || o.p || 'Sayfa');
       const L0 = L, esay = {}; L0.forEach((o) => etkL(o).forEach((k) => { esay[k] = (esay[k] || 0) + 1; }));
       const DR = [...new Set(L0.map(dersOf))].sort((a, b) => a.localeCompare(b, 'tr'));
       if (dr && !DR.includes(dr)) dr = '';
@@ -1633,7 +1715,7 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
       DEPO.o.forEach((o) => { if (o.ust && varL.has(o.ust) && !varL.has(o.id) && o.ust !== o.id) { if (!COC.has(o.ust)) COC.set(o.ust, []); COC.get(o.ust).push(o); } }); // öbür sekmeden (not ↔ vurgu) alt öğeler
       COC.forEach((X) => X.sort((a, b) => (a.z || 0) - (b.z || 0)));
       const G = new Map();
-      for (const o of L) { const g = (o.t === 'n' && o.kat) || KOD_GOR(o.d) || 'Genel'; if (!G.has(g)) G.set(g, new Map()); const A = G.get(g), a = o.dis ? o.p || 'Sayfa' : baglamSatir(o) || o.p || 'Sayfa'; if (!A.has(a)) A.set(a, []); A.get(a).push(o); }
+      for (const o of L) { const g = dersOf(o); if (!G.has(g)) G.set(g, new Map()); const A = G.get(g), a = o.dis ? o.p || 'Sayfa' : baglamSatir(o) || o.p || 'Sayfa'; if (!A.has(a)) A.set(a, []); A.get(a).push(o); }
       const disSatir = (o) => `<li data-id="${esc(o.id)}" data-dis="${esc(o.dis)}"><button type="button" class="abv-p-git" title="Yerine git · ${MAC ? '⌘' : 'Ctrl'} + tık, ${MAC ? '⌘' : 'Ctrl'} + Enter ya da orta tık: yüzen pencerede"><span class="abv-cz" style="--r:${o.t === 'c' ? '#64748b' : RENK[0][0]}"></span><span><b>${o.t === 'c' ? IK.kalem + esc(o.n + ' kalem çizimi') : esc(tek(o.m).slice(0, 220))}</b>${((k) => (k ? `<small>${esc(k)}</small>` : ''))([o.t === 'c' ? '' : 'kalem notu', tarih(o.z)].filter(Boolean).join(' · '))}</span></button></li>`;
       const satir = (o) => o.dis ? disSatir(o) : `<li data-id="${esc(o.id)}"><span class="abv-p-tut" title="Tut ve sürükle: başka bir satırın üstüne bırak → onun alt grubu olur · en üstteki şeride bırak → alt gruptan çıkar" aria-hidden="true">⠿</span><button type="button" class="abv-p-git" title="Yerine git · ${MAC ? '⌘' : 'Ctrl'} + tık, ${MAC ? '⌘' : 'Ctrl'} + Enter ya da orta tık: yüzen pencerede"><span class="abv-cz" style="--r:${RENK[sinir(o.c || 0, 0, 4)][0]}"></span><span><b>${etkSem(o) ? `<em class="abv-p-e" title="${esc(etkAd(o))}">${esc(etkSem(o))}</em>` : ''}${esc(ozet(o))}</b>${formulCiz(o)}<small>${esc([o.t === 'n' ? TURAD[o.kn || o.k] || '' : '', o.t === 'n' && o.y ? '«' + tek(o.y).slice(0, 70) + '»' : '', tarih(o.zd || o.z)].filter(Boolean).join(' · '))}</small></span></button>`
         + `<button type="button" class="abv-rn" data-a="renk" title="Rengi değiştir" aria-label="Rengi değiştir"><i style="--r:${RENK[sinir(o.c || 0, 0, 4)][0]}"></i></button><button type="button" data-a="sil" title="Sil" aria-label="Sil">${IK.sil}</button>${COC.has(o.id) ? `<details class="abv-p-alt"${ACIK.has(o.id) ? ' open' : ''}><summary>${COC.get(o.id).length} alt işaret</summary><ul>${COC.get(o.id).map(satir).join('')}</ul></details>` : ''}</li>`;
@@ -1745,6 +1827,9 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
     secKip, // seçerek vurgula kipi: secKip(true / false) aç / kapat, secKip() durum
     secimiVurgula: () => { const D = secimDurumu(); return D ? hemenVurgula(D.r, false) : null; }, // var olan seçimi «Vurgulandı · Geri al» yoluyla
     solUygun, SEKIL, carkKanca: 1, // çark: sol basılı tutta hedef sınıflaması tek yerden (carkKanca: pointerdown'da AbCark.solHedef soruluyor)
+    // çarkın seçim aracı: isabet(x, y) / kutuIcinde({left, top, right, bottom}) → [{ id, t, kutu }] · isaretle(id) ipucusuz siler, isaretKaldir(id) geri getirir ·
+    // katVer(id, ad) Notlarım kategorisi · UI: bu katmanın kendi arayüz seçicileri (çark bunların üstünde açılmaz)
+    isabet, kutuIcinde, isaretle, isaretKaldir, katVer, UI,
     // sınama / tanı: işaretin ekrandaki kutuları (metin aralığı satırları ya da öğe kutusu)
     _kutu: (id) => { const c = CANLI.get(id); if (!c || !gecerli(c)) return []; let L = []; try { L = c.r ? [...c.r.getClientRects()] : c.el ? [c.el.getBoundingClientRect()] : []; } catch (e) { L = []; } return L.filter((q) => q.width > 0.5 || q.height > 0.5).map((q) => [Math.round(q.left), Math.round(q.top), Math.round(q.width), Math.round(q.height)]); },
   };
@@ -1760,6 +1845,7 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
   const renkAl = (v) => { const i = sinir(+v || 0, 0, RENK.length - 1); if (i !== renk) { renk = i; kipRenk(); } };
   d.addEventListener('abayar', (e) => { const x = e.detail; if (x && x.k === 'vgrenk') renkAl(x.v); });
   addEventListener('storage', (e) => { if (e.key === 'ab:vg') yenidenBagla(); else if (e.key === 'ab:vgrenk') renkAl(e.newValue); });
+  addEventListener('ab-esitle-geldi', () => { try { yenidenBagla(); } catch (e) { /* yok */ } }); // eşitleme bu belgede depoyu güncelledi (storage olayı aynı belgede doğmaz)
   d.addEventListener('visibilitychange', () => { if (!d.hidden && CANLI.size) bagla(false); });
   const ilk = () => { stil(); azYaz(); bagla(true); };
   if (DEPO.o.length || okuS('ab:vg-git')) { if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', ilk, { once: true }); else ilk(); }
