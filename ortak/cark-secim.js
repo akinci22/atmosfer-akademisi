@@ -42,8 +42,9 @@
   }
   function vCanli() { const v = V(); return v && fn(v, 'canli') ? (safe(() => v.canli(), []) || []).filter((c) => c && c.bagli) : []; }
   function vOge(id, t, kutu, ek) { return Object.assign({ kaynak: 'v', id, t: t || (vBul(id) || {}).t || 'm', kutu }, ek || {}); }
-  // iğne → not kimliği: aria-label «Not: <ilk 80 harf>» ile eşle; birden çoksa bağlı yere en yakın olan
+  // iğne → not kimliği: önce data-id (K2), yoksa aria-label «Not: <ilk 80 harf>» ile eşle; birden çoksa bağlı yere en yakın olan
   function pinId(pin) {
+    if (pin.dataset && pin.dataset.id && vBul(pin.dataset.id)) return pin.dataset.id; // K2: iğne kimliği taşır
     const et = tek((pin.getAttribute('aria-label') || '').replace(/^Not:\s*/, ''));
     const pr = pin.getBoundingClientRect();
     const aday = vListe().filter((o) => o.t === 'n' && (tek(o.m).slice(0, 80) || 'boş') === et);

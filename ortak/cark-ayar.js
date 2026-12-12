@@ -84,6 +84,7 @@
 .abca-bas{display:flex;align-items:center;gap:8px;margin-bottom:4px}.abca-bas b{font-size:18px;flex:1}
 .abca-sekler,.abca-prof,.abca-seg,.abca-dugmeler{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 .abca-sekler{border-bottom:1px solid #e2e8f0;padding-bottom:8px}
+.abca .abca-rehber{margin-left:auto;border-color:#bcd0f7;color:#1d4ed8;font-weight:600}
 .abca-prof label{display:flex;align-items:center;gap:6px;font-size:15px}
 .abca-rozet{font-size:11px;background:#dcfce7;color:#166534;border-radius:6px;padding:1px 5px;margin-left:4px}
 .abca h3{font-size:15px;margin:18px 0 6px;color:#334155}
@@ -267,7 +268,7 @@
       const sek = [['cark', 'Çark'], ['balon', 'Baloncuklar'], ['hazir', 'Hazır düzenler'], ['ayar', 'Davranış'], ['yedek', 'Yedek']];
       return (o.gomulu ? '' : '<div class="abca-bas"><b>Çark ve baloncuklar</b><button type="button" data-is="kapat" aria-label="Kapat">×</button></div>')
         + `<div class="abca-prof" role="group" aria-label="Düzenlenen cihaz">${prof}<label><input type="checkbox" data-is="hepsi" ${tekMi() ? 'checked' : ''}> Bütün cihazlarda aynı</label></div>`
-        + `<div class="abca-sekler" role="tablist">${sek.map(([k, a]) => `<button type="button" role="tab" data-is="sekme" data-v="${k}" aria-selected="${S.sek === k}" aria-pressed="${S.sek === k}">${a}</button>`).join('')}</div>`
+        + `<div class="abca-sekler" role="tablist">${sek.map(([k, a]) => `<button type="button" role="tab" data-is="sekme" data-v="${k}" aria-selected="${S.sek === k}" aria-pressed="${S.sek === k}">${a}</button>`).join('')}<button type="button" class="abca-rehber" data-is="rehber">Nasıl kullanılır?</button></div>`
         + `<div class="abca-ileti" aria-live="polite">${esc(S.ileti)}</div>`;
     }
     function yuvaSay(id, ch) {
@@ -407,6 +408,11 @@
       const v = el.dataset.v;
       switch (ad) {
         case 'kapat': sok(); if (o.kapat) o.kapat(); return;
+        case 'rehber': { // mini rehberler (cark-rehber.js; cark.js boşta yükler, yoksa burada yüklenir)
+          if (C.rehber && C.rehber.ac) { C.rehber.ac(); return; }
+          const s = d.createElement('script'); s.src = safe(() => new URL('cark-rehber.js' + SORGU, BETIK).href, 'cark-rehber.js'); s.async = true;
+          s.onload = () => { if (C.rehber && C.rehber.ac) C.rehber.ac(); }; (d.head || d.documentElement).appendChild(s); return;
+        }
         case 'profil': S.p = v; S.yol = null; S.yuva = null; S.onay = null; ileti(PROF[v] + ' düzenleniyor'); break;
         case 'sekme': S.sek = v; S.onay = null; S.ekle = false; ileti(''); break;
         case 'yol': yolKes(+el.dataset.i + 1); S.yuva = null; break;

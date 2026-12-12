@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Çark rehberi — Atmosfer Akademisi</title>
+<meta name="description" content="Çark: kendi kurduğun, iç içe, yönlü menü. Kısa canlandırmalarla aç, yöne çek, iç içe gez, klavye, kenar baloncukları, seçim aracı ve düzenleyici; altta dene.">
+<meta name="color-scheme" content="light">
+<style>
+  :root { --zemin: #ffffff; --yazi: #0f172a; --ikincil: #475569; --cizgi: #e2e8f0; --vurgu: #1d4ed8; --kutu: #f6f8fc; --acc: #1d5fd6; --gut: clamp(16px, 4vw, 40px); }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--zemin); color: var(--yazi); font: 18px/1.65 "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow-wrap: break-word; }
+  main { max-width: 920px; margin: 0 auto; padding: 20px var(--gut) 72px; }
+  header.ust { display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--cizgi); padding-bottom: 14px; margin-bottom: 8px; }
+  header.ust .yer { color: var(--ikincil); font-size: 16px; }
+  a { color: var(--vurgu); }
+  h1 { font-size: clamp(28px, 2rem + 1.4vw, 40px); line-height: 1.15; letter-spacing: -.02em; margin: 22px 0 8px; }
+  .lede { color: var(--ikincil); font-size: 19px; margin: 0 0 18px; max-width: 70ch; }
+  h2 { font-size: 24px; line-height: 1.3; margin: 0 0 12px; }
+  section { margin-top: 48px; padding-top: 28px; border-top: 1px solid var(--cizgi); }
+  ul.madde { padding-left: 1.2em; margin: 10px 0 0; }
+  ul.madde li { margin: 8px 0; }
+  ul.madde li::marker { color: var(--vurgu); }
+  kbd { display: inline-block; min-width: 1.7em; padding: 0 .4em; border: 1px solid #cbd5e1; border-bottom-width: 3px; border-radius: 7px; background: #f8fafc; font: 600 .9em/1.45 "IBM Plex Sans", system-ui, sans-serif; text-align: center; }
+  .rehber-kap { min-height: 200px; }
+  .bekle { color: var(--ikincil); }
+  .uyari { background: #fff7ed; border: 1px solid #fed7aa; border-radius: 12px; padding: 12px 16px; }
+  .bos-alan { position: relative; min-height: 280px; margin: 18px 0; border: 2px dashed #cbd5e1; border-radius: 18px; background: #fbfcfe; }
+  .bos-alan::before { content: "Boş alan · burada basılı tut ya da kenardaki baloncuğu kullan"; position: absolute; left: 16px; top: 12px; right: 16px; color: #64748b; font-size: 15px; pointer-events: none; }
+  .ornek { background: var(--kutu); border: 1px solid var(--cizgi); border-radius: 14px; padding: 16px 18px; max-width: 70ch; }
+  .formul { display: inline-block; padding: 1px 10px; border-radius: 999px; background: #eaf1fd; border: 1px solid #bcd0f7; color: #1e3a8a; font-weight: 600; white-space: nowrap; }
+  .dugmeler { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0 0; }
+  .dugmeler button { font: inherit; font-size: 16px; font-weight: 600; min-height: 44px; padding: 6px 16px; border: 1px solid #cbd5e1; border-radius: 12px; background: #fff; color: var(--yazi); cursor: pointer; }
+  .dugmeler button:hover { border-color: var(--vurgu); color: var(--vurgu); }
+  .dugmeler button:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
+  footer { margin-top: 56px; color: var(--ikincil); font-size: 16px; border-top: 1px solid var(--cizgi); padding-top: 16px; }
+  :where(.ab-s) { position: relative; }
+  .ab-s .ab-et { position: absolute !important; left: 0; top: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  header.ust a.site.ab-s { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; border-radius: 12px; color: var(--ikincil); }
+  @media (max-width: 480px) { body { font-size: 17px; } h2 { font-size: 21px; } .lede { font-size: 18px; } }
+</style>
+<link rel="preload" href="../ortak/yazi/plex-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../ortak/yazi/plex-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../ortak/ferah.css">
+</head>
+<body>
+<main>
+  <header class="ust">
+    <a class="site ab-s" href="../" aria-label="Atmosfer Akademisi" title="Atmosfer Akademisi"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.2 12 4.5l8 6.7"/><path d="M6.2 9.8v9.7h11.6V9.8"/></svg><span class="ab-et">Atmosfer Akademisi</span></a>
+    <span class="yer">Atmosfer Akademisi · Çark</span>
+  </header>
+
+  <h1>Çark rehberi</h1>
+  <p class="lede">Çark, kendi kurduğun iç içe ve yönlü menü. Kısa canlandırmalarla öğren, sonra aşağıda dene.</p>
+  <ul class="madde">
+    <li><strong>Aç:</strong> boş bir yerde basılı tut, sağ kenardaki çark baloncuğunu kullan ya da klavyede açan tuşu (ilk ayar <kbd>W</kbd>) basılı tut.</li>
+    <li><strong>Seç:</strong> parçanın yönüne çek, bırak. Ortada bırakırsan hiçbir şey olmaz.</li>
+    <li><strong>İç içe:</strong> bir parça başka bir çark açabilir; <kbd>Esc</kbd> bir üst seviyeye döner.</li>
+    <li><strong>Senin çarkın:</strong> boş yuvadaki «Ekle» ile neyin nerede duracağını sen seçersin.</li>
+  </ul>
+
+  <section id="tanitim" aria-labelledby="tanitim-b">
+    <h2 id="tanitim-b">Kısa tanıtımlar</h2>
+    <div id="rehber" class="rehber-kap"><p class="bekle">Tanıtımlar yükleniyor…</p></div>
+  </section>
+
+  <section id="alistirma" aria-labelledby="alistirma-b">
+    <h2 id="alistirma-b">Alıştırma alanı</h2>
+    <ul class="madde">
+      <li>Aşağıdaki boş alanda sol tuşa basılı tut: çark açılır.</li>
+      <li>Örnek yazının bir yerini vurgula, sonra çarktan «Seçim» ile seç.</li>
+      <li>Bir tanıtımdaki «Sen dene» düğmesi, yaptıklarını sol altta tek tek işaretler.</li>
+    </ul>
+    <div class="bos-alan" aria-label="Boş alıştırma alanı"></div>
+    <p class="ornek">Isı denklemi bir sıcaklık alanının zamanla nasıl yayıldığını anlatır: <span class="formul">∂T/∂t = κ ∇²T</span>. Burada κ ısıl yayılım katsayısıdır; büyük κ, sıcaklık farklarının daha hızlı silinmesi demektir. Atmosferde aynı yapı, karışım ve türbülansın etkisini taşır.</p>
+    <div class="dugmeler">
+      <button type="button" id="duzenAc">Düzenleyiciyi aç</button>
+      <button type="button" id="rehberAc">Tanıtımları pencerede aç</button>
+    </div>
+  </section>
+
+  <footer><a href="../">Atmosfer Akademisi</a> · <a href="#tanitim">Tanıtımlara dön</a></footer>
+</main>
+<script>
+(function () {
+  var d = document, kap = d.getElementById('rehber'), n = 0, istendi = false;
+  function rehberBetik() {
+    if (istendi || window.__abCarkRehber) return;
+    istendi = true;
+    var c = d.querySelector('script[src*="ortak/cark.js"]');
+    var s = d.createElement('script');
+    s.src = c ? c.src.replace('/cark.js', '/cark-rehber.js') : '../ortak/cark-rehber.js';
+    s.async = true; d.head.appendChild(s);
+  }
+  function kur() {
+    var C = window.AbCark;
+    if (C && C.rehber && C.rehber.kur) { kap.textContent = ''; C.rehber.kur(kap, { gomulu: true }); return; }
+    if (C) rehberBetik();
+    if (++n > 100) { kap.innerHTML = '<p class="uyari">Çark bu görünümde yüklenmedi. Sayfayı yenile ya da doğrudan bu adresle aç.</p>'; return; }
+    setTimeout(kur, 150);
+  }
+  if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', kur); else kur();
+  d.getElementById('duzenAc').addEventListener('click', function () { var C = window.AbCark; if (C && C.duzenleyiciKur) C.duzenleyiciKur(null, { pencere: true }); });
+  d.getElementById('rehberAc').addEventListener('click', function () { var C = window.AbCark; if (C && C.rehber) C.rehber.ac(); });
+})();
+</script>
+<script src="../ortak/ara-balon.js" defer></script>
+</body>
+</html>

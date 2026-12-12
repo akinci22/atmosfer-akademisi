@@ -526,7 +526,7 @@
       s.bekleyenOrtala = false;
       s.son = { x, y, t: now };
       // SFM :1145-1148: bekle→geri YALNIZ yön kipinde (değer kipinde kilit değeri atıyordu)
-      s.holdAt = this.kip === 'yon' && A.bekleGeri ? now + SABIT.HOLD_BACK_MS : null;
+      s.holdAt = this.kip === 'yon' && A.bekleGeri ? now + (A.bekleGeriMs || SABIT.HOLD_BACK_MS) : null;
       if (this.deger) this.deger.jestBas = this.deger.canli; // SFM :1127
       return { anahtar: null };
     }
@@ -683,7 +683,7 @@
       if (!sp || Math.hypot(x - sp.x, y - sp.y) > SABIT.HOLD_STILL_PX) {
         s.stillPos = { x, y };
         if (A.bekleGeri && !s.centerLock && s.endDragAt == null && !(A.bekleSec && s.snapped)) {
-          s.holdAt = now + (slowInward ? SABIT.HOLD_BACK_SLOW_MS : SABIT.HOLD_BACK_MS);
+          s.holdAt = now + (slowInward ? SABIT.HOLD_BACK_SLOW_MS * (A.bekleGeriMs || SABIT.HOLD_BACK_MS) / SABIT.HOLD_BACK_MS : (A.bekleGeriMs || SABIT.HOLD_BACK_MS));
         } else if (!s.centerLock) {
           s.holdAt = null;
         }
@@ -706,7 +706,7 @@
       if (A.bekleGeri && A.bekleGeriKapsam === 'merkez' && !this.deger) {
         // AKTARIM §4.1 «merkezde ~2 sn»: seçili yön üstünde beklemek geri SAYMAZ.
         if (s.snapped || s.endDragAt != null) s.holdAt = null;
-        else if (s.holdAt == null && !s.centerLock) s.holdAt = now + SABIT.HOLD_BACK_MS;
+        else if (s.holdAt == null && !s.centerLock) s.holdAt = now + (A.bekleGeriMs || SABIT.HOLD_BACK_MS);
       }
       r.anahtar = s.snapped;
       r.degisti = r.degisti || s.snapped !== onceki;

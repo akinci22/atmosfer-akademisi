@@ -16,6 +16,12 @@
   const K = () => w.AbKalem || null;
   const ipucu = (m) => C.ipucu(m);
   const BETIK = (d.currentScript && d.currentScript.src) || '';
+  const H = d.documentElement;
+  // Akademi uygulamasının kökü (React, tek kök): html[data-ab-kalem=uygulama] ya da meta tek-kok. Ayrıntı en alttaki UYGULAMA KİPİ bölümünde.
+  const UYG = safe(() => H.getAttribute('data-ab-kalem') === 'uygulama' || !!d.querySelector('meta[name="atmosfer-akademisi"][content="tek-kok"]'), false);
+  if (UYG && !H.getAttribute('data-ab-cark-kip')) H.setAttribute('data-ab-cark-kip', 'uygulama');
+  // uygulamanın sayfa kalemi açıkken (html.t9kalem-acik) çark Kalem'i önce onu kapatır: sayfaya çizgi düşmesin (İ-28)
+  const uygKalemKapat = () => { if (!UYG || !H.classList.contains('t9kalem-acik')) return; const x = X(); if (x && x.destekli && safe(() => x.destekli('kapat'), false)) safe(() => x.eylem('kapat')); };
 
   function beyazYukle(f) {
     if (w.AbBeyaz) { f(w.AbBeyaz); return; }
@@ -54,11 +60,13 @@
     o = o || {};
     const yeni = !!acik;
     if (yeni) { CK.arac = o.arac || CK.arac || 'kalem'; CK.tek = o.tek !== false; }
+    if (yeni) uygKalemKapat();
     if (yeni === CK.acik) return CK.acik;
     CK.acik = yeni; CK.bas = null;
     d.documentElement.classList.toggle('abc-cizkip', yeni);
     cipGoster(yeni);
     if (yeni && secKipVar() && safe(() => V().secKip(), false)) safe(() => V().secKip(false)); // karşılıklı dışlama
+    if (yeni && C.secim && safe(() => C.secim.acik(), false)) safe(() => C.secim.kapat()); // çizim ↔ seçim kipi birlikte açık kalmaz
     safe(() => d.dispatchEvent(new CustomEvent('abcizkip', { detail: { acik: yeni, arac: CK.arac } })));
     return CK.acik;
   }
@@ -169,7 +177,9 @@
       calistir: () => { K().renkSec(i); return true; },
     };
   });
-  C.cozucu('k:', () => ({ ad: 'Uygulama komutu', simge: 'i:menu', grup: 'diger', tur: 'eylem', uygun: () => false, yokIpucu: 'Yalnız uygulamada', calistir: () => false }));
+  // k:<komut> — uygulamanın komutları. Uygulama köprüsü her komutu AbCark.eylem('k:' + id, …) ile kendisi ekler (İ-26);
+  // eklenmemiş (ya da kaldırılmış) komut silinmez, soluk kalır.
+  C.cozucu('k:', () => ({ ad: 'Uygulama komutu', simge: 'i:menu', grup: 'diger', tur: 'eylem', uygun: () => false, yokIpucu: UYG ? 'Bu komut şu an yok' : 'Yalnız uygulamada', calistir: () => false }));
 
   // ── İŞARET ─────────────────────────────────────────────────────────────────────
   E('vurgula-sec', {
@@ -247,4 +257,45 @@
     ad: 'Çarkı düzenle', simge: 'i:cark', grup: 'diger',
     calistir: () => { C.duzenleyiciKur(null, { pencere: true }); return true; },
   });
+
+  // ── UYGULAMA KİPİ (Akademi React kökü) ─────────────────────────────────────────
+  // Statik taraftan uyarlama; uygulama köprüsü (React tur10-cark / kopru.ts) gelince onun kancaları önce gelir.
+  if (!UYG) return;
+  // gezinme: uygulama hash rotalı tek sayfa → ana sayfa #/, geri = uygulamanın geri zinciri (__yhBack: palet → panel adımı → geçmiş)
+  E('ana-sayfa', { ad: 'Ana sayfa', simge: 'i:ev', grup: 'gezinme', calistir: () => { if (/^#?\/?$/.test(location.hash)) safe(() => scrollTo({ top: 0, behavior: 'instant' })); else location.hash = '#/'; return true; } });
+  E('geri-sayfa', {
+    ad: 'Geri', simge: 'i:geri', grup: 'gezinme',
+    uygun: () => typeof w.__yhBack === 'function' || safe(() => history.length > 1, false),
+    calistir: () => { if (typeof w.__yhBack === 'function') { if (!safe(() => w.__yhBack(), true)) ipucu('Ana sayfadasın'); return true; } history.back(); return true; },
+  });
+  // klavye: uygulamanın kendi tuşları. (1) Önce davranan uygulama işleyicisi tuşu aldıysa (3B gezgin serbest / yerde kipinde W A S D)
+  // ya da gezgin etkinse çark yalnız Shift+W ile açılır (TASARIM §4.5). (2) Açan tuşa kısa basış uygulamaya geri verilir
+  // (kalem açıkken W = tahta): olay yeniden gönderilir, çark işaretli olayı geçirir.
+  let SON_BAS = null;
+  addEventListener('pointerdown', (e) => { SON_BAS = e.target; }, { capture: true, passive: true });
+  const gezginAktif = () => {
+    for (const c of d.querySelectorAll('canvas.t93b-serbest')) {
+      if (d.pointerLockElement === c || d.activeElement === c) return true;
+      const k = c.parentElement; if (k && SON_BAS && SON_BAS.isConnected && k.contains(SON_BAS)) return true;
+    }
+    return false;
+  };
+  C.tusSahibi((e) => e.__abcGecir === 1 || e.defaultPrevented || gezginAktif());
+  C.kisaTus((e) => {
+    const hedef = d.activeElement && d.activeElement !== d.body ? d.activeElement : (d.body || H);
+    const o = { key: e.key, code: e.code, shiftKey: e.shiftKey, ctrlKey: e.ctrlKey, altKey: e.altKey, metaKey: e.metaKey, bubbles: true, cancelable: true, composed: true };
+    for (const tur of ['keydown', 'keyup']) { const ev = new KeyboardEvent(tur, o); ev.__abcGecir = 1; safe(() => hedef.dispatchEvent(ev)); }
+  });
+  // Esc zinciri (ortak sözleşme window.__abEsc): çark ya da kırp-çiz kipi açıkken Esc önce onundur
+  const ESC = (w.__abEsc = w.__abEsc || { S: ['balon', 'terim', 'kart', 'vurgu', 'pencere', 'yan'], A: {} });
+  if (Array.isArray(ESC.S) && ESC.S.indexOf('cark') < 0) ESC.S.unshift('cark');
+  if (ESC.A) ESC.A.cark = () => C.acik() || cizKip();
+  // dokunma: açık çarka basılı tutmak uygulamanın bağlam menüsünü (sagtik.ts BASILI_YOK) açmasın, kalem ucu dokunuşu çizgi sayılmasın (oto.ts)
+  const isaretle = () => d.querySelectorAll('.abc-perde, .abc-orb, .abc-rozet, .abc-iz, .abc-cizcip').forEach((el) => { el.setAttribute('data-t9menu', 'yok'); el.setAttribute('data-kalem', 'yok'); });
+  d.addEventListener('abcark', (e) => { if (e.detail && e.detail.tur === 'ac') isaretle(); });
+  d.addEventListener('abcizkip', isaretle);
+  // açık çarkta biten dokunuşun tıkı üretilmez: uygulamanın kenar şeridi (hareket.ts bolge) perdeye düşen tıkı «boş kenar» sanıp sayfayı ilerletiyordu
+  let tikYok = false;
+  d.addEventListener('touchstart', (e) => { const t = e.target; tikYok = !!(t && t.closest && C.acik() && t.closest('[data-ab-cark]')); }, { capture: true, passive: true });
+  d.addEventListener('touchend', (e) => { if (e.touches && e.touches.length) return; if (tikYok && e.cancelable) e.preventDefault(); tikYok = false; }, { capture: true, passive: false });
 })();

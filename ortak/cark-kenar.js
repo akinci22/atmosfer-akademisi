@@ -2,7 +2,8 @@
  * Düzenler (profil `ana.duzen`): ara-cark ★ · tek (tek baloncuk alt köşede) · cark-gecis · araclar · yok.
  * Baloncukta sürükleme YALNIZ çarktır (İ-20); gizleme kenardaki ince kulaktan ya da `kenar-gizle` eyleminden.
  * Ara dönem (ara-balon K1-ab(6) `konumDis` gelene dek): Ara balonu kendi yerinde kalır, kolon onun üstüne dizilir.
- * Eski kalem / ✂ düğmeleri html[data-ab-cark-kip="site"] iken gizlenir (Kalem çarkta). */
+ * Eski kalem / ✂ düğmeleri html[data-ab-cark-kip="site"] iken gizlenir (Kalem çarkta). Uygulamada (kip «uygulama») ✂ kalır; kolon onun da üstüne dizilir
+ * (uygulamadaki eski düğmelerin kaderi tek kalem kararıyla uygulama tarafında verilir). */
 (function () {
   'use strict';
   const w = window, d = document;
@@ -14,7 +15,9 @@
   if (!UST) return;
   const H = d.documentElement;
   const safe = (f, y) => { try { return f(); } catch (e) { return y; } };
-  if (!H.getAttribute('data-ab-cark-kip')) H.setAttribute('data-ab-cark-kip', 'site');
+  // kip: Akademi uygulamasının kökünde 'uygulama' (cark-eylem.js önce yazar)
+  const UYG = safe(() => H.getAttribute('data-ab-kalem') === 'uygulama' || !!d.querySelector('meta[name="atmosfer-akademisi"][content="tek-kok"]'), false);
+  if (!H.getAttribute('data-ab-cark-kip')) H.setAttribute('data-ab-cark-kip', UYG ? 'uygulama' : 'site');
 
   const STIL = `
 html[data-ab-cark-kip="site"] .abi-dug:not(.abb-kdug),html[data-ab-cark-kip="site"] .abb-kdug{display:none!important}
@@ -44,7 +47,11 @@ html.ab-kume-sol .abc-kolon,html.ab-kume-sol .abc-kulak,html.ab-kume-sol .abc-ha
 `;
   let stil = null;
   function stilKur() { if (stil || !d.head) return; stil = d.createElement('style'); stil.id = 'abc-kenar-stil'; stil.textContent = STIL; d.head.appendChild(stil); }
-  const oge = (tag, cls) => { const e = d.createElement(tag); e.className = cls; e.setAttribute('data-ab-cark', ''); return e; };
+  // data-t9menu="yok": uygulamanın parmakla basılı tut bağlam menüsü (sagtik.ts BASILI_YOK) baloncukta / kulakta açılmaz (sitede etkisiz)
+  const oge = (tag, cls) => { const e = d.createElement(tag); e.className = cls; e.setAttribute('data-ab-cark', ''); e.setAttribute('data-t9menu', 'yok'); return e; };
+  // baloncuğa dokunuşun ardından tarayıcının ürettiği tık üretilmez: baloncuk işini pointer olaylarıyla bitirdi; tık ise o arada açılan
+  // perdeye düşüyordu (uygulamada kenar şeridi onu «boş kenar» sanıp sayfayı ilerletir). Kulakta bu yol değil, aşağıdaki hap tıkı yutucusu.
+  const tikYutDokun = (el) => el.addEventListener('touchend', (e) => { if (e.cancelable) e.preventDefault(); }, { passive: false });
 
   // ── düzen okuma ────────────────────────────────────────────────────────────────
   const ana = () => (C.duzen.al().profiller[C.duzen.profil()] || {}).ana || { kok: 'd_kok', duzen: 'ara-cark' };
@@ -95,7 +102,7 @@ html.ab-kume-sol .abc-kolon,html.ab-kume-sol .abc-kulak,html.ab-kume-sol .abc-ha
       const el = oge('button', 'abc-baloncuk abi-ui'); el.type = 'button';
       el.setAttribute('aria-label', b.dugum && (y.dv === 'alt' || y.dv === 'arac') ? 'Çark: ' + y.ad : y.ad); el.title = y.ad;
       el.innerHTML = '<span class="abc-bs" data-ab-cark="">' + y.html + '</span>';
-      el.dataset.dugum = b.dugum || ''; el.dataset.eylem = b.eylem || y.eylem || '';
+      el.dataset.dugum = b.dugum || ''; el.dataset.eylem = b.eylem || y.eylem || ''; tikYutDokun(el);
       if (b.dugum && (y.dv === 'alt' || y.dv === 'arac')) sokuculer.push(C.baloncukBagla(el, { kok: b.dugum }));
       else eylemBaloncuk(el, y.eylem);
       KOLON.appendChild(el);
@@ -142,6 +149,17 @@ html.ab-kume-sol .abc-kolon,html.ab-kume-sol .abc-kulak,html.ab-kume-sol .abc-ha
     const r = a.getBoundingClientRect(); if (r.width < 10) return null;
     return r;
   }
+  // Ara balonunun hemen üstündeki görünür eski düğmeler (uygulamada ✂): kolon bunların da üstüne dizilir, üst üste binmez
+  function araUst(ara) {
+    let u = ara.top;
+    for (const el of d.querySelectorAll('.abb-kdug, .abi-dug')) {
+      if (el.closest('[data-ab-cark]')) continue;
+      const r = el.getBoundingClientRect(); if (r.width < 10) continue;
+      const cs = getComputedStyle(el); if (cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity === 0) continue;
+      if (r.right > ara.left - 8 && r.left < ara.right + 8 && r.bottom <= u + 4 && r.top < u && u - r.bottom < 40) u = r.top;
+    }
+    return u;
+  }
   function yerle() {
     if (!KOLON || KOLON.hidden) { if (KULAK) KULAK.hidden = true; return; }
     const duzen = H.getAttribute('data-ab-cark-duzen');
@@ -156,7 +174,7 @@ html.ab-kume-sol .abc-kolon,html.ab-kume-sol .abc-kulak,html.ab-kume-sol .abc-ha
       yUst = Hd - altPay() - safe(() => parseFloat(getComputedStyle(H).getPropertyValue('--abc-guvenli')) || 0, 0) - yuk;
     } else if (ara) { // ara dönem: Ara balonunun üstüne 10 px aralıkla
       x = ara.left + ara.width / 2 - boy / 2;
-      yUst = ara.top - 10 - yuk;
+      yUst = araUst(ara) - 10 - yuk;
       if (yUst < 8) yUst = ara.bottom + 10;
     } else {
       x = yan === 'sag' ? Wd - sag - 12 - boy : 12;
@@ -182,6 +200,14 @@ html.ab-kume-sol .abc-kolon,html.ab-kume-sol .abc-kulak,html.ab-kume-sol .abc-ha
   const yerleSonra = () => { if (yerleZ) return; yerleZ = requestAnimationFrame(() => { yerleZ = 0; yerle(); }); };
 
   // ── gizleme (İ-5): kulak → kenarda ince hap kalır; hapa dokun → geri ─────────────
+  // parmakla kulağa dokununca gizlenir; dokunuşun tıkı az sonra aynı yerde beliren hapa düşüp kolonu hemen geri getiriyordu → o tek tık yutulur
+  let hapTik = 0;
+  addEventListener('click', (e) => {
+    if (!hapTik) return; const t = e.target;
+    if (performance.now() - hapTik > 600) { hapTik = 0; return; }
+    if (!(t && t.closest && t.closest('.abc-hap, .abc-ortak-hap'))) return;
+    hapTik = 0; e.preventDefault(); e.stopPropagation();
+  }, true);
   function kulakBagla() {
     let s = null;
     KULAK.addEventListener('pointerdown', (e) => { if (e.button && e.pointerType === 'mouse') return; e.preventDefault(); e.stopPropagation(); s = { x: e.clientX, y: e.clientY, t: performance.now(), id: e.pointerId }; safe(() => KULAK.setPointerCapture(e.pointerId)); });
@@ -189,6 +215,7 @@ html.ab-kume-sol .abc-kolon,html.ab-kume-sol .abc-kulak,html.ab-kume-sol .abc-ha
     const bit = (e) => {
       if (!s || e.pointerId !== s.id) return; const q = s; s = null;
       if (e.type === 'pointercancel') return;
+      if (e.pointerType === 'touch') hapTik = performance.now();
       const dx = e.clientX - q.x, sag = KOLON.dataset.yan === 'sag', dis = sag ? dx : -dx, kisa = Math.hypot(dx, e.clientY - q.y) <= 12 && performance.now() - q.t <= 450;
       // dışa ≥ 40 px; kulak kenara yakınsa parmak ekrandan taşamaz → eşik kenara kalan yola iner (en az 8 px)
       const yol = sag ? (d.documentElement.clientWidth || innerWidth) - q.x : q.x;
@@ -254,6 +281,10 @@ html.ab-kume-sol .abc-kolon,html.ab-kume-sol .abc-kulak,html.ab-kume-sol .abc-ha
     const a = d.querySelector('.ab-balon'); if (a) mo.observe(a, { attributes: true, attributeFilter: ['class', 'style', 'hidden'] });
     else { const mb = new MutationObserver(() => { const b = d.querySelector('.ab-balon'); if (b) { mo.observe(b, { attributes: true, attributeFilter: ['class', 'style', 'hidden'] }); mb.disconnect(); yerleSonra(); } }); mb.observe(d.body, { childList: true }); setTimeout(() => mb.disconnect(), 15000); }
   };
-  const basla = () => { kur(); izle(); setTimeout(yerle, 400); setTimeout(yerle, 1500); };
+  const basla = () => {
+    kur(); izle(); setTimeout(yerle, 400); setTimeout(yerle, 1500);
+    // eski ✂ düğmesi (kalem.js) boşta sonradan gelir: gövdeye eklenen öğelerde bir süre yeniden yerleş
+    if (d.body) { const mg = new MutationObserver(yerleSonra); mg.observe(d.body, { childList: true }); setTimeout(() => mg.disconnect(), 20000); }
+  };
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', basla, { once: true }); else basla();
 })();
