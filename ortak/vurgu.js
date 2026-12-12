@@ -35,6 +35,8 @@
   const tek = (s) => String(s || '').replace(/\s+/g, ' ').trim();
   const yaziAlani = (el) => !!(el && el.closest && el.closest('input, textarea, select, [contenteditable=""], [contenteditable="true"]'));
   const UI = '.abv-ui, .abv-p, .abi-ui, .abi-yuzey, .abi-sayfa, .abi-kat, .ab-balon, .ab-pencere, .ab-menu, .ab-cip, .ab-kulak, .ab-ipucu, .abp-bas, .abp-t, .t9kalem-yas, .t9kalem-uc, .t9klavye-menu, .t9klavye-perde, .abm, .abe';
+  const CARK = '.abc-baloncuk, [data-ab-cark]'; // çark baloncuğu (başka modül kurar; ad kesinleşince yalnız burası değişir): kendi arayüzümüz gibi yok sayılır
+  const ORTU = '.abi-kapi, .abi-yuzey, .t9kalem-yas, .t9kalem-uc, .t9kalem-kapi, .t9kalem-ortu'; // kalemin saydam katmanları: altındaki yazı aranırken geçilir
   const kendi = (n) => { const e = n && (n.nodeType === 1 ? n : n.parentElement); return !!(e && e.closest && e.closest('.abv-ui')); };
   // kalem «açık» = kipli oturum ya da süren çizgi; kalem-yalnız oturum (html.abi-oto / kalem-oto / t9kalem-oto: parmak ve fare serbest) açık sayılmaz
   const kalemAcik = () => {
@@ -194,13 +196,16 @@
     if (!dkMi()) return d.body;
     return (s.includes('/k/') ? d.getElementById('cekmece') : d.getElementById('ana')) || d.body;
   }
-  const altindaki = (x, y) => { for (const n of d.elementsFromPoint(x, y)) { if (n === H || n === d.body) continue; if (n.closest(UI)) continue; return n; } return null; };
+  const altindaki = (x, y) => { for (const n of d.elementsFromPoint(x, y)) { if (n === H || n === d.body) continue; if (n.closest(UI) || n.closest(ORTU)) continue; return n; } return null; };
   function caret(x, y) {
     let n = null, o = 0;
+    // kalemin saydam katmanı üstteyse (kalem ucu basılı tut) imleç onun içine düşer → o an katmanı isabetten çıkar
+    const G = []; try { const u = d.elementFromPoint(x, y); if (u && u.closest && u.closest(ORTU)) d.querySelectorAll(ORTU).forEach((k) => { G.push([k, k.style.pointerEvents]); k.style.pointerEvents = 'none'; }); } catch (e) { /* yok */ }
     try {
       if (d.caretPositionFromPoint) { const c = d.caretPositionFromPoint(x, y); if (c) { n = c.offsetNode; o = c.offset; } }
       else if (d.caretRangeFromPoint) { const r = d.caretRangeFromPoint(x, y); if (r) { n = r.startContainer; o = r.startOffset; } }
     } catch (e) { n = null; }
+    G.forEach(([k, v]) => { k.style.pointerEvents = v; });
     if (!n) return null;
     const el = n.nodeType === 1 ? n : n.parentElement;
     if (!el || el.closest(UI) || yaziAlani(el) || el === d.body || el === H) return n.nodeType === 3 ? [n, o] : null;
@@ -496,7 +501,19 @@
     const el = c.r ? (c.r.startContainer.nodeType === 1 ? c.r.startContainer : c.r.startContainer.parentElement) : c.el;
     return el;
   }
+  // kırpma notu (beyaz.js ✂): kb = [sol, üst, genişlik, yükseklik (belge koordinatı), scrollX, scrollY] → oraya gezdir, bölgede kısa çerçeve
+  const kbVar = (o) => !!(o && Array.isArray(o.kb) && o.kb.length >= 6 && o.kb.every((v) => Number.isFinite(+v)));
+  function kbGit(o) {
+    const [l, t, w, h, sx, sy] = o.kb.map(Number);
+    try { scrollTo({ left: sx, top: sy, behavior: azHareket() ? 'auto' : 'smooth' }); } catch (e) { scrollTo(sx, sy); }
+    stil(); azYaz();
+    const z = d.createElement('div'); z.className = 'abv-ui abv-akh abv-parla abv-kbc'; z.setAttribute('aria-hidden', 'true');
+    z.style.cssText = `left:${Math.round(l)}px;top:${Math.round(t)}px;width:${Math.max(8, Math.round(w))}px;height:${Math.max(8, Math.round(h))}px`;
+    d.body.appendChild(z); setTimeout(() => z.remove(), 1600);
+    return true;
+  }
   function parlat(c) {
+    if (kbVar(c.o)) return kbGit(c.o);
     kutular();
     const b = azHareket() ? 'auto' : 'smooth';
     const el = c.pin && !c.pinSabit && c.pin.isConnected && !c.pin.hidden ? c.pin : c.kutu && !c.sabit && c.kutu.isConnected && !c.kutu.hidden ? c.kutu : gorunur(c);
@@ -523,6 +540,7 @@
     const o = bul(id); if (!o) return;
     if (!UST) { try { window.top.__abVurgu.git(id); return; } catch (e) { /* üst yok */ } }
     const c = CANLI.get(id);
+    if (kbVar(o) && anahtarlar().has(o.s)) { kbGit(o); return; }
     if (c && gecerli(c) && anahtarlar().has(o.s)) { parlat(c); if (o.t === 'n' && NOT) NOT.ac(id); return; }
     yazS('ab:vg-git', id);
     const hedef = new URL(o.u || o.s, KOK);
@@ -615,6 +633,7 @@ img.abv-ic,canvas.abv-ic,picture.abv-ic,svg.abv-ic,figure.abv-ic{outline:3px sol
 @media (pointer:coarse){.abv-kart button{height:42px;min-width:40px}.abv-kart .abv-r{min-width:36px}.abv-kart .abv-r i{width:20px;height:20px}}
 .abv-ip{position:fixed;z-index:2147482008;left:50%;bottom:calc(68px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;align-items:center;gap:10px;max-width:calc(100vw - 24px);padding:8px 12px;border-radius:12px;background:rgba(17,24,39,.92);color:#fff;font:14px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 .abv-ip[hidden]{display:none}
+.abv-ip.abv-kipg{bottom:auto;top:calc(10px + env(safe-area-inset-top,0px));padding:5px 6px 5px 12px;font-size:13px}
 .abv-ip button{margin:0;padding:4px 10px;border:1px solid rgba(255,255,255,.5);border-radius:8px;background:none;color:#fff;font:inherit;cursor:pointer}
 .abv-p{font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--yazi,#16181d)}
 .abv-p-sek button{display:inline-flex;align-items:center;gap:5px}
@@ -675,7 +694,7 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
     stil();
     if (!ipEl) { ipEl = d.createElement('div'); ipEl.className = 'abv-ip abv-ui'; ipEl.setAttribute('role', 'status'); d.body.appendChild(ipEl); }
     ipEl.textContent = metin; ipEl.hidden = false;
-    if (dugAd) { const b = d.createElement('button'); b.type = 'button'; b.textContent = dugAd; b.addEventListener('click', () => { ipEl.hidden = true; dugIs(); }); ipEl.appendChild(b); }
+    if (dugAd) for (const [a, f] of Array.isArray(dugAd) ? dugAd : [[dugAd, dugIs]]) { const b = d.createElement('button'); b.type = 'button'; b.textContent = a; b.addEventListener('click', () => { ipEl.hidden = true; f(); }); ipEl.appendChild(b); }
     clearTimeout(ipZ); ipZ = setTimeout(() => { if (ipEl) ipEl.hidden = true; }, dugAd ? 6500 : 2800);
   }
 
@@ -686,17 +705,17 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
     return ogeSakla(o, P[P.length - 2], P[P.length - 1]);
   }
   let SONV = null;
-  function ogeSakla(o, x, y) {
+  function ogeSakla(o, x, y, kartsiz) {
     const el = o._el; delete o._el;
     o.id = yeniKimlik(); o.c = renk; SONV = o.id;
     baglamEkle(o, el);
     DEPO.o.push(o); sakla(); bagla(true);
     const c = CANLI.get(o.id);
     if (c && !gecerli(c)) ipucu('Vurgu saklandı; bu görünümde yeniden bulunamadı.');
-    kartAc(o.id, x, y, true);
+    if (!kartsiz) kartAc(o.id, x, y, true);
     return o;
   }
-  function secimden(r0) { // seçili metni (ya da verilen aralığı) sözcük sınırına oturtup vurgula
+  function secimden(r0, kartsiz) { // seçili metni (ya da verilen aralığı) sözcük sınırına oturtup vurgula
     let r = null;
     try { if (r0 && r0.cloneRange) r = r0.cloneRange(); else { const s = getSelection(); if (s && s.rangeCount && !s.isCollapsed) r = s.getRangeAt(0).cloneRange(); } } catch (e) { r = null; }
     if (!r || r.collapsed) { ipucu('Önce vurgulanacak metni seç.'); return null; }
@@ -705,7 +724,7 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
     let o = null; try { o = araliktanOge(r); } catch (e) { o = null; }
     if (!o) { ipucu('Burada vurgulanacak metin bulunamadı.'); return null; }
     try { const s = getSelection(); if (s) s.removeAllRanges(); } catch (e) { /* yok */ }
-    return ogeSakla(o, q ? q.right - 4 : innerWidth / 2, q ? q.top : innerHeight / 2);
+    return ogeSakla(o, q ? q.right - 4 : innerWidth / 2, q ? q.top : innerHeight / 2, kartsiz);
   }
   // kategori listesi (Notlarım'da üst başlık): ab:vg-kat = ["Ezber", …]
   // NOT5 (N1): React Notlarım aynı anahtarı {k:[{id, ad, ust}], e:{öğe: kategori}} biçiminde yazar → o biçim bozulmaz, kategori eklenir
@@ -905,11 +924,11 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
     const pen = e.pointerType === 'pen' && sol && !(e.buttons & 2) && !(e.buttons & 32);
     if ((e.pointerType !== 'mouse' && !pen) || (e.button !== 2 && !sol)) { if (TUT && !TUT.aktif) tutBitir(); return; }
     if (TUT) tutBitir();
-    if (!acikMi(sol ? 'vurgusol' : 'vurgusag') || (pen ? kalemKipli() : kalemAcik())) return;
+    if (!acikMi(sol ? 'vurgusol' : 'vurgusag') || (pen ? kalemKipli() || !ucTutAcik() : kalemAcik())) return;
     if (sol && (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey)) return; // Ctrl+tık, Shift ile seçim genişletme eskisi gibi
     let t = e.target;
     if (pen && t instanceof Element && t.closest(KALEM_ORTU)) t = ucAlti(e.clientX, e.clientY);
-    if (!(t instanceof Element) || yaziAlani(t) || t.closest(UI)) return;
+    if (!(t instanceof Element) || yaziAlani(t) || t.closest(UI) || t.closest(CARK)) return;
     if (sol && !solUygun(t)) return;
     TUT = { id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, aktif: false, P: [], sol, pen, m: sol ? 1 : 2, b: e.button };
     TUT.hz = setTimeout(() => { if (TUT && !TUT.aktif) halkaAc(TUT.x, TUT.y); }, sol ? 200 : 170);
@@ -996,13 +1015,13 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
     };
     d.body.appendChild(SS); return SS;
   }
-  function ssBak() {
-    if (!ssAcik() || kalemAcik()) { ssGizle(); return; }
+  function ssBak(zorla) { // zorla: kalemle / kipte büyük seçim ya da 'serit' kararı (dokunma bayrağına bakılmaz)
+    if (!zorla && (!ssAcik() || kalemAcik())) { ssGizle(); return; }
     let s = null; try { s = getSelection(); } catch (e) { s = null; }
     if (!s || s.isCollapsed || !s.rangeCount) { ssGizle(); return; }
     const t = tek(s.toString()); if (t.length < 2) { ssGizle(); return; }
     const n = s.anchorNode && (s.anchorNode.nodeType === 1 ? s.anchorNode : s.anchorNode.parentElement);
-    if (!n || yaziAlani(n) || n.closest(UI) || n.closest('.ab-pencere, .ab-cip, .ab-balon, .ab-menu, .abm')) { ssGizle(); return; }
+    if (!n || yaziAlani(n) || n.closest(UI) || n.closest(CARK) || n.closest('.ab-pencere, .ab-cip, .ab-balon, .ab-menu, .abm')) { ssGizle(); return; }
     let r = null; try { r = s.getRangeAt(0).getBoundingClientRect(); } catch (e) { r = null; }
     if (!r || (!r.width && !r.height)) { ssGizle(); return; }
     const el = ssKur(); try { el.r = s.getRangeAt(0).cloneRange(); } catch (e) { el.r = null; }
@@ -1015,7 +1034,103 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
     if (y + h > vh - 76) y = Math.max(8, r.top - h - 60);
     el.style.transform = `translate(${Math.round(x)}px,${Math.round(y)}px)`;
   }
-  d.addEventListener('selectionchange', () => { clearTimeout(ssZ); ssZ = setTimeout(ssBak, 450); });
+  // ---------- SEÇEREK VURGULA: kalemle / S Pen tuşuyla seçilen yazı → hemen vurgu (ayar) · seçerek vurgula kipi ----------
+  // S Pen tuşu basılıyken tarayıcı dokunuşu yutar, yazıyı kendisi seçer; çekirdek seçim durulunca 'abkalemx-tussecim' yollar.
+  const KX = () => window.AbKalemX || null;
+  const ayar = (k, v0) => { try { const X = KX(), v = X && X.al ? X.al(k) : undefined; return v === undefined || v === null ? v0 : v; } catch (e) { return v0; } };
+  const ucTutAcik = () => { const r = ayar('rol', 'akilli'); if (r === 'ciz' || r === 'fare') return false; return ayar('uc.tut', 'vurgu') === 'vurgu'; }; // 'menu' / 'kement': şimdilik kapalı
+  let penAsagi = false, penT = -1e9, basili = 0, basT = 0; // çekirdek yoksa yedek: son kalem olayı; basılı işaretçi (sürükleyerek seçim sürüyor)
+  addEventListener('pointerdown', (e) => { basili++; basT = performance.now(); if (e.pointerType === 'pen') { penAsagi = true; penT = performance.now(); } }, { capture: true, passive: true });
+  const isBit = (e) => { basili = Math.max(0, basili - 1); if (e.pointerType === 'pen') { penAsagi = false; penT = performance.now(); } };
+  addEventListener('pointerup', isBit, { capture: true, passive: true }); addEventListener('pointercancel', isBit, { capture: true, passive: true });
+  const taniX = () => { const X = KX(); return X && X.tani ? X.tani : null; };
+  function kalemle() {
+    const T = taniX();
+    try { if (T && T.kalemAsagi && T.kalemAsagi()) return true; if (T && T.kalemSon) { const t = T.kalemSon(); if (t > 0 && performance.now() - t < 1200) return true; } } catch (e) { /* yok */ }
+    return penAsagi || performance.now() - penT < 1200 || (!T && sonTur === 'pen');
+  }
+  const kalemAsagida = () => { try { const T = taniX(); if (T && T.kalemAsagi && T.kalemAsagi()) return true; } catch (e) { /* yok */ } return penAsagi; };
+  const tusSuruyor = () => { try { const T = taniX(); return !!(T && typeof T.tusSecim === 'function' && T.tusSecim()); } catch (e) { return false; } };
+  const seritAcik = () => { const v = ayar('vurgu.serit', null); return v == null ? acikMi('secimserit') : !!v; };
+  function kalemKarar() { // kalemle gelen seçim: 'hemen' | 'serit' | 'yok'
+    const r = ayar('rol', 'akilli');
+    if (r === 'ciz') return 'yok';
+    if (r === 'fare') return seritAcik() ? 'serit' : 'yok';
+    const k = ayar('vurgu.kalemSec', 'hemen'); return k === 'serit' || k === 'yok' ? k : 'hemen';
+  }
+  function secimDurumu() { // vurgulanabilir seçim → { r, t, buyuk } ya da null (girdi alanı, kendi arayüzümüz, çark, boş seçim)
+    let s = null; try { s = getSelection(); } catch (e) { return null; }
+    if (!s || s.isCollapsed || !s.rangeCount) return null;
+    const t = tek(s.toString()); if (t.length < 2) return null;
+    for (const x of [s.anchorNode, s.focusNode]) { const e = x && (x.nodeType === 1 ? x : x.parentElement); if (!e || yaziAlani(e) || e.closest(UI) || e.closest(CARK) || e.closest('.ab-pencere, .ab-cip, .ab-balon, .ab-menu, .abm')) return null; }
+    let r = null; try { r = s.getRangeAt(0).cloneRange(); } catch (e) { return null; }
+    let satir = 0; try { satir = new Set([...r.getClientRects()].filter((q) => q.width > 1).map((q) => Math.round(q.top))).size; } catch (e) { satir = 0; }
+    return { r, t, buyuk: t.length > 800 || satir > 12 }; // üst sınır: yanlış isabetle dev vurgu doğmasın → şerit
+  }
+  const RENK_AD = { sari: 0, yesil: 1, mavi: 2, pembe: 3, turuncu: 4 };
+  function hemenVurgula(r, kalemden) {
+    ssGizle();
+    const r0 = renk, k = kalemden ? ayar('vurgu.kalemRenk', 'son') : 'son';
+    if (RENK_AD[k] != null) renk = RENK_AD[k];
+    let o = null; try { o = secimden(r, true); } finally { renk = r0; }
+    if (!o) return null;
+    let q = null; try { const L = r.getClientRects(); q = L.length ? L[L.length - 1] : null; } catch (e) { q = null; }
+    const id = o.id;
+    ipucu('Vurgulandı.', [['Geri al', () => sil(id, true)], ['Not', () => { const c = CANLI.get(id); notYukle((N) => N.vurgudan(c, q ? q.right : innerWidth / 2, q ? q.top : innerHeight / 2)); }]]);
+    return o;
+  }
+  let olaySon = -1e9, olayMetin = '';
+  d.addEventListener('abkalemx-tussecim', (e) => {
+    const D = secimDurumu(); if (!D) return;
+    const k = KIP ? 'hemen' : kalemKarar(); if (k === 'yok') return; // üstlenmiyoruz: tarayıcının menüsü kalır
+    e.preventDefault(); clearTimeout(ssZ); olaySon = performance.now(); olayMetin = D.t;
+    if (k === 'hemen' && !D.buyuk) hemenVurgula(D.r, true); else ssBak(true);
+  });
+  function secimGec() {
+    if (basili > 0 && performance.now() - basT > 8000) basili = 0; // kaçan bırakış: takılı kalmasın
+    if (tusSuruyor() || kalemAsagida() || basili > 0) { clearTimeout(ssZ); ssZ = setTimeout(secimGec, 300); return; } // seçim sürüyor: durulmasını bekle
+    const D = secimDurumu();
+    if (!D) { ssGizle(); return; }
+    if (performance.now() - olaySon < 600 && D.t === olayMetin) return; // olayla işlendi
+    if (KIP) { if (D.buyuk) ssBak(true); else hemenVurgula(D.r, kalemle()); return; }
+    if (kalemle()) {
+      if (kalemAcik()) { ssGizle(); return; }
+      const k = kalemKarar();
+      if (k === 'yok') { ssGizle(); return; }
+      if (k === 'hemen' && !D.buyuk) { hemenVurgula(D.r, true); return; }
+      ssBak(true); return;
+    }
+    ssBak();
+  }
+  d.addEventListener('selectionchange', () => { clearTimeout(ssZ); ssZ = setTimeout(secimGec, 450); });
+  // kip: her yazı seçimi doğrudan vurgu (çark / şerit / klavye çağırır); sayfa yenilenince kapalı
+  let KIP = false, kipEl = null;
+  function kipGoster() {
+    stil();
+    if (!kipEl) {
+      kipEl = d.createElement('div'); kipEl.className = 'abv-ip abv-ui abv-kipg'; kipEl.setAttribute('role', 'status');
+      kipEl.innerHTML = '<span>Seçerek vurgula açık</span><button type="button">Kapat</button>';
+      kipEl.querySelector('button').addEventListener('click', () => secKip(false));
+    }
+    kipEl.hidden = false; if (!kipEl.isConnected) d.body.appendChild(kipEl);
+  }
+  function secKip(ac) {
+    if (ac === undefined) return KIP;
+    ac = !!ac; if (ac === KIP) return KIP;
+    KIP = ac; H.classList.toggle('abv-seckip', KIP);
+    if (KIP) { ssGizle(); kipGoster(); } else if (kipEl) kipEl.hidden = true;
+    try { d.dispatchEvent(new CustomEvent('abvurgukip', { detail: { acik: KIP } })); } catch (e) { /* yok */ }
+    return KIP;
+  }
+  // Esc zinciri (ortak sözleşme window.__abEsc, pencere.js / terim.js): üstteki katman açıksa onun işi; sonra şerit, sonra kip
+  const escK = () => (window.__abEsc = window.__abEsc || { S: ['balon', 'terim', 'kart', 'vurgu', 'pencere', 'yan'], A: {} });
+  escK().A.vurgu = () => !!((SS && !SS.hidden) || KIP);
+  addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || e.defaultPrevented || e.repeat) return;
+    const E = escK(); for (const k of E.S) { if (k === 'vurgu') break; try { if (E.A[k] && E.A[k]()) return; } catch (x) { /* yok */ } }
+    if (SS && !SS.hidden) { e.preventDefault(); ssGizle(); return; }
+    if (KIP) { e.preventDefault(); secKip(false); }
+  });
   addEventListener('scroll', () => { if (SS && !SS.hidden) { SS.hidden = true; clearTimeout(ssZ); ssZ = setTimeout(ssBak, 350); } }, { capture: true, passive: true });
 
   // ---------- tekerlek tıkı → not ----------
@@ -1159,6 +1274,7 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
         }
       }
       baglamEkle(o, el);
+      if (o2 && o2.ek && typeof o2.ek === 'object') for (const k of Object.keys(o2.ek)) if (!(k in o)) o[k] = o2.ek[k]; // ek alanlar (ör. kırpma bölgesi kb); var olanların üstüne yazılmaz
       if (foto) { o.f = 1; FDB.koy(o.id, foto).then(() => { if (kId === o.id) fotoGoster(o); }).catch(() => ipucu('Fotoğraf saklanamadı.')); }
       DEPO.o.push(o); sakla(); bagla(true);
       if (!(o2 && o2.sessiz)) ac(o.id, { yeni: true, x, y });
@@ -1622,7 +1738,15 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
     not: (x, y, foto, o2) => notYukle((N) => N.yeni(x, y, foto, o2)), _depo: () => DEPO,
     disGit, disPencere, hepsi: () => { DIS = disDepo(); return { vurgu: DEPO.o.filter((o) => o.t !== 'n').length, not: DEPO.o.filter((o) => o.t === 'n').length + DIS.notlar.length, cizim: DIS.cizim.length, dis: DIS }; },
     secimden, ezber, notEkle: (x, y) => notYukle((N) => N.yeni(x, y)), kategoriler: katlar, secimSeridi: () => ssAcik(),
+    secKip, // seçerek vurgula kipi: secKip(true / false) aç / kapat, secKip() durum
+    secimiVurgula: () => { const D = secimDurumu(); return D ? hemenVurgula(D.r, false) : null; }, // var olan seçimi «Vurgulandı · Geri al» yoluyla
+    // sınama / tanı: işaretin ekrandaki kutuları (metin aralığı satırları ya da öğe kutusu)
+    _kutu: (id) => { const c = CANLI.get(id); if (!c || !gecerli(c)) return []; let L = []; try { L = c.r ? [...c.r.getClientRects()] : c.el ? [c.el.getBoundingClientRect()] : []; } catch (e) { L = []; } return L.filter((q) => q.width > 0.5 || q.height > 0.5).map((q) => [Math.round(q.left), Math.round(q.top), Math.round(q.width), Math.round(q.height)]); },
   };
+  // gerçekten uygulanan çekirdek ayarları (panel bunları etkin gösterir); çekirdek sonra yüklenirse ilk ayar olayında
+  let xBagli = false;
+  const xBagla = () => { if (xBagli) return; const X = KX(); if (!X || !X.bagla) return; xBagli = true; try { X.bagla(['vurgu.kalemSec', 'vurgu.kalemRenk', 'uc.tut'], 'vurgu'); } catch (e) { /* eski çekirdek */ } };
+  xBagla(); if (!xBagli) d.addEventListener('abkalemx', xBagla);
   const yenidenBagla = () => { depoOku(); for (const c of CANLI.values()) { const o = bul(c.o.id); if (o) c.o = o; } bagla(true); };
   addEventListener('hashchange', () => { for (const c of CANLI.values()) c.dene = 0; setTimeout(() => bagla(true), 60); });
   addEventListener('popstate', () => setTimeout(() => bagla(true), 60));
