@@ -250,6 +250,8 @@
     return false;
   }
   function isaretAltinda(x, y) {
+    const S = AbCark.secim;
+    if (S && typeof S.isabet === 'function' && (safe(() => S.isabet(x, y), []) || []).length) return true; // A4: tür başına isabet
     const L = safe(() => d.elementsFromPoint(x, y), []) || [];
     if (L.some((e) => e.matches && e.matches('.abv-kutu, .abv-pin'))) return true;
     const V = w.__abVurgu, K = w.AbKalem;
@@ -287,6 +289,7 @@
 
   // ── DÜĞÜM ÇÖZÜMÜ ───────────────────────────────────────────────────────────────
   const SANAL = new Map();
+  const KOK_URET = new Map(); // kimlik → (baglam) => {ad, simge, alt:[{yuva, eylem | ad, simge, alt}]}
   function dugumHam(id) {
     if (!id) return null;
     if (SANAL.has(id)) return SANAL.get(id);
@@ -400,6 +403,10 @@
     if (!d.body) return false;
     domKur();
     if (G.acik) kapat('yeniden');
+    if (kok && KOK_URET.has(kok) && !dugumHam(kok)) { // kodla üretilen bağlam kökü (ör. baglam:secim); kullanıcı aynı kimlikle düğüm kurduysa o geçer
+      const o2 = safe(() => KOK_URET.get(kok)(baglam(nokta)), null);
+      if (o2) sanalDugum(kok, Object.assign({ tur: 'alt' }, o2));
+    }
     const kn = dugumHam(kok || kokId()) || dugumHam('d_kok');
     if (!kn) return false;
     safe(() => { const M = w.AbMenu; if (M && M.acik && M.kapat) M.kapat(); });
@@ -768,7 +775,7 @@
     safe(() => { const s = getSelection(); if (s && !s.isCollapsed) s.removeAllRanges(); });
     secimYutKur();
     if (T.karar === 'sec' && AbCark.secim && AbCark.secim.sec) {
-      safe(() => AbCark.secim.sec(isaretAltinda(T.son.x, T.son.y)));
+      safe(() => AbCark.secim.secNokta(T.son.x, T.son.y, false));
       if (!ac(T.son, 'baglam:secim', { giris: 'fare', neden: 'tut' })) return;
     } else if (!ac(T.son, null, { giris: 'fare', neden: 'tut' })) return;
     G.pid = T.pid; G.buBasisActi = true; G.son = { x: T.son.x, y: T.son.y };
@@ -796,6 +803,7 @@
     if (t && t.closest && t.closest('[data-ab-cark]')) return bitir('yok');
     if (o.pen || o.sol === false) return bitir(null);
     if (AbCark.cizKip()) return bitir('yok');
+    if (AbCark.secim && AbCark.secim.acik && safe(() => AbCark.secim.acik(), false)) return bitir('yok'); // seçim kipi basışı kendisi işler
     if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return bitir(null);
     if (G.acik) return bitir('cark');
     if (safe(() => w.AbKalem && w.AbKalem.kipte && w.AbKalem.kipte(), false) || d.querySelector('.abb-kirpo')) return bitir(null);
@@ -1122,6 +1130,7 @@
     surum: SURUM,
     eylem, eylemler, calistir,
     cozucu(onEk, fn) { if (onEk && typeof fn === 'function') COZ.push([onEk, fn]); tazeleSonra(); },
+    kokUret(id, fn) { if (id && typeof fn === 'function') KOK_URET.set(id, fn); else if (id) KOK_URET.delete(id); },
     ac: (nokta, kok, o) => ac(nokta, kok, o),
     kapat: (neden) => kapat(neden || 'istek'),
     acik: () => G.acik,
@@ -1172,7 +1181,14 @@
   // DOM'u boşta hazırla (ilk kare < 100 ms: açılışta yerleşim kurulmaz) + eylem dolgusu
   const hazirla = () => geoYukle(() => { domKur(); });
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', hazirla, { once: true }); else hazirla();
-  if (!w.__abCarkEylem) betik('cark-eylem.js', () => { if (UST && !w.__abCarkKenar) betik('cark-kenar.js'); });
-  else if (UST && !w.__abCarkKenar) betik('cark-kenar.js');
+  const ustModuller = () => {
+    if (!UST) return;
+    if (!w.__abCarkKenar) betik('cark-kenar.js');
+    // seçim aracı boşta yüklenir: işaret isabeti (sol basılı tut → 'isaret') ilk basıştan önce hazır olsun
+    const sec = () => { if (!w.__abCarkSecim) betik('cark-secim.js'); };
+    if (w.requestIdleCallback) w.requestIdleCallback(sec, { timeout: 2500 }); else setTimeout(sec, 900);
+  };
+  if (!w.__abCarkEylem) betik('cark-eylem.js', ustModuller);
+  else ustModuller();
   olay('hazir', { surum: SURUM });
 })();
