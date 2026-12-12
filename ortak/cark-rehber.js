@@ -408,8 +408,8 @@
     const halkalar = '↑ Renk · → Kategori · ← Yerine git · ↓ Daha (Kopyala, Sil)';
     let a3;
     if (isaretSec) {
-      a3 = adim('İşaretin üstünde basılı tut: seçim çarkı açılır · ' + halkalar);
-      Y.imlec(500, m2.x, m2.y); Y.tut(V.tutMs); Z.an({ secili: ['m2'] }); Y.ac(m2.x, m2.y, 'secim', { iz: 1, rz: 'Bırak: vazgeç' });
+      a3 = adim('Seçim kipi dışında da olur: işaretin üstünde basılı tut, seçim çarkı açılır · ' + halkalar);
+      Z.an({ kip: '', secili: [] }); Z.bekle(300); Y.imlec(500, m2.x, m2.y); Y.tut(V.tutMs); Z.an({ secili: ['m2'] }); Y.ac(m2.x, m2.y, 'secim', { iz: 1, rz: 'Bırak: vazgeç' });
     } else {
       a3 = adim((DOKUN(c) ? 'Seçimin yanındaki rozete dokun' : 'Seçimin yanındaki rozete tıkla') + ': seçim çarkı · ' + halkalar + (DOKUN(c) ? '' : ' · İşaretin üstünde basılı tut şu an: «' + esc(SOL_AD[V.solTut.isaret] || V.solTut.isaret) + '»'));
       const rz = rozetYeri(['m1', 'm2', 'm3']); Y.imlec(500, rz.x + 8, rz.y + 6); Y.tik(); Y.ac(rz.x, rz.y, 'secim');

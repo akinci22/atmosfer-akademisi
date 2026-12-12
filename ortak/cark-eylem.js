@@ -134,7 +134,7 @@
     ozellik: kalemOzellik,
   });
   C.cozucu('x:arac:', (id) => {
-    const ad = id.slice(6);
+    const ad = id.slice(7); // 'x:arac:' = 7 harf
     return {
       ad: ARAC_AD[ad] || ad, simge: ARAC_SIMGE[ad] || 'i:kalem', grup: 'kalem', tur: 'arac',
       sec: () => aracSec(ad),

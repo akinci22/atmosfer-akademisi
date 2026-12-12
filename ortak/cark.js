@@ -9,7 +9,7 @@
   'use strict';
   const w = window, d = document;
   if (w.AbCark) return;
-  const SURUM = 'c4';
+  const SURUM = 'c5';
   const BETIK = (d.currentScript && d.currentScript.src) || '';
   const SORGU = BETIK.indexOf('?') > 0 ? BETIK.slice(BETIK.indexOf('?')) : '?v=' + SURUM;
   const yanAdres = (ad) => { try { return new URL(ad + SORGU, BETIK || location.href).href; } catch (e) { return ad; } };
@@ -240,7 +240,7 @@
     return !!(u && safe(() => t.closest(u), null));
   };
   const ORTUK = '.abi-yuzey, .t9kalem-yas, .abi-kapi';
-  const YAZI_SEC = 'input, textarea, select, [contenteditable=""], [contenteditable="true"], [contenteditable="plaintext-only"], [role=textbox], [role=searchbox], [role=combobox]';
+  const YAZI_SEC = 'input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]):not([type=reset]):not([type=color]):not([type=file]):not([type=image]), textarea, select, [contenteditable=""], [contenteditable="true"], [contenteditable="plaintext-only"], [role=textbox], [role=searchbox], [role=combobox]';
   const yaziAlani = (t) => {
     if (!t || !t.closest) return false;
     if (t.closest(YAZI_SEC)) return true;
@@ -791,7 +791,7 @@
       if (!ac(T.son, 'baglam:secim', { giris: T.giris, neden: 'tut' })) return;
     } else if (!ac(T.son, null, { giris: T.giris, neden: 'tut' })) return;
     G.pid = T.pid; G.buBasisActi = true; G.son = { x: T.son.x, y: T.son.y };
-    IZ.bas(T.son.x, T.son.y, simdi()); zamanBaslat();
+    IZ.bas(T.son.x, T.son.y, simdi()); IZ._s.tapStart = null; zamanBaslat(); // basılı tutup açılan çarkta kıpırdamadan bırakış dokunuş sayılmaz (kenarda kayan merkez parçayı seçmesin)
     safe(() => PERDE.setPointerCapture(T.pid));
     ciz(false);
   }
@@ -868,6 +868,7 @@
   // rota değişince (hash / geri / bağ) açık çark eski sayfanın bağlamıyla kalmasın
   const rotaKapat = () => { if (G.acik) kapat('rota'); };
   addEventListener('hashchange', rotaKapat); addEventListener('popstate', rotaKapat);
+  addEventListener('wheel', (e) => { if (G.acik && UST && e.cancelable) e.preventDefault(); }, { capture: true, passive: false }); // açık çarkın altında sayfa gezinmez
   // sağ tık çark açıkken: bir üst seviye (kökte kapat); AbMenu açılmaz (kural 18 kapalıyken aynen)
   addEventListener('contextmenu', (e) => { if (!G.acik) return; e.preventDefault(); e.stopImmediatePropagation(); if (!IZ.basili) geri(G.son); }, true);
   // fare tuşu bırakılmadan sayfa dışına çıkınca (lostpointercapture) — sıkışma yok
