@@ -19,6 +19,8 @@
 
   function beyazYukle(f) {
     if (w.AbBeyaz) { f(w.AbBeyaz); return; }
+    const k = K(); // kalem.js kendi sürüm ekiyle yükler → beyaz.js için tek adres
+    if (k && typeof k.beyazYukle === 'function') { k.beyazYukle(f); return; }
     const s = d.createElement('script');
     s.src = safe(() => new URL('beyaz.js?v=c1', BETIK || location.href).href, 'beyaz.js'); s.async = true;
     s.onload = () => { if (w.AbBeyaz) f(w.AbBeyaz); };

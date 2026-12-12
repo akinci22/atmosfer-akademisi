@@ -230,7 +230,13 @@
   }
   const SEKIL = 'canvas, svg, img, video, picture';
   const ETKIN_EK = '.wgt, .elab, .fig3d, .t9h-fab, .t9h-sayfa, canvas, [role=slider]';
-  const UI = '.abi-ui, .ab-balon, .abc-baloncuk, [data-ab-cark], [data-kalem-arayuz]';
+  // Sitenin kendi pencereleri / menüleri de arayüz (vurgu.js UI listesiyle aynı küme; __abVurgu.UI gelirse o da eklenir).
+  const UI_YEREL = '.abi-ui, .ab-balon, .abc-baloncuk, [data-ab-cark], [data-kalem-arayuz], .abv-ui, .abv-p, .abi-sayfa, .abi-kat, .ab-pencere, .ab-menu, .ab-cip, .ab-kulak, .ab-ipucu, .abp-bas, .abp-t, .t9kalem-uc, .t9klavye-menu, .t9klavye-perde, .abm, .abe';
+  const uiMi = (t) => {
+    if (t.closest(UI_YEREL)) return true;
+    const V = w.__abVurgu, u = V && typeof V.UI === 'string' ? V.UI : '';
+    return !!(u && safe(() => t.closest(u), null));
+  };
   const ORTUK = '.abi-yuzey, .t9kalem-yas, .abi-kapi';
   const yaziAlani = (t) => !!(t && t.closest && t.closest('input, textarea, select, [contenteditable=""], [contenteditable="true"], [contenteditable="plaintext-only"]'));
   function ilkGercekHedef(x, y) {
@@ -269,7 +275,7 @@
   function hedef(x, y, t) {
     t = t && t.nodeType === 1 ? t : ilkGercekHedef(x, y);
     if (!t || t === d.documentElement || t === d.body) return 'bos';
-    if (t.closest(UI)) return 'ui';
+    if (uiMi(t)) return 'ui';
     if (yaziAlani(t) || !solUygunAl()(t) || t.closest(ETKIN_EK)) return 'etkin';
     if (secimIcinde(x, y)) return 'etkin';
     if (isaretAltinda(x, y)) return 'isaret';
