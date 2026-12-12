@@ -154,9 +154,9 @@ ${SB_INCE}{scrollbar-width:auto}
   if (!document.querySelector('link[href*="ortak/ferah.css"]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = `${KOK}ortak/ferah.css?v=1`; (document.head || document.documentElement).appendChild(l); }
   etk7Yukle('menu.js'); etk7Yukle('yuzen.js'); etk7Yukle('terim.js');
   // ÇARK (IST-014): sitenin gezinme + araç girişi (ortak/cark.js; yanındaki cark-*.js dosyalarını kendi sürüm ekiyle kendisi yükler).
-  // Şimdilik yalnız statik sayfalar: Akademi uygulamasının kökünde çarkın uygulama köprüsü hazır olana dek yüklenmez.
+  // Akademi uygulamasının kökünde de yüklenir; çark orada kendi «uygulama» kipine geçer (cark-eylem.js). Kökte «?cark=0» → çarksız eski yol (sınamalar için).
   const uygKok = () => { try { return document.documentElement.getAttribute('data-ab-kalem') === 'uygulama' || !!window.__akKomutTus || !!document.querySelector('meta[name="atmosfer-akademisi"][content="tek-kok"]'); } catch (e) { return false; } };
-  if (!uygKok()) etk7Yukle('cark.js');
+  if (!(uygKok() && /[?&]cark=0\b/.test(location.search))) etk7Yukle('cark.js');
   let kalemIstendi = false; // kalem.js tek kez yüklenir: boşta yükleyici de kalemin ilk dokunuşu da bunu çağırır
   // IST-006: gömülü Ders Kitaplığı (arama balonu / yüzen panel iframe'i) da okuma yüzeyidir → kalem orada da çizer
   // KALEM X (11 Ara): kalem çekirdeği (ortak/kalem-cekirdek.js → window.AbKalemX: ayar + görev + hareket) her belgede, iframe'ler dahil.
