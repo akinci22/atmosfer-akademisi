@@ -9,7 +9,7 @@
   'use strict';
   const w = window, d = document;
   if (w.AbCark) return;
-  const SURUM = 'c3';
+  const SURUM = 'c4';
   const BETIK = (d.currentScript && d.currentScript.src) || '';
   const SORGU = BETIK.indexOf('?') > 0 ? BETIK.slice(BETIK.indexOf('?')) : '?v=' + SURUM;
   const yanAdres = (ad) => { try { return new URL(ad + SORGU, BETIK || location.href).href; } catch (e) { return ad; } };
@@ -1028,6 +1028,7 @@
   }
   const TUS_ISLENDI = new WeakMap();
   function tusIsle(e) {
+    if (e.__abcGecir === 1) return false; // kisaTus'un geri yolladığı yapay tuş hiçbir zaman çarkın değil (Shift+W özyinelemesi)
     if (TUS_ISLENDI.has(e)) return TUS_ISLENDI.get(e);
     const r = UST ? tusAsil(e) : elciTus(e); TUS_ISLENDI.set(e, r); return r; // iframe: tuşlar üst çarka (ELÇİ)
   }
