@@ -92,7 +92,9 @@
   // ---------- araç ----------
   let arac = 'kalem';
   const aracIlk = () => { const t = K() && K().tercih ? K().tercih() : oku('ab:kalem-son'); return t === 'fosfor' || t === 'silgi' ? t : 'kalem'; };
-  function aracSec(a) { arac = a; const k = K(); if (k && k.aracYaz && a !== 'el') k.aracYaz(a); durumYaz(); }
+  let oncekiArac = ''; // kalem tuşuyla «bir daha bas = önceki araç» ve sonArac için
+  // hareket: araç bir hareketten (kalem tuşu, parmak) geldi → o yolla seçilen silgi kalıcı «son araç» olmaz (sıradaki açılış silgiyle başlamasın)
+  function aracSec(a, hareket) { if (a !== arac) oncekiArac = arac; arac = a; const k = K(); if (k && k.aracYaz && a !== 'el' && !(hareket && a === 'silgi')) k.aracYaz(a); durumYaz(); }
 
   // ---------- görünüm ----------
   const S16 = (d0) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d0}</svg>`;
@@ -238,8 +240,8 @@ html[data-ab-temiz=saydam] [data-ab-tz]:hover,html[data-ab-temiz=kucuk] [data-ab
     const pen = (e) => { if (e.detail && e.detail.anahtar === 'ab-beyaz' && e.detail.tur === 'boy') setTimeout(durumYaz, 50); };
     d.addEventListener('abkat', kat); d.addEventListener('abkalem', kal); d.addEventListener('abpencere', pen);
     let ro = null; try { ro = new ResizeObserver(() => { const s = SY(); if (s && ZSIG.has(s.i)) { Z = sigdirZ(); zUygula(); durumYaz(); } }); ro.observe(kag); } catch (e) { ro = null; }
-    hazirla(0);
-    return { dur() { d.removeEventListener('keydown', tus, true); d.removeEventListener('keyup', tusB, true); d.removeEventListener('abkat', kat); d.removeEventListener('abkalem', kal); d.removeEventListener('abpencere', pen); if (ro) ro.disconnect(); temiz(null); kok = null; P = null; kag = sayfa = ic = svg = gl = gk = null; } };
+    hazirla(0); motorTak();
+    return { dur() { motorSok(); if (S && S.el) S.el.remove(); S = null; PZ = null; PT.clear(); d.removeEventListener('keydown', tus, true); d.removeEventListener('keyup', tusB, true); d.removeEventListener('abkat', kat); d.removeEventListener('abkalem', kal); d.removeEventListener('abpencere', pen); if (ro) ro.disconnect(); temiz(null); kok = null; P = null; kag = sayfa = ic = svg = gl = gk = null; } };
   }
   // pencere yerleşince genişlik belli olur → sayfa genişliği + ilk yakınlaştırma
   function hazirla(n) {
@@ -347,8 +349,19 @@ html[data-ab-temiz=saydam] [data-ab-tz]:hover,html[data-ab-temiz=kucuk] [data-ab
   const parmakCizer = () => !!kalAyar().parmak || !kalemVar();
   function nokta(e) { const r = ic.getBoundingClientRect(); return { x: r1((e.clientX - r.left) / Z), y: r1((e.clientY - r.top) / Z) }; }
   const bp = (v) => Math.round(sinir(v, 0, 1) * 100);
+  // kalem tuşuna havada basış (uç değmeden; basınç 0, ana düğme biti yok): çizgi değildir — hareketi çekirdek tanır
+  const havaBasis = (e) => e.pointerType === 'pen' && !(e.pressure > 0) && !((e.buttons || 0) & 1) && (((e.buttons || 0) & 34) !== 0 || e.button === 2 || e.button === 5);
+  const temasVar = (e) => ((e.buttons || 0) & 1) !== 0 || e.pressure > 0;
   function bas(e) {
+    xIsle(e);
     const tip = e.pointerType || 'mouse';
+    if (tip === 'pen' && (havaBasis(e) || xYut(e.pointerId))) { // uç sonradan değerse çizgi o andan başlar (yur)
+      e.preventDefault(); if (!S) { S = { id: e.pointerId, hava: true, tip }; try { svg.setPointerCapture(e.pointerId); } catch (x) { /* yok */ } }
+      return;
+    }
+    basla(e, tip);
+  }
+  function basla(e, tip) {
     if (tip === 'touch') {
       if (S && S.tip === 'pen') return; // kalemle yazarken avuç
       PT.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -370,8 +383,10 @@ html[data-ab-temiz=saydam] [data-ab-tz]:hover,html[data-ab-temiz=kucuk] [data-ab
     S.el = yolEl({ r: S.r, w: S.w, p: S.p, b: S.b, f: S.f ? 1 : 0 }); svg.appendChild(S.el);
   }
   function yur(e) {
+    xIsle(e);
     if (e.pointerType === 'touch' && PT.has(e.pointerId)) { PT.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (PZ) { sikYur(); return; } }
     if (!S || e.pointerId !== S.id) return;
+    if (S.hava) { if (temasVar(e) && !xYut(e.pointerId)) { S = null; basla(e, 'pen'); } return; } // havada basılan tuşla gelen basış: uç değdi, çizgi buradan
     if (S.kay) { kag.scrollTop -= e.clientY - S.y; kag.scrollLeft -= e.clientX - S.x; S.x = e.clientX; S.y = e.clientY; return; }
     const L = e.getCoalescedEvents ? e.getCoalescedEvents() : null, md = 0.5 / Z;
     for (const ev of (L && L.length ? L : [e])) {
@@ -384,17 +399,21 @@ html[data-ab-temiz=saydam] [data-ab-tz]:hover,html[data-ab-temiz=kucuk] [data-ab
     const q = nokta(e), sy = SY(); if (q.y > sy.h - 160) { sy.h += 600; zUygula(); }
   }
   function bit(e) {
+    xIsle(e);
     if (e.pointerType === 'touch') { PT.delete(e.pointerId); if (PZ) { if (PT.size < 2) { PZ = null; const kal = [...PT.entries()][0]; S = kal ? { id: kal[0], kay: true, x: kal[1].x, y: kal[1].y, tip: 'touch' } : null; } return; } }
     if (!S || e.pointerId !== S.id) return;
     const s = S; S = null; kag.classList.remove('abb-gez'); if (s.raf) cancelAnimationFrame(s.raf);
-    if (s.kay) return;
+    if (s.hava || s.kay) return;
     if (s.sil) { if (s.n) { sakla(); durumYaz(); } return; }
     if (e.type === 'pointercancel' && s.p.length < 8) { if (s.el) s.el.remove(); return; }
+    // hareket çekirdekte tanındı (tuş + dokunuş, uç çift dokunuş …): bu dokunuşun kıpırdamayan izi bırakılmaz
+    if (s.tip === 'pen' && xYut(s.id) && yayilim(s.p) < 12 / Z) { if (s.el) s.el.remove(); return; }
     if (s.p.length === 2) { s.p.push(s.p[0] + 0.1, s.p[1] + 0.1); if (s.b) s.b.push(s.b[0]); }
     let w = s.w; if (!s.f && !s.b && K() && K().kalinlik) w = K().kalinlik({ bn: 0, bs: 0, ay: kalAyar() });
     const o = { i: yeniId(), r: s.r, w, p: s.p.map(r1) };
     if (s.b) o.b = s.b; if (s.f) o.f = 1; if (katK() !== 'k1') o.k = katK();
     if (s.el) s.el.remove(); const sy = SY(); sy.o.push(o); svg.appendChild(yolEl(o)); adim({ t: 'ek', s: sy, o }); sakla(); boyAyarla();
+    sonNokta = s.tip === 'pen' && yayilim(o.p) < 12 / Z ? { o, t: performance.now() } : null;
   }
   // iki parmak: sıkıştır = büyüt / küçült, sürükle = gez (parmakla başlamış çizgi iptal)
   function sikBas() {
@@ -485,7 +504,8 @@ html[data-ab-temiz=saydam] [data-ab-tz]:hover,html[data-ab-temiz=kucuk] [data-ab
   };
   const KUI = '.abb-kirpo, .abp[data-abp="ab-beyaz"], .abi-serit, .abi-dug, .abi-ip, .abi-yuzey, .abi-kapi, .abi-ui, .abv-ui, .abv-pin, .ab-balon, .ab-cip, .abm, .ab-menu';
   // hedef: 'yeni' (yeni sayfa + Notlarım) | 'ekle' (açık sayfaya ekle)
-  function kirpSec(hedef) {
+  // ilkArac: kırpma bitip çizim sayfası açılınca seçili gelecek araç (kirpYeni({ arac }))
+  function kirpSec(hedef, ilkArac) {
     if (d.querySelector('.abb-kirpo')) return;
     h2c().catch(() => {}); stil();
     const pel = P && P.el && P.el.isConnected ? P.el : null; if (pel) pel.style.visibility = 'hidden';
@@ -525,12 +545,12 @@ html[data-ab-temiz=saydam] [data-ab-tz]:hover,html[data-ab-temiz=kucuk] [data-ab
     const yap = (k) => {
       if (mesgul) return;
       if (k === 'vaz') { bitir(); return; }
-      if (k === 'bos') { bitir(); ac(() => sayfaEkle(yeniSayfa())); return; }
+      if (k === 'bos') { bitir(); ac(() => { sayfaEkle(yeniSayfa()); aracDis(ilkArac); }); return; }
       if (!R) return;
       const r = { left: R.l, top: R.t, width: R.r - R.l, height: R.b - R.t };
       mesgul = true; sc.hidden = true; ey.hidden = true; ort.classList.add('abb-r'); ip.innerHTML = '<span>Kırpılıyor…</span>'; ip.style.pointerEvents = 'none';
       ort.style.pointerEvents = 'none'; const metin = metinTopla(r); ort.style.pointerEvents = ''; // yalnız görünen (üstte duran) yazı
-      yakala(r).then((cv) => kirpBitti(k, r, cv, metin, () => { ort.remove(); }, bitir)).catch((e) => { bitir(); ipucu(kirpHataMetni(e)); });
+      yakala(r).then((cv) => kirpBitti(k, r, cv, metin, () => { ort.remove(); }, bitir, ilkArac)).catch((e) => { bitir(); ipucu(kirpHataMetni(e)); });
     };
     const tus = (e) => {
       if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); bitir(); }
@@ -850,15 +870,16 @@ html[data-ab-temiz=saydam] [data-ab-tz]:hover,html[data-ab-temiz=kucuk] [data-ab
     if (k < 1) { c2 = d.createElement('canvas'); c2.width = Math.round(cv.width * k); c2.height = Math.round(cv.height * k); const x = c2.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(cv, 0, 0, c2.width, c2.height); }
     return tur === 'png' ? c2.toDataURL('image/png') : c2.toDataURL('image/jpeg', 0.92);
   };
-  function kirpBitti(k, r, cv, metin, kaldir, bitir) {
+  function kirpBitti(k, r, cv, metin, kaldir, bitir, ilkArac) {
     const uri = cv.width * cv.height <= 6e6 ? tuvalUri(cv, 4200, 'png') : tuvalUri(cv, 4200, 'jpg');
-    if (k === 'ekle') { bitir(); gorselEkle(uri, r.width, r.height); return; }
+    if (k === 'ekle') { bitir(); gorselEkle(uri, r.width, r.height); aracDis(ilkArac); return; }
     // yeni sayfa: önce Notlarım (bölgenin üstündeki öğeye bağlı; beyaz pencere henüz gizliyken), sonra pencere
     kaldir();
     let notOk = false; const v = window.__abVurgu;
     if (v && v.not) { try { v.not(r.left + Math.min(14, r.width / 2), r.top + Math.min(14, r.height / 2), tuvalUri(cv, 1800, 'jpg'), { sessiz: true, m: '✂ Kırpılan bölge' + (metin ? ` — «${metin}${metin.length >= 140 ? '…' : ''}»` : ''), ek: { kb: [r1(r.left + scrollX), r1(r.top + scrollY), r1(r.width), r1(r.height), r1(scrollX), r1(scrollY)] } }); notOk = true; } catch (e) { notOk = false; } }
     bitir();
     ac(() => {
+      aracDis(ilkArac);
       const w = Math.max(600, Math.round(r.width + 80)), s = yeniSayfa(w); s.h = Math.max(Math.round(w * 1.414), Math.ceil(r.height + 480));
       const g = { i: yeniId(), x: 40, y: 40, w: r1(r.width), h: r1(r.height) }; s.g.push(g);
       GDB.koy(g.i, uri).then(() => {
@@ -920,6 +941,90 @@ html[data-ab-temiz=saydam] [data-ab-tz]:hover,html[data-ab-temiz=kucuk] [data-ab
     ipucu('Beyaz sayfa Notlarım’a eklendi (fotoğraflı not; yazı da ekleyebilirsin).');
   }
 
+  // ---------- kalem çekirdeği (AbKalemX): beyaz sayfa yüzey motoru ----------
+  // Hareket (kalem tuşu, parmak) bu pencereye düştüyse çekirdek önce bu motora sorar: araç / geri al / yinele beyaz sayfada olur.
+  // Motor pencere açılınca takılır, kapanınca (pencere.js kapat → dur) sökülür. Çekirdek yoksa beyaz sayfa eskisi gibi çalışır.
+  const XK = () => { const x = window.AbKalemX; return x && typeof x.motorEkle === 'function' ? x : null; };
+  const xIsle = (e) => { const x = XK(); if (x && x.tani && x.tani.isle) { try { x.tani.isle(e); } catch (er) { /* yok */ } } };
+  const xYut = (pid) => { const x = XK(); try { return !!(x && x.tani && x.tani.yuttu && x.tani.yuttu(pid)); } catch (er) { return false; } };
+  const yayilim = (p) => { let a = Infinity, b = -Infinity, c = Infinity, e = -Infinity; for (let j = 0; j + 1 < p.length; j += 2) { a = Math.min(a, p[j]); b = Math.max(b, p[j]); c = Math.min(c, p[j + 1]); e = Math.max(e, p[j + 1]); } return p.length < 2 ? 0 : Math.max(b - a, e - c); };
+  let sonNokta = null; // son kıpırdamayan kalem noktası (uç çift dokunuşta çekirdek '_noktaSil' ile geri aldırır)
+  const ARAC_VAR = ['kalem', 'fosfor', 'silgi', 'el'], ARAC_DON = ['kalem', 'fosfor', 'silgi'];
+  const EYLEM_VAR = ['sonArac', 'aracDongu', 'geriAl', 'yinele', 'renkDongu', 'kalinDongu', '_iptal', '_noktaSil'];
+  function pencereIcinde(x, y) {
+    if (!acik() || !svg) return false;
+    const el = P.el;
+    if (P.gizli) return false; // kenara gizlenmiş pencere (pencere.js p.gizli)
+    try { const cs = getComputedStyle(el); if (cs.display === 'none' || cs.visibility === 'hidden') return false; } catch (e) { return false; }
+    const r = el.getBoundingClientRect(); if (r.width < 8 || r.height < 8) return false;
+    return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+  }
+  function kalinDon() {
+    const k = K(); if (!k || !k.ayarYaz) return false;
+    const i = KAL.findIndex((x) => x[0] === kalAyar().kalinlik), y = KAL[(Math.max(0, i) + 1) % KAL.length];
+    k.ayarYaz({ kalinlik: y[0] }); durumYaz(); ipucu(`Kalınlık: ${y[1]}`); return true;
+  }
+  function renkDon(hrk) {
+    const n = renkler().length || 3, i = (renkI() + 1) % n, k = K();
+    if (k && k.renkSec) k.renkSec(i); else yaz('ab:krenk', String(i));
+    aracSec('kalem', hrk); return true;
+  }
+  function cizgiBirak(pid) { // süren çizgi iz bırakmadan biter (tuş + basılı tut)
+    const s = S; if (!s || s.kay || s.hava || s.sil || (pid != null && s.id !== pid)) return false;
+    try { if (svg && svg.hasPointerCapture && svg.hasPointerCapture(s.id)) svg.releasePointerCapture(s.id); } catch (e) { /* yok */ }
+    if (s.raf) cancelAnimationFrame(s.raf); if (s.el) s.el.remove(); S = null; return true;
+  }
+  function noktaSil() {
+    const n = sonNokta, a = geri[geri.length - 1]; sonNokta = null;
+    if (!n || !a || a.t !== 'ek' || a.o !== n.o || performance.now() - n.t > 1500) return false;
+    geriAl(); return true;
+  }
+  function motorEylem(id, bag) {
+    if (!acik() || typeof id !== 'string') return false;
+    bag = bag || {}; const hrk = !!bag.hareket;
+    if (id.indexOf('arac:') === 0) {
+      const a = id.slice(5); if (ARAC_VAR.indexOf(a) < 0) return false; // bu sayfada olmayan araç: sıradaki motor denesin
+      // hareketle gelen araç zaten seçiliyse önceki araca döner (tuşa bir daha bas = geri); statik kalemle aynı sözleşme
+      if (hrk && a === arac) { const o = oncekiArac && oncekiArac !== a && ARAC_VAR.indexOf(oncekiArac) >= 0 ? oncekiArac : a !== 'kalem' ? 'kalem' : ''; if (o) aracSec(o, true); return true; }
+      aracSec(a, hrk); return true;
+    }
+    if (id === 'sonArac') { if (!oncekiArac || oncekiArac === arac || ARAC_VAR.indexOf(oncekiArac) < 0) return false; aracSec(oncekiArac, hrk); return true; }
+    if (id === 'aracDongu') {
+      let L = []; try { const x = XK(), A = x && x.hepsi ? x.hepsi() : null; L = ((A && A['hizli.liste']) || []).filter((a) => ARAC_DON.indexOf(a) >= 0); } catch (e) { L = []; }
+      if (L.length < 2) L = ARAC_DON;
+      aracSec(L[(L.indexOf(arac) + 1) % L.length], hrk); return true;
+    }
+    if (id === 'geriAl') { geriAl(); return true; }
+    if (id === 'yinele') { yinele(); return true; }
+    if (id === 'renkDongu') return renkDon(hrk);
+    if (id === 'kalinDongu') return kalinDon();
+    if (id === '_iptal') return cizgiBirak(bag.pid);
+    if (id === '_noktaSil') return noktaSil();
+    return false;
+  }
+  function motorDestek(id) {
+    if (typeof id !== 'string') return false;
+    if (id.indexOf('arac:') === 0) return ARAC_VAR.indexOf(id.slice(5)) >= 0;
+    if (id === 'kalinDongu') { const k = K(); return !!(k && k.ayarYaz); }
+    return EYLEM_VAR.indexOf(id) >= 0;
+  }
+  let motorCik = null, motorDinle = false;
+  function motorTak() {
+    if (motorCik || !kok) return;
+    const x = XK();
+    if (!x) { // çekirdek henüz yüklenmedi: hazır olunca (bir kez dinlenir) pencere hâlâ açıksa takılır
+      if (!motorDinle) { motorDinle = true; d.addEventListener('abkalemx', () => { if (kok && !motorCik && XK()) motorTak(); }); }
+      return;
+    }
+    motorCik = () => {}; // motorEkle 'abkalemx' olayını eşzamanlı yayar: yukarıdaki dinleyici ikinci kez takmasın
+    let c = null;
+    try { c = x.motorEkle({ ad: 'beyaz', icinde: pencereIcinde, eylem: motorEylem, destek: motorDestek, arac: () => arac }); } catch (e) { c = null; }
+    motorCik = typeof c === 'function' ? c : null;
+  }
+  function motorSok() { const c = motorCik; motorCik = null; if (c) { try { c(); } catch (e) { /* yok */ } } }
+  // dışarıdan araç seçimi (AbBeyaz.arac, kirpYeni({ arac })): yalnız sayfa açıkken ve bu sayfada var olan araç
+  function aracDis(a) { if (typeof a !== 'string' || !acik() || ARAC_VAR.indexOf(a) < 0) return false; aracSec(a); return true; }
+
   // ---------- pencere ----------
   function pencereIle(f) {
     if (window.AbPencere) { f(window.AbPencere); return; }
@@ -942,7 +1047,8 @@ html[data-ab-temiz=saydam] [data-ab-tz]:hover,html[data-ab-temiz=kucuk] [data-ab
     pencereIle((AP) => { stil(); ilkYerYaz(); P = AP.ac({ anahtar: 'ab-beyaz', baslik: 'Beyaz sayfa', sabit: true, ciz: (kap, p) => ciz(kap, p) }); });
   }
   window.AbBeyaz = {
-    ac: () => ac(), acik, temiz, kirp: (h) => kirpSec(h === 'ekle' ? 'ekle' : 'yeni'), kirpYeni: () => kirpSec('yeni'),
+    ac: () => ac(), acik, temiz, kirp: (h) => kirpSec(h === 'ekle' ? 'ekle' : 'yeni'), kirpYeni: (o) => kirpSec('yeni', o && typeof o.arac === 'string' ? o.arac : null),
+    arac: (a) => (a === undefined ? arac : aracDis(a)), // bağımsız değişkensiz: o anki araç · adla: seçer (açık + destekli ise true)
     yeniSayfa: () => ac(() => sayfaEkle(yeniSayfa())),
     _veri: () => { const s = SY(); return JSON.parse(JSON.stringify(Object.assign({}, s || { o: [], g: [] }, { a: V.a, n: V.s.length, z: V.z }))); },
     _ciz: hepsiniCiz, _z: () => Z, _maske: (r) => { const o = maskeOnTara(window, r); const t = [...o.mt.entries()]; o.isa.forEach((e) => e.removeAttribute('data-abk-m')); return t; }, _yakala: (r) => yakala(r).then((cv) => tuvalUri(cv, 4200, 'png')), _zAyarla: (z, x, y) => zAyarla(z, x, y), _sayfaGit: (i) => sayfaGit(i, true),
