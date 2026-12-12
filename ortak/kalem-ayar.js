@@ -344,6 +344,10 @@ html[data-ab-tekel] .abxa-kutu{height:max(340px,var(--ab-erisim,55vh))}
   };
   // çekirdeğin başka bir ayara göre zorladığı değerler: satır kilitli görünür
   const KILIT = { oto: A => (A.rol === 'ciz' || A.rol === 'cizvurgu' ? '«Yalnız çizim» görevlerinde hep açık.' : '') };
+  // kilitlemeyen uyarı: ayar seçilebilir ama bu cihazda karşılığı yok (cihazın yeteneği kalem olaylarından ve «Tuşu öğret»ten öğrenilir)
+  const TUS_YOK = 'Bu cihazda çalışmıyor: tuş basılıyken kalem ekrana değince tarayıcı o hareketi siteye iletmiyor (yazı seçmeye ayırıyor). Yerine «Havada tuşa tek bas» satırını kullan.';
+  const tusYok = () => (yetenekAl().temasAkis === false ? TUS_YOK : '');
+  const UYARI = { 'tus.basili': tusYok, 'tus.tut': tusYok };
 
   function okGez(e, kap, sec, dongu) {   // ok tuşlarıyla öğeler arasında odak · → odaklanan öğe ya da null
     const y = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : e.key === 'Home' ? -9 : e.key === 'End' ? 9 : 0;
@@ -601,7 +605,8 @@ html[data-ab-tekel] .abxa-kutu{height:max(340px,var(--ab-erisim,55vh))}
       const m = (ozel ? 'Senaryodaki özel değeri kaldır: ' : 'Varsayılana dön: ') + (t.ad || t.k); S.don.setAttribute('aria-label', m); S.don.title = ozel ? 'Senaryodaki özel değeri kaldır' : 'Varsayılana dön';
     }
     let kilit = ''; try { kilit = KILIT[t.k] ? KILIT[t.k](A) : ''; } catch (_) {}
-    if (S.notM !== kilit) { S.notM = kilit; S.not.textContent = kilit; S.not.hidden = !kilit; }
+    let notM = kilit; if (!notM) { try { notM = UYARI[t.k] ? UYARI[t.k](A) : ''; } catch (_) {} }
+    if (S.notM !== notM) { S.notM = notM; S.not.textContent = notM; S.not.hidden = !notM; }
     try { S.guncelle(v, kilit); } catch (_) {}
     let kosul = true; try { kosul = KOSUL[t.k] ? !!KOSUL[t.k](A) : true; } catch (_) {}
     S.el.classList.toggle('abxa-kosul-yok', !kosul);
@@ -962,7 +967,10 @@ html[data-ab-tekel] .abxa-kutu{height:max(340px,var(--ab-erisim,55vh))}
       if (azHareket()) kap.remove(); else W.setTimeout(() => kap.remove(), 280);
     }
     const o = p.onceki;
-    try { if (o && o.isConnected && o !== D.body && typeof o.focus === 'function') o.focus({ preventScroll: true }); } catch (_) {}
+    try {
+      if (o && o.isConnected && o !== D.body && typeof o.focus === 'function') o.focus({ preventScroll: true });
+      else { const y = D.querySelector('.t9kalem-serit [data-p="daha"], .abi-serit [data-a="daha"]'); if (y && typeof y.focus === 'function') y.focus({ preventScroll: true }); } // açan öğe yeniden çizildiyse odak şeridin «Diğer» düğmesine döner
+    } catch (_) {}
     yenileIste();
   }
   function yenileIste() { try { if (X.yenile) X.yenile(); } catch (_) {} }   // çekirdek, panel açıkken arayüzün yanını sabit tutar: kapanınca yerleşimi yeniden uygular
@@ -1241,13 +1249,15 @@ html[data-ab-tekel] .abxa-kutu{height:max(340px,var(--ab-erisim,55vh))}
     const olaylar = [], temas = new Set(); let abone = null, son = null, durdu = false, z = 0, imza = null;
     const satir = m => {
       const o = m.o, t0 = olaylar.length ? olaylar[0].o.t : o.t;
+      if (o.tip === 'contextmenu') return '+' + (o.t - t0) + 'ms menü (contextmenu) ' + (o.pt || 'türsüz') + ' · seçili harf ' + o.sec + ' (' + o.x + ',' + o.y + ')';
+      if (o.tip === 'secim') return '+' + (o.t - t0) + 'ms ' + (o.tur === 'basla' ? 'tuşla seçim başladı (tarayıcı yapıyor)' : 'tuşla seçim bitti: ' + (o.tur === 'dokun' ? 'dokunuş' : 'sürükleme') + (o.ust ? ' → vurguya çevrildi' : ' → üstlenen olmadı'));
       return '+' + (o.t - t0) + 'ms ' + o.tip.replace('pointer', '') + (m.n > 1 ? ' ×' + m.n : '') + ' ' + o.pt + ' b' + o.b + ' bs' + o.bs + ' p' + o.p + ' eğim' + Math.round(o.eg) + ' ' + o.w + '×' + o.h + ' (' + o.x + ',' + o.y + ')' + (o.g ? '' : ' [yapay]');
     };
     function ciz() {
       z = 0; if (!P) return;
       if (son) {
         const o = son, g = ond(X.genislik(X.tabanKalin(), { p: o.p, v: 0, egim: o.eg }), 1);
-        A1.tur.e.textContent = TURAD(o.pt); A1.durum.e.textContent = temas.has(o.id) ? 'temasta' : o.pt === 'touch' || o.pt === 'mouse' ? (o.bs ? 'basılı' : 'havada') : 'havada';
+        A1.tur.e.textContent = TURAD(o.pt); A1.durum.e.textContent = temas.has(o.id) ? 'temasta' : o.pt === 'touch' || o.pt === 'mouse' ? (o.bs ? 'basılı' : 'havada') : (o.bs & 35) && !o.p ? 'havada · tuş basılı' : 'havada';
         A1.tus.e.textContent = o.b + ' / ' + o.bs; A1.basinc.e.textContent = o.p ? ond(o.p, 2) + (o.p === 0.5 ? ' (sabit: bilgi yok olabilir)' : '') : '0';
         A1.egim.e.textContent = Math.round(o.eg) + '°'; A1.gen.e.textContent = g + ' px';
       }
@@ -1256,6 +1266,7 @@ html[data-ab-tekel] .abxa-kutu{height:max(340px,var(--ab-erisim,55vh))}
     const ciziste = () => { if (!z) z = raf(ciz); };
     function al(o) {
       if (durdu) return;
+      if (o.tip === 'contextmenu' || o.tip === 'secim') { olaylar.push({ o, n: 1 }); if (olaylar.length > 40) olaylar.shift(); ciziste(); return; } // işaretçi dışı iz: canlı göstergeyi değiştirmez
       if (o.tip === 'pointerdown') temas.add(o.id); else if (o.tip === 'pointerup' || o.tip === 'pointercancel') temas.delete(o.id);
       son = o; const m = olaylar[olaylar.length - 1];
       if (m && o.tip === 'pointermove' && m.o.tip === 'pointermove' && m.o.id === o.id && m.o.bs === o.bs && m.o.pt === o.pt) { m.n++; m.o = o; }
@@ -1387,9 +1398,9 @@ html[data-ab-tekel] .abxa-kutu{height:max(340px,var(--ab-erisim,55vh))}
       const O = [];   // [durum, metin, [[etiket, [[ayar, değer]], ileti]]]
       if (R.hover === true) O.push(['iyi', 'Havada tanıma çalışıyor: kalem havadayken imleç ve havada tuş kullanılabilir.', []]);
       else if (R.hover === false) O.push(['kotu', 'Kalem havadayken olay gelmiyor: imleç ve havada tuş çalışmaz. Yerine ekrana değerek çalışan yollar var.', [['Uç çift dokunuşu = Geri al', [['uc.cift', 'geriAl']], 'Kalem ucuyla çift dokununca geri alınır.']]]);
-      if (R.havaTus === true) O.push(['iyi', 'Havada tuşa basış çalışıyor. ' + (kodM || (R.havaKod === 1 ? 'Tuş «1» olarak görünüyor; havadayken bu tuş sayılır.' : '')), [['Havada tuşa tek bas = Sıradaki hızlı araç', [['tus.hava', 'aracDongu']], 'Havada tuşa basınca sıradaki hızlı araç gelir.'], ['Havada tuşa çift bas = Geri al', [['tus.havaCift', 'geriAl']], 'Havada tuşa çift basınca geri alınır.']]]);
+      if (R.havaTus === true) O.push(['iyi', 'Havada tuşa basış çalışıyor. ' + (kodM || (R.havaKod === 1 ? 'Tuş «1» olarak görünüyor; havadayken bu tuş sayılır.' : '')), [['Havada tuşa tek bas = Silgi', [['tus.hava', 'arac:silgi']], 'Havada tuşa basınca silgi gelir; bir daha basınca önceki araca döner.'], ['Havada tuşa tek bas = Sıradaki hızlı araç', [['tus.hava', 'aracDongu']], 'Havada tuşa basınca sıradaki hızlı araç gelir.'], ['Havada tuşa çift bas = Geri al', [['tus.havaCift', 'geriAl']], 'Havada tuşa çift basınca geri alınır.']]]);
       else if (R.havaTus === false) O.push(['kotu', 'Havada tuş basışı siteye gelmiyor; Air command ya da sistem tutuyor olabilir. Yerine kalem ucuyla çift dokunuş, şerit düğmeleri ve iki parmakla dokunuş var.', [['Uç çift dokunuşu = Geri al', [['uc.cift', 'geriAl']], 'Kalem ucuyla çift dokununca geri alınır.']]]);
-      if (R.temasAkis === false) O.push(['kotu', 'Tuş basılıyken ekrana değince dokunuş siteye gelmiyor: «tuş basılıyken çiz = silgi» bu cihazda çalışmaz. Tuş + sürükle yazıyı seçer; seçtiğin yazıyı vurgulayabilirsin. Silgi için uç çift dokunuşu ya da şerit silgisi var.', [['Uç çift dokunuşu = Silgi', [['uc.cift', 'arac:silgi']], 'Kalem ucuyla çift dokununca silgi gelir.'], ['Tuş basılıyken: hiçbir şey', [['tus.basili', 'yok']], 'Tuş basılıyken özel araç yok.']]]);
+      if (R.temasAkis === false) O.push(['kotu', 'Tuş basılıyken ekrana değince dokunuş siteye gelmiyor: «tuş basılıyken çiz = silgi» bu cihazda çalışmaz. Tuş + sürükle yazıyı seçer; seçilen yazı vurguya çevrilir. Silgi için tuşa havada bir kez bas (bir daha basınca önceki araç); uç çift dokunuşu ve şerit silgisi de var.', [['Havada tuşa tek bas = Silgi', [['tus.hava', 'arac:silgi']], 'Havada tuşa basınca silgi gelir; bir daha basınca önceki araca döner.'], ['Uç çift dokunuşu = Silgi', [['uc.cift', 'arac:silgi']], 'Kalem ucuyla çift dokununca silgi gelir.'], ['Tuş basılıyken: hiçbir şey', [['tus.basili', 'yok']], 'Tuş basılıyken özel araç yok.']]]);
       else if (R.temasAkis === true) O.push(['iyi', 'Tuş basılıyken dokunuş siteye geliyor' + (R.temasTus ? ' ve tuş görünüyor' : '; tuş bilgisi görünmüyor olabilir') + '.', [['Tuş basılıyken çiz = Silgi', [['tus.basili', 'silgi']], 'Tuşa basılıyken çizersen siler.']]]);
       if (R.temasSonraTus === true) O.push(['iyi', 'Çizerken tuşa basınca değişim görünüyor.', []]);
       else if (R.temasSonraTus === false) O.push(['kotu', R.temasKesik ? 'Çizerken tuşa basınca çizgi kesiliyor.' : 'Çizerken tuşa basınca siteye değişiklik gelmiyor.', []]);

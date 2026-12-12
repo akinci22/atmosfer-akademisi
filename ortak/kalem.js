@@ -75,7 +75,7 @@
   // ---------- kalem çekirdeği (ortak/kalem-cekirdek.js → window.AbKalemX): ayar, görev (rol), hareket ----------
   // X bağlanınca ayar ve görev oradan okunur; çekirdek yoksa / yüklenemezse X null kalır ve eski davranış aynen sürer (her kullanım korumalı).
   let X = null;
-  const X_SURUM = 'x1'; // ara-balon.js SURUM_D['kalem-cekirdek.js'] ile aynı
+  const X_SURUM = 'x3'; // ara-balon.js SURUM_D['kalem-cekirdek.js'] ile aynı
   const XA = () => { if (!X) return null; try { return X.hepsi(); } catch (e) { return null; } };
   const sikiRol = (r) => r === 'ciz' || r === 'cizvurgu'; // «kalem tıklamaz» görevleri
   const rolAl = () => { const A = XA(); return A ? A.rol : 'akilli'; };
@@ -526,6 +526,16 @@
   // ---- kalem tuşu / ikinci parmak → o an geçerli araç
   const PARMAK = new Map(); // ekrandaki parmaklar: pointerId → {x, y, x0, y0, t, w}
   let ikili = null, sonIkili = 0, sonNokta = null, oncekiKip = '';
+  // kalem kapalıyken hareketle (kalem tuşu) seçilen araç: sıradaki kalem dokunuşu bununla başlar; ~20 sn kullanılmazsa unutulur
+  let bekKip = null;
+  const bekGecerli = () => !!bekKip && performance.now() - bekKip.t < 20000 && kipVar(bekKip.k);
+  const etkinKip = () => (KL.acik || KL.hap ? KL.kip : bekGecerli() ? bekKip.k : tercihKip()); // sıradaki çizginin aracı
+  // tuş havada basılıyken açık çizim yüzeyi kısa süre geçirgen olur: tarayıcının tuşla yaptığı seçim sayfanın yazısına düşsün
+  let tusGecZ = 0, tusGecT = 0;
+  function tusGec(v) {
+    if (v) { tusGecT = performance.now(); if (!tusGecZ) { H.classList.add('abi-tusgec'); tusGecZ = setInterval(() => { if (performance.now() - tusGecT > 1500) tusGec(false); }, 400); } }
+    else if (tusGecZ) { clearInterval(tusGecZ); tusGecZ = 0; H.classList.remove('abi-tusgec'); }
+  }
   function parmakVar(x, y) { // kalem ucundan uzakta, küçük temaslı (avuç değil) bir parmak basılı mı
     const n = performance.now();
     for (const [id, p] of PARMAK) {
@@ -818,7 +828,10 @@
   let kapiBekle = 0;
   function penHavada(e) { // kalem havada gezerken (basılı değil)
     penGoruldu();
-    if (e.buttons || KL.s) return;
+    // tuş havada basılı: kapı iner, açık yüzey geçirgen olur (tarayıcı tuşla yazı seçerse çekirdek onu vurguya çevirtir)
+    if (e.buttons) { if (!KL.s && !(e.pressure > 0)) { clearTimeout(kapiBekle); kapiBekle = 0; kapiSon = null; kapiHazir(false); tusGec(true); } return; }
+    tusGec(false);
+    if (KL.s) return;
     if (KL.yz && KL.yz.classList.contains('abi-hazir') && !kapiKonum(e.clientX, e.clientY, false)) kapiHazir(false); // kutu ucu izler (önbellekteki denetim kutularıyla kırpılır); altı ayrıca denetlenir
     kapiSon = { x: e.clientX, y: e.clientY };
     const n = performance.now();
@@ -883,7 +896,7 @@
     try { yz.setPointerCapture(e.pointerId); } catch (x) { /* yapay olay / kalkmış kalem */ }
     H.classList.add('abi-ciziyor'); if (KL.sr && !KL.sr.hidden && kalemAyar().mini) { clearTimeout(miniZ); miniZ = 0; KL.sr.classList.add('abi-mini'); }
     clearTimeout(kapiZ); kapiZ = 0;
-    if (!KL.acik && !KL.hap) KL.kip = tercihKip(); // IST-009: sessiz kalem oturumu da SON kullanılan araçla başlar (eskiden kalem/fosfora zorlanıyordu)
+    if (!KL.acik && !KL.hap) { KL.kip = bekGecerli() ? bekKip.k : tercihKip(); bekKip = null; } // IST-009: sessiz kalem oturumu da SON kullanılan araçla başlar (eskiden kalem/fosfora zorlanıyordu)
     const taban0 = kipVar(KL.kip) ? KL.kip : 'kalem', taban = sk ? metinArac(taban0, e, A) : taban0;
     const s = KL.s = { id: e.pointerId, tip: 'pen', oto: true, ay: AY, taban, t0: Date.now(), uz: 0, bs: 0, bn: 0, yum: tur === 2 ? hedef : null, lx: e.clientX, ly: e.clientY, siki: sk, yut0: !e.erken && xYutMu(e.pointerId) };
     parcaBasla(s, e, penArac(e, taban, AY, true));
@@ -918,7 +931,7 @@
       if (!KL.hap) return;
       H.classList.add('abi-oto');
       seritKur(); hapYaz(); KL.sr.hidden = false; hapYerle(); dugYaz();
-      if (oku('ab:kalem-ipucu') !== '1') { yaz('ab:kalem-ipucu', '1'); ipucu('Kalem doğrudan yazar; tuşu basılıyken siler. Ayarlar: şeritteki «⋯».'); }
+      if (oku('ab:kalem-ipucu') !== '1') { yaz('ab:kalem-ipucu', '1'); ipucu((XA() || {})['tus.hava'] === 'arac:silgi' ? 'Kalem doğrudan yazar. Kalem tuşu: havada bir kez bas → silgi, bir daha bas → önceki araç. Ayarlar: şeritteki «⋯».' : 'Kalem doğrudan yazar. Ayarlar: şeritteki «⋯».'); }
       bildir();
     };
     // gec: çizgi sürerken kurulmaz (tablette kurulum bir uzun kare = görünür takılma); kalem kalkınca (otoBit) ya da çizgi yoksa kısa süre sonra
@@ -1028,7 +1041,7 @@
   // çekirdek bu olayı henüz görmediyse önce o işler: X.tani.yuttu / tusBasili dinleyici sırasından bağımsız günceldir
   const xIsle = (e) => { if (X) { try { X.tani.isle(e); } catch (x) { /* yok */ } } };
   addEventListener('pointerdown', (e) => {
-    xIsle(e);
+    xIsle(e); tusGec(false);
     const t = e.pointerType;
     yut = null; // önceki dokunuşun tarayıcı tıkı (varsa) çoktan geldi: yeni dokunuşun tıkı yutulmaz
     if (t === 'touch') { parmakBas(e); return; }
@@ -1145,6 +1158,7 @@ g.abi-kgiz{display:none}
 .abi-kapi path{fill:none;stroke-linecap:round;stroke-linejoin:round}
 .abi-kapi.abi-hazir{pointer-events:auto;cursor:crosshair;right:auto;bottom:auto;left:var(--kx,0);top:var(--ky,0);width:var(--kw,96px);height:var(--kh,96px)}
 html.abi-ciziyor .abi-kapi{inset:0;width:auto;height:auto}
+html.abi-tusgec .abi-yuzey{pointer-events:none}
 
 .abi-dug{position:fixed;left:0;top:0;z-index:2147481998;width:40px;height:40px;border-radius:50%;border:1px solid rgba(15,23,42,.16);margin:0;padding:0;display:grid;place-items:center;background:rgba(255,255,255,.95);color:#1d5fd6;box-shadow:0 3px 12px rgba(15,42,92,.2);cursor:pointer;opacity:.88;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .abi-dug:hover,.abi-dug:focus-visible{opacity:1}.abi-dug:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
@@ -1201,7 +1215,7 @@ html[data-theme=dark] .abi-ayar select,html[data-tema=koyu] .abi-ayar select{bac
     if (!ipEl) { ipEl = d.createElement('div'); ipEl.className = 'abi-ip abi-ui'; ipEl.setAttribute('role', 'status'); d.body.appendChild(ipEl); }
     ipEl.textContent = metin; ipEl.hidden = false;
     if (dugAd) { const b = d.createElement('button'); b.type = 'button'; b.textContent = dugAd; b.addEventListener('click', () => { ipEl.hidden = true; dugIs(); }); ipEl.appendChild(b); }
-    clearTimeout(ipZ); ipZ = setTimeout(() => { if (ipEl) ipEl.hidden = true; }, dugAd ? 6000 : 2600);
+    clearTimeout(ipZ); ipZ = setTimeout(() => { if (ipEl) ipEl.hidden = true; }, dugAd ? 6000 : Math.max(2600, Math.min(9000, String(metin || '').length * 55))); // uzun açıklama okunacak kadar durur
   }
 
   let dug = null, kdug = null, dugGoz = false;
@@ -1252,6 +1266,7 @@ html[data-theme=dark] .abi-ayar select,html[data-tema=koyu] .abi-ayar select{bac
   }
   // bayrak değişince (React açılışta, ortak betiklerden SONRA da yazabilir): şerit, hap ve kalem düğmesi kaldırılır, statik kalem temiz kapanır; çizilmiş olanlar yerinde kalır
   function bayrakDegisti() {
+    try { if (X && X.bagCoz) { if (uyg()) X.bagCoz(X_BAG, 'statik'); else X.bagla(X_BAG, 'statik'); } } catch (e) { /* eski çekirdek */ }
     if (!uyg()) { dugKur(); dugYerle(); return; }
     try { cizgiIptal(); } catch (e) { /* yok */ }
     try { const A = window.__abOrtak; if (A && A.menuAcik && A.menuAcik()) A.menuKapat(false); } catch (e) { /* yok */ }
@@ -1517,7 +1532,7 @@ html[data-theme=dark] .abi-ayar select,html[data-tema=koyu] .abi-ayar select{bac
     panelVar = false;
     const var_ = () => { panelVar = true; const b = ayarKap && ayarKap.querySelector('[data-kx=panel]'); if (b) b.hidden = false; };
     if (X.panel && X.panel.ac) { var_(); return; }
-    try { fetch(new URL('kalem-ayar.js?v=' + X.surum, BETIK_SRC).href, { method: 'HEAD' }).then((r) => { if (r && r.ok) var_(); }, () => { /* yok: düğme görünmez */ }); } catch (e) { /* yok */ }
+    try { fetch(new URL('kalem-ayar.js?v=' + (X.betikSurum || X.surum), BETIK_SRC).href, { method: 'HEAD' }).then((r) => { if (r && r.ok) var_(); }, () => { /* yok: düğme görünmez */ }); } catch (e) { /* yok */ }
   }
   function kalemAyarCiz() { // açık pencereyi etkin ayarla yeniden çizer (odak korunur)
     const kap = ayarKap; if (!kap) return;
@@ -1630,10 +1645,10 @@ html[data-theme=dark] .abi-ayar select,html[data-tema=koyu] .abi-ayar select{bac
     pencereIle(ac2);
   }
 
-  function kipSec(k) {
+  function kipSec(k, kalici) {
     if (k && k !== KL.kip) oncekiKip = KL.kip;
     if (!KL.acik) { ac(k); return; }
-    KL.kip = k; if (KIP_SAKLA.includes(k)) yaz('ab:kalem-son', k); yuzeyKur().dataset.k = k; cizgiIptal(); seritDurum();
+    KL.kip = k; if (kalici !== false && KIP_SAKLA.includes(k)) yaz('ab:kalem-son', k); yuzeyKur().dataset.k = k; cizgiIptal(); seritDurum();
     bildir();
   }
   // kalemle: araç düğmesine kalemle dokunuldu → şerit kalem-yalnız açılır (parmak / fare sayfanın). Hap açıkken şeritten açılış kalem-yalnızdır;
@@ -1674,12 +1689,17 @@ html[data-theme=dark] .abi-ayar select,html[data-tema=koyu] .abi-ayar select{bac
   function akademiKalem() { window.dispatchEvent(new KeyboardEvent('keydown', { key: 'n', code: 'KeyN', bubbles: true, cancelable: true })); }
 
   // ---------- çekirdek bağlantısı: motor bağdaştırıcısı (hareket / düğme → eylem) ----------
-  function aracSec(k) { // hareketten / senaryodan araç: oturum açıksa hemen, kapalıysa sıradaki kalem dokunuşu için
+  function aracSec(k, hareket) { // hareketten / senaryodan araç: oturum açıksa hemen, kapalıysa sıradaki kalem dokunuşu için
     if (!kipVar(k)) return false;
-    if (KL.acik) { kipSec(k); return true; }
-    if (k !== KL.kip) oncekiKip = KL.kip;
-    KL.kip = k; if (KIP_SAKLA.includes(k)) yaz('ab:kalem-son', k);
-    if (KL.hap) { if (KL.yz) KL.yz.dataset.k = k; if (KL.sr && !KL.sr.hidden) { hapYaz(); hapYerle(); } otoSay(); }
+    const kalici = !(hareket && k === 'silgi'); // hareketle (kalem tuşu) gelen silgi kalıcı «son araç» olmaz: sıradaki oturum yanlışlıkla silgiyle başlamasın
+    if (KL.acik) { kipSec(k, kalici); return true; }
+    const onceki = etkinKip(); if (k !== onceki) oncekiKip = onceki;
+    KL.kip = k; if (kalici && KIP_SAKLA.includes(k)) yaz('ab:kalem-son', k);
+    if (KL.hap) { bekKip = null; if (KL.yz) KL.yz.dataset.k = k; if (KL.sr && !KL.sr.hidden) { hapYaz(); hapYerle(); } otoSay(); }
+    else if (hareket) { // kalem kapalı: sıradaki dokunuş bu araçla başlar; kullanılmazsa kendiliğinden eski hâline döner
+      const b = (bekKip = { k, t: performance.now() });
+      setTimeout(() => { if (bekKip === b) { bekKip = null; if (!KL.acik && !KL.hap) { KL.kip = tercihKip(); seritDurum(); } } }, 20500);
+    } else bekKip = null;
     seritDurum(); bildir();
     return true;
   }
@@ -1691,9 +1711,16 @@ html[data-theme=dark] .abi-ayar select,html[data-tema=koyu] .abi-ayar select{bac
       if (!KL.geri.length) return false;
       geriAl(true); if (KL.hap) otoSay(); return true;
     }
-    if (id.indexOf('arac:') === 0) return aracSec(id.slice(5));
-    if (id === 'sonArac') return !!oncekiKip && aracSec(oncekiKip);
-    if (id === 'aracDongu') { const A = XA(), L = ((A && A['hizli.liste']) || []).filter(kipVar); return !!L.length && aracSec(L[(L.indexOf(KL.kip) + 1) % L.length]); }
+    const hrk = !!bag.hareket;
+    if (hrk && (id.indexOf('arac:') === 0 || id === 'sonArac' || id === 'aracDongu') && !KL.acik && !KL.hap && !(kalemAyar().oto && otoUygun())) return false; // kalem bu sayfada kendiliğinden yazmıyor: hareketle araç seçmenin karşılığı yok
+    if (id.indexOf('arac:') === 0) {
+      const k = id.slice(5);
+      // hareketle gelen araç (kalem tuşu, parmak): araç zaten oysa önceki araca döner (silgi ↔ kalem); uygulamanın kalemiyle aynı sözleşme
+      if (hrk && k === etkinKip()) { const o = oncekiKip && oncekiKip !== k && kipVar(oncekiKip) ? oncekiKip : k !== 'kalem' ? 'kalem' : ''; return !!o && aracSec(o, true); }
+      return aracSec(k, hrk);
+    }
+    if (id === 'sonArac') return !!oncekiKip && aracSec(oncekiKip, hrk);
+    if (id === 'aracDongu') { const A = XA(), L = ((A && A['hizli.liste']) || []).filter(kipVar); return !!L.length && aracSec(L[(L.indexOf(etkinKip()) + 1) % L.length], hrk); }
     if (id === 'serit') { if (KL.acik) kapat(); else if (KL.hap) otoSabitle(); else ac(undefined, true); return true; }
     if (id === 'beyaz') { beyazAc(); return true; }
     if (id === 'kirp') { beyazYukle((B) => (B.kirpYeni ? B.kirpYeni() : B.ac())); return true; }
@@ -1733,14 +1760,17 @@ html[data-theme=dark] .abi-ayar select,html[data-tema=koyu] .abi-ayar select{bac
     if (id.indexOf('tut:') === 0) return !akademi() && !!tutArac(id.slice(4));
     return MOTOR_HER.includes(id) || (!akademi() && MOTOR_CIZ.includes(id));
   }
+  // bu motorun uyguladığı ayarlar; uygulamada (kalem uygulamanınken) geri çekilir ki panel yalnız gerçekten çalışanı etkin göstersin
+  const X_BAG = ['rol', 'rol.gosterge', 'oto', 'arac.ilk', 'tus.basili', 'tus.silgiUcu', 'parmak.ciz', 'parmak.ikinciSilgi', 'cizgi.kalinlik', 'cizgi.px', 'basinc.acik', 'serit.renk', 'serit.mini', 'serit.miniOlcek', 'hizli.liste'];
   function xBagla() { // çekirdek hazır: ayar ve görev oradan, hareketler onun tanıyıcısından
     if (X || !window.AbKalemX) return;
     const x = window.AbKalemX;
     try {
       if (typeof x.hepsi !== 'function' || !x.tani || typeof x.hedefKarar !== 'function') return; // tanınmayan sürüm: eski davranış
       x.arayuzEkle('.abi-ui'); // kalemin bütün arayüzü (şerit, düğmeler, ipucu) görev korumasından muaf
-      x.motorEkle({ ad: 'statik', ana: true, etkin: () => (KL.acik || KL.hap) && !akademi(), eylem: motorEylem, destek: motorDestek, get seritOge() { return SERIT_KIMLIK.filter(ogeVar); } }); // seritOge: bu belgede şeritte çizilebilen öğeler (panel X.serit.burada ile sorar)
-      x.bagla(['rol', 'rol.gosterge', 'oto', 'arac.ilk', 'tus.basili', 'tus.silgiUcu', 'parmak.ciz', 'parmak.ikinciSilgi', 'cizgi.kalinlik', 'cizgi.px', 'basinc.acik', 'serit.renk', 'serit.mini', 'serit.miniOlcek', 'hizli.liste']);
+      // ana: uygulamada kalemin sahibi uygulamanın motorudur (o anda okunur) · arac: sıradaki çizginin aracı (çekirdek bildirim metninde kullanır)
+      x.motorEkle({ ad: 'statik', get ana() { return !uyg() && !akademi(); }, etkin: () => (KL.acik || KL.hap) && !akademi(), eylem: motorEylem, destek: motorDestek, arac: () => etkinKip(), get seritOge() { return SERIT_KIMLIK.filter(ogeVar); } }); // seritOge: bu belgede şeritte çizilebilen öğeler (panel X.serit.burada ile sorar)
+      if (!uyg()) x.bagla(X_BAG, 'statik');
     } catch (e) { return; }
     X = x; ayarOn = null;
     const AY = kalemAyar(true); sonIlk = AY.varsayilan; sonRol = AY.rol;
