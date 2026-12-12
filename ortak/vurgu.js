@@ -19,6 +19,13 @@
   if (window.__abVurgu) return;
   const d = document, H = d.documentElement;
   let UST = true; try { UST = window.self === window.top; } catch (e) { UST = false; }
+  // Tam ekran kabuğu (ortak/kabuk.js) açıkken üst belgenin gövdesi görünmez (body altı visibility:hidden), sayfa «abkabuk» adlı çerçevededir ve üst
+  // belgenin adresi çerçevedeki sayfayı gösterir. O çerçevede İşaretlerim / yüzen pencere / «yerine git» üste DEVREDİLMEZ: devredilirse pencere
+  // görünmeyen belgede açılır, «yerine git» de üst belgeyi «zaten o adreste» sanıp çerçeveyi yerinden oynatmaz. Öteki çerçeveler (yüzen pencere) devreder.
+  let KABUKTA = false; try { KABUKTA = !UST && window.name === 'abkabuk' && window.parent === window.top; } catch (e) { KABUKTA = false; }
+  const DEVRET = !UST && !KABUKTA, ANA = UST || KABUKTA; // ANA: sayfanın asıl belgesi (üst belge ya da kabuk çerçevesi): kalem şeridine kipler burada bağlanır
+  // devredilecek belge: kabuk açıkken asıl sayfa üst belge değil «abkabuk» çerçevesidir → kabuğun içinde açılan yüzen pencere oraya devreder
+  const ustV = () => { const T = window.top; let k = null; try { if (T.document.documentElement.classList.contains('ab-kabuk-acik')) k = T.frames.abkabuk; } catch (e) { k = null; } return (k && k !== window && k.__abVurgu) || T.__abVurgu; };
   const BETIK = d.currentScript;
   const KOK = new URL('..', BETIK && BETIK.src ? BETIK.src : location.href).href;
   const SV = (() => { try { return new URL(BETIK.src).searchParams.get('v') || '8a'; } catch (e) { return '8a'; } })(); // pencere.js bu dosyanın sürümüyle
@@ -34,7 +41,7 @@
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const tek = (s) => String(s || '').replace(/\s+/g, ' ').trim();
   const yaziAlani = (el) => !!(el && el.closest && el.closest('input, textarea, select, [contenteditable=""], [contenteditable="true"]'));
-  const UI = '.abv-ui, .abv-p, .abi-ui, .abi-yuzey, .abi-sayfa, .abi-kat, .ab-balon, .ab-pencere, .ab-menu, .ab-cip, .ab-kulak, .ab-ipucu, .abp-bas, .abp-t, .t9kalem-yas, .t9kalem-uc, .t9klavye-menu, .t9klavye-perde, .abm, .abe';
+  const UI = '.abv-ui, .abv-p, .abi-ui, .abi-yuzey, .abi-sayfa, .abi-kat, .ab-balon, .ab-pencere, .ab-menu, .ab-cip, .ab-kulak, .ab-ipucu, .abp-bas, .abp-t, .t9kalem-yas, .t9kalem-uc, .t9kalem-hap, .t9kalem-serit, .t9kalem-secbar, .t9kalem-tamyer, .t9kalem-girdi, .t9kalem-kart, .t9klavye-menu, .t9klavye-perde, .abm, .abe'; // t9kalem-hap … -kart: uygulamadaki kalemin yüzen arayüzü (kalem ucu değince açılan hap, şerit, seçim çubuğu, kart): yazının üstüne gelir, vurgulanacak yer aranırken geçilir
   const CARK = '.abc-baloncuk, [data-ab-cark]'; // çark baloncuğu (başka modül kurar; ad kesinleşince yalnız burası değişir): kendi arayüzümüz gibi yok sayılır
   const ORTU = '.abi-kapi, .abi-yuzey, .t9kalem-yas, .t9kalem-uc, .t9kalem-kapi, .t9kalem-ortu, .t9kalem-sayfa, .t9kalem-svg'; // kalemin saydam katmanları: altındaki yazı aranırken geçilir
   const kendi = (n) => { const e = n && (n.nodeType === 1 ? n : n.parentElement); return !!(e && e.closest && e.closest('.abv-ui')); };
@@ -200,7 +207,14 @@
   function caret(x, y) {
     let n = null, o = 0;
     // kalemin saydam katmanı üstteyse (kalem ucu basılı tut) imleç onun içine düşer → o an katmanı isabetten çıkar
-    const G = []; try { const u = d.elementFromPoint(x, y); if (u && u.closest && u.closest(ORTU)) d.querySelectorAll(ORTU).forEach((k) => { G.push([k, k.style.pointerEvents]); k.style.pointerEvents = 'none'; }); } catch (e) { /* yok */ }
+    // aynısı yazının üstüne gelen arayüz için (kalemin yüzen hapı / şeridi, kendi kartımız): imleç onun içine düşerse aralığın ucu belgenin
+    // sonundaki o öğeye bağlanır, alıntı sayfanın kalanını yutar → noktadaki yığında, gerçek içeriğe kadar olan arayüz katmanları da geçilir
+    const G = [], gec = (k) => { if (!k.style || k.style.pointerEvents === 'none') return; G.push([k, k.style.pointerEvents]); k.style.pointerEvents = 'none'; };
+    try {
+      const L = d.elementsFromPoint(x, y), u = L[0];
+      if (u && u.closest && u.closest(ORTU)) d.querySelectorAll(ORTU).forEach(gec);
+      for (const k of L) { if (k === H || k === d.body || !(k.closest(UI) || k.closest(ORTU))) break; gec(k); }
+    } catch (e) { /* yok */ }
     try {
       if (d.caretPositionFromPoint) { const c = d.caretPositionFromPoint(x, y); if (c) { n = c.offsetNode; o = c.offset; } }
       else if (d.caretRangeFromPoint) { const r = d.caretRangeFromPoint(x, y); if (r) { n = r.startContainer; o = r.startOffset; } }
@@ -533,15 +547,50 @@
     d.body.appendChild(z); setTimeout(() => z.remove(), 1600);
     return true;
   }
+  // kapalı <details> içindeki işaret: kutu kapalıyken içerik çizilmez, oraya gidilemez → işaretin içinde kaldığı kapalı kutular açılır
+  // (özet satırındaki işaret kutu kapalıyken de görünür: o kutuya dokunulmaz)
+  function detayAc(el) {
+    for (let n = el, alt = el; n && n !== d.body && n !== H; alt = n, n = n.parentElement) {
+      if (n.tagName !== 'DETAILS' || n.open) continue;
+      if (alt && alt.tagName === 'SUMMARY' && alt.parentElement === n) continue;
+      n.open = true;
+    }
+  }
+  // «yerine git»ten sonra yer durulana dek bakılır: geç yüklenen görsel ya da sonradan açılan kutu sayfayı uzatırsa işaret görünümden kaçar →
+  // yeniden ortalanır ve bir kez daha parlar. Bu arada kullanıcı kendisi gezerse (teker, dokunuş, tuş) karışılmaz.
+  let yerC = null, yerZ = [];
+  const yerBirak = () => { yerZ.forEach(clearTimeout); yerZ = []; yerC = null; };
+  function yerTut(c, sec, isilda) {
+    yerBirak(); yerC = c;
+    const bak = () => {
+      if (yerC !== c || !gecerli(c)) return;
+      kutular();
+      let q = null; try { q = c.r ? c.r.getBoundingClientRect() : null; if (!q || !(q.width || q.height)) { const g = sec(); q = g ? g.getBoundingClientRect() : null; } } catch (e) { q = null; }
+      if (!q || !(q.width || q.height)) return;
+      const ih = innerHeight || H.clientHeight || 0;
+      if (q.bottom > ih * 0.1 && q.top < ih * 0.9) return;
+      const el = sec(); if (!el) return;
+      try { el.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'auto' }); } catch (e) { el.scrollIntoView(); }
+      isilda();
+    };
+    for (const t of [750, 1400, 2300, 3600]) yerZ.push(setTimeout(bak, t));
+    yerZ.push(setTimeout(() => { if (yerC === c) yerBirak(); }, 3700));
+  }
+  for (const ad of ['wheel', 'touchstart', 'pointerdown', 'keydown']) addEventListener(ad, () => { if (yerC) yerBirak(); }, { capture: true, passive: true });
   function parlat(c) {
     if (kbVar(c.o)) return kbGit(c.o);
+    try { detayAc(gorunur(c)); } catch (e) { /* yok */ }
     kutular();
     const b = azHareket() ? 'auto' : 'smooth';
-    const el = c.pin && !c.pinSabit && c.pin.isConnected && !c.pin.hidden ? c.pin : c.kutu && !c.sabit && c.kutu.isConnected && !c.kutu.hidden ? c.kutu : gorunur(c);
+    const sec = () => (c.pin && !c.pinSabit && c.pin.isConnected && !c.pin.hidden ? c.pin : c.kutu && !c.sabit && c.kutu.isConnected && !c.kutu.hidden ? c.kutu : gorunur(c));
+    const el = sec();
     if (!el) return false;
     try { el.scrollIntoView({ block: 'center', inline: 'nearest', behavior: b }); } catch (e) { el.scrollIntoView(); }
-    if (c.r && c.o.t === 'm') { parla = c.r; boya(); setTimeout(() => { if (parla === c.r) { parla = null; boya(); } }, 1600); }
-    setTimeout(() => { kutular(); const k = c.kutu || c.pin; if (k) { k.classList.remove('abv-parla'); void k.offsetWidth; k.classList.add('abv-parla'); setTimeout(() => k.classList.remove('abv-parla'), 1700); } }, azHareket() ? 30 : 380);
+    const yazi = () => { if (c.r && c.o.t === 'm') { parla = c.r; boya(); setTimeout(() => { if (parla === c.r) { parla = null; boya(); } }, 1600); } };
+    const kutu = () => { kutular(); const k = c.kutu || c.pin; if (k) { k.classList.remove('abv-parla'); void k.offsetWidth; k.classList.add('abv-parla'); setTimeout(() => k.classList.remove('abv-parla'), 1700); } };
+    yazi();
+    setTimeout(kutu, azHareket() ? 30 : 380);
+    yerTut(c, sec, () => { yazi(); kutu(); });
     return true;
   }
   // E7 (3 Ara): İşaretlerim'den yüzen pencerede açılan sayfa (iframe adı «abvg:<id>») işareti bulunca parlatır (not ise kutusunu açar)
@@ -559,7 +608,7 @@
   }
   function git(id) {
     const o = bul(id); if (!o) return;
-    if (!UST) { try { window.top.__abVurgu.git(id); return; } catch (e) { /* üst yok */ } }
+    if (DEVRET) { try { ustV().git(id); return; } catch (e) { /* üst yok */ } }
     const c = CANLI.get(id);
     if (kbVar(o) && anahtarlar().has(o.s)) { kbGit(o); return; }
     if (c && gecerli(c) && anahtarlar().has(o.s)) { parlat(c); if (o.t === 'n' && NOT) NOT.ac(id); return; }
@@ -710,7 +759,7 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
   // ---------- ipucu ----------
   let ipEl = null, ipZ = 0;
   function ipucu(metin, dugAd, dugIs) {
-    const K = UST && window.AbKalem;
+    const K = ANA && window.AbKalem;
     if (K && K.ipucu && !dugAd) { try { K.ipucu(metin); return; } catch (e) { /* kendi */ } }
     stil();
     if (!ipEl) { ipEl = d.createElement('div'); ipEl.className = 'abv-ip abv-ui'; ipEl.setAttribute('role', 'status'); d.body.appendChild(ipEl); }
@@ -1588,7 +1637,7 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
   }
   function disGit(id) {
     const o = disBul(id); if (!o) return;
-    if (!UST) { try { window.top.__abVurgu.disGit(id); return; } catch (e) { /* üst yok */ } }
+    if (DEVRET) { try { ustV().disGit(id); return; } catch (e) { /* üst yok */ } }
     const hedef = disHedef(o);
     disIsaret(o);
     if (hedef.pathname === location.pathname && hedef.search === location.search) {
@@ -1599,7 +1648,7 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
   }
   function disPencere(id) {
     const o = disBul(id); if (!o) return false;
-    if (!UST) { try { return window.top.__abVurgu.disPencere(id); } catch (e) { /* üst yok */ } }
+    if (DEVRET) { try { return ustV().disPencere(id); } catch (e) { /* üst yok */ } }
     disIsaret(o);
     let ad = o.p || 'İşaret'; if (ad.length > 60) ad = ad.slice(0, 59) + '…';
     pnYukle().then((AP) => {
@@ -1637,7 +1686,7 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
     if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', ilkAk, { once: true }); else ilkAk();
   }
   function panelAc(sek) {
-    if (!UST) { try { window.top.__abVurgu.panel(sek); return; } catch (e) { /* üst yok */ } }
+    if (DEVRET) { try { ustV().panel(sek); return; } catch (e) { /* üst yok */ } }
     stil();
     pnYukle().then((AP) => {
       if (!AP) { ipucu('İşaretlerim penceresi açılamadı.'); return; }
@@ -1652,7 +1701,7 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
   let PNS = 0;
   function pencereAc(id) {
     const o = bul(id); if (!o) return false;
-    if (!UST) { try { return window.top.__abVurgu.pencere(id); } catch (e) { /* üst yok */ } }
+    if (DEVRET) { try { return ustV().pencere(id); } catch (e) { /* üst yok */ } }
     let hedef = ''; try { hedef = new URL(o.u || o.s, KOK).href; } catch (e) { return false; }
     let ad = baglamSatir(o) || o.p || ozet(o) || 'İşaret'; if (ad.length > 60) ad = ad.slice(0, 59) + '…';
     pnYukle().then((AP) => {
@@ -1796,7 +1845,7 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
   let VKIP = null;
   function kipRenk() { if (VKIP) VKIP.renk = RENK[renk][0]; }
   function kalemBagla() {
-    const K = UST && window.AbKalem; if (!K || K.__abv) return !!K;
+    const K = ANA && window.AbKalem; if (!K || K.__abv) return !!K;
     K.__abv = true;
     try {
       VKIP = { id: 'vurgu', ad: 'Vurgula: çiz ya da dokun (metne, formüle, şekle oturur)', ik: IK.vurgu, sira: 10, renk: RENK[renk][0], kalin: 18, isle: { bit: (e, s) => { if (s && s.p && s.p.length >= 2) olustur(s.p.length >= 4 ? s.p : [s.p[0], s.p[1], s.p[0] + 0.1, s.p[1] + 0.1]); } } };
@@ -1813,7 +1862,7 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
     } catch (e) { /* kalem sürümü farklı */ }
     return true;
   }
-  if (UST) { let n = 0; const dene = () => { if (kalemBagla()) return; n++; setTimeout(dene, n < 40 ? 500 : 4000); }; dene(); }
+  if (ANA) { let n = 0; const dene = () => { if (kalemBagla()) return; n++; setTimeout(dene, n < 40 ? 500 : 4000); }; dene(); }
 
   // ---------- başlangıç ----------
   depoOku();

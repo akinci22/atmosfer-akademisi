@@ -251,6 +251,19 @@ html.abp-bolunmus body{padding-right:50vw;box-sizing:border-box}
       if (gzTak(p, f)) dur();
     }, 25);
   }
+  // Tarayıcı, adresi (# dışında) üstündeki İKİ belgeyle aynı olan çerçeveyi yüklemez (öz yineleme koruması; biri serbest). Tam ekran kabuğunda
+  // üst belgenin adresi de çerçevedeki sayfanınkidir → aynı sayfayı pencerede açmak boş kalırdı. O durumda adrese etkisiz «abpn=1» eklenir.
+  function ozAdres(url) {
+    try {
+      const u = new URL(url, location.href), duz = (x) => String(x).split('#')[0];
+      if (!/^https?:$/.test(u.protocol)) return url;
+      let n = 0;
+      for (let w = window, i = 0; w && i < 12; i++) { try { if (duz(w.location.href) === duz(u.href)) n++; } catch (e) { /* başka köken */ } if (w === w.parent) break; w = w.parent; }
+      if (n < 2) return url;
+      u.searchParams.set('abpn', '1');
+      return u.href;
+    } catch (e) { return url; }
+  }
   // bekçileri bu belgeye tak (yoksa) + konumu gör · → true: gerçek belge (about:blank değil, aynı köken)
   function gzTak(p, f) {
     let w = null, u = '';
@@ -345,7 +358,7 @@ html.abp-bolunmus body{padding-right:50vw;box-sizing:border-box}
     p.w0 = tel() ? W() - 16 : (o.w || Math.round(Math.min(920, W() * 0.6)));
     const g = ilkYer({ ...o, anahtar }); yerlestir(p, g.x, g.y, g.w, g.h, false); oneGetir(p);
     const ic = el.querySelector('.abp-ic');
-    if (o.url) { ic.classList.add('abp-cerceve'); const f = document.createElement('iframe'); if (o.cerceveAd) f.name = o.cerceveAd; f.src = o.url; f.title = o.baslik || 'Pencere'; ic.appendChild(f); }
+    if (o.url) { ic.classList.add('abp-cerceve'); const f = document.createElement('iframe'); if (o.cerceveAd) f.name = o.cerceveAd; f.src = ozAdres(o.url); f.title = o.baslik || 'Pencere'; ic.appendChild(f); }
     else if (o.ciz) { try { p.tutucu = o.ciz(ic, p) || null; } catch (e) { ic.textContent = 'Bu bölüm pencerede çizilemedi.'; } }
     el.addEventListener('pointerdown', () => oneGetir(p), true);
     el.addEventListener('focusin', () => odakOne(p));
