@@ -193,7 +193,9 @@
     function koy(eid, dir) {
       const pid = hazirla();
       const id = C.duzen.yeniId();
-      C.duzen.dugumYaz({ id, tur: C.duzen.aracMi(eid) ? 'arac' : 'eylem', eylem: eid });
+      const m = { id, tur: C.duzen.aracMi(eid) ? 'arac' : 'eylem', eylem: eid };
+      if (eid.indexOf('bag:') === 0 && S.eldeAd) m.ad = S.eldeAd;
+      C.duzen.dugumYaz(m); S.eldeAd = '';
       yuvaYaz(pid, dir, id);
       S.elde = null; S.yuva = null; // seçim bırakılır: ardışık «eylem → yuva» dokunuşları bir öncekinin yerine geçmesin
       ileti('«' + yuzHtml({ eylem: eid }).ad + '» ' + YON[dir] + ' yuvaya kondu');
@@ -327,7 +329,9 @@
       return `<h3>Eylemler</h3><div class="abca-ara"><input type="search" data-ara placeholder="Ara: kalem, not, tam ekran…" value="${esc(S.ara)}" aria-label="Eylem ara">`
         + `<select data-grup aria-label="Grup"><option value="">Bütün gruplar</option>${Object.keys(GRUP).map((g) => `<option value="${g}" ${S.grup === g ? 'selected' : ''}>${GRUP[g]}</option>`).join('')}</select>`
         + `<label class="abca-not"><input type="checkbox" data-yalniz ${S.yalniz ? 'checked' : ''}> yalnız bu sayfada çalışanlar</label></div>`
-        + `<div class="abca-liste" data-katalog role="list">${katalogListe()}</div>`;
+        + `<div class="abca-liste" data-katalog role="list">${katalogListe()}</div>`
+        + `<h3>Kendi bağlantın</h3><div class="abca-ara"><input type="text" data-bag-ad placeholder="Ad (ör. MGM radar)" aria-label="Bağlantının adı" maxlength="40"><input type="url" data-bag-url placeholder="Adres: https://… ya da sitedeki bir sayfa" aria-label="Bağlantı adresi"><button type="button" data-is="bagAl">Eline al</button></div>`
+        + '<p class="abca-not">Eline aldıktan sonra bir yuvaya dokun: bağlantı çarkta bir parça olur. Sitedeki sayfa tam ekranda kabukta, dış adres yeni sekmede açılır.</p>';
     }
     function katalogListe() {
       const q = kucuk(S.ara).trim();
@@ -346,6 +350,7 @@
       h += `<div class="abca-satir"><span>Yükseklik</span>${seg('yer', kenar.yer || 'dikey', [['dikey', 'Kenarın ortası'], ['kose', 'Alt köşe']])}</div>`;
       h += `<div class="abca-satir"><span>Baloncuk boyu</span>${seg('boy', kenar.boy || 52, [[44, 'Küçük'], [52, 'Orta'], [60, 'Büyük']])}</div>`;
       h += `<div class="abca-satir"><span>Kenara gizli</span>${seg('gizli', !!kenar.gizli, [[false, 'Görünür'], [true, 'Gizli (ince hap kalır)']])}</div>`;
+      h += `<div class="abca-satir"><span>Gizlerken<br><span class="abca-not">Ara ve öbür yan düğmeler</span></span>${seg('birlikte', kenar.birlikte !== false, [[true, 'Hepsi birlikte'], [false, 'Yalnız çark']])}</div>`;
       const L = baloncukListe();
       h += '<h3>Baloncuklar (yukarıdan aşağı)</h3>';
       if (!L.length) {
@@ -447,9 +452,15 @@
           S.elde = S.elde === eid ? null : eid; break;
         }
         case 'eldeIptal': S.elde = null; break;
+        case 'bagAl': { // İ-6 kendi bağlantın → 'bag:<adres>' eylemi elde
+          const ad = ((K.querySelector('[data-bag-ad]') || {}).value || '').trim().slice(0, 40), ham = ((K.querySelector('[data-bag-url]') || {}).value || '').trim();
+          let u = null; try { u = ham ? new URL(/^[a-z]+:/i.test(ham) || ham.charAt(0) === '/' || ham.charAt(0) === '#' ? ham : 'https://' + ham, location.href) : null; } catch (x) { u = null; }
+          if (!u || !/^https?:$/.test(u.protocol)) { ileti('Adres http(s) olmalı (ör. https://mgm.gov.tr ya da /harita-okulu/)'); break; }
+          S.elde = 'bag:' + u.href; S.eldeAd = ad; if (S.yuva && !S.tasi) koy(S.elde, S.yuva); break;
+        }
         case 'dene': { const r = (K.querySelector('.abca-orta') || K).getBoundingClientRect(); C.ac({ x: r.left + r.width / 2, y: r.top + r.height / 2 }, suan(), { giris: 'fare', neden: 'dene' }); return; }
         case 'duzen': anaYaz({ duzen: v }); ileti('Baloncuk düzeni: ' + (DUZENLER.find((z) => z[0] === v) || [0, v])[1]); break;
-        case 'kenar': { const k = el.dataset.k; let x = v; if (k === 'boy') x = +v; if (k === 'gizli') x = v === 'true'; if (k === 'gizli' && C.kenar && S.p === suAnki()) { if (x) C.kenar.gizle(); else C.kenar.goster(); } else C.ayar.yaz('kenar.' + k, x, S.p); break; }
+        case 'kenar': { const k = el.dataset.k; let x = v; if (k === 'boy') x = +v; if (k === 'gizli' || k === 'birlikte') x = v === 'true'; if (k === 'gizli' && C.kenar && S.p === suAnki()) { if (x) C.kenar.gizle(); else C.kenar.goster(); } else C.ayar.yaz('kenar.' + k, x, S.p); break; }
         case 'listeKur': baloncukEkle(null); break;
         case 'listeSifir': C.duzen.yaz((V) => { const P = V.profiller[S.p]; const t = Date.now(); for (const k of Object.keys(P.baloncuk || {})) P.baloncuk[k] = Object.assign({}, P.baloncuk[k], { sil: 1, t }); return V; }); break;
         case 'balonEkleAc': S.ekle = !S.ekle; break;

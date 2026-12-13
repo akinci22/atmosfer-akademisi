@@ -9,7 +9,7 @@
   'use strict';
   const w = window, d = document;
   if (w.AbCark) return;
-  const SURUM = 'c7';
+  const SURUM = 'c8';
   const BETIK = (d.currentScript && d.currentScript.src) || '';
   const SORGU = BETIK.indexOf('?') > 0 ? BETIK.slice(BETIK.indexOf('?')) : '?v=' + SURUM;
   const yanAdres = (ad) => { try { return new URL(ad + SORGU, BETIK || location.href).href; } catch (e) { return ad; } };
@@ -58,7 +58,7 @@
     hassas: { esik: 14, balonEsik: 25, ileri: false, dokunSec: true, bekleSec: false, gorselMerkezIptal: true, bekleGeri: { acik: true, ms: 2000 } },
     gorsel: { bulanik: 'hafif', boy: 'orta', buyume: '1.25/0.8', etiket: 'hep', yolIzi: 'dikey', titresim: true, yuvaYon: 'serbest', arti: true },
     fare: { icIce: 'surdur' }, // Akın 12 Ara: basılı tutup çekerek iç içe gez (bırak-yeniden-bas Ayarlar'da)
-    kenar: { yan: 'oto', yo: 0.74, gizli: false, boy: 52, soluk: false, yer: 'dikey' },
+    kenar: { yan: 'oto', yo: 0.74, gizli: false, boy: 52, soluk: false, yer: 'dikey', birlikte: true }, // birlikte: gizlerken Ara / ✂ da çekilir (İ-5)
     arac: { davranis: 'gir' },
     cizim: { dogrudan: false }, // İ-28/32: sayfaya doğrudan çizim (eski) varsayılan KAPALI; kalem.js K3 gelince AbKalem.cizimIzni() asıl kaynak olur
   };

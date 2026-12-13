@@ -300,6 +300,26 @@
     const u = ustC();
     for (const T of (u && typeof u.eylemler === 'function' ? safe(() => u.eylemler((e) => /^git:(ana|dersler|ders:)/.test(e.id)), []) : []) || []) { const t = gitTanim(T.id); if (t) E(T.id, t); }
   }
+  // İ-6 kullanıcının kendi bağlantısı: düğüm eylemi 'bag:<adres>' (adı düğümde). Yalnız http(s); site içi adres tam ekranda kabukta,
+  // uygulama rotası (#/…) uygulamada açılır, dış adres yeni sekmede.
+  const bagCoz = (id) => {
+    let u = null; try { u = new URL(id.slice(4), KOK); } catch (e) { return null; }
+    if (!/^https?:$/.test(u.protocol)) return null;
+    const ic = u.origin === location.origin;
+    const ad = ic ? (decodeURIComponent(u.pathname.replace(/\/$/, '').split('/').pop() || '') || 'Ana sayfa') + (u.hash.length > 2 ? ' ' + decodeURIComponent(u.hash.slice(1)) : '') : u.hostname.replace(/^www\./, '');
+    return {
+      ad, simge: ic ? 'i:ileri' : 'i:pencere', grup: 'gezinme', kaynak: 'kullanici',
+      calistir: () => {
+        if (!ic) { safe(() => w.open(u.href, '_blank', 'noopener')); return true; }
+        const kokYol = new URL(KOK).pathname;
+        if ((u.pathname === kokYol || u.pathname === kokYol + 'index.html') && u.hash.indexOf('#/') === 0) return uygGit(u.hash.slice(2));
+        const K = safe(() => w.top.__abKabuk, null);
+        if (K && safe(() => K.durum().tam, false)) { K.git(u.href); return true; }
+        safe(() => { (KAB ? w.top : w).location.href = u.href; }); return true;
+      },
+    };
+  };
+  if (typeof C.cozucu === 'function') C.cozucu('bag:', bagCoz);
   E('ana-sayfa', {
     ad: 'Ana sayfa', simge: 'i:ev', grup: 'gezinme',
     calistir: () => { if (UYG || KAB) return gitCalistir('git:ana', ''); const a = d.querySelector('a.ab-ev, .ab-ev a[href], a[data-ev]'); if (a) a.click(); else location.href = KOK; return true; },

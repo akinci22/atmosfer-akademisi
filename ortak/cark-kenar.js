@@ -44,6 +44,13 @@ html[data-ab-cark-duzen="tek"] .ab-balon,html[data-ab-cark-duzen="yok"] .ab-balo
 .abc-hap[data-yan="sol"]{left:0;border-radius:0 10px 10px 0}
 .abc-hap[hidden]{display:none}
 html.ab-kume-sol .abc-kolon,html.ab-kume-sol .abc-kulak,html.ab-kume-sol .abc-hap{opacity:0!important;pointer-events:none!important}
+html[data-ab-cark-gizli] .ab-balon,html[data-ab-cark-gizli][data-ab-cark-kip="uygulama"] .abb-kdug,html[data-ab-cark-gizli][data-ab-cark-kip="uygulama"] .abi-dug{opacity:0!important;pointer-events:none!important;transition:opacity .18s ease}
+.abc-kulak::before{width:8px;height:44px;background:var(--acc,#1d4ed8);opacity:.62;box-shadow:0 0 0 2px rgba(255,255,255,.85),0 2px 8px rgba(15,23,42,.25)}
+.abc-kulak:hover::before,.abc-kulak:focus-visible::before{opacity:.95}
+.ab-kulak.abc-ortak-hap::before{width:10px;background:var(--acc,#1d5fd6);box-shadow:0 0 0 2px rgba(255,255,255,.85),0 4px 14px rgba(15,23,42,.3)}
+.ab-kulak.abc-ortak-hap::after{content:"";position:absolute;top:50%;width:6px;height:6px;margin-top:-4px;border:solid #fff;border-width:0 0 2px 2px;transform:rotate(45deg);pointer-events:none}
+.ab-kulak.abc-ortak-hap[data-yon=sag]::after{right:7px}
+.ab-kulak.abc-ortak-hap[data-yon=sol]::after{left:7px;transform:rotate(-135deg)}
 @media (prefers-reduced-motion: reduce){.abc-kolon{transition:none}}
 `;
   let stil = null;
@@ -167,6 +174,7 @@ html.ab-kume-sol .abc-kolon,html.ab-kume-sol .abc-kulak,html.ab-kume-sol .abc-ha
   }
   function yerle() {
     if (!KOLON || KOLON.hidden) { if (KULAK) KULAK.hidden = true; return; }
+    if (GIZLI) { if (HAP && !HAP.hidden) hapYerle(); return; } // gizliyken konum donar (birlikte çekilen Ara balonu kolonu yeniden dizmesin)
     const duzen = H.getAttribute('data-ab-cark-duzen');
     const yan = yanBul(); const k = kenarAyar(); const boy = +k.boy || 52;
     const n = KOLON.children.length; const yuk = n * boy + (n - 1) * 10;
@@ -234,6 +242,13 @@ html.ab-kume-sol .abc-kolon,html.ab-kume-sol .abc-kulak,html.ab-kume-sol .abc-ha
     HAP.dataset.yan = KOLON.dataset.yan || 'sag';
     HAP.style.top = Math.round(Math.max(8, Math.min(innerHeight - 72, (parseFloat(KOLON.style.top) || 0) + yuk / 2 - 32))) + 'px';
   }
+  // İ-5 «yan düğmeler birlikte gizlensin»: kolon gizlenince Ara balonu (ve uygulamadaki eski ✂) da çekilir, hapla birlikte döner.
+  // Kabuk çerçevesi asıl belgeyse Ara balonu üst belgede → işaret oraya da konur (üstün çark kenarı aynı kuralı taşır).
+  function birlikteIsaret(yan) {
+    const on = !!yan && kenarAyar().birlikte !== false;
+    const koy = (h) => { if (!h) return; if (on) h.setAttribute('data-ab-cark-gizli', yan); else h.removeAttribute('data-ab-cark-gizli'); };
+    koy(H); if (C._kabukAna) safe(() => koy(w.top.document.documentElement));
+  }
   // kolonu ekran dışına itecek öteleme (yan panel açıkken --ab-sag payı da aşılır)
   const txHesap = (y) => { const L = parseFloat(KOLON.style.left) || 0, bw = +kenarAyar().boy || 52; return y === 'sag' ? (d.documentElement.clientWidth || innerWidth) - L + 8 : -(L + bw + 8); };
   function gizle(sessiz) {
@@ -251,12 +266,14 @@ html.ab-kume-sol .abc-kolon,html.ab-kume-sol .abc-kulak,html.ab-kume-sol .abc-ha
       HAP.hidden = false; hapYerle();
     }
     KULAK.hidden = true;
+    birlikteIsaret(yan);
     if (!sessiz && !kenarAyar().gizli) C.ayar.yaz('kenar.gizli', true);
     return true;
   }
   function goster(sessiz) {
     if (!GIZLI) return false;
     GIZLI = false;
+    birlikteIsaret(null); setTimeout(yerleSonra, 260); // Ara balonu belirdikten sonra kolon onun üstüne yeniden dizilir
     if (ORTAK && ORTAK.yon && ORTAK.yon()) ORTAK.getir(!!sessiz);
     KOLON.style.transform = ''; KOLON.inert = false;
     if (HAP) HAP.hidden = true;
@@ -274,6 +291,7 @@ html.ab-kume-sol .abc-kolon,html.ab-kume-sol .abc-kulak,html.ab-kume-sol .abc-ha
       // yalnız baloncuk listesi / boy / yan değişince yeniden kur; gizli bayrağı (başka sekme / cihaz) yerinde eşitlenir
       if (imza() !== IMZA) yenidenKur();
       else { const g = !!kenarAyar().gizli && !KOLON.hidden && H.getAttribute('data-ab-cark-duzen') !== 'tek'; if (g !== GIZLI) (g ? gizle(true) : goster(true)); else yerleSonra(); }
+      if (GIZLI) birlikteIsaret(KOLON.dataset.yan || 'sag'); // «birlikte» ayarı gizliyken değişirse
     }
     if (t === 'calistir' || t === 'kapat') setTimeout(yuzTazele, 30);
   });
