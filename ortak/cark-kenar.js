@@ -44,6 +44,7 @@ html[data-ab-cark-duzen="tek"] .ab-balon,html[data-ab-cark-duzen="yok"] .ab-balo
 .abc-hap[data-yan="sol"]{left:0;border-radius:0 10px 10px 0}
 .abc-hap[hidden]{display:none}
 html.ab-kume-sol .abc-kolon,html.ab-kume-sol .abc-kulak,html.ab-kume-sol .abc-hap{opacity:0!important;pointer-events:none!important}
+html[data-ab-cark-ara-yok] .ab-balon,html[data-ab-cark-eski-yok][data-ab-cark-kip="uygulama"] .abb-kdug,html[data-ab-cark-eski-yok][data-ab-cark-kip="uygulama"] .abi-dug{display:none!important}
 html[data-ab-cark-gizli] .ab-balon,html[data-ab-cark-gizli][data-ab-cark-kip="uygulama"] .abb-kdug,html[data-ab-cark-gizli][data-ab-cark-kip="uygulama"] .abi-dug{opacity:0!important;pointer-events:none!important;transition:opacity .18s ease}
 .abc-kulak::before{width:8px;height:44px;background:var(--acc,#1d4ed8);opacity:.62;box-shadow:0 0 0 2px rgba(255,255,255,.85),0 2px 8px rgba(15,23,42,.25)}
 .abc-kulak:hover::before,.abc-kulak:focus-visible::before{opacity:.95}
@@ -99,8 +100,15 @@ html[data-ab-cark-gizli] .ab-balon,html[data-ab-cark-gizli][data-ab-cark-kip="uy
   }
   let IMZA = '';
   const imza = () => safe(() => JSON.stringify([baloncuklar(), +kenarAyar().boy || 52, yanBul()]), '');
+  // İ-8 «yandaki düğmelerin TÜMÜ kişiselleştirilebilir»: çark dışındaki yan düğmeler (Ara balonu, uygulamadaki eski ✂) Ayarlar'dan kapatılabilir;
+  // kapalıyken işlevleri çarkta (Ara, Kırp → çiz) ya da baloncuk olarak eklenir. Kabuk asıl belgeyse üst belgeye de yazılır.
+  function yanDugmeIsaret() {
+    const k = kenarAyar();
+    const koy = (h) => { if (!h) return; h.toggleAttribute('data-ab-cark-ara-yok', !!k.araYok); h.toggleAttribute('data-ab-cark-eski-yok', !!k.eskiYok); };
+    koy(H); if (C._kabukAna) safe(() => koy(w.top.document.documentElement));
+  }
   function yenidenKur() {
-    IMZA = imza();
+    IMZA = imza(); yanDugmeIsaret();
     sokuculer.forEach((f) => safe(f)); sokuculer = [];
     KOLON.textContent = '';
     const { duzen, liste } = baloncuklar();
@@ -292,6 +300,7 @@ html[data-ab-cark-gizli] .ab-balon,html[data-ab-cark-gizli][data-ab-cark-kip="uy
       if (imza() !== IMZA) yenidenKur();
       else { const g = !!kenarAyar().gizli && !KOLON.hidden && H.getAttribute('data-ab-cark-duzen') !== 'tek'; if (g !== GIZLI) (g ? gizle(true) : goster(true)); else yerleSonra(); }
       if (GIZLI) birlikteIsaret(KOLON.dataset.yan || 'sag'); // «birlikte» ayarı gizliyken değişirse
+      yanDugmeIsaret(); yerleSonra();
     }
     if (t === 'calistir' || t === 'kapat') setTimeout(yuzTazele, 30);
   });
