@@ -234,11 +234,116 @@
     durum: () => ({ acik: !!safe(() => akici().acik(), false) }),
     calistir: () => { const A = akici(); if (safe(() => A.acik(), false)) A.kapat(); else A.ac(); return true; },
   });
+  // ── GEZ (İ-25 «sitenin ana geziş tarzı çark») ─────────────────────────────────
+  // Üç bağlamda aynı eylemler: uygulama kökü (React hash rotaları; köprünün git:* tanımları önce gelir), tam ekran kabuğu
+  // (C._kabukAna: rota üst belgede → __abKabuk.git kabuğu kapatıp rotaya gider) ve tek başına açılan alt site (KOK#/…).
   const KOK = safe(() => new URL('../', BETIK || location.href).href, '/');
-  E('ana-sayfa', { ad: 'Ana sayfa', simge: 'i:ev', grup: 'gezinme', calistir: () => { const a = d.querySelector('a.ab-ev, .ab-ev a[href], a[data-ev]'); if (a) a.click(); else location.href = KOK; return true; } });
-  const akisDug = (yon) => d.querySelector(yon < 0 ? '[data-akis="onceki"], .akis-onceki, a[rel="prev"]' : '[data-akis="sonraki"], .akis-sonraki, a[rel="next"]');
-  E('akis-onceki', { ad: 'Önceki kısım', simge: 'i:geri', grup: 'ders', uygun: () => !!akisDug(-1), calistir: () => { akisDug(-1).click(); return true; } });
-  E('akis-sonraki', { ad: 'Sonraki kısım', simge: 'i:ileri', grup: 'ders', uygun: () => !!akisDug(1), calistir: () => { akisDug(1).click(); return true; } });
+  const KAB = !!C._kabukAna;
+  const ustC = () => (KAB ? safe(() => w.top.AbCark, null) : null);
+  const yolHash = (yol) => '#/' + String(yol || '').split('/').filter(Boolean).map(encodeURIComponent).join('/');
+  const rotaAyni = (a, b) => String(a || '').replace(/^#?\/?/, '').replace(/\/$/, '') === String(b || '').replace(/^#?\/?/, '').replace(/\/$/, '');
+  function uygGit(yol) { // yol: '' (ana sayfa) | 'kapi/ogren/dersler' | 'ders/<slug>'
+    if (UYG) { if (rotaAyni(location.hash, yolHash(yol))) safe(() => scrollTo({ top: 0, behavior: 'instant' })); else location.hash = yolHash(yol); return true; }
+    if (KAB) {
+      const K = safe(() => w.top.__abKabuk, null);
+      const ilk = (K && safe(() => K.durum().ilk, '')) || safe(() => w.top.location.href, KOK);
+      const hedef = String(ilk).split('#')[0] + yolHash(yol);
+      if (K && safe(() => K.git(hedef), false) !== false) return true;
+      safe(() => { w.top.location.href = hedef; }); return true;
+    }
+    location.href = KOK + yolHash(yol); return true;
+  }
+  const uygTanim = (id) => { if (!UYG) return null; const T = C.eylem(id); return T && T.kaynak === 'uygulama' && typeof T.calistir === 'function' ? T : null; };
+  const uygUygun = (T) => !!T && safe(() => typeof T.uygun !== 'function' || !!T.uygun(), false);
+  const gitCalistir = (id, yol) => { const T = uygTanim(id); return T ? T.calistir() !== false : uygGit(yol); };
+  // son açılan dersler (yalnız bu tarayıcıda; uygulama kökünde #/ders/<slug> rotasından izlenir, ilk açılışta akademi.t8yol'dan tohum)
+  const SON_A = 'ab:cark-son-ders', SLUG = /^[a-z0-9-]{1,40}$/i;
+  const slugAd = (s) => String(s || '').replace(/-/g, ' ').toUpperCase();
+  function sonDersler() {
+    let L = safe(() => JSON.parse(localStorage.getItem(SON_A) || '[]'), []);
+    L = (Array.isArray(L) ? L : []).filter((x) => x && typeof x.s === 'string' && SLUG.test(x.s));
+    if (!L.length) {
+      const y = safe(() => JSON.parse(localStorage.getItem('akademi.t8yol') || 'null'), null);
+      if (y && typeof y.sonDers === 'string' && SLUG.test(y.sonDers)) L.push({ s: y.sonDers });
+      if (y && y.son && typeof y.son === 'object') Object.keys(y.son).forEach((s) => { if (SLUG.test(s) && !L.some((x) => x.s === s)) L.push({ s }); });
+    }
+    return L.slice(0, 8);
+  }
+  function sonDersYaz(s) {
+    if (!SLUG.test(s || '')) return;
+    const T = uygTanim('git:ders:' + s); const L = sonDersler(); const eski = L.find((x) => x.s === s) || {};
+    const ilk = { s, ad: (T && T.ad) || eski.ad, k: (T && T.kisa) || eski.k };
+    if (L[0] && L[0].s === s && L[0].ad === ilk.ad && L[0].k === ilk.k) return;
+    safe(() => localStorage.setItem(SON_A, JSON.stringify([ilk, ...L.filter((x) => x.s !== s)].slice(0, 8))));
+  }
+  if (UYG) {
+    const iz = () => { const m = /^#\/ders\/([^/?#]+)/.exec(location.hash || ''); if (m) sonDersYaz(safe(() => decodeURIComponent(m[1]), '')); };
+    addEventListener('hashchange', iz); setTimeout(iz, 0); setTimeout(iz, 1500); // köprü tanımları (ad, kod) geç gelebilir
+  }
+  // git:* uygulama dışında (kabuk / alt site): rota adları kabukta üst belgenin tanımından, alt sitede son dersler listesinden
+  const gitTanim = (id) => {
+    if (id === 'git:geri') return { ad: 'Geri', simge: 'i:geri', grup: 'gezinme', kaynak: 'uygulama', uygun: () => safe(() => history.length > 1, false), calistir: () => { history.back(); return true; } };
+    let yol = null; const ds = id.indexOf('git:ders:') === 0 ? id.slice(9) : null;
+    if (id === 'git:ana') yol = ''; else if (id === 'git:dersler') yol = 'kapi/ogren/dersler'; else if (ds && SLUG.test(ds)) yol = 'ders/' + ds;
+    if (yol == null) return null; // önceki / sonraki kısım yalnız uygulamanın konu oynatıcısında (akis-* eylemleri sayfanın düğmelerine bakar)
+    const u = ustC(); const uT = u ? safe(() => u.eylem(id), null) : null;
+    const sd = ds ? sonDersler().find((x) => x.s === ds) : null;
+    return {
+      ad: (uT && uT.ad) || (sd && sd.ad) || ({ 'git:ana': 'Ana sayfa', 'git:dersler': 'Dersler' })[id] || slugAd(ds),
+      kisa: (uT && uT.kisa) || (sd && sd.k) || (ds ? slugAd(ds) : undefined),
+      simge: (uT && uT.simge) || ({ 'git:ana': 'i:ev', 'git:dersler': 'i:menu' })[id] || 'i:akis',
+      grup: 'gezinme', kaynak: 'uygulama', calistir: () => uygGit(yol),
+    };
+  };
+  if (!UYG && typeof C.cozucu === 'function') C.cozucu('git:', gitTanim);
+  if (KAB) { // düzenleyici kataloğu kabukta da uygulamanın gezinme eylemlerini (ders ders) göstersin
+    const u = ustC();
+    for (const T of (u && typeof u.eylemler === 'function' ? safe(() => u.eylemler((e) => /^git:(ana|dersler|ders:)/.test(e.id)), []) : []) || []) { const t = gitTanim(T.id); if (t) E(T.id, t); }
+  }
+  E('ana-sayfa', {
+    ad: 'Ana sayfa', simge: 'i:ev', grup: 'gezinme',
+    calistir: () => { if (UYG || KAB) return gitCalistir('git:ana', ''); const a = d.querySelector('a.ab-ev, .ab-ev a[href], a[data-ev]'); if (a) a.click(); else location.href = KOK; return true; },
+  });
+  const YUVA_D = ['up', 'left', 'right'];
+  const dersKisa = (x) => { const T = C.eylem('git:ders:' + x.s); return (T && T.kisa) || x.k || slugAd(x.s); };
+  E('dersler', { // araç düğümü: girince son açılan üç ders + «Tüm dersler»; girip ortada bırakmak = tüm dersler
+    ad: 'Dersler', simge: 'i:ders', grup: 'gezinme', tur: 'arac',
+    ozellik: () => {
+      const o = sonDersler().slice(0, 3).map((x, i) => ({ yuva: YUVA_D[i], eylem: 'git:ders:' + x.s, ad: dersKisa(x) }));
+      o.push({ yuva: 'down', eylem: 'git:dersler', ad: 'Tüm dersler', simge: 'i:menu' });
+      return o;
+    },
+    calistir: () => gitCalistir('git:dersler', 'kapi/ogren/dersler'),
+  });
+  // önceki / sonraki kısım: uygulamanın konu oynatıcısı (git:*-kisim) → yoksa sayfadaki «Sonraki ›», «‹ Önceki», «Sonraki parça» … düğmesi
+  const AKIS_EK = '(?:\\s+(?:parça|adım|soru|kısım|sayfa|bölüm|hafta|konu|slayt))?\\s*(?:\\([^)]{0,24}\\))?';
+  const AKIS_RE = { s: new RegExp('^(?:sonraki|ileri|İleri)' + AKIS_EK + '\\s*[›→▶>»]?$', 'i'), o: new RegExp('^[‹←◀<«]?\\s*(?:önceki|Önceki)' + AKIS_EK + '$', 'i') };
+  function akisDug(yon) {
+    const sabit = d.querySelector(yon < 0 ? '[data-akis="onceki"], .akis-onceki, a[rel="prev"]' : '[data-akis="sonraki"], .akis-sonraki, a[rel="next"]');
+    if (sabit && sabit.getClientRects().length) return sabit;
+    const re = yon < 0 ? AKIS_RE.o : AKIS_RE.s; let yedek = null;
+    for (const el of d.querySelectorAll('button, a[href], [role="button"]')) {
+      if (el.disabled || el.getAttribute('aria-disabled') === 'true' || el.closest('[data-ab-cark], [aria-hidden="true"], [inert]')) continue;
+      const a = (el.getAttribute('aria-label') || '').replace(/\s+/g, ' ').trim(), t = (el.textContent || '').replace(/\s+/g, ' ').trim();
+      if (!((a && a.length <= 36 && re.test(a)) || (t && t.length <= 36 && re.test(t)))) continue;
+      const r = el.getBoundingClientRect(); if (r.width < 4 || r.height < 4) continue;
+      if (r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth) return el;
+      if (!yedek) yedek = el;
+    }
+    return yedek;
+  }
+  const akisTanim = (yon, ad, simge) => ({
+    ad, simge, grup: 'gezinme', yokIpucu: 'Bu sayfada ' + ad.toLocaleLowerCase('tr') + ' yok',
+    uygun: () => uygUygun(uygTanim(yon < 0 ? 'git:onceki-kisim' : 'git:sonraki-kisim')) || !!akisDug(yon),
+    calistir: () => {
+      const T = uygTanim(yon < 0 ? 'git:onceki-kisim' : 'git:sonraki-kisim');
+      if (uygUygun(T)) return T.calistir() !== false;
+      const b = akisDug(yon); if (!b) return false;
+      b.click(); return true;
+    },
+  });
+  E('akis-onceki', akisTanim(-1, 'Önceki kısım', 'i:geri'));
+  E('akis-sonraki', akisTanim(1, 'Sonraki kısım', 'i:ileri'));
   const sinavDug = () => d.querySelector('[data-sinav="sonraki"], .sa-sonraki, button[data-k="sonraki"]');
   E('sinav', { ad: 'Sıradaki soru', simge: 'i:sinav', grup: 'ders', uygun: () => !!sinavDug(), calistir: () => { sinavDug().click(); return true; } });
   E('tekerlek-not', { ad: 'Hızlı not', simge: 'i:not', grup: 'isaret', uygun: () => !!(V() && V().notEkle), calistir: (b) => { V().notEkle(b.nokta.x, b.nokta.y); return true; } });
@@ -246,7 +351,7 @@
   const temaDug = () => d.querySelector('#tema, [data-tema-dug]');
   E('tema', { ad: 'Tema', simge: 'i:tema', grup: 'gorunum', tur: 'gecis', uygun: () => !!temaDug(), calistir: () => { temaDug().click(); return true; } });
   E('klavye-gez', {
-    ad: 'Klavyeyle gez', simge: 'i:klavye', grup: 'gezinme', tur: 'gecis',
+    ad: 'Klavyeyle gez', simge: 'i:klavye', grup: 'gezinme', tur: 'gecis', kisayol: 'Çift boşluk',
     uygun: () => !!(w.AraBalon && w.AraBalon.kip),
     durum: () => ({ acik: !!safe(() => w.AraBalon.durum().kg, false) }),
     calistir: () => { w.AraBalon.kip(!safe(() => w.AraBalon.durum().kg, false)); return true; },
@@ -261,8 +366,7 @@
   // ── UYGULAMA KİPİ (Akademi React kökü) ─────────────────────────────────────────
   // Statik taraftan uyarlama; uygulama köprüsü (React tur10-cark / kopru.ts) gelince onun kancaları önce gelir.
   if (!UYG) return;
-  // gezinme: uygulama hash rotalı tek sayfa → ana sayfa #/, geri = uygulamanın geri zinciri (__yhBack: palet → panel adımı → geçmiş)
-  E('ana-sayfa', { ad: 'Ana sayfa', simge: 'i:ev', grup: 'gezinme', calistir: () => { if (/^#?\/?$/.test(location.hash)) safe(() => scrollTo({ top: 0, behavior: 'instant' })); else location.hash = '#/'; return true; } });
+  // gezinme: ana sayfa yukarıdaki GEZ bölümünde (git:ana); geri = uygulamanın geri zinciri (__yhBack: palet → panel adımı → geçmiş)
   E('geri-sayfa', {
     ad: 'Geri', simge: 'i:geri', grup: 'gezinme',
     uygun: () => typeof w.__yhBack === 'function' || safe(() => history.length > 1, false),

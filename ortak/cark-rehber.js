@@ -83,7 +83,7 @@
   // ── MODEL: sahnedeki çark, kullanıcının kendi kök çarkından ─────────────────────
   const yz = (ad, ic, ek) => Object.assign({ ad, html: simge(ic) }, ek || {});
   function varsayilanKok() { // cark.js varsayilanDugumler ile aynı
-    return { up: yz('Kalem', 'kalem', { dv: 'arac', eylem: 'kalem' }), left: yz('Seçerek vurgula', 'vurgu', { dv: 'eylem', eylem: 'vurgula-sec' }), right: yz('Seçim', 'secim', { dv: 'eylem', eylem: 'secim' }), down: yz('Ekle', 'arti', { arti: true }) };
+    return { up: yz('Kalem', 'kalem', { dv: 'arac', eylem: 'kalem' }), left: yz('Seçerek vurgula', 'vurgu', { dv: 'eylem', eylem: 'vurgula-sec' }), right: yz('Seçim', 'secim', { dv: 'eylem', eylem: 'secim' }), down: yz('Gez', 'gez', { dv: 'alt' }) };
   }
   function varsayilanKalem() { // cark-eylem.js kalemOzellik ile aynı
     return { up: yz('Kırp → çiz', 'kirp', { dv: 'eylem' }), right: yz('Renk', 'renk', { dv: 'alt' }), left: yz('Kalınlık', 'kalinlik', { dv: 'deger' }), down: yz('Araç', 'kalem', { dv: 'alt' }) };

@@ -9,7 +9,7 @@
   'use strict';
   const w = window, d = document;
   if (w.AbCark) return;
-  const SURUM = 'c6';
+  const SURUM = 'c7';
   const BETIK = (d.currentScript && d.currentScript.src) || '';
   const SORGU = BETIK.indexOf('?') > 0 ? BETIK.slice(BETIK.indexOf('?')) : '?v=' + SURUM;
   const yanAdres = (ad) => { try { return new URL(ad + SORGU, BETIK || location.href).href; } catch (e) { return ad; } };
@@ -65,10 +65,16 @@
 
   function varsayilanDugumler(t) {
     return {
-      d_kok: { id: 'd_kok', tur: 'alt', ad: 'Çark', simge: 'i:cark', yuva: { up: 'd_kalem', left: 'd_vsec', right: 'd_secim', down: '-' }, t, sil: 0 },
+      d_kok: { id: 'd_kok', tur: 'alt', ad: 'Çark', simge: 'i:cark', yuva: { up: 'd_kalem', left: 'd_vsec', right: 'd_secim', down: 'd_gez' }, t, sil: 0 },
       d_kalem: { id: 'd_kalem', tur: 'arac', eylem: 'kalem', t, sil: 0 },
       d_vsec: { id: 'd_vsec', tur: 'arac', eylem: 'vurgula-sec', t, sil: 0 },
       d_secim: { id: 'd_secim', tur: 'arac', eylem: 'secim', t, sil: 0 },
+      // İ-25 «sitenin ana geziş tarzı çark»: Gez kümesi (ana sayfa, dersler (son açılanlar), önceki / sonraki kısım) — her bağlamda çalışır
+      d_gez: { id: 'd_gez', tur: 'alt', ad: 'Gez', simge: 'i:gez', yuva: { up: 'd_g_ana', left: 'd_g_onceki', right: 'd_g_sonraki', down: 'd_g_ders' }, t, sil: 0 },
+      d_g_ana: { id: 'd_g_ana', tur: 'eylem', eylem: 'ana-sayfa', t, sil: 0 },
+      d_g_onceki: { id: 'd_g_onceki', tur: 'eylem', eylem: 'akis-onceki', t, sil: 0 },
+      d_g_sonraki: { id: 'd_g_sonraki', tur: 'eylem', eylem: 'akis-sonraki', t, sil: 0 },
+      d_g_ders: { id: 'd_g_ders', tur: 'arac', eylem: 'dersler', t, sil: 0 },
     };
   }
   function bosDuzen() {
@@ -87,7 +93,10 @@
       if (!nesne(o.profiller[p].ana) || !o.profiller[p].ana.kok) o.profiller[p].ana = B.profiller[p].ana;
     });
     // varsayılan düğümler her zaman var (t:0 → kullanıcının her değişikliği kazanır)
-    Object.assign(o.dugum, B.dugum, nesne(D.dugum) ? D.dugum : {});
+    const S = nesne(D.dugum) ? D.dugum : {};
+    Object.assign(o.dugum, B.dugum, S);
+    // hiç elle değişmemiş (t:0) varsayılan düğüm yeni sürümün varsayılanını alır (c7: kökün boş ↓ yuvası → Gez)
+    for (const id of Object.keys(B.dugum)) { const s = S[id]; if (nesne(s) && !(s.t > 0) && !s.sil) o.dugum[id] = B.dugum[id]; }
     return o;
   }
 
@@ -544,7 +553,7 @@
     ara: 'M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14z M16 16l4 4', kirp: 'M6 2v14h14 M2 6h14v14', not: 'M5 4h14v10l-6 6H5z M13 20v-6h6',
     notlarim: 'M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2z M5 18a2 2 0 0 1 2-2h12', tam: 'M4 9V4h5 M20 9V4h-5 M4 15v5h5 M20 15v5h-5',
     pencere: 'M3 5h18v14H3z M3 9h18', menu: 'M4 6h16 M4 12h16 M4 18h16', geri: 'M15 5l-7 7 7 7', ileri: 'M9 5l7 7-7 7',
-    ev: 'M3 11l9-7 9 7 M5 10v10h14V10', cark: 'M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8z M12 2v3 M12 19v3 M2 12h3 M19 12h3 M5 5l2 2 M17 17l2 2 M5 19l2-2 M17 7l2-2',
+    ev: 'M3 11l9-7 9 7 M5 10v10h14V10', gez: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z M15.5 8.5l-2 5-5 2 2-5z', ders: 'M5 5a2 2 0 0 1 2-2h12v15H7a2 2 0 0 0-2 2z M5 20V5 M9 7h6', cark: 'M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8z M12 2v3 M12 19v3 M2 12h3 M19 12h3 M5 5l2 2 M17 17l2 2 M5 19l2-2 M17 7l2-2',
     renk: 'M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z', kalinlik: 'M4 7h16 M4 12h16 M4 17h16', silgi: 'M8 20h12 M5 15l9-9 5 5-7 7H8z',
     sekil: 'M4 4h7v7H4z M14 17.5a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0-7 0 M4 20l3.5-6 3.5 6z', arti: 'M12 5v14 M5 12h14', gecis: 'M4 8h14l-3-3 M20 16H6l3 3',
     tema: 'M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z', terim: 'M4 6h16 M4 12h10 M4 18h7', diger: 'M6 12h.01 M12 12h.01 M18 12h.01',
