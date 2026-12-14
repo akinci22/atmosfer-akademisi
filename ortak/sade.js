@@ -92,7 +92,9 @@ html.${AD}-var .ak-ic-serit{display:none!important}`;
   // B: çizgiler (üst düzey). Başlık kipinde { el, kisa, ad }; kaynak kipinde düğümün kendisi. N: kaynak kipinde bütün düğümler (düz dizi).
   let kok = null, cz = null, pn = null, B = [], N = [], MOD = 'baslik', imza = '', aktif = -1, acik = false, kapaZ = 0, olcZ = 0, sag = 0, sagDar = false, sonSimdi = '';
   const EL = new Map();   // kaynak kipi: kullanıcının açtığı / kapattığı dallar (anahtar → açık mı)
-  const cw = () => H.clientWidth || innerWidth;
+  // HIZ (14 Ara, PC): son okunan genişlik saklanır; fare hareketi ön süzgeci onu kullanır (her harekette düzen okunmaz). Yerleşim / boyut değişiminde tazelenir.
+  let CW0 = 0;
+  const cw = () => (CW0 = H.clientWidth || innerWidth);
   const kenar = () => cw() - sag;   // çizgilerin yaslandığı sağ kenar (yana yerleşik panel varsa onun sol kenarı)
   const gorunur = (el) => { if (!el.isConnected) return false; const r = el.getBoundingClientRect(); return (r.width > 0 || r.height > 0) && getComputedStyle(el).visibility !== 'hidden'; };
   const azHareket = () => (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) || H.dataset.hareket === 'az';
@@ -452,11 +454,12 @@ html.${AD}-var .ak-ic-serit{display:none!important}`;
   // açıldı / kapandı olayı: ara-balon kümesi panel üstüne düşüyorsa solar (ortak/ara-balon.js «abic»)
   function bildirAc(v) { try { d.dispatchEvent(new CustomEvent('abic', { detail: { acik: v } })); } catch (e) { /* yok */ } }
   // açılma kuralı: imleç sağ kenar şeridinde VE altındaki öğe etkileşimli değil
-  const serit = (x, y, kaba) => { if (!(kok && !kok.hidden && yer) || sagDar) return false; const k = kenar(); return x >= k - (kaba ? 22 : 16) && (!sag || x <= k + 2) && y >= yer.y - 12 && y <= yer.y + yer.boy + 12; };
+  const serit = (x, y, kaba) => { if (!(kok && !kok.hidden && yer) || sagDar) return false; const k = (CW0 || cw()) - sag; return x >= k - (kaba ? 22 : 16) && (!sag || x <= k + 2) && y >= yer.y - 12 && y <= yer.y + yer.boy + 12; };
   const altEtk = (x, y) => { const st = d.elementsFromPoint(x, y).filter((el) => !kok.contains(el)); return !!(st[0] && st[0].closest && st[0].closest(ETK)); };
   let bekle = 0;
   addEventListener('pointermove', (e) => {
     if (e.pointerType !== 'mouse' || acik) return;
+    if (e.clientX < (CW0 || innerWidth) - sag - 26) { if (bekle) { clearTimeout(bekle); bekle = 0; } return; } // şeritten uzak: hiçbir ölçüm yok
     if (serit(e.clientX, e.clientY, false) && !altEtk(e.clientX, e.clientY)) { if (!bekle) bekle = setTimeout(() => { bekle = 0; ac(); }, 110); }
     else if (bekle) { clearTimeout(bekle); bekle = 0; }
   }, { passive: true });
@@ -486,14 +489,22 @@ html.${AD}-var .ak-ic-serit{display:none!important}`;
   const planla = () => { clearTimeout(olcZ); olcZ = setTimeout(ciz, 250); ikinci(); };
   let kayZ = 0, yerZ = 0;
   const yerPlanla = () => { if (!yerZ) yerZ = setTimeout(() => { yerZ = 0; yerlestir(); }, 300); ikinci(); };
-  addEventListener('scroll', () => { isaretle(); if (!kayZ) kayZ = setTimeout(() => { kayZ = 0; yerlestir(); }, 300); ikinci(); }, { passive: true, capture: true });
-  addEventListener('resize', planla); addEventListener('scrollend', () => { yerlestir(); ikinci(); }, { capture: true }); addEventListener('hashchange', planla); addEventListener('popstate', planla);
+  // HIZ (14 Ara, PC): sayfa hareketi SÜRERKEN düzen ölçülmez. akici.js tekerleği her karede scrollTo ile yürütür, her adım bir «scrollend» doğurur;
+  // eskiden her karede tam yerleşim (zorunlu düzen + elementsFromPoint) koşuyor, masaüstünde gezinme takılıyordu. Artık etkin madde kare başına en çok
+  // bir kez, yerleşim hareket durduktan 220 ms sonra bir kez (çizgiler kapalıyken tık almaz; hareket sırasında kısa süre bir düğmenin yanında kalabilir).
+  let isZ = 0;
+  const gezSonu = () => { clearTimeout(kayZ); kayZ = setTimeout(() => { kayZ = 0; yerlestir(); ikinci(); }, 220); };
+  addEventListener('scroll', () => { if (!isZ) isZ = requestAnimationFrame(() => { isZ = 0; isaretle(); }); gezSonu(); }, { passive: true, capture: true });
+  addEventListener('resize', planla); addEventListener('scrollend', gezSonu, { capture: true, passive: true }); addEventListener('hashchange', planla); addEventListener('popstate', planla);
   const basla = () => {
     ciz();
     new MutationObserver((m) => { if (m.some((x) => !kok || !kok.contains(x.target))) { etkL = null; if (KAYNAK && MOD === 'kaynak') yerPlanla(); else planla(); } }).observe(d.body, { childList: true, subtree: true });
     // --ab-sag değişti (çekmece açıldı / kapandı) ya da tema değişti (html / body sınıfı, data-theme): yer ve palet tazelenir
-    new MutationObserver((m) => { if (sagOku()) yerlestir(); else koyuAyarla(); if (m.some((x) => x.attributeName === 'data-theme')) setTimeout(koyuAyarla, 400); }).observe(H, { attributes: true, attributeFilter: ['style', 'class', 'data-theme'] });
-    new MutationObserver(() => { koyuAyarla(); setTimeout(koyuAyarla, 400); }).observe(d.body, { attributes: true, attributeFilter: ['style', 'class', 'data-theme'] });
+    // HIZ (14 Ara): kök / gövde öznitelikleri art arda değişir (kipler, gezinme sınıfları) → kare başına en çok bir denetim
+    let hZ = 0, hTema = false;
+    const hPlan = (tema) => { hTema = hTema || tema; if (hZ) return; hZ = requestAnimationFrame(() => { hZ = 0; const t = hTema; hTema = false; if (sagOku()) yerlestir(); else koyuAyarla(); if (t) setTimeout(koyuAyarla, 400); }); };
+    new MutationObserver((m) => hPlan(m.some((x) => x.attributeName === 'data-theme'))).observe(H, { attributes: true, attributeFilter: ['style', 'class', 'data-theme'] });
+    new MutationObserver(() => hPlan(true)).observe(d.body, { attributes: true, attributeFilter: ['style', 'class', 'data-theme'] });
   };
   let basladi = false;
   const baslaBir = () => { if (basladi) return; basladi = true; basla(); };

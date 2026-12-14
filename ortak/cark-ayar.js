@@ -347,7 +347,8 @@
       if (dz === 'yok' && S.p !== 'masa') h += '<div class="abca-onay">Dokunmatik cihazda baloncuk yoksa çarka ulaşılamaz. Tek baloncuk daha uygun olabilir.</div>';
       h += '<h3>Kenar</h3>';
       h += `<div class="abca-satir"><span>Hangi yanda</span>${seg('yan', kenar.yan || 'oto', [['oto', 'El tarafına göre'], ['sag', 'Sağ'], ['sol', 'Sol']])}</div>`;
-      h += `<div class="abca-satir"><span>Yükseklik</span>${seg('yer', kenar.yer || 'dikey', [['dikey', 'Kenarın ortası'], ['kose', 'Alt köşe']])}</div>`;
+      const serbest = !!(kenar.konum && typeof kenar.konum.lx === 'number');
+      h += `<div class="abca-satir"><span>Yer<br><span class="abca-not">Serbest: düğmelerin yanındaki ince çizgiyi (kulak) sürükleyip istediğin yere bırak</span></span>${seg('yer', serbest ? 'serbest' : (kenar.yer || 'dikey'), [['dikey', 'Kenarın ortası'], ['kose', 'Alt köşe'], ['serbest', 'Serbest']])}</div>`;
       h += `<div class="abca-satir"><span>Baloncuk boyu</span>${seg('boy', kenar.boy || 52, [[44, 'Küçük'], [52, 'Orta'], [60, 'Büyük']])}</div>`;
       h += `<div class="abca-satir"><span>Kenara gizli</span>${seg('gizli', !!kenar.gizli, [[false, 'Görünür'], [true, 'Gizli (ince hap kalır)']])}</div>`;
       h += '<h3>Öbür yan düğmeler</h3>';
@@ -463,7 +464,13 @@
         }
         case 'dene': { const r = (K.querySelector('.abca-orta') || K).getBoundingClientRect(); C.ac({ x: r.left + r.width / 2, y: r.top + r.height / 2 }, suan(), { giris: 'fare', neden: 'dene' }); return; }
         case 'duzen': anaYaz({ duzen: v }); ileti('Baloncuk düzeni: ' + (DUZENLER.find((z) => z[0] === v) || [0, v])[1]); break;
-        case 'kenar': { const k = el.dataset.k; let x = v; if (k === 'boy') x = +v; if (k === 'gizli' || k === 'birlikte' || k === 'araYok' || k === 'eskiYok') x = v === 'true'; if (k === 'gizli' && C.kenar && S.p === suAnki()) { if (x) C.kenar.gizle(); else C.kenar.goster(); } else C.ayar.yaz('kenar.' + k, x, S.p); break; }
+        case 'kenar': { const k = el.dataset.k; let x = v;
+          if (k === 'yer') { // serbest: şu anki yer sabitlenir (sonra kulaktan taşınır); öbürleri serbest konumu siler
+            if (v === 'serbest') C.ayar.yaz('kenar.konum', C.kenar && C.kenar.konumNe && S.p === suAnki() ? C.kenar.konumNe() : { lx: 1, ty: 0.7 }, S.p);
+            else { C.ayar.yaz('kenar.konum', null, S.p); C.ayar.yaz('kenar.yer', v, S.p); }
+            break;
+          }
+          if (k === 'boy') x = +v; if (k === 'gizli' || k === 'birlikte' || k === 'araYok' || k === 'eskiYok') x = v === 'true'; if (k === 'gizli' && C.kenar && S.p === suAnki()) { if (x) C.kenar.gizle(); else C.kenar.goster(); } else C.ayar.yaz('kenar.' + k, x, S.p); break; }
         case 'listeKur': baloncukEkle(null); break;
         case 'listeSifir': C.duzen.yaz((V) => { const P = V.profiller[S.p]; const t = Date.now(); for (const k of Object.keys(P.baloncuk || {})) P.baloncuk[k] = Object.assign({}, P.baloncuk[k], { sil: 1, t }); return V; }); break;
         case 'balonEkleAc': S.ekle = !S.ekle; break;

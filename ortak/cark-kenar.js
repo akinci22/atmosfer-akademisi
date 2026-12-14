@@ -1,6 +1,6 @@
 /* ortak/cark-kenar.js — ÇARK baloncuk kenarı (TASARIM §6; İ-3…İ-8, İ-14). Yalnız üst belgede.
  * Düzenler (profil `ana.duzen`): ara-cark ★ · tek (tek baloncuk alt köşede) · cark-gecis · araclar · yok.
- * Baloncukta sürükleme YALNIZ çarktır (İ-20); gizleme kenardaki ince kulaktan ya da `kenar-gizle` eyleminden.
+ * Baloncukta sürükleme YALNIZ çarktır (İ-20); gizleme kenardaki ince kulaktan ya da `kenar-gizle` eyleminden. Kulaktan sürükleme kolonu TAŞIR (serbest konum `kenar.konum`).
  * Ara dönem (ara-balon K1-ab(6) `konumDis` gelene dek): Ara balonu kendi yerinde kalır, kolon onun üstüne dizilir.
  * Eski kalem / ✂ düğmeleri html[data-ab-cark-kip="site"] iken gizlenir (Kalem çarkta). Uygulamada (kip «uygulama») ✂ kalır; kolon onun da üstüne dizilir
  * (uygulamadaki eski düğmelerin kaderi tek kalem kararıyla uygulama tarafında verilir). */
@@ -37,6 +37,7 @@ html[data-ab-cark-duzen="tek"] .ab-balon,html[data-ab-cark-duzen="yok"] .ab-balo
 .abc-baloncuk.abc-etkin{background:#0f172a}
 .abc-kolon.abc-soluk-kolon .abc-baloncuk{opacity:.42}
 .abc-kulak{position:fixed;left:0;top:0;width:24px;height:56px;z-index:2147482001;touch-action:none;cursor:grab;display:flex;align-items:center;justify-content:center;background:transparent;border:0;padding:0}
+.abc-kolon.abc-tasiniyor{transition:none;opacity:.88}.abc-kulak.abc-tasiniyor{cursor:grabbing}
 .abc-kulak::before{content:"";width:6px;height:40px;border-radius:4px;background:rgba(15,23,42,.38);box-shadow:0 0 0 1px rgba(255,255,255,.7)}
 .abc-kulak[hidden]{display:none}
 .abc-hap{position:fixed;top:0;width:14px;height:64px;z-index:2147482001;border:0;padding:0;cursor:pointer;background:var(--acc,#1d4ed8);box-shadow:0 2px 10px rgba(15,23,42,.3)}
@@ -86,7 +87,7 @@ html[data-ab-cark-gizli] .ab-balon,html[data-ab-cark-gizli][data-ab-cark-kip="uy
   }
 
   // ── kolon ─────────────────────────────────────────────────────────────────────
-  let KOLON = null, KULAK = null, HAP = null, GIZLI = false, ORTAK = null, sokuculer = [];
+  let KOLON = null, KULAK = null, HAP = null, GIZLI = false, ORTAK = null, sokuculer = [], TASI = null; // TASI: kulaktan sürüklenirken geçici sol üst (px)
   function kur() {
     if (!d.body) return;
     stilKur();
@@ -99,7 +100,8 @@ html[data-ab-cark-gizli] .ab-balon,html[data-ab-cark-gizli][data-ab-cark-kip="uy
     yenidenKur();
   }
   let IMZA = '';
-  const imza = () => safe(() => JSON.stringify([baloncuklar(), +kenarAyar().boy || 52, yanBul()]), '');
+  const serbestMi = () => { const kn = kenarAyar().konum; return !!(kn && typeof kn.lx === 'number'); };
+  const imza = () => safe(() => JSON.stringify([baloncuklar(), +kenarAyar().boy || 52, yanBul(), serbestMi()]), '');
   // İ-8 «yandaki düğmelerin TÜMÜ kişiselleştirilebilir»: çark dışındaki yan düğmeler (Ara balonu, uygulamadaki eski ✂) Ayarlar'dan kapatılabilir;
   // kapalıyken işlevleri çarkta (Ara, Kırp → çiz) ya da baloncuk olarak eklenir. Kabuk asıl belgeyse üst belgeye de yazılır.
   function yanDugmeIsaret() {
@@ -126,7 +128,10 @@ html[data-ab-cark-gizli] .ab-balon,html[data-ab-cark-gizli][data-ab-cark-kip="uy
       KOLON.appendChild(el);
     }
     yuzTazele();
-    KOLON.hidden = !liste.length; KULAK.hidden = !liste.length || duzen === 'tek';
+    const tekD = duzen === 'tek';
+    KOLON.hidden = !liste.length; KULAK.hidden = !liste.length || (tekD && !serbestMi()); // İ-14: tek düzende kulak yalnız «Serbest» yerde (orada yalnız taşır, gizlemez)
+    KULAK.setAttribute('aria-label', tekD ? 'Çark düğmesini taşı (ok tuşları)' : 'Çark düğmelerini taşı (ok tuşları) ya da kenara gizle');
+    KULAK.title = tekD ? 'Sürükle: istediğin yere taşı' : 'Sürükle: istediğin yere taşı · dokun ya da dışa çek: kenara gizle';
     const once = GIZLI, yeni = !!kenarAyar().gizli && liste.length > 0 && duzen !== 'tek';
     if (once) goster(true); // yeniden kurulumda önce temiz yer, sonra gerekirse yeniden gizle
     yerle();
@@ -202,6 +207,11 @@ html[data-ab-cark-gizli] .ab-balon,html[data-ab-cark-gizli][data-ab-cark-kip="uy
       if (k.yer === 'kose') yUst = Hd - altPay() - yuk; // köşe: alt köşeden yukarı doğru
       else { const yo = typeof k.yo === 'number' ? k.yo : 0.74; yUst = Math.round(yo * Hd - yuk / 2); }
     }
+    // SERBEST KONUM (14 Ara, Akın: «istenilen yerde konumlanabilmeli, taşınabilmeli»): kulaktan sürüklenince profil başına `kenar.konum`
+    // ({ lx, ty }: sol üstün kullanılabilir alana oranı, 0–1; ekran boyu değişince orantılı kalır). Varsa öbür yerleşimlerin yerine geçer.
+    const kn = k.konum;
+    if (TASI) { x = TASI.x; yUst = TASI.y; }
+    else if (kn && typeof kn.lx === 'number' && typeof kn.ty === 'number') { x = kn.lx * Math.max(0, Wd - boy); yUst = kn.ty * Math.max(0, Hd - yuk); }
     yUst = Math.max(8, Math.min(Hd - yuk - 8, yUst));
     x = Math.max(4, Math.min(Wd - boy - 4, x));
     KOLON.style.left = Math.round(x) + 'px'; KOLON.style.top = Math.round(yUst) + 'px';
@@ -217,6 +227,14 @@ html[data-ab-cark-gizli] .ab-balon,html[data-ab-cark-gizli][data-ab-cark-kip="uy
     }
     if (HAP && !HAP.hidden) hapYerle();
   }
+  // şu anki kolon yeri → `kenar.konum` oranları
+  function konumNe(x, y) {
+    const k = kenarAyar(), boy = +k.boy || 52, n = Math.max(1, KOLON ? KOLON.children.length : 1), yuk = n * boy + (n - 1) * 10;
+    const Wd = d.documentElement.clientWidth || innerWidth, Hd = innerHeight;
+    if (x == null && KOLON) { x = parseFloat(KOLON.style.left) || 0; y = parseFloat(KOLON.style.top) || 0; }
+    const o = (v, m) => Math.round(Math.max(0, Math.min(1, v / Math.max(1, m))) * 10000) / 10000;
+    return { lx: o(x, Wd - boy), ty: o(y, Hd - yuk) };
+  }
   let yerleZ = 0;
   const yerleSonra = () => { if (yerleZ) return; yerleZ = requestAnimationFrame(() => { yerleZ = 0; yerle(); }); };
 
@@ -230,20 +248,48 @@ html[data-ab-cark-gizli] .ab-balon,html[data-ab-cark-gizli][data-ab-cark-kip="uy
     hapTik = 0; e.preventDefault(); e.stopPropagation();
   }, true);
   function kulakBagla() {
+    // Kulak iki iş görür: SÜRÜKLE = kolonu istediğin yere taşı (yön serbest) · DOKUN ya da kenara doğru YATAY çek = kenara gizle.
+    // Karar 12 px'lik ilk harekette bir kez verilir: dışa (yakın kenara) yatay çekiş gizlemedir, öbür her yön taşımadır. Tek düzende gizleme yok.
     let s = null;
-    KULAK.addEventListener('pointerdown', (e) => { if (e.button && e.pointerType === 'mouse') return; e.preventDefault(); e.stopPropagation(); s = { x: e.clientX, y: e.clientY, t: performance.now(), id: e.pointerId }; safe(() => KULAK.setPointerCapture(e.pointerId)); });
-    KULAK.addEventListener('pointermove', (e) => { if (!s || e.pointerId !== s.id) return; e.preventDefault(); });
+    const tekMi = () => H.getAttribute('data-ab-cark-duzen') === 'tek';
+    KULAK.addEventListener('pointerdown', (e) => { if (e.button && e.pointerType === 'mouse') return; e.preventDefault(); e.stopPropagation(); s = { x: e.clientX, y: e.clientY, t: performance.now(), id: e.pointerId, L: parseFloat(KOLON.style.left) || 0, T: parseFloat(KOLON.style.top) || 0, karar: null }; safe(() => KULAK.setPointerCapture(e.pointerId)); });
+    KULAK.addEventListener('pointermove', (e) => {
+      if (!s || e.pointerId !== s.id) return; e.preventDefault();
+      const dx = e.clientX - s.x, dy = e.clientY - s.y;
+      if (!s.karar) {
+        if (Math.hypot(dx, dy) < 12) return;
+        const dis = KOLON.dataset.yan === 'sag' ? dx : -dx;
+        s.karar = !tekMi() && dis > 0 && Math.abs(dy) < dis * 0.8 ? 'gizle' : 'tasi';
+        if (s.karar === 'tasi') { KOLON.classList.add('abc-tasiniyor'); KULAK.classList.add('abc-tasiniyor'); }
+      }
+      if (s.karar !== 'tasi') return;
+      TASI = { x: s.L + dx, y: s.T + dy }; yerleSonra();
+    });
     const bit = (e) => {
       if (!s || e.pointerId !== s.id) return; const q = s; s = null;
+      if (q.karar === 'tasi') {
+        KOLON.classList.remove('abc-tasiniyor'); KULAK.classList.remove('abc-tasiniyor');
+        if (yerleZ) { cancelAnimationFrame(yerleZ); yerleZ = 0; }
+        if (e.type !== 'pointercancel' && TASI) { yerle(); const kk = konumNe(); TASI = null; C.ayar.yaz('kenar.konum', kk); } else TASI = null;
+        yerle(); return;
+      }
       if (e.type === 'pointercancel') return;
       if (e.pointerType === 'touch') hapTik = performance.now();
+      if (tekMi()) return;
       const dx = e.clientX - q.x, sag = KOLON.dataset.yan === 'sag', dis = sag ? dx : -dx, kisa = Math.hypot(dx, e.clientY - q.y) <= 12 && performance.now() - q.t <= 450;
       // dışa ≥ 40 px; kulak kenara yakınsa parmak ekrandan taşamaz → eşik kenara kalan yola iner (en az 8 px)
       const yol = sag ? (d.documentElement.clientWidth || innerWidth) - q.x : q.x;
       if (dis >= Math.max(8, Math.min(40, yol - 4)) || kisa) gizle(false);
     };
     KULAK.addEventListener('pointerup', bit); KULAK.addEventListener('pointercancel', bit);
-    KULAK.addEventListener('click', (e) => { if (e.detail === 0) gizle(false); e.preventDefault(); });
+    KULAK.addEventListener('click', (e) => { if (e.detail === 0 && !tekMi()) gizle(false); e.preventDefault(); });
+    // klavye: ok tuşları kolonu taşır (Shift ile büyük adım); konum hemen yazılır
+    KULAK.addEventListener('keydown', (e) => {
+      const Y = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (!Y) return;
+      e.preventDefault(); const a = e.shiftKey ? 48 : 12;
+      TASI = { x: (parseFloat(KOLON.style.left) || 0) + Y[0] * a, y: (parseFloat(KOLON.style.top) || 0) + Y[1] * a }; yerle();
+      const kk = konumNe(); TASI = null; C.ayar.yaz('kenar.konum', kk); yerle();
+    });
   }
   function hapYerle() {
     const r = KOLON.getBoundingClientRect(); const yuk = r.height || 120;
@@ -285,12 +331,12 @@ html[data-ab-cark-gizli] .ab-balon,html[data-ab-cark-gizli][data-ab-cark-kip="uy
     if (ORTAK && ORTAK.yon && ORTAK.yon()) ORTAK.getir(!!sessiz);
     KOLON.style.transform = ''; KOLON.inert = false;
     if (HAP) HAP.hidden = true;
-    KULAK.hidden = H.getAttribute('data-ab-cark-duzen') === 'tek' || KOLON.hidden;
+    KULAK.hidden = KOLON.hidden || (H.getAttribute('data-ab-cark-duzen') === 'tek' && !serbestMi());
     if (!sessiz && kenarAyar().gizli) C.ayar.yaz('kenar.gizli', false);
     yerle();
     return true;
   }
-  C.kenar = { gizle: () => gizle(false), goster: () => goster(false), cevir: () => (GIZLI ? goster(false) : gizle(false)), gizliMi: () => GIZLI, yenile: () => KOLON && yenidenKur(), kolon: () => KOLON, yerle, liste: () => baloncuklar() };
+  C.kenar = { konumNe: () => konumNe(), konumSifirla: () => C.ayar.yaz('kenar.konum', null), gizle: () => gizle(false), goster: () => goster(false), cevir: () => (GIZLI ? goster(false) : gizle(false)), gizliMi: () => GIZLI, yenile: () => KOLON && yenidenKur(), kolon: () => KOLON, yerle, liste: () => baloncuklar() };
 
   // ── olaylar ───────────────────────────────────────────────────────────────────
   d.addEventListener('abcark', (e) => {

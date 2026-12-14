@@ -35,7 +35,7 @@
   // (ders süzgeci, İngilizce), vurgu.js (tek görünür kod MTO 351E) değişti → '8d'. ESZ5 ARA5: SURUM (akici.js … öbür modüller) '8d'; ctrltik.js ve
   // yeni ara-kart.js (arama motoru + cevap kartı) '8e'.
   const SURUM3 = '9c'; // IST-013 kalem ucu basılı tut · IST-012 vurgu.js seçim şeridi + sessiz fotoğraflı not (IST-011 sol basılı tut)
-  const SURUM_D = { 'ctrltik.js': '9c', 'yuzen.js': SURUM3, 'menu.js': SURUM3, 'ara-kart.js': '8g', 'kalem.js': '9k', 'kalem-cekirdek.js': 'x4', 'kalem-ayar.js': 'x4', 'akici.js': '9d', 'vurgu.js': '9g', 'cark.js': 'c9', 'sade.js': '9d', 'terim.js': '9d', 'klavye-gez.js': '9c' }; // HIZ 11 Ara: '9c' = başarım düzeltmeleri // ARA5: ctrltik + ara-kart değişti → 8e
+  const SURUM_D = { 'ctrltik.js': '9c', 'yuzen.js': SURUM3, 'menu.js': SURUM3, 'ara-kart.js': '8g', 'kalem.js': '9k', 'kalem-cekirdek.js': 'x4', 'kalem-ayar.js': 'x4', 'akici.js': '9d', 'vurgu.js': '9g', 'cark.js': 'c9k', 'sade.js': '9e', 'terim.js': '9d', 'klavye-gez.js': '9c' }; // HIZ 11 Ara: '9c' = başarım düzeltmeleri // ARA5: ctrltik + ara-kart değişti → 8e
   const oku = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const yaz = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* özel pencere */ } };
   const okuJ = (k) => { try { const x = JSON.parse(oku(k) || 'null'); return x && typeof x === 'object' ? x : {}; } catch (e) { return {}; } };
@@ -86,9 +86,11 @@ ${SB_INCE}{scrollbar-width:auto}
     const st = document.createElement('style'); st.id = 'ab-sb'; st.textContent = SB_CSS; (document.head || document.documentElement).appendChild(st);
     if (!(window.matchMedia && matchMedia('(hover:hover) and (pointer:fine)').matches)) return;
     let webkit = false; try { webkit = CSS.supports('selector(::-webkit-scrollbar)'); } catch (e) { webkit = false; }
-    const zam = new Map(), gorulen = new WeakSet();
+    const zam = new Map(), gorulen = new WeakSet(), sonG = new WeakMap();
     const goster = (el, ms) => {
       if (!el || el.nodeType !== 1) return;
+      // HIZ (14 Ara, PC): akıcı tekerlek her karede «scroll» doğurur; çubuk zaten görünürken zamanlayıcı en çok 200 ms'de bir yenilenir
+      const z = performance.now(); if (zam.has(el) && z - (sonG.get(el) || 0) < 200) return; sonG.set(el, z);
       if (webkit && !gorulen.has(el)) { gorulen.add(el); try { if (getComputedStyle(el).scrollbarWidth === 'thin') el.style.scrollbarWidth = 'auto'; } catch (e) { /* eski tarayıcı */ } }
       if (!el.hasAttribute('data-ab-sb')) el.setAttribute('data-ab-sb', '');
       clearTimeout(zam.get(el)); zam.set(el, setTimeout(() => { zam.delete(el); el.removeAttribute('data-ab-sb'); }, ms));
