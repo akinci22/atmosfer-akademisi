@@ -1095,7 +1095,7 @@ html[data-ab-tekel] .abxa-kutu{height:max(340px,var(--ab-erisim,55vh))}
     bas: 'Araç şeridi', ac: 'Her aracın sırasını ve yerini seç: şeritte dursun, «Diğer» kutusuna insin ya da hiç görünmesin.',
     yer: { serit: 'Şeritte', diger: '«Diğer» kutusunda', gizli: 'Gizli' }, kisa: { serit: 'Şeritte', diger: 'Kutuda', gizli: 'Gizli' },
     yukari: 'Öne al', asagi: 'Arkaya al', yerAd: 'Yeri', bos: 'Burada araç yok.', sifirla: 'Varsayılan düzene dön', sifirSoru: 'Emin misin? Düzeni döndür',
-    roz: { u: 'yalnız uygulamada', s: 'yalnız sayfalarda' }, yok: 'bu sayfada yok',
+    roz: {}, yok: 'bu sayfada yükleniyor', // 16 Ara: her öğe her yerde (nerede = h); rozet kalmadı
     vars: 'Varsayılan araç', varsAc: 'Kalem açılınca ve kalem ucu sayfaya doğrudan değince bu araçla başlanır.', degistir: 'Değiştir', son: 'Son kullanılan',
   };
   function seritGuncelle() { const B = P && P.bolum.get('serit'); if (B && B.ekG && B.ekG.guncelle) { try { B.ekG.guncelle(X.hepsi()); } catch (_) {} } }

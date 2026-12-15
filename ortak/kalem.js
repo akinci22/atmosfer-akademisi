@@ -75,7 +75,7 @@
   // ---------- kalem çekirdeği (ortak/kalem-cekirdek.js → window.AbKalemX): ayar, görev (rol), hareket ----------
   // X bağlanınca ayar ve görev oradan okunur; çekirdek yoksa / yüklenemezse X null kalır ve eski davranış aynen sürer (her kullanım korumalı).
   let X = null;
-  const X_SURUM = 'x4'; // ara-balon.js SURUM_D['kalem-cekirdek.js'] ile aynı
+  const X_SURUM = 'x5'; // ara-balon.js SURUM_D['kalem-cekirdek.js'] ile aynı
   const XA = () => { if (!X) return null; try { return X.hepsi(); } catch (e) { return null; } };
   const sikiRol = (r) => r === 'ciz' || r === 'cizvurgu'; // «kalem tıklamaz» görevleri
   const rolAl = () => { const A = XA(); return A ? A.rol : 'akilli'; };
@@ -430,13 +430,28 @@
   }
   const ogeGeri = (o) => { if (!o || OGE.has(o.i)) return; DEPO.o.push(o); ogeKur(o); izYaz(o.i, false); }; // silinen çizgi yerine döner (izi «duruyor» olur)
   const renkYaz = (o0, r) => { const o = DEPO.o.includes(o0) ? o0 : (DEPO.o.find((x) => x && x.i === o0.i) || o0); o.r = r; o.t = Date.now(); const it = OGE.get(o.i); if (it && it.ic.firstChild) it.ic.firstChild.setAttribute('stroke', r); }; // damga: eşitlemede eski renkli kopya yenilir
+  // yinele yığını: geri alınanlar; arada yeni iş olursa (geri yığını boyu değişir) yığın düşer
+  const ILERI = []; let ileriBoy = -1;
   function geriAl(sessiz) {
+    if (KL.geri.length !== ileriBoy) ILERI.length = 0;
     const a = KL.geri.pop(); if (!a) { if (sessiz !== true) ipucu('Geri alınacak çizim yok.'); return; }
     if (a.t === 'ek') ogeSil(a.o, false);
     else if (a.t === 'ekler') a.L.forEach((o) => ogeSil(o, false));
     else if (a.t === 'sil') ogeGeri(a.o);
     else if (a.t === 'temiz') a.L.forEach(ogeGeri);
-    else if (a.t === 'renk') a.L.forEach((x) => renkYaz(x[0], x[1]));
+    else if (a.t === 'renk') { a.yeni = a.L.map((x) => [x[0], (DEPO.o.find((y) => y && y.i === x[0].i) || x[0]).r]); a.L.forEach((x) => renkYaz(x[0], x[1])); }
+    ILERI.push(a); ileriBoy = KL.geri.length;
+    sakla(); gozle(); plan();
+  }
+  function ileriAl() {
+    if (KL.geri.length !== ileriBoy) ILERI.length = 0;
+    const a = ILERI.pop(); if (!a) { ipucu('Yinelenecek bir şey yok.'); return; }
+    if (a.t === 'ek') ogeGeri(a.o);
+    else if (a.t === 'ekler') a.L.forEach(ogeGeri);
+    else if (a.t === 'sil') ogeSil(a.o, false);
+    else if (a.t === 'temiz') a.L.forEach((o) => ogeSil(o, false));
+    else if (a.t === 'renk' && a.yeni) a.yeni.forEach((x) => renkYaz(x[0], x[1]));
+    KL.geri.push(a); ileriBoy = KL.geri.length;
     sakla(); gozle(); plan();
   }
   function temizle() {
@@ -554,7 +569,8 @@
   }
 
   // ---------- çizim yüzeyi (kipli açılışta her işaretçi) + kapı (kalem-yalnız oturumda yalnız kalem) ----------
-  const DIS = new Map(); // dışarıdan eklenen kipler (vurgu, not …)
+  const DIS = new Map(); // dışarıdan eklenen kipler (vurgu, not …) + bu dosyanın iç kipleri (ic: true — şekil, yazı, kement)
+  const disSay = () => { let n = 0; DIS.forEach((k) => { if (!k.ic) n++; }); return n; };
   const aktif = new Map();
   const olaylar = (e) => { const c = e.getCoalescedEvents ? e.getCoalescedEvents() : null; return c && c.length ? c : [e]; };
   const kipli = () => KL.acik && !KL.oto;
@@ -1297,6 +1313,13 @@
     kirp: 'M6.5 5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z M6.5 14a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z M8.6 8.9L20 17.5 M8.6 15.1L20 6.5', notlarim: 'M6 4h12v16.5l-6-4-6 4z M9 9h6 M9 12.5h4',
     duzenle: 'M4 7h9 M17 7h3 M4 12h3 M11 12h9 M4 17h11 M19 17h1 M15 5v4 M9 10v4 M17 15v4',
     // yalnız sayfalarda olan öğeler (aynı çizgi üslubu)
+    sekil: 'M4 4h8v8H4z M16.5 12.5a4 4 0 1 0 0 8 4 4 0 0 0 0-8z', metin: 'M5 6h14 M12 6v13 M9 19h6',
+    sec: 'M8 18.5C4.9 17.4 3 15 3 12.4 3 8.3 7 5 12 5s9 3.3 9 7.4-4 7.4-9 7.4c-1 0-2-.1-2.9-.4 M8 18.5c0 1.6-1 2.7-2.6 2.7',
+    bolge: 'M4 9V4h5 M15 4h5v5 M20 15v5h-5 M9 20H4v-5 M12 9v6 M9 12h6', gecirgen: 'M6 3.5l12.5 7-5.6 1.6-2.3 5.6z M13 12.5l4.5 5',
+    yinele: 'M15 14l5-5-5-5 M20 9H9.5a5.5 5.5 0 0 0 0 11H13', tahta: 'M3 4.5h18v11.5H3z M8 20.5l4-4.5 4 4.5',
+    spot: 'M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z M12 2.5v3 M12 18.5v3 M2.5 12h3 M18.5 12h3',
+    lazer: 'M3.5 20.5l9-9 M15 9a1.5 1.5 0 1 0 0-.01 M15 3v2.5 M21 9h-2.5 M19.2 4.8l-1.8 1.8 M19.2 13.2l-1.8-1.8',
+    uc: 'M4 20l4-1 9-9-3-3-9 9-1 4z M13 5l3 3 M15.5 17.5a3 3 0 0 1 3 3 M18 14a6 6 0 0 1 3 4.5',
     katman: 'M12 3l9 5-9 5-9-5z M3 13l9 5 9-5', senaryo: 'M4 7h9 M17 7h3 M4 12h3 M11 12h9 M4 17h11 M19 17h1 M15 5v4 M9 10v4 M17 15v4',
   };
   const ksSvg = (dd) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${dd}"/></svg>`;
@@ -1310,6 +1333,7 @@ html.abi-gizle .abi-sayfa,html.abi-gizle .abi-kat{visibility:hidden}
 g.abi-kgiz{display:none}
 .abi-yuzey{position:fixed;inset:0;z-index:2147482004;touch-action:pinch-zoom;cursor:crosshair;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 .abi-yuzey[data-k=silgi],.abi-yuzey[data-s=silgi]{cursor:cell}
+html.abi-gecir .abi-yuzey{pointer-events:none!important}
 .abi-yuzey svg,.abi-kapi svg{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none}
 .abi-yuzey[data-p=gez]{touch-action:pan-x pan-y pinch-zoom}
 .abi-islak{position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;contain:strict}
@@ -1384,7 +1408,7 @@ html[data-theme=dark] .abi-ayar select,html[data-tema=koyu] .abi-ayar select{bac
     if (!dug && !uyg()) { // uygulamada yüzen kalem düğmesi HİÇ kurulmaz (✂ kalem düğmesinin yerini kendisi alır)
       dug = d.createElement('button'); dug.type = 'button'; dug.className = 'abi-dug abi-ui'; dug.innerHTML = IK.kalem;
       dug.setAttribute('aria-label', 'Kalem ve işaret araçları (N)'); dug.title = 'Kalem ve işaret araçları (N)'; dug.setAttribute('aria-pressed', 'false');
-      dug.addEventListener('click', (e) => { e.preventDefault(); if (KL.acik) kapat(); else if (akademi() && !DIS.size) akademiKalem(); else ac(undefined, e.pointerType === 'pen'); });
+      dug.addEventListener('click', (e) => { e.preventDefault(); if (KL.acik) kapat(); else if (akademi() && !disSay()) akademiKalem(); else ac(undefined, e.pointerType === 'pen'); });
       dug.addEventListener('contextmenu', (e) => e.preventDefault());
       d.body.appendChild(dug);
     }
@@ -1497,7 +1521,7 @@ html[data-theme=dark] .abi-ayar select,html[data-tema=koyu] .abi-ayar select{bac
   // ---- araç şeridi düzeni: Akademi uygulamasıyla ORTAK anahtar (ab:kalem-serit; çekirdek X.serit). Şerit = yeri 'serit' olanlar, «Diğer» kutusu = 'diger', 'gizli' hiçbir yerde yok.
   // Statik sayfa YALNIZ yapabildiği öğeyi çizer (ogeVar); yapamadığını (metin, bölge, geçirgen, tahta, kara, spot, şekil, kement, yinele …) sessizce atlar.
   const SD_KIM = ['kalem', 'fosforlu', 'vurgu', 'silgi', 'sekil', 'metin', 'not', 'sec', 'renk', 'boy', 'geri', 'yinele', 'bolge', 'gecirgen', 'tahta', 'kara', 'spot', 'gizle', 'temizle', 'beyaz', 'kirp', 'notlarim', 'lazer', 'katman', 'senaryo', 'uc']; // çekirdek yokken gömülü varsayılan (ilk 12 şeritte)
-  const KIP_AD = { kalem: 'kalem', fosforlu: 'fosfor', silgi: 'silgi', vurgu: 'vurgu', not: 'not' }; // şerit kimliği → kip adı (kipSec)
+  const KIP_AD = { kalem: 'kalem', fosforlu: 'fosfor', silgi: 'silgi', vurgu: 'vurgu', not: 'not', sekil: 'sekil', metin: 'metin', sec: 'kement' }; // şerit kimliği → kip adı (kipSec)
   const LEG_A = { fosforlu: 'fosfor', katman: 'kat' }; // eski data-a değerleri (sınamalar ve eski kod)
   function duzen() {
     try { if (X && X.serit && typeof X.serit.al === 'function') { const z = X.serit.al(); if (z && Array.isArray(z.sira) && z.yer) return z; } } catch (e) { /* gömülü varsayılan */ }
@@ -1511,25 +1535,31 @@ html[data-theme=dark] .abi-ayar select,html[data-tema=koyu] .abi-ayar select{bac
       case 'renk': case 'boy': case 'geri': case 'gizle': case 'temizle': case 'katman': return !akademi();
       case 'beyaz': case 'kirp': return true;
       case 'notlarim': return !!(window.__abVurgu && typeof window.__abVurgu.panel === 'function');
-      case 'senaryo': return !!X;
+      case 'senaryo': case 'uc': return !!X;
+      case 'sekil': case 'sec': case 'yinele': case 'gecirgen': return !akademi();
+      case 'metin': return DIS.has('not');
+      case 'bolge': case 'tahta': case 'kara': case 'spot': case 'lazer': return true;
       default: return false;
     }
   }
-  const SERIT_KIMLIK = ['kalem', 'fosforlu', 'vurgu', 'silgi', 'not', 'renk', 'boy', 'geri', 'gizle', 'temizle', 'beyaz', 'kirp', 'notlarim', 'katman', 'senaryo'];
+  const SERIT_KIMLIK = SD_KIM.slice(); // 16 Ara: uygulama şeridinin bütün öğeleri sayfalarda da (İ: «bu araç yalnız uygulamada» kalmadı)
   function ogeAd(id) {
     const dk = DIS.get(id);
     if (dk && dk.ad) return dk.ad;
     return { kalem: ad('kalem'), fosforlu: ad('fosfor'), silgi: ad('silgi'), renk: 'Kalem rengi (dokun: sıradaki)', boy: 'Çizgi kalınlığı: ' + (KAL_AD[kalemAyar().kalinlik] || 'Orta') + ' (dokun: sıradaki)', geri: ad('geri'),
-      gizle: H.classList.contains('abi-gizle') ? 'Çizimleri göster' : 'Çizimleri gizle', temizle: 'Bu görünümdeki çizimleri temizle', beyaz: ad('beyaz'), kirp: 'Kırp → yeni sayfada aç', notlarim: 'Notlarım', katman: ad('kat'), senaryo: 'Kalemin görevi ve senaryo' }[id] || id;
+      gizle: H.classList.contains('abi-gizle') ? 'Çizimleri göster' : 'Çizimleri gizle', temizle: 'Bu görünümdeki çizimleri temizle', beyaz: ad('beyaz'), kirp: 'Kırp → yeni sayfada aç', notlarim: 'Notlarım', katman: ad('kat'), senaryo: 'Kalemin görevi ve senaryo',
+      sekil: 'Şekil: çiz, düz çizgi · dikdörtgen · elips olur', metin: 'Yazı: yazının gideceği yere dokun', sec: 'Kement: çevresini çiz, içindekiler silinsin', yinele: 'Yinele',
+      bolge: 'Bölge seç → yeni sayfada aç', gecirgen: H.classList.contains('abi-gecir') ? 'Kaleme dön' : 'Sayfayı kullan (kalem beklesin)', tahta: 'Tahta: boş sayfa aç', kara: 'Kara tahta: boş sayfa aç',
+      spot: 'Spot ışığı (Esc: kapat)', lazer: 'Lazer işaretçi (Esc: kapat)', uc: 'Kalem ucu hareketleri' }[id] || id;
   }
-  const ogeIk = (id) => (id === 'gizle' && H.classList.contains('abi-gizle') ? ksSvg(KS.goster) : id === 'renk' ? `<i style="--r:${KR[KL.renk][0]}"></i>` : ksSvg(KS[id] || KS.kalem));
+  const ogeIk = (id) => (id === 'gizle' && H.classList.contains('abi-gizle') ? ksSvg(KS.goster) : id === 'kara' ? ksSvg(KS.tahta) : id === 'renk' ? `<i style="--r:${KR[KL.renk][0]}"></i>` : ksSvg(KS[id] || KS.kalem));
   function ogeHtml(id) {
     const t = esc(ogeAd(id)), a = LEG_A[id] || id, kip = KIP_AD[id];
     if (id === 'renk' && !akademi() && kalemAyar().renkSerit) return KR.map((r, i) => `<button type="button" class="abi-rk" data-a="renk" data-oge="renk" data-r="${i}" aria-pressed="false" title="${r[1]} kalem" aria-label="${r[1]} kalem"><i style="--r:${r[0]}"></i></button>`).join('');
     if (id === 'renk') return `<button type="button" class="abi-rkd" data-a="renkdon" data-oge="renk" title="${t}" aria-label="${t}"><i style="--r:${KR[KL.renk][0]}"></i></button>`;
     if (id === 'katman') return `<button type="button" class="abi-katd" data-a="kat" data-oge="katman" title="${t}" aria-label="${t}">${IK.kat}<b class="abi-kn">${katNo()}</b></button>`;
     const ik = DIS.has(id) && !KS[id] ? (DIS.get(id).ik || '') : ogeIk(id);
-    return `<button type="button" data-a="${a}" data-oge="${id}"${kip ? ` data-kip="${kip}" aria-pressed="false"` : id === 'gizle' ? ` aria-pressed="${H.classList.contains('abi-gizle')}"` : ''} title="${t}" aria-label="${t}">${ik}</button>`;
+    return `<button type="button" data-a="${a}" data-oge="${id}"${kip ? ` data-kip="${kip}" aria-pressed="false"` : id === 'gizle' || id === 'gecirgen' ? ` aria-pressed="${H.classList.contains(id === 'gizle' ? 'abi-gizle' : 'abi-gecir')}"` : ''} title="${t}" aria-label="${t}">${ik}</button>`;
   }
   function seritYaz() {
     const s = KL.sr; if (!s) return;
@@ -1537,7 +1567,7 @@ html[data-theme=dark] .abi-ayar select,html[data-tema=koyu] .abi-ayar select{bac
     const D = duzen(), L = [];
     L.push('<button type="button" class="abi-tut" data-a="tasi">⠿</button>');
     D.sira.forEach((id) => { if (D.yer[id] === 'serit' && SERIT_KIMLIK.indexOf(id) >= 0 && ogeVar(id)) L.push(ogeHtml(id)); });
-    const dis = [...DIS.values()].filter((k) => SERIT_KIMLIK.indexOf(k.id) < 0).sort((p, q) => (p.sira || 50) - (q.sira || 50)); // katalogda olmayan dış kipler: eskisi gibi sonda
+    const dis = [...DIS.values()].filter((k) => !k.ic && SERIT_KIMLIK.indexOf(k.id) < 0).sort((p, q) => (p.sira || 50) - (q.sira || 50)); // katalogda olmayan dış kipler: eskisi gibi sonda
     if (dis.length) { L.push('<span class="abi-ay" aria-hidden="true"></span>'); dis.forEach((k) => L.push(`<button type="button" data-a="${k.id}" data-dis="1" data-kip="${k.id}" aria-pressed="false">${k.ik || ''}</button>`)); }
     L.push('<span class="abi-ay" aria-hidden="true"></span>', `<button type="button" data-a="daha" aria-haspopup="menu">${IK.daha}</button>`, `<button type="button" data-a="kapat">${IK.x}</button>`);
     s.innerHTML = L.join('');
@@ -1592,6 +1622,7 @@ html[data-theme=dark] .abi-ayar select,html[data-tema=koyu] .abi-ayar select{bac
     const kb = s.querySelector('[data-oge=kalem]'); if (kb && !akademi()) { kb.title = ad('kalem'); kb.setAttribute('aria-label', ad('kalem')); }
     const gb = s.querySelector('[data-oge=gizle]'); if (gb) { const g = H.classList.contains('abi-gizle'); gb.setAttribute('aria-pressed', String(g)); gb.title = ogeAd('gizle'); gb.setAttribute('aria-label', gb.title); gb.innerHTML = ogeIk('gizle'); }
     const bb = s.querySelector('[data-oge=boy]'); if (bb) { bb.title = ogeAd('boy'); bb.setAttribute('aria-label', bb.title); }
+    const cb = s.querySelector('[data-oge=gecirgen]'); if (cb) { cb.setAttribute('aria-pressed', String(H.classList.contains('abi-gecir'))); cb.title = ogeAd('gecirgen'); cb.setAttribute('aria-label', cb.title); }
   }
   function gizleDegis() { const g = !H.classList.contains('abi-gizle'); H.classList.toggle('abi-gizle', g); yazS('abk:gizli', g ? '1' : null); ipucu(g ? 'Çizimler gizlendi (yerinde duruyor).' : 'Çizimler görünüyor.'); seritDurum(); }
   // bir şerit öğesinin işi (şeritten ya da «Diğer» kutusundan); tik: şeritten dokunuş (kalem düğmesine yeniden dokunmak rengi değiştirir)
@@ -1614,6 +1645,18 @@ html[data-theme=dark] .abi-ayar select,html[data-tema=koyu] .abi-ayar select{bac
       case 'notlarim': try { window.__abVurgu.panel('n'); } catch (e) { /* yok */ } return;
       case 'katman': katMenu(btn, klavye); return;
       case 'senaryo': gorevMenu(btn, klavye); return;
+      case 'sekil': case 'metin': kipSec(KIP_AD[id]); return;
+      case 'sec': { // çarkın seçim aracı (taşı · renk · sil) üst belgede varsa o; yoksa kalemin kement silgisi
+        const C = window.AbCark; let ust = false; try { ust = window === window.top; } catch (e) { /* başka köken */ }
+        if (ust && C && C.secim && typeof C.secim.ac === 'function') { kapat(); C.secim.ac(); return; }
+        kipSec('kement'); return;
+      }
+      case 'yinele': ileriAl(); return;
+      case 'bolge': kirpAc(); return;
+      case 'gecirgen': gecirDegis(); return;
+      case 'tahta': case 'kara': if (KL.acik || KL.hap) kapat(); beyazYukle((B) => (B.yeniSayfa ? B.yeniSayfa() : B.ac())); return;
+      case 'spot': case 'lazer': sunum(id); return;
+      case 'uc': try { if (X && X.panelAc) X.panelAc('uc'); } catch (e) { /* yok */ } return;
       default:
     }
   }
@@ -1809,6 +1852,7 @@ html[data-theme=dark] .abi-ayar select,html[data-tema=koyu] .abi-ayar select{bac
   function kipSec(k, kalici) {
     if (k && k !== KL.kip) oncekiKip = KL.kip;
     if (!KL.acik) { ac(k); return; }
+    if (H.classList.contains('abi-gecir')) H.classList.remove('abi-gecir');
     KL.kip = k; if (kalici !== false && KIP_SAKLA.includes(k)) yaz('ab:kalem-son', k); yuzeyKur().dataset.k = k; cizgiIptal(); seritDurum();
     bildir();
   }
@@ -1818,7 +1862,7 @@ html[data-theme=dark] .abi-ayar select,html[data-tema=koyu] .abi-ayar select{bac
     if (uyg()) return; // uygulamada kalemi uygulama açar (kopru.ts AbKalem.ac'yi zaten yönlendirir)
     if (digerKalem()) { ipucu('Bu görünümün kendi kalemi açık.'); return; }
     if (!KL.acik && okumaKalemi() && (!k || k === 'kalem')) { try { window.__kalem.ac(); return; } catch (x) { /* okuma kalemi yoksa ortak açılır */ } } // tam ekran okumada tek kalem: okumanınki
-    if (akademi() && (!k || k === 'kalem') && !DIS.size) { akademiKalem(); return; }
+    if (akademi() && (!k || k === 'kalem') && !disSay()) { akademiKalem(); return; }
     if (KL.acik && k) { kipSec(k); return; }
     try { const C = window.AbCark; if (C && typeof C.cizKip === 'function' && C.cizKip()) C.cizKip(false); if (C && C.secim && C.secim.acik && C.secim.acik()) C.secim.kapat(); } catch (x) { /* çark yok */ } // kalem açılınca çarkın kırp-çiz ve seçim kipi kapanır
     const AY = kalemAyar(true), oto = !akademi() && kalemle !== false && (KL.hap || kalemle === true || (KL.acik && KL.oto)) && AY.oto && !AY.parmak;
@@ -1830,11 +1874,11 @@ html[data-theme=dark] .abi-ayar select,html[data-tema=koyu] .abi-ayar select{bac
     yuzeyKur().dataset.k = KL.kip; seritDurum(); dugYaz();
     bildir();
   }
-  function kipVar(k) { return akademi() ? DIS.has(k) : (k === 'kalem' || k === 'fosfor' || k === 'silgi' || DIS.has(k)); }
-  function tercihKip() { const c = ilkKip(); if (kipVar(c)) return c; if (akademi()) return [...DIS.keys()][0]; return c === 'vurgu' ? 'fosfor' : 'kalem'; }
+  function kipVar(k) { return akademi() ? DIS.has(k) && !DIS.get(k).ic : (k === 'kalem' || k === 'fosfor' || k === 'silgi' || DIS.has(k)); }
+  function tercihKip() { const c = ilkKip(); if (kipVar(c)) return c; if (akademi()) { const k = [...DIS.values()].find((x) => !x.ic); return k && k.id; } return c === 'vurgu' ? 'fosfor' : 'kalem'; }
   function kapat() {
     if (!KL.acik && !KL.hap) return;
-    cizgiIptal(); otoTemizle(); KL.acik = false; KL.oto = false; KL.hap = false; H.classList.remove('abi-kalemde', 'abi-oto');
+    cizgiIptal(); otoTemizle(); KL.acik = false; KL.oto = false; KL.hap = false; H.classList.remove('abi-kalemde', 'abi-oto', 'abi-gecir');
     yuzeyBirak();
     if (KL.sr) { if (kalemAyar().yer === 'sabit') { seritYaz(); KL.sr.hidden = false; } else KL.sr.hidden = true; }
     aktif.clear(); dugYaz();
@@ -1850,6 +1894,52 @@ html[data-theme=dark] .abi-ayar select,html[data-tema=koyu] .abi-ayar select{bac
     s.onload = () => { if (window.AbBeyaz) f(window.AbBeyaz); }; s.onerror = () => ipucu('Beyaz sayfa yüklenemedi; bağlantını denetle.'); d.head.appendChild(s);
   }
   function beyazAc() { beyazYukle((B) => B.ac()); }
+  // ---------- 16 Ara (not düzeni P4): uygulama şeridindeki her öğenin sayfa karşılığı ----------
+  function ekYukle(f) { // lazer · spot (ortak/kalem-ek.js, ilk basışta yüklenir)
+    if (window.AbKalemEk) { f(window.AbKalemEk); return; }
+    const s = d.createElement('script'); s.src = new URL('kalem-ek.js?v=' + SURUM, BETIK_SRC).href; s.async = true;
+    s.onload = () => { if (window.AbKalemEk) f(window.AbKalemEk); }; s.onerror = () => ipucu('Araç yüklenemedi; bağlantını denetle.'); d.head.appendChild(s);
+  }
+  function sunum(k) { if (KL.acik || KL.hap) kapat(); ekYukle((E) => E[k]()); }
+  function gecirDegis() {
+    const on = !H.classList.contains('abi-gecir'); H.classList.toggle('abi-gecir', on); cizgiIptal(); seritDurum();
+    ipucu(on ? 'Sayfa senin: tıkla, kaydır, seç. Kaleme dönmek için bir kalem aracına dokun.' : 'Kalem yeniden yazıyor.');
+  }
+  function sekilTani(P) { // serbest çizgi → düz çizgi / dikdörtgen / elips (tanınmazsa null: çizildiği gibi kalır)
+    const n = P.length >> 1; if (n < 4) return null;
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity, L = 0;
+    for (let j = 0; j < P.length; j += 2) { const X_ = P[j], Y_ = P[j + 1]; if (X_ < x0) x0 = X_; if (X_ > x1) x1 = X_; if (Y_ < y0) y0 = Y_; if (Y_ > y1) y1 = Y_; if (j) L += Math.hypot(X_ - P[j - 2], Y_ - P[j - 1]); }
+    const w = x1 - x0, h = y1 - y0, uc = Math.hypot(P[P.length - 2] - P[0], P[P.length - 1] - P[1]);
+    if (uc > 0.3 * Math.max(w, h) + 10) return uc > 24 && uc / L > 0.88 ? [P[0], P[1], P[P.length - 2], P[P.length - 1]] : null; // açık çizgi: yeterince düzse doğru
+    if (w < 18 || h < 18) return null;
+    const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, a = w / 2, b = h / 2; let eh = 0, dh = 0;
+    for (let j = 0; j < P.length; j += 2) {
+      const X_ = P[j], Y_ = P[j + 1];
+      eh += Math.abs(Math.hypot((X_ - cx) / a, (Y_ - cy) / b) - 1);
+      dh += Math.min(Math.min(X_ - x0, x1 - X_) / w, Math.min(Y_ - y0, y1 - Y_) / h);
+    }
+    eh /= n; dh /= n;
+    if (dh < 0.05 && dh < eh * 0.6) return [x0, y0, x1, y0, x1, y1, x0, y1, x0, y0];
+    if (eh < 0.16) { const E = []; for (let i = 0; i <= 48; i++) { const t = (i / 48) * Math.PI * 2; E.push(cx + a * Math.cos(t), cy + b * Math.sin(t)); } return E; }
+    return null;
+  }
+  const icinde = (x, y, P) => { let ic = false; for (let i = 0, j = P.length - 2; i < P.length; j = i, i += 2) { const xi = P[i], yi = P[i + 1], xj = P[j], yj = P[j + 1]; if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) ic = !ic; } return ic; };
+  function kementSil(P) { // çizilen halkanın içinde noktası olan çizgiler (yazılan katman) silinir; geri al tek adım
+    if (P.length < 8) return;
+    if (planli) hemenYerles();
+    const G = new Set();
+    for (const it of OGE.values()) {
+      if (it.tur !== 'k' || !it.t || katGizli(it.o.k) || (it.o.k || 'k1') !== aktifKat()) continue;
+      const p = it.o.p; for (let j = 0; j + 1 < p.length; j += 2) if (icinde(p[j] + it.t[0], p[j + 1] + it.t[1], P)) { G.add(it.o.g || it.o.i); break; }
+    }
+    if (!G.size) { ipucu('Halkanın içinde çizim yok.'); return; }
+    const L = DEPO.o.filter((o) => o && G.has(o.g || o.i));
+    L.forEach((o) => ogeSil(o, false)); KL.geri.push({ t: 'temiz', L }); sakla(); plan();
+    ipucu(`${G.size} çizim silindi.`, 'Geri al', geriAl);
+  }
+  DIS.set('sekil', { id: 'sekil', ic: true, ad: 'Şekil', get renk() { return KR[KL.renk][0]; }, kalin: 3, isle: { bit: (e, s) => { const P = s.p.map(r1), T = sekilTani(P); cizgiEkle(T ? T.map(r1) : P, false, kalinlik(s)); } } });
+  DIS.set('metin', { id: 'metin', ic: true, ad: 'Yazı', iz: false, isle: { bit: (e, s) => { const N = DIS.get('not'); if (N && N.isle && N.isle.bit) N.isle.bit(e, s); else ipucu('Yazı aracı bu sayfada yüklenemedi.'); } } });
+  DIS.set('kement', { id: 'kement', ic: true, ad: 'Kement', renk: '#2563eb', kalin: 2, isle: { bit: (e, s) => kementSil(s.p) } });
   function akademiKalem() { window.dispatchEvent(new KeyboardEvent('keydown', { key: 'n', code: 'KeyN', bubbles: true, cancelable: true })); }
 
   // ---------- çekirdek bağlantısı: motor bağdaştırıcısı (hareket / düğme → eylem) ----------
@@ -2011,6 +2101,7 @@ html[data-theme=dark] .abi-ayar select,html[data-tema=koyu] .abi-ayar select{bac
   gitBak(); addEventListener('hashchange', gitBak);
   if (kalemOlasi() && kalemAyar().oto) dokunmaKoru();
   window.AbKalem = {
+    lazer: () => sunum('lazer'), spot: () => sunum('spot'), yinele: () => ileriAl(), gecirgen: () => gecirDegis(),
     ac: (k) => ac(k, false), kapat, acik: () => KL.acik, kip: () => KL.kip, geriAl: () => geriAl(), temizle, yerles: plan,
     ayar: () => Object.assign({}, kalemAyar(true)), ayarYaz: (p) => kalemAyarYaz(p), kalemAyarAc,
     katlar: () => katlar().map((x) => ({ ...x })), aktifKat, katGizli, katMenu: (b) => katMenu(b, false), beyaz: beyazAc, beyazYukle: (f) => beyazYukle(typeof f === 'function' ? f : () => {}), // beyaz.js'i bu betiğin sürüm ekiyle yükler (tek adres; çark da bunu kullanır)

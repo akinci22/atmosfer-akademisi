@@ -1,7 +1,7 @@
 /* IST-004 · Statik sayfalarda (Ders Kitaplığı, Sınav Atölyesi, rehberler) otomatik şifreli eşitleme.
    Akademi → Ayarlar → «Otomatik eşitleme» bu cihazda bir kez açıldıysa IndexedDB «ab-esitle» içinde DIŞA AKTARILAMAYAN
    AES anahtarı + opak kimlik durur. Bu betik aynı anahtarla React notEsitle.ts'in akışını koşar:
-   çek → birleştir (hiçbir şey silinmez) → bulut farklıysa gönder. Parola burada hiç yoktur.
+   çek → birleştir (not anahtarlarında üç yollu: silinen geri gelmez) → bulut farklıysa gönder. Parola burada hiç yoktur.
    Eşitleme kapalıysa hiçbir şey yapmaz. React Akademi sayfasında koşmaz (orada notEsitle var). */
 (function () {
   'use strict';
@@ -62,19 +62,65 @@
     return yedekYeni ? yedek : yerel;
   }
   function geriYukle(ls) {
-    var n = 0;
+    var n = 0, T = tabanOku(), deg = [];
+    if (T) {
+      var yk = []; for (var i = 0; i < localStorage.length; i++) { var kk = localStorage.key(i); if (kk && NOT_ANAHTAR.test(kk) && !(kk in ls)) yk.push(kk); }
+      yk.forEach(function (k) { try { var r = ucYol(k, localStorage.getItem(k), undefined, T); if (r.tip === 'sil') { localStorage.removeItem(k); n++; deg.push(k); } else if (r.tip === 'yaz') { localStorage.setItem(k, r.deger); n++; deg.push(k); } } catch (e) { /* dolu */ } });
+    }
     Object.keys(ls).forEach(function (k) {
       var v = ls[k]; if (DISLA.test(k) || typeof v !== 'string') return;
+      if (T) {
+        try {
+          var m0 = localStorage.getItem(k), r = ucYol(k, m0 == null ? undefined : m0, v, T);
+          if (r.tip === 'dokunma') return;
+          if (r.tip === 'sil') { localStorage.removeItem(k); n++; deg.push(k); return; }
+          if (r.tip === 'yaz') { localStorage.setItem(k, r.deger); n++; deg.push(k); return; }
+        } catch (e) { return; }
+      }
       try {
         var m = localStorage.getItem(k);
         if (m == null) { localStorage.setItem(k, v); n++; return; }
         if (m === v) return;
         var a, b; try { a = JSON.parse(m); b = JSON.parse(v); } catch (e) { return; }
         var s = JSON.stringify(birlestir(a, b));
-        if (s !== m) { localStorage.setItem(k, s); n++; }
+        if (s !== m) { localStorage.setItem(k, s); n++; deg.push(k); }
       } catch (e) { /* depo dolu */ }
     });
+    deg.forEach(function (k) { try { w.dispatchEvent(new StorageEvent('storage', { key: k, newValue: localStorage.getItem(k), storageArea: localStorage, url: location.href })); } catch (e) { /* yok */ } });
     return n;
+  }
+  // NOT DÜZENİ P1 (16 Ara 2026): not anahtarlarında üç yollu birleşim — silinen geri gelmez. React t9klavye/ucYol.ts ile BİREBİR aynı kural.
+  var TABAN = 'ab:esitle-taban', NOT_ANAHTAR = /^(ak-not:|abk:|ab:vg$|ab:vg-kat$|ab:beyaz:|ab:cop$|ab:not-kat$)/;
+  function ozet(s) { var h = 0x811c9dc5; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); } return (h >>> 0).toString(36); }
+  function kim(x) { var A = ['id', 'kimlik', 'i']; for (var j = 0; j < A.length; j++) { var v = x[A[j]]; if (typeof v === 'string' || typeof v === 'number') return A[j] + ':' + v; } return 'h:' + ozet(JSON.stringify(x)); }
+  function izler(v, yol, out) {
+    if (Array.isArray(v)) v.forEach(function (x) { if (nesne(x)) { var f = ozet(yol + '|' + kim(x)); out.add(f); izler(x, f, out); } });
+    else if (nesne(v)) Object.keys(v).forEach(function (k) { izler(v[k], yol + '.' + k, out); });
+    return out;
+  }
+  function suz(v, yol, B, L, C) {
+    if (Array.isArray(v)) {
+      if (!v.some(nesne)) return v;
+      var o = []; v.forEach(function (x) { if (!nesne(x)) { o.push(x); return; } var f = ozet(yol + '|' + kim(x)); if (B.has(f) && (!L.has(f) || !C.has(f))) return; o.push(suz(x, f, B, L, C)); });
+      return o;
+    }
+    if (nesne(v)) { var r = {}; Object.keys(v).forEach(function (k) { r[k] = suz(v[k], yol + '.' + k, B, L, C); }); return r; }
+    return v;
+  }
+  function ayr(s) { if (s == null) return undefined; try { return JSON.parse(s); } catch (e) { return s; } }
+  function tabanOku() { try { var t = JSON.parse(localStorage.getItem(TABAN) || 'null'); return t && t.v === 1 && nesne(t.k) ? t : null; } catch (e) { return null; } }
+  function tabanYaz(ls) { var k = {}; Object.keys(ls).forEach(function (a) { if (NOT_ANAHTAR.test(a)) k[a] = Array.from(izler(ayr(ls[a]), '', new Set())); }); try { localStorage.setItem(TABAN, JSON.stringify({ v: 1, k: k })); } catch (e) { /* dolu */ } }
+  function ucYol(k, ys, bs, T) { // → {tip:'yaz', deger} | {tip:'sil'} | {tip:'dokunma'} | {tip:'eski'}
+    if (!T || !NOT_ANAHTAR.test(k) || !(k in T.k)) return { tip: 'eski' };
+    var B = new Set(T.k[k]), a = ayr(ys), b = ayr(bs);
+    var L = ys === undefined ? new Set() : izler(a, '', new Set()), C = bs === undefined ? new Set() : izler(b, '', new Set());
+    var yeniVar = function (S) { return Array.from(S).some(function (f) { return !B.has(f); }); };
+    if (ys === undefined && bs === undefined) return { tip: 'dokunma' };
+    if (ys === undefined) return yeniVar(C) ? { tip: 'yaz', deger: JSON.stringify(suz(b, '', B, L, C)) } : { tip: 'dokunma' };
+    if (bs === undefined) { if (!yeniVar(L)) return { tip: 'sil' }; var s0 = JSON.stringify(suz(a, '', B, L, C)); return s0 === ys ? { tip: 'dokunma' } : { tip: 'yaz', deger: s0 }; }
+    if (typeof a === 'string' || typeof b === 'string') return { tip: 'eski' };
+    var s = JSON.stringify(suz(birlestir(a, b), '', B, L, C));
+    return s === ys ? { tip: 'dokunma' } : { tip: 'yaz', deger: s };
   }
   function duz(o) { return JSON.stringify(Object.keys(o).sort().reduce(function (a, k) { a[k] = o[k]; return a; }, {})); }
   function durumYaz(ok) { try { localStorage.setItem(DURUM, JSON.stringify({ ok: ok, z: Date.now() })); } catch (e) { /* dolu */ } }
@@ -105,11 +151,11 @@
           var bulut = await cek();
           if (bulut) gelen += geriYukle(bulut);
           var yerel = veri(), d = duz(yerel);
-          if (bulut && d === duz(bulut)) { sonDuz = d; break; }
+          if (bulut && d === duz(bulut)) { sonDuz = d; tabanYaz(yerel); break; }
           var st = await gonder(yerel);
           if (st === 409) continue;
           if (st >= 400) throw new Error('ag');
-          sonDuz = d; break;
+          sonDuz = d; tabanYaz(yerel); break;
         }
         durumYaz(true);
         if (gelen) w.dispatchEvent(new CustomEvent('ab-esitle-geldi', { detail: gelen }));

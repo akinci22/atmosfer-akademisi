@@ -1048,6 +1048,16 @@ html[data-ab-temiz=saydam] [data-ab-tz]:hover,html[data-ab-temiz=kucuk] [data-ab
     yaz('abp:ab-beyaz', JSON.stringify({ x, y: 64, w, h: Math.round(vh - 64 - 92) }));
   }
   const acik = () => !!(P && P.el && P.el.isConnected && kok);
+  // 16 Ara (not düzeni): defter başka yerde değişti ya da silindi (Notlarım › Sayfalar, eşitleme, başka sekme) → bellekteki kopya tazelenir.
+  // Tazelenmezse sıradaki saklama bellekteki eski defteri depoya geri yazar ve silinen kırp sayfası GERİ GELİR.
+  addEventListener('storage', (e) => {
+    if ((e.key !== null && e.key !== ANAH()) || S) return; // S: süren çizgi bitince sakla() zaten yazar
+    yukle();
+    if (!acik()) return;
+    if (!V.s.length) V.s.push(yeniSayfa());
+    geri.length = 0; ileri.length = 0;
+    sayfaGit(Math.min(V.a, V.s.length - 1));
+  });
   function ac(sonra) {
     if (acik()) { if (window.AbPencere && window.AbPencere.odakla) window.AbPencere.odakla('ab-beyaz'); if (sonra) sonra(); return; }
     if (sonra) hazirBekle.push(sonra);

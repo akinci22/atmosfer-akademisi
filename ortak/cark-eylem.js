@@ -100,12 +100,16 @@
   // ── KALEM VE ARAÇLAR ───────────────────────────────────────────────────────────
   const ARAC_AD = { kalem: 'Kalem', fosfor: 'Fosforlu', vurgu: 'Vurgu', silgi: 'Silgi', kement: 'Kement', sekil: 'Şekil', not: 'Not' };
   const ARAC_SIMGE = { kalem: 'i:kalem', fosfor: 'i:vurgu', vurgu: 'i:vurgu', silgi: 'i:silgi', kement: 'i:secim', sekil: 'i:sekil', not: 'i:not' };
-  const SAYFADA_YOK = { silgi: 1, kement: 1 }; // sitede silinecek yeni çizgi yok (İ-28); eski çizgi = Seçim → Sil
+  const SAYFADA_YOK = { silgi: 1, kement: 1 }; // çarkın kırp-çiz kipinde yok; 16 Ara: sitede kalemin silgisi / kementi (ya da Seçim) açılır
   function aracSec(ad) { const k = K(); if (k && typeof k.aracYaz === 'function') safe(() => k.aracYaz(ad)); }
   function aracCalistir(ad, b) {
     if (b && b.cizimSayfasi) { const B = w.AbBeyaz; if (B && typeof B.arac === 'function') return B.arac(ad) !== false; const x = X(); if (x && x.destekli && x.destekli('arac:' + ad)) return x.eylem('arac:' + ad) !== false; return false; }
     if (cizimIzni()) { const x = X(); if (x && x.destekli && x.destekli('arac:' + ad)) return x.eylem('arac:' + ad) !== false; const k = K(); if (k && k.ac) { k.ac(ad); return true; } return false; }
-    if (SAYFADA_YOK[ad]) { ipucu('Yalnız çizim sayfasında'); return false; }
+    if (SAYFADA_YOK[ad]) {
+      if (ad === 'kement' && C.secim && typeof C.secim.ac === 'function') { cizKip(false); C.secim.ac(); return true; }
+      const k = K(); if (k && typeof k.ac === 'function') { cizKip(false); k.ac(ad); return true; }
+      ipucu('Kalem yükleniyor, birazdan yeniden dene'); return false;
+    }
     aracSec(ad);
     cizKip(true, { arac: ad, tek: true });
     return true;
@@ -138,8 +142,8 @@
     return {
       ad: ARAC_AD[ad] || ad, simge: ARAC_SIMGE[ad] || 'i:kalem', grup: 'kalem', tur: 'arac',
       sec: () => aracSec(ad),
-      uygun: (b) => !SAYFADA_YOK[ad] || !!(b && b.cizimSayfasi) || cizimIzni(),
-      yokIpucu: 'Yalnız çizim sayfasında',
+      uygun: (b) => !SAYFADA_YOK[ad] || !!(b && b.cizimSayfasi) || cizimIzni() || !!(K() && K().ac) || !!(C.secim && C.secim.ac),
+      yokIpucu: 'Kalem yükleniyor, birazdan yeniden dene',
       calistir: (b) => aracCalistir(ad, b),
     };
   });
@@ -179,7 +183,7 @@
   });
   // k:<komut> — uygulamanın komutları. Uygulama köprüsü her komutu AbCark.eylem('k:' + id, …) ile kendisi ekler (İ-26);
   // eklenmemiş (ya da kaldırılmış) komut silinmez, soluk kalır.
-  C.cozucu('k:', () => ({ ad: 'Uygulama komutu', simge: 'i:menu', grup: 'diger', tur: 'eylem', uygun: () => false, yokIpucu: UYG ? 'Bu komut şu an yok' : 'Yalnız uygulamada', calistir: () => false }));
+  C.cozucu('k:', () => ({ ad: 'Uygulama komutu', simge: 'i:menu', grup: 'diger', tur: 'eylem', uygun: () => false, yokIpucu: 'Bu komut şu an yok', calistir: () => false }));
 
   // ── İŞARET ─────────────────────────────────────────────────────────────────────
   E('vurgula-sec', {
@@ -190,8 +194,8 @@
   });
   E('secim', {
     ad: 'Seçim', simge: 'i:secim', grup: 'isaret', tur: 'arac',
-    uygun: () => !!(C.secim && C.secim.ac), yokIpucu: 'Seçim aracı yakında geliyor',
-    calistir: () => { cizKip(false); C.secim.ac(); return true; },
+    uygun: () => !!(C.secim && C.secim.ac) || !!(K() && K().ac), yokIpucu: 'Seçim aracı yükleniyor, birazdan yeniden dene',
+    calistir: () => { cizKip(false); if (C.secim && C.secim.ac) { C.secim.ac(); return true; } const k = K(); if (k && k.ac) { k.ac('kement'); return true; } return false; },
   });
   E('gecis-vurgu-ciz', {
     ad: 'Vurgula ⇄ Çiz', simge: 'i:gecis', grup: 'isaret', tur: 'gecis',

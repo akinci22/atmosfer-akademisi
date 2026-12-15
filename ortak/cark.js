@@ -1109,7 +1109,7 @@
   let ELCI_YUT = null;   // iframe: seçim / sürükleme yutucusunu kaldıran işlev
   let TUS_KAYNAK = null; // üst: şu an işlenen tuşu ileten iframe bağlamı
   let IMLEC_Z = 0;       // son fare hareketinin zamanı (Date.now: belgeler arası karşılaştırılır)
-  const ELCI_ICTE = { secim: 'Seçim burada çalışmıyor' }; // içerikte yoksa da üste düşmez (seçim aracı yalnız üst belgede)
+  const ELCI_ICTE = { secim: 'Kalem yükleniyor, birazdan yeniden dene' }; // içerikte yoksa da üste düşmez (seçim aracı yalnız üst belgede)
 
   function ustCark() {
     if (UST) return null;
@@ -1161,7 +1161,10 @@
     try {
       const iT = E.C ? safe(() => E.C.eylem(id), null) : null;
       const uT = eylemTanim(id);
-      if (ELCI_ICTE[id] && (iT || uT)) return Object.assign({}, iT || uT, { uygun: () => false, yokIpucu: ELCI_ICTE[id], elci: true });
+      if (ELCI_ICTE[id] && (iT || uT)) { // 16 Ara: içerikte seçim = o belgenin kalem kementi (üstteki seçim aracı içeriğe uzanmaz)
+        const KW = (() => { try { return E.w && E.w.AbKalem; } catch (e) { return null; } })();
+        return Object.assign({}, iT || uT, { elci: true, uygun: () => !!(KW && KW.ac), yokIpucu: ELCI_ICTE[id], calistir: () => { if (!KW || !KW.ac) return false; KW.ac('kement'); return true; } });
+      }
       if (id === 'ayarlar-cark' && uT && !kabukAcik()) return uT; // düzenleyici üst belgede (kabukta içerikte)
       const ic = iT ? elciSar(iT, E) : null;
       if (ic && (!uT || uygunMu(ic, 1))) return ic;

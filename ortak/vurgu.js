@@ -59,7 +59,7 @@
   const RENK = [['#ffd43b', 'Sarı', '255,212,59'], ['#69db7c', 'Yeşil', '105,219,124'], ['#74c0fc', 'Mavi', '116,192,252'], ['#f783ac', 'Pembe', '247,131,172'], ['#ffa94d', 'Turuncu', '255,169,77']];
   // 7 Ara 2026 (Akın): vurguya ANLAM etiketi — soru işareti · geri bak · formül · tanım · soru tipi. Nesnede o.e = ['soru', …] (sıra ETK sırası).
   // Metin vurgusunun sonunda simge rozeti; kutulu (formül/şekil) vurguda tutamağın içinde; İşaretlerim satırında ve aramada («formül», «geri bak»…).
-  const ETK = [['bakti', '✓', 'Baktım: okudum, tamam'], ['geri', '↺', 'Sonra bak: yeniden oku'], ['soru', '?', 'Soru işareti: anlamadım, sorulacak'], ['formul', 'ƒ', 'Formül'], ['tanim', '≡', 'Tanım'], ['tip', '◎', 'Soru tipi: sınavda bu kalıpta soru çıkar'], ['bilgi', 'i', 'Bilgi: açıklama, bağlam, neden önemli']];
+  const ETK = [['bakti', '✓', 'Baktım: okudum, tamam'], ['coz', '✔', 'Çözdüm: çözümüm burada, kolay bulayım'],['geri', '↺', 'Sonra bak: yeniden oku'], ['soru', '?', 'Soru işareti: anlamadım, sorulacak'], ['formul', 'ƒ', 'Formül'], ['tanim', '≡', 'Tanım'], ['tip', '◎', 'Soru tipi: sınavda bu kalıpta soru çıkar'], ['bilgi', 'i', 'Bilgi: açıklama, bağlam, neden önemli']];
   const ETK_M = new Map(ETK.map((x) => [x[0], x]));
   const etkL = (o) => (Array.isArray(o && o.e) ? o.e.filter((k) => ETK_M.has(k)) : []);
   const yildiz = (o) => Math.max(0, Math.min(3, (o && +o.y) || 0));
@@ -305,7 +305,8 @@
     const M = new Map(); for (const q of DEPO.x) { if (!q || q.id == null) continue; const e = M.get(q.id); if (!e || (+q.ts || 0) >= (+e.ts || 0)) M.set(q.id, q); }
     DEPO.o = DEPO.o.filter((o) => { const q = o && M.get(o.id); return !(q && q.sil); });
   }
-  function depoOku() { try { const v = JSON.parse(oku('ab:vg') || 'null'); DEPO = v && Array.isArray(v.o) ? v : { v: 1, o: [] }; } catch (e) { DEPO = { v: 1, o: [] }; } izSuz(); DEPO.o.forEach((o) => { if (o && o.d) o.d = KOD_GOR(o.d); }); }
+  let BILINEN = null; // 16 Ara: yeni işaret gizli katmana düşmesin (yeni vurgu / not → o katman bu sayfada açılır)
+  function depoOku() { try { const v = JSON.parse(oku('ab:vg') || 'null'); DEPO = v && Array.isArray(v.o) ? v : { v: 1, o: [] }; } catch (e) { DEPO = { v: 1, o: [] }; } izSuz(); DEPO.o.forEach((o) => { if (o && o.d) o.d = KOD_GOR(o.d); }); BILINEN = new Set(DEPO.o.map((o) => o && o.id)); }
   function sakla() {
     let j = JSON.stringify(DEPO);
     if (j.length > 1500000 && Array.isArray(DEPO.x) && DEPO.x.length > 300) { DEPO.x = DEPO.x.slice().sort((a, b) => (+a.ts || 0) - (+b.ts || 0)).slice(-300); j = JSON.stringify(DEPO); } // yer daralınca canlı işaretten önce eski izler gider
@@ -313,6 +314,8 @@
     const dolu = DEPO.o.length || (Array.isArray(DEPO.x) && DEPO.x.length); // silinenlerin izi de saklanır (eşitlemede dirilmesin)
     if (!yaz('ab:vg', dolu ? j : null) && DEPO.o.length) ipucu('Tarayıcı depolaması dolu ya da kapalı: işaret yalnız bu açılışta kalır.');
     d.dispatchEvent(new CustomEvent('abvurgu', { detail: { n: DEPO.o.length } }));
+    if (BILINEN && ANA && DEPO.o.some((o) => !BILINEN.has(o.id)) && (H.classList.contains('abv-gz-v') || H.classList.contains('abv-gz-n'))) setTimeout(() => { try { gorVer('v', 1); gorVer('n', 1); } catch (e) { /* yok */ } }, 0);
+    BILINEN = new Set(DEPO.o.map((o) => o.id));
     if (PANEL) PANEL.yaz();
   }
   function baglamEkle(o, el) {
@@ -401,8 +404,8 @@
   function boya() {
     try { iceBoya(); } catch (e) { /* boyamayı durdurmasın */ }
     if (!HL) return;
-    const G = RENK.map(() => []);
-    for (const c of CANLI.values()) if (c.r && c.o.t === 'm') G[sinir(c.o.c || 0, 0, RENK.length - 1)].push(c.r);
+    const G = RENK.map(() => []), gz = H.classList.contains('abv-gz-v'); // görünüm katmanı: vurgular gizli (silinmez)
+    if (!gz) for (const c of CANLI.values()) if (c.r && c.o.t === 'm') G[sinir(c.o.c || 0, 0, RENK.length - 1)].push(c.r);
     G.forEach((L, i) => { try { if (L.length) CSS.highlights.set('abv-' + i, new Highlight(...L)); else CSS.highlights.delete('abv-' + i); } catch (e) { /* eski tarayıcı */ } });
     try { if (parla) CSS.highlights.set('abv-p', new Highlight(parla)); else CSS.highlights.delete('abv-p'); } catch (e) { /* yok */ }
   }
@@ -624,6 +627,8 @@
   const IK = {
     vurgu: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h8"/><path d="m15 4 5 5-8.5 8.5H6.5v-5Z"/><path d="m12.5 6.5 5 5"/></svg>',
     not: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v11l-5 5H5Z"/><path d="M14 20v-5h5"/><path d="M8.5 9h7M8.5 12.5h4"/></svg>',
+    klasor: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2.5h7a2 2 0 0 1 2 2v7.5a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2Z"/></svg>',
+    kirp: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v13a2 2 0 0 0 2 2h13"/><path d="M3 6h13a2 2 0 0 1 2 2v13"/></svg>',
     liste: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h10a1 1 0 0 1 1 1V21l-6-4-6 4V4.5a1 1 0 0 1 1-1Z"/></svg>',
     sil: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>',
     x: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>',
@@ -746,6 +751,32 @@ img.abv-ic,canvas.abv-ic,picture.abv-ic,svg.abv-ic,figure.abv-ic{outline:3px sol
 .abv-p-bos{margin:18px 4px;color:var(--ikincil,#5b6472);line-height:1.5}
 .abv-p-bos b{color:var(--yazi,#16181d)}
 @media (pointer:coarse){.abv-p li>button:not(.abv-p-git){width:42px;height:42px}.abv-p-git{padding:9px 6px}}
+.abv-p-sek{flex-wrap:wrap}
+.abv-p-gor{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 8px;font-size:13px;color:var(--ikincil,#5b6472)}
+.abv-p-gor>span{font-weight:700}
+.abv-p-gor button{margin:0;padding:4px 10px;border:1px solid var(--cizgi,#d3dbe6);border-radius:999px;background:transparent;color:inherit;font:inherit;cursor:pointer}
+.abv-p-gor button[aria-pressed=true]{border-color:#1d5fd6;background:rgba(29,95,214,.1);color:var(--yazi,#16181d)}
+.abv-p-gor label{display:inline-flex;align-items:center;gap:5px;cursor:pointer}
+.abv-p-foto{display:block;max-width:100%;max-height:120px;margin:4px 0 2px;border-radius:7px;object-fit:contain;background:#0000000d}
+.abv-p li>.abv-p-km{flex:0 0 100%;display:flex;flex-wrap:wrap;gap:5px;margin:2px 0 8px 22px;padding:8px;border-radius:10px;background:rgba(15,23,42,.05)}
+.abv-p-km button{margin:0;padding:4px 10px;border:1px solid var(--cizgi,#d3dbe6);border-radius:999px;background:var(--zemin,#fff);color:inherit;font:13px/1.3 system-ui,sans-serif;cursor:pointer}
+.abv-p-km button[aria-pressed=true]{border-color:#1d5fd6;color:#1d5fd6;font-weight:700}
+.abv-p-kmy{display:inline-flex;gap:4px;flex:1 1 200px}
+.abv-p-kmy input{flex:1;min-width:0;height:30px;padding:0 8px;border:1px solid var(--cizgi,#d3dbe6);border-radius:8px;background:transparent;color:inherit;font:inherit}
+.abv-p li:has(>.abv-p-km){flex-wrap:wrap}.abv-p li:has(>.abv-p-km)>.abv-p-git{flex:1 1 0}
+.abv-p li>button.abv-p-yazili,.abv-p-yazili{width:auto!important;padding:0 10px!important;font:600 13px system-ui,sans-serif}
+.abv-p-yazili{height:32px;margin:4px 0 0;border:1px solid var(--cizgi,#d3dbe6);border-radius:8px;background:none;color:inherit;cursor:pointer}
+.abv-p-tehlike{border-color:#dc2626!important;color:#dc2626!important}
+.abv-p-not{margin:0 2px 8px;font-size:13px;color:var(--ikincil,#5b6472)}
+.abv-p-dugler{margin:10px 0 4px}
+.abv-p-copa{cursor:default}
+html.abv-gz-c .abi-sayfa,html.abv-gz-c .abi-kat,html.abv-gz-c .t9kalem-sayfa{visibility:hidden!important}
+html.abv-gz-v .abv-kutu,html.abv-gz-v .abv-rz{display:none!important}
+html.abv-gz-v .abv-ic{box-shadow:none!important;background-color:transparent!important;outline:none!important}
+html.abv-gz-n .abv-pin{display:none!important}
+.abv-gcip{position:fixed;left:calc(12px + env(safe-area-inset-left,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:2147481990;margin:0;padding:7px 13px;border:1px solid rgba(15,23,42,.16);border-radius:999px;background:rgba(255,255,255,.95);color:#16181d;font:600 13px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.14);cursor:pointer}
+.abv-gcip[hidden]{display:none}
+@media print{.abv-gcip{display:none!important}}
 :root[data-theme=dark] .abv-kart,:root.dark .abv-kart,:root[data-tema=koyu] .abv-kart{background:rgba(30,36,48,.96);color:#e8edf4}
 :root[data-theme=dark] .abv-kutu,:root.dark .abv-kutu,:root[data-tema=koyu] .abv-kutu{mix-blend-mode:screen}
 html.abv-az .abv-kart,html.abv-az .abv-et{transition:none}
@@ -858,13 +889,13 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
   // son renk başka yüzlere de duyurulur (uygulama şeridindeki renk noktası, Ayarlar); dinleyiciler depoya yazmaz, yalnız yeniden boyar
   function renkDuyur() { try { d.dispatchEvent(new CustomEvent('abayar', { detail: { k: 'vgrenk', v: renk } })); } catch (e) { /* yok */ } }
   let SON_SIL = null;
-  function sil(id, sessiz) {
-    try { FDB.sil(id).catch(() => {}); } catch (e) { /* yok */ }
+  function sil(id, sessiz) { // 16 Ara: silinen ÇÖP KUTUSUNA gider (30 gün geri getirilir); notun fotoğrafı ancak çöpten kalıcı silinince gider
     const i = DEPO.o.findIndex((x) => x.id === id); if (i < 0) return;
-    const [o] = DEPO.o.splice(i, 1); SON_SIL = { o, i }; izYaz(id, true);
+    const [o] = DEPO.o.splice(i, 1); izYaz(id, true);
+    SON_SIL = { o, i, cop: copa({ tur: 'vg', o, ad: copAdVg(o) }) };
     const c = CANLI.get(id); if (c) { birak(c); CANLI.delete(id); }
     sakla(); boya(); kutular(); kartKapat();
-    if (!sessiz) ipucu(o.t === 'n' ? 'Not silindi.' : 'Vurgu silindi.', 'Geri al', () => { if (!SON_SIL) return; DEPO.o.splice(Math.min(SON_SIL.i, DEPO.o.length), 0, SON_SIL.o); izYaz(SON_SIL.o.id, false); SON_SIL = null; sakla(); bagla(true); });
+    if (!sessiz) ipucu(o.t === 'n' ? 'Not çöp kutusuna taşındı.' : 'Vurgu çöp kutusuna taşındı.', 'Geri al', () => { if (!SON_SIL) return; const S = SON_SIL; SON_SIL = null; copCikar(S.cop); if (bul(S.o.id)) return; DEPO.o.splice(Math.min(S.i, DEPO.o.length), 0, S.o); izYaz(S.o.id, false); sakla(); bagla(true); });
   }
   // ---------- çarkın seçim aracı (cark-secim.js): isabet · dikdörtgen · işaretle (sil) / geri al · kategori ----------
   function isaretKutular(c) { // işaretin ekrandaki dikdörtgenleri: yazı satır satır · formül / şekil vurgulanan bölge · not iğnesi
@@ -899,15 +930,15 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
     const i = DEPO.o.findIndex((x) => x && x.id === id); if (i < 0) return false;
     const eski = ISARET.get(id); if (eski) clearTimeout(eski.z);
     const [o] = DEPO.o.splice(i, 1); izYaz(id, true);
-    const s = { o, i, z: 0 }; ISARET.set(id, s);
+    const s = { o, i, z: 0, cop: copa({ tur: 'vg', o, ad: copAdVg(o) }) }; ISARET.set(id, s); // 16 Ara: çöp kutusuna (fotoğraf orada kalır)
     const c = CANLI.get(id); if (c) { birak(c); CANLI.delete(id); }
     sakla(); boya(); kutular(); kartKapat();
-    // geri alma süresi geçince notun fotoğrafı da gider; yalnız bu silmenin kendi girdisi hâlâ duruyorsa (araya geri al + yeniden sil girmediyse)
-    s.z = setTimeout(() => { if (ISARET.get(id) !== s) return; ISARET.delete(id); if (!bul(id)) { try { FDB.sil(id).catch(() => {}); } catch (e) { /* yok */ } } }, 9000);
+    s.z = setTimeout(() => { if (ISARET.get(id) === s) ISARET.delete(id); }, 9000); // hızlı geri alma süresi; sonra çöp kutusundan geri gelir
     return true;
   }
   function isaretKaldir(id) {
     const s = ISARET.get(id); if (!s) return false; ISARET.delete(id); clearTimeout(s.z);
+    copCikar(s.cop);
     if (bul(id)) return false;
     DEPO.o.splice(Math.min(s.i, DEPO.o.length), 0, s.o); izYaz(id, false);
     sakla(); bagla(true); return true;
@@ -1590,7 +1621,7 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
     return [dd, h ? b + ' · ' + insan(String(h).split('/').pop()) : b];
   }
   function disDepo() {
-    const notlar = [], cizim = [];
+    const notlar = [], cizim = [], sayfa = [];
     let n = 0; try { n = localStorage.length; } catch (e) { n = 0; }
     for (let i = 0; i < n; i++) {
       let k = null; try { k = localStorage.key(i); } catch (e) { k = null; }
@@ -1602,12 +1633,12 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
         let ciz = 0, x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
         O.forEach((o, j) => {
           if (!o) return;
-          if (o.t === 'm' && tek(o.m)) { notlar.push({ dis: 'ak', t: 'n', id: 'ak:' + r + ':' + j, r, x: +o.x || 0, y: +o.y || 0, m: String(o.m), p: ad, d: dd, s: '#/' + r, kn: 'x', c: 0, z: +o.zt || 0 }); return; }
+          if (o.t === 'm' && tek(o.m)) { notlar.push({ dis: 'ak', t: 'n', id: akImza(r, o), k, r, x: +o.x || 0, y: +o.y || 0, m: String(o.m), p: ad, d: dd, s: '#/' + r, kn: 'x', c: 0, z: +o.zt || 0 }); return; } // kimlik içerikten: önceki satır silinince kaymasın (klasör eşlemesi)
           ciz++;
           const A = o.t === 'k' ? o.p : o.a; if (!Array.isArray(A)) return;
           for (let q = 0; q + 1 < A.length; q += 2) { x0 = Math.min(x0, A[q]); x1 = Math.max(x1, A[q]); y0 = Math.min(y0, A[q + 1]); y1 = Math.max(y1, A[q + 1]); }
         });
-        if (ciz) cizim.push({ dis: 'ak', t: 'c', id: 'akc:' + r, r, n: ciz, x: isFinite(x0) ? x0 : 0, y: isFinite(y0) ? y0 : 0, w: isFinite(x1) ? x1 - x0 : 0, h: isFinite(y1) ? y1 - y0 : 0, p: ad, d: dd, s: '#/' + r, c: 2 });
+        if (ciz) cizim.push({ dis: 'ak', t: 'c', id: 'akc:' + r, k, r, n: ciz, x: isFinite(x0) ? x0 : 0, y: isFinite(y0) ? y0 : 0, w: isFinite(x1) ? x1 - x0 : 0, h: isFinite(y1) ? y1 - y0 : 0, p: ad, d: dd, s: '#/' + r, c: 2 });
       } else if (k.startsWith('abk:') && k !== 'abk:gizli') {
         let v = null; try { v = JSON.parse(oku(k) || 'null'); } catch (e) { v = null; }
         let O = v && Array.isArray(v.o) ? v.o : [];
@@ -1621,17 +1652,146 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
         for (const o of O) { if (!o) continue; const h = o.h || ''; if (!G.has(h)) G.set(h, []); G.get(h).push(o); }
         for (const [h, L] of G) {
           const [dd, ad] = yolAd(yol, h);
-          cizim.push({ dis: 'abk', t: 'c', id: 'abk:' + yol + '|' + h, yol, h, ilk: L[0].i, n: new Set(L.map((o) => o.g || o.i)).size, p: ad, d: dd, s: yol + (h ? '#' + h : ''), c: 2 });
+          cizim.push({ dis: 'abk', t: 'c', id: 'abk:' + yol + '|' + h, k, yol, h, ilk: L[0].i, n: new Set(L.map((o) => o.g || o.i)).size, p: ad, d: dd, s: yol + (h ? '#' + h : ''), c: 2 });
         }
+      } else if (k.startsWith('ab:beyaz:')) { // 16 Ara: kırpılmış bölge / yeni sayfa defterleri (ortak/beyaz.js; sayfa başına bir defter)
+        const v = jOku(k, null), S = v && Array.isArray(v.s) ? v.s : []; if (!S.length) continue;
+        const tam = k.slice(9), hi = tam.indexOf('#'), yolT = hi < 0 ? tam : tam.slice(0, hi), hs = hi < 0 ? '' : tam.slice(hi);
+        let yol = yolT.startsWith(KOKYOL) ? yolT.slice(KOKYOL.length) : yolT.replace(/^\/+/, '');
+        const [dd, ad] = hs.startsWith('#/') ? rotaAd(hs.slice(2)) : yolAd(yol, '');
+        const gor = S.filter((p) => p && (+p.g || p.g === true || p.f)).length;
+        sayfa.push({ dis: 'bz', t: 'b', id: 'bz:' + tam, k, n: S.length, gor, p: ad, d: dd, s: yol + hs, href: location.origin + tam, c: 3, z: +(v && v.zt) || 0 });
       }
     }
-    return { notlar, cizim };
+    return { notlar, cizim, sayfa };
   }
-  let DIS = { notlar: [], cizim: [] };
-  const disAra = (id) => DIS.notlar.find((o) => o.id === id) || DIS.cizim.find((o) => o.id === id) || null;
+  // ---------- NOT DÜZENİ (16 Ara 2026): çöp kutusu · her işarete klasör · dış işaretleri silme · kırp sayfaları · görünüm katmanları ----------
+  // Silinen hiçbir şey hemen yok olmaz: ab:cop = {v, o:[{id, z (silinme), tur: vg | ak | abk | bz, ad, …veri}]}, 30 gün sonra kendiliğinden gider.
+  // Dış işaretin (uygulama yazısı / çizimi, sayfa çizimi, kırp defteri) klasörü: ab:not-kat = {v, e:{satır kimliği: klasör}}; vurgu / not: o.kat.
+  // Eşitleme bu anahtarları üç yollu birleştirir (ortak/esitle.js, React ucYol.ts): silinen başka cihazdan geri gelmez.
+  const COP = 'ab:cop', COP_GUN = 30, NKAT = 'ab:not-kat', GOR = 'ab:gorunum';
+  const jOku = (k, v0) => { try { const v = JSON.parse(oku(k) || 'null'); return v == null ? v0 : v; } catch (e) { return v0; } };
+  // aynı belgedeki dinleyiciler (uygulama kalemi, ortak/kalem.js, beyaz.js) bellekteki kopyayı tazelesin; tazelemezse silinen geri yazılır
+  const duyur = (k) => { try { window.dispatchEvent(new StorageEvent('storage', { key: k, newValue: oku(k), storageArea: localStorage, url: location.href })); } catch (e) { /* yok */ } };
+  const ozetS = (s) => { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); } return (h >>> 0).toString(36); };
+  const akImza = (r, o) => 'ak:' + r + ':' + ozetS(JSON.stringify(o));
+  const copAdVg = (o) => (o.t === 'n' ? (o.f ? 'Fotoğraflı not: ' : 'Not: ') : 'Vurgu: ') + tek(ozet(o)).slice(0, 80);
+  function copOku() { const v = jOku(COP, null); return v && Array.isArray(v.o) ? v : { v: 1, o: [] }; }
+  function copSon(x) { if (x && x.tur === 'vg' && x.o && x.o.f && !bul(x.o.id)) { try { FDB.sil(x.o.id).catch(() => {}); } catch (e) { /* yok */ } } } // kalıcı silinen notun fotoğrafı
+  function copYaz(C) {
+    const sinirZ = Date.now() - COP_GUN * 864e5, kalan = [];
+    for (const x of C.o) { if (!x) continue; if ((+x.z || 0) > sinirZ && kalan.length < 400) kalan.push(x); else copSon(x); }
+    C.o = kalan; yaz(COP, kalan.length ? JSON.stringify(C) : null);
+    if (PANEL) PANEL.yaz();
+  }
+  function copa(x) { const C = copOku(); x.id = yeniKimlik(); x.z = Date.now(); C.o.unshift(x); copYaz(C); return x.id; }
+  function copCikar(id) { if (!id) return null; const C = copOku(), i = C.o.findIndex((x) => x && x.id === id); if (i < 0) return null; const [x] = C.o.splice(i, 1); copYaz(C); return x; }
+  function copGeri(id) {
+    const x = copCikar(id); if (!x) return false;
+    if (x.tur === 'vg') { if (x.o && !bul(x.o.id)) { DEPO.o.push(x.o); izYaz(x.o.id, false); stil(); azYaz(); sakla(); bagla(true); } return true; }
+    if (x.tur === 'ak' || x.tur === 'abk') {
+      const v = jOku(x.k, null), V = v && Array.isArray(v.o) ? v : { v: x.tur === 'ak' ? 2 : 1, o: [] };
+      const var0 = new Set(V.o.map((q) => JSON.stringify(q)));
+      (x.L || []).forEach((q) => { if (!var0.has(JSON.stringify(q))) V.o.push(q); });
+      if (x.tur === 'abk' && Array.isArray(V.x) && V.x.length) { const t = Date.now(); (x.L || []).forEach((q) => { if (q && q.i != null) V.x.push({ i: q.i, t, x: 0 }); }); }
+      yaz(x.k, JSON.stringify(V)); duyur(x.k);
+    } else if (x.tur === 'bz') {
+      const a = jOku(x.k, null); let b = null; try { b = JSON.parse(x.v); } catch (e) { b = null; }
+      if (!a) yaz(x.k, x.v);
+      else if (Array.isArray(a.s) && b && Array.isArray(b.s)) { const ids = new Set(a.s.map((p) => p && p.i)); b.s.forEach((p) => { if (p && !ids.has(p.i)) a.s.push(p); }); yaz(x.k, JSON.stringify(a)); }
+      duyur(x.k);
+    }
+    DIS = disDepo(); if (PANEL) PANEL.yaz(); gorUygula();
+    return true;
+  }
+  function copKalici(id) { const x = copCikar(id); if (x) copSon(x); return !!x; }
+  function copBosalt() { const C = copOku(); C.o.forEach(copSon); yaz(COP, null); if (PANEL) PANEL.yaz(); }
+  // dış işareti sil (çöp kutusuna): uygulama yazısı / uygulama çizimleri / sayfa çizim grubu / kırp defteri
+  function disSil(id) {
+    const o = disBul(id); if (!o || !o.k) return false;
+    let cop = null;
+    if (o.dis === 'bz') {
+      const v = oku(o.k); if (v == null) return false;
+      cop = copa({ tur: 'bz', k: o.k, v, ad: o.n + ' kırpılmış / yeni sayfa · ' + (o.p || '') });
+      yaz(o.k, null); duyur(o.k);
+      try { const B = window.AbBeyaz; if (B && B.acik && B.acik() && B.kapat) B.kapat(); } catch (e) { /* yok */ }
+    } else {
+      const v = jOku(o.k, null); if (!v || !Array.isArray(v.o)) return false;
+      let L = [];
+      if (o.dis === 'ak') {
+        if (o.t === 'n') { const j = v.o.findIndex((q) => q && q.t === 'm' && akImza(o.r, q) === o.id); if (j < 0) return false; L = v.o.splice(j, 1); }
+        else { L = v.o.filter((q) => q && q.t !== 'm'); v.o = v.o.filter((q) => q && q.t === 'm'); }
+      } else {
+        const h = o.h || '';
+        L = v.o.filter((q) => q && (q.h || '') === h); v.o = v.o.filter((q) => !(q && (q.h || '') === h));
+        if (L.length && (esitlemeVar() || (Array.isArray(v.x) && v.x.length))) { const t = Date.now(); v.x = (Array.isArray(v.x) ? v.x : []).concat(L.filter((q) => q.i != null).map((q) => ({ i: q.i, t, x: 1 }))); }
+      }
+      if (!L.length) return false;
+      cop = copa({ tur: o.dis, k: o.k, L, ad: (o.t === 'n' ? '«' + tek(o.m).slice(0, 60) + '»' : L.length + ' kalem çizgisi') + ' · ' + (o.p || '') });
+      yaz(o.k, v.o.length || (Array.isArray(v.x) && v.x.length) ? JSON.stringify(v) : null); duyur(o.k);
+    }
+    DIS = disDepo(); if (PANEL) PANEL.yaz(); gorUygula();
+    ipucu('Çöp kutusuna taşındı.', 'Geri al', () => copGeri(cop));
+    return true;
+  }
+  function nkOku() { const v = jOku(NKAT, null); return v && v.e && typeof v.e === 'object' && !Array.isArray(v.e) ? v : { v: 1, e: {} }; }
+  function klasorVer(id, ad) { // ad '' = otomatik (ders / bölüm)
+    ad = tek(ad).slice(0, 60);
+    const o = bul(id);
+    if (o) { if (ad) katVer(id, ad); else { o.kat = ''; sakla(); } return true; }
+    const N = nkOku(); if (ad) { N.e[id] = ad; katEkle(ad); } else delete N.e[id];
+    yaz(NKAT, JSON.stringify(N)); if (PANEL) PANEL.yaz(); return true;
+  }
+  // kırp defterini aç: o sayfaya git, defter orada açılır (oturum isteği ab:beyaz-ac)
+  const bzYol = () => location.pathname.replace(/index\.html?$/i, '') + (location.hash.startsWith('#/') ? location.hash : '');
+  function bzAc(k) {
+    let n = 0;
+    const dene = () => { const K = window.AbKalem; if ('ab:beyaz:' + bzYol() === k && K && typeof K.beyaz === 'function') { try { K.beyaz(); } catch (e) { /* yok */ } return; } if (++n < 48) setTimeout(dene, 250); };
+    dene();
+  }
+  // GÖRÜNÜM KATMANLARI: bu sayfada vurgular / notlar / çizimler ayrı ayrı gizlenir (silinmez). «Sayfalar temiz açılsın» = her sayfa gizli açılır,
+  // köşede «N işaret gizli · Göster» çipi durur. Seçim sekme oturumunda sayfa başına (ab:gor:<adres>), kural kalıcı (ab:gorunum).
+  const GZ = { v: 'abv-gz-v', n: 'abv-gz-n', c: 'abv-gz-c' };
+  const gorAyar = () => { const a = jOku(GOR, null); return a && typeof a === 'object' ? a : { temiz: 0 }; };
+  const gorAnahtar = () => 'ab:gor:' + adresAl();
+  function gorDurum() {
+    let s = null; try { s = JSON.parse(okuS(gorAnahtar()) || 'null'); } catch (e) { s = null; }
+    if (s && typeof s === 'object') return { v: s.v ? 1 : 0, n: s.n ? 1 : 0, c: s.c ? 1 : 0 };
+    const t = gorAyar().temiz ? 0 : 1; return { v: t, n: t, c: t };
+  }
+  function sayfaCizimSay() {
+    let n = 0;
+    const r = location.hash.startsWith('#/') ? location.hash.slice(2) : '';
+    if (r) { for (const rr of [r, (() => { try { return decodeURIComponent(r); } catch (e) { return r; } })()]) { const v = jOku('ak-not:' + rr, null); if (v && Array.isArray(v.o)) { n += v.o.length; break; } } }
+    try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith('abk:' + location.pathname)) { const v = jOku(k, null); if (v && Array.isArray(v.o)) n += v.o.length; } } } catch (e) { /* yok */ }
+    return n;
+  }
+  let GCIP = null;
+  function gorUygula() {
+    if (!ANA) return;
+    const s = gorDurum();
+    Object.keys(GZ).forEach((k) => H.classList.toggle(GZ[k], !s[k]));
+    try { boya(); } catch (e) { /* yok */ }
+    const gizli = !s.v || !s.n || !s.c;
+    let n = 0; if (gizli) { if (!s.v) for (const c of CANLI.values()) if (c.o.t !== 'n') n++; if (!s.n) for (const c of CANLI.values()) if (c.o.t === 'n') n++; if (!s.c) n += sayfaCizimSay(); }
+    if (!n) { if (GCIP) GCIP.hidden = true; return; }
+    stil();
+    if (!GCIP || !GCIP.isConnected) {
+      GCIP = d.createElement('button'); GCIP.type = 'button'; GCIP.className = 'abv-gcip abv-ui';
+      GCIP.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); yazS(gorAnahtar(), JSON.stringify({ v: 1, n: 1, c: 1 })); gorUygula(); if (PANEL) PANEL.yaz(); });
+      d.body.appendChild(GCIP);
+    }
+    GCIP.textContent = '◐ ' + n + ' işaret gizli · Göster'; GCIP.title = 'Bu sayfadaki işaretler gizli (silinmedi). Dokun: bu sayfada göster. Notlarım › Görünüm’den ayarlanır.';
+    GCIP.hidden = false;
+  }
+  function gorVer(k, acik) { const s = gorDurum(); s[k] = acik ? 1 : 0; yazS(gorAnahtar(), JSON.stringify(s)); gorUygula(); if (PANEL) PANEL.yaz(); }
+  function temizVer(on) { const a = gorAyar(); a.temiz = on ? 1 : 0; yaz(GOR, JSON.stringify(a)); yazS(gorAnahtar(), null); gorUygula(); if (PANEL) PANEL.yaz(); }
+  let DIS = { notlar: [], cizim: [], sayfa: [] };
+  const disAra = (id) => DIS.notlar.find((o) => o.id === id) || DIS.cizim.find((o) => o.id === id) || (DIS.sayfa || []).find((o) => o.id === id) || null;
   const disBul = (id) => disAra(id) || ((DIS = disDepo()), disAra(id)); // üst belgeye devredilen satır: orada liste henüz okunmamış olabilir
-  function disHedef(o) { return new URL(o.dis === 'ak' ? '#/' + o.r : o.yol + (o.h ? '#' + o.h : ''), KOK); }
+  function disHedef(o) { if (o.dis === 'bz') return new URL(o.href); return new URL(o.dis === 'ak' ? '#/' + o.r : o.yol + (o.h ? '#' + o.h : ''), KOK); }
   function disIsaret(o) { // hedef sayfada parlatılacak yer (oturum deposu; aynı sekmedeki iframe de görür)
+    if (o.dis === 'bz') { yazS('ab:beyaz-ac', o.k); return; }
     if (o.dis === 'ak') yazS('ab:vg-git2', JSON.stringify({ r: o.r, x: o.x, y: o.y, w: o.w || 0, h: o.h || 0, not: o.t === 'n' }));
     else yazS('abk:git', o.ilk || '');
   }
@@ -1641,7 +1801,8 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
     const hedef = disHedef(o);
     disIsaret(o);
     if (hedef.pathname === location.pathname && hedef.search === location.search) {
-      if (location.hash !== hedef.hash) location.hash = hedef.hash;
+      if (o.dis === 'bz' && location.hash === hedef.hash) { yazS('ab:beyaz-ac', null); bzAc(o.k); return; }
+      if (location.hash !== hedef.hash) { location.hash = hedef.hash; if (o.dis === 'bz') { yazS('ab:beyaz-ac', null); setTimeout(() => bzAc(o.k), 80); } }
       else if (o.dis === 'ak') akParlat();
       else { try { window.AbKalem && window.AbKalem.goster && window.AbKalem.goster(o.ilk); } catch (e) { /* yok */ } }
     } else location.href = hedef.href;
@@ -1741,12 +1902,12 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
     kap.classList.add('abv-p');
     const yazF = () => {
       DIS = disDepo();
-      const V = DEPO.o.filter((o) => o.t !== 'n'), N = DEPO.o.filter((o) => o.t === 'n').concat(DIS.notlar), C = DIS.cizim;
+      const V = DEPO.o.filter((o) => o.t !== 'n'), N = DEPO.o.filter((o) => o.t === 'n').concat(DIS.notlar), C = DIS.cizim, S = DIS.sayfa, CP = copOku().o, NK = nkOku().e;
       const K = anahtarlar();
-      let L = (sek === 'n' ? N : sek === 'c' ? C : sek === 't' ? V.concat(N) : V).slice();
+      let L = (sek === 'n' ? N : sek === 'c' ? C : sek === 's' ? S : sek === 'x' ? [] : sek === 't' ? V.concat(N) : V).slice();
       if (bu) L = L.filter((o) => K.has(o.s));
-      if (q) { const k = kucuk(q); L = L.filter((o) => kucuk([ozet(o), o.b, o.sb, o.d, KOD_ES[o.d] || '', o.p, o.y, etkSem(o), etkAd(o), etkL(o).includes('geri') ? 'geri bak sonra bak' : ''].join(' ')).includes(k)); }
-      const dersOf = (o) => (!o.dis && o.kat) || KOD_GOR(o.d) || 'Genel', konuOf = (o) => (o.dis ? o.p || 'Sayfa' : baglamSatir(o) || o.p || 'Sayfa');
+      const dersOf = (o) => (o.dis ? NK[o.id] : o.kat) || KOD_GOR(o.d) || 'Genel', konuOf = (o) => (o.dis ? o.p || 'Sayfa' : baglamSatir(o) || o.p || 'Sayfa');
+      if (q) { const k = kucuk(q); L = L.filter((o) => kucuk([ozet(o), o.b, o.sb, o.d, KOD_ES[o.d] || '', o.p, o.y, o.m, dersOf(o), etkSem(o), etkAd(o), etkL(o).includes('geri') ? 'geri bak sonra bak' : '', etkL(o).includes('coz') ? 'çözdüm çözdüklerim' : ''].join(' ')).includes(k)); }
       const L0 = L, esay = {}; L0.forEach((o) => etkL(o).forEach((k) => { esay[k] = (esay[k] || 0) + 1; }));
       const DR = [...new Set(L0.map(dersOf))].sort((a, b) => a.localeCompare(b, 'tr'));
       if (dr && !DR.includes(dr)) dr = '';
@@ -1755,8 +1916,9 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
       if (ef.size) L = L.filter((o) => etkL(o).some((k) => ef.has(k)));
       if (dr) L = L.filter((o) => dersOf(o) === dr);
       if (kn) L = L.filter((o) => konuOf(o) === kn);
-      const suz = sek === 'c' ? '' : `<div class="abv-p-suz"><span class="abv-p-et" role="group" aria-label="Etikete göre süz">${ETK.map(([k, sm, ad]) => `<button type="button" data-ef="${k}" aria-pressed="${ef.has(k)}" title="${esc(ad)}" aria-label="${esc(ad.split(':')[0])} (${esay[k] || 0})">${sm}<small>${esay[k] || 0}</small></button>`).join('')}</span>`
-        + `<select class="abv-p-dr" aria-label="Derse / kategoriye göre süz"><option value="">Tüm dersler</option>${DR.map((x) => `<option${x === dr ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select>`
+      const etkGoster = sek === 'v' || sek === 'n' || sek === 't';
+      const suz = sek === 'x' ? '' : `<div class="abv-p-suz">${etkGoster ? `<span class="abv-p-et" role="group" aria-label="Etikete göre süz">${ETK.map(([k, sm, ad]) => `<button type="button" data-ef="${k}" aria-pressed="${ef.has(k)}" title="${esc(ad)}" aria-label="${esc(ad.split(':')[0])} (${esay[k] || 0})">${sm}<small>${esay[k] || 0}</small></button>`).join('')}</span>` : ''}`
+        + `<select class="abv-p-dr" aria-label="Klasöre / derse göre süz"><option value="">Tüm klasörler</option>${DR.map((x) => `<option${x === dr ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select>`
         + `<select class="abv-p-kn" aria-label="Konu başlığına göre süz"><option value="">Tüm konu başlıkları</option>${KN.map((x) => `<option${x === kn ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select></div>`;
       L.sort((a, b) => (b.z || 0) - (a.z || 0));
       const varL = new Set(L.map((o) => o.id)), COC = new Map();
@@ -1765,12 +1927,44 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
       COC.forEach((X) => X.sort((a, b) => (a.z || 0) - (b.z || 0)));
       const G = new Map();
       for (const o of L) { const g = dersOf(o); if (!G.has(g)) G.set(g, new Map()); const A = G.get(g), a = o.dis ? o.p || 'Sayfa' : baglamSatir(o) || o.p || 'Sayfa'; if (!A.has(a)) A.set(a, []); A.get(a).push(o); }
-      const disSatir = (o) => `<li data-id="${esc(o.id)}" data-dis="${esc(o.dis)}"><button type="button" class="abv-p-git" title="Yerine git · ${MAC ? '⌘' : 'Ctrl'} + tık, ${MAC ? '⌘' : 'Ctrl'} + Enter ya da orta tık: yüzen pencerede"><span class="abv-cz" style="--r:${o.t === 'c' ? '#64748b' : RENK[0][0]}"></span><span><b>${o.t === 'c' ? IK.kalem + esc(o.n + ' kalem çizimi') : esc(tek(o.m).slice(0, 220))}</b>${((k) => (k ? `<small>${esc(k)}</small>` : ''))([o.t === 'c' ? '' : 'kalem notu', tarih(o.z)].filter(Boolean).join(' · '))}</span></button></li>`;
-      const satir = (o) => o.dis ? disSatir(o) : `<li data-id="${esc(o.id)}"><span class="abv-p-tut" title="Tut ve sürükle: başka bir satırın üstüne bırak → onun alt grubu olur · en üstteki şeride bırak → alt gruptan çıkar" aria-hidden="true">⠿</span><button type="button" class="abv-p-git" title="Yerine git · ${MAC ? '⌘' : 'Ctrl'} + tık, ${MAC ? '⌘' : 'Ctrl'} + Enter ya da orta tık: yüzen pencerede"><span class="abv-cz" style="--r:${RENK[sinir(o.c || 0, 0, 4)][0]}"></span><span><b>${etkSem(o) ? `<em class="abv-p-e" title="${esc(etkAd(o))}">${esc(etkSem(o))}</em>` : ''}${esc(ozet(o))}</b>${formulCiz(o)}<small>${esc([o.t === 'n' ? TURAD[o.kn || o.k] || '' : '', o.t === 'n' && o.y ? '«' + tek(o.y).slice(0, 70) + '»' : '', tarih(o.zd || o.z)].filter(Boolean).join(' · '))}</small></span></button>`
-        + `<button type="button" class="abv-rn" data-a="renk" title="Rengi değiştir" aria-label="Rengi değiştir"><i style="--r:${RENK[sinir(o.c || 0, 0, 4)][0]}"></i></button><button type="button" data-a="sil" title="Sil" aria-label="Sil">${IK.sil}</button>${COC.has(o.id) ? `<details class="abv-p-alt"${ACIK.has(o.id) ? ' open' : ''}><summary>${COC.get(o.id).length} alt işaret</summary><ul>${COC.get(o.id).map(satir).join('')}</ul></details>` : ''}</li>`;
-      const govde = L.length ? [...G].map(([g, A]) => `<details open><summary>${esc(g)} <small>${[...A.values()].reduce((s, x) => s + x.length, 0)}</small></summary>${[...A].map(([a, X]) => `<h4>${esc(a)}</h4><ul>${X.map(satir).join('')}</ul>`).join('')}</details>`).join('')
-        : `<p class="abv-p-bos">${q || bu || ef.size || dr || kn ? 'Bu süzgeçle eşleşen yok.' : sek === 'c' ? '<b>Henüz kalem çizimi yok.</b><br>Kalemle (ya da araç düğmesindeki kalemle) sayfaya çiz; çizimler sayfa sayfa burada listelenir.' : sek === 'n' ? '<b>Henüz not yok.</b><br>Masada tekerleğe (orta tuşa) tıkla: tıkladığın yere not kutusu açılır. Telefonda araç düğmesi → «Not».' : '<b>Henüz vurgu yok.</b><br>Masada sağ tuşu basılı tut (~0,4 sn) ve sürükle; bırakınca metne, formüle ya da şekle oturur. Telefonda araç düğmesi → «Vurgula».'}</p>`;
-      kap.innerHTML = `<div class="abv-p-ust"><div class="abv-p-sek" role="tablist"><button type="button" role="tab" data-s="v" aria-selected="${sek !== 'n' && sek !== 'c' && sek !== 't'}">${IK.vurgu}Vurgular<small>${V.length}</small></button>${NOT_ACIK ? `<button type="button" role="tab" data-s="n" aria-selected="${sek === 'n'}">${IK.not}Notlar<small>${N.length}</small></button><button type="button" role="tab" data-s="t" aria-selected="${sek === 't'}" title="Vurgular ve notlar bir arada: birini öbürünün altına sürükleyebilirsin">Tümü<small>${V.length + N.length}</small></button>` : ''}<button type="button" role="tab" data-s="c" aria-selected="${sek === 'c'}">${IK.kalem}Çizimler<small>${C.length}</small></button></div><input class="abv-p-ara" type="search" placeholder="Süz" aria-label="İşaretlerde süz" value="${esc(q)}"><label class="abv-p-bu"><input type="checkbox"${bu ? ' checked' : ''}> Yalnız bu sayfa</label></div>${suz}<div class="abv-p-gov">${sek !== 'c' && L.length ? '<div class="abv-p-cik">⇱ Buraya bırak: alt gruptan çıkar</div>' : ''}${govde}</div>`;
+      // 16 Ara: her satırda Klasör + Sil (dış işaretler dahil); silinen çöp kutusuna gider
+      const ktD = `<button type="button" data-a="kat" title="Klasöre koy" aria-label="Klasöre koy">${IK.klasor}</button>`;
+      const silD = `<button type="button" data-a="sil" title="Sil (çöp kutusuna; ${COP_GUN} gün geri getirilir)" aria-label="Sil">${IK.sil}</button>`;
+      const gitBas = `title="Yerine git · ${MAC ? '⌘' : 'Ctrl'} + tık, ${MAC ? '⌘' : 'Ctrl'} + Enter ya da orta tık: yüzen pencerede"`;
+      const disBas = (o) => (o.t === 'c' ? IK.kalem + esc(o.n + ' kalem çizimi') : o.t === 'b' ? IK.kirp + esc(o.n + ' sayfa · kırpılmış / yeni sayfa') : esc(tek(o.m).slice(0, 220)));
+      const disAlt = (o) => [o.t === 'n' ? 'kalem yazısı' : '', o.t === 'b' ? 'dokun: o sayfada defter açılır' : '', NK[o.id] ? '📁 ' + NK[o.id] : '', tarih(o.z)].filter(Boolean).join(' · ');
+      const disSatir = (o) => `<li data-id="${esc(o.id)}" data-dis="${esc(o.dis)}"><button type="button" class="abv-p-git" ${gitBas}><span class="abv-cz" style="--r:${o.t === 'c' ? '#64748b' : o.t === 'b' ? '#7c3aed' : RENK[0][0]}"></span><span><b>${disBas(o)}</b>${((k) => (k ? `<small>${esc(k)}</small>` : ''))(disAlt(o))}</span></button>${ktD}${silD}</li>`;
+      const satir = (o) => o.dis ? disSatir(o) : `<li data-id="${esc(o.id)}"><span class="abv-p-tut" title="Tut ve sürükle: başka bir satırın üstüne bırak → onun alt grubu olur · en üstteki şeride bırak → alt gruptan çıkar" aria-hidden="true">⠿</span><button type="button" class="abv-p-git" ${gitBas}><span class="abv-cz" style="--r:${RENK[sinir(o.c || 0, 0, 4)][0]}"></span><span><b>${etkSem(o) ? `<em class="abv-p-e" title="${esc(etkAd(o))}">${esc(etkSem(o))}</em>` : ''}${esc(ozet(o))}</b>${o.f ? `<img class="abv-p-foto" data-foto="${esc(o.id)}" alt="Notun fotoğrafı">` : ''}${formulCiz(o)}<small>${esc([o.t === 'n' ? TURAD[o.kn || o.k] || '' : '', o.t === 'n' && o.y ? '«' + tek(o.y).slice(0, 70) + '»' : '', o.kat ? '📁 ' + o.kat : '', tarih(o.zd || o.z)].filter(Boolean).join(' · '))}</small></span></button>`
+        + `<button type="button" class="abv-rn" data-a="renk" title="Rengi değiştir" aria-label="Rengi değiştir"><i style="--r:${RENK[sinir(o.c || 0, 0, 4)][0]}"></i></button>${ktD}${silD}${COC.has(o.id) ? `<details class="abv-p-alt"${ACIK.has(o.id) ? ' open' : ''}><summary>${COC.get(o.id).length} alt işaret</summary><ul>${COC.get(o.id).map(satir).join('')}</ul></details>` : ''}</li>`;
+      // çöp kutusu satırları
+      const copTur = { vg: 'Vurgu / not', ak: 'Uygulama yazısı / çizimi', abk: 'Sayfa çizimi', bz: 'Kırpılmış / yeni sayfa' };
+      const copSatir = (x) => { const kalan = Math.max(0, Math.ceil(COP_GUN - (Date.now() - (+x.z || 0)) / 864e5)); return `<li data-cop="${esc(x.id)}"><span class="abv-p-git abv-p-copa"><span class="abv-cz" style="--r:#94a3b8"></span><span><b>${esc(x.ad || copTur[x.tur] || 'İşaret')}</b><small>${esc([copTur[x.tur] || '', 'silindi ' + tarih(x.z), kalan + ' gün sonra kendiliğinden gider'].filter(Boolean).join(' · '))}</small></span></span><button type="button" class="abv-p-yazili" data-a="geri" title="Yerine geri getir">Geri getir</button><button type="button" data-a="kalici" title="Kalıcı sil (geri dönmez)" aria-label="Kalıcı sil">${IK.x}</button></li>`; };
+      const copQ = q ? CP.filter((x) => kucuk(x.ad || '').includes(kucuk(q))) : CP;
+      const bosMetin = sek === 'c' ? '<b>Henüz kalem çizimi yok.</b><br>Kalemle (ya da araç düğmesindeki kalemle) sayfaya çiz; çizimler sayfa sayfa burada listelenir.'
+        : sek === 's' ? '<b>Henüz kırpılmış sayfa yok.</b><br>✂ Kırp ile sayfanın bir bölümünü seç → «Yeni sayfada aç». O defter burada listelenir: açarsın, klasöre koyarsın ya da silersin.'
+        : sek === 'n' ? '<b>Henüz not yok.</b><br>Masada tekerleğe (orta tuşa) tıkla: tıkladığın yere not kutusu açılır. Telefonda araç düğmesi → «Not».'
+        : '<b>Henüz vurgu yok.</b><br>Masada sağ tuşu basılı tut (~0,4 sn) ve sürükle; bırakınca metne, formüle ya da şekle oturur. Telefonda araç düğmesi → «Vurgula».';
+      const govde = sek === 'x'
+        ? (copQ.length ? `<p class="abv-p-not">Silinenler ${COP_GUN} gün burada durur; «Geri getir» yerine koyar.</p><ul>${copQ.map(copSatir).join('')}</ul><div class="abv-p-dugler"><button type="button" class="abv-p-yazili${kap.dataset.bos === '1' ? ' abv-p-tehlike' : ''}" data-a="bosalt">${kap.dataset.bos === '1' ? 'Emin misin? Hepsi kalıcı silinir' : 'Çöpü boşalt'}</button></div>`
+          : `<p class="abv-p-bos"><b>Çöp kutusu boş.</b><br>Sildiğin vurgu, not, çizim ve kırpılmış sayfalar ${COP_GUN} gün burada durur; istersen geri getirirsin.</p>`)
+        : L.length ? [...G].map(([g, A]) => `<details open><summary>${esc(g)} <small>${[...A.values()].reduce((s, x) => s + x.length, 0)}</small></summary>${[...A].map(([a, X]) => `<h4>${esc(a)}</h4><ul>${X.map(satir).join('')}</ul>`).join('')}</details>`).join('')
+          : `<p class="abv-p-bos">${q || bu || ef.size || dr || kn ? 'Bu süzgeçle eşleşen yok.' : bosMetin}</p>`;
+      // GÖRÜNÜM: bu sayfada hangi katman görünsün (silmeden gizle) + «Sayfalar temiz açılsın»
+      const gd = gorDurum(), ga = gorAyar();
+      const gor = `<div class="abv-p-gor" role="group" aria-label="Bu sayfada göster"><span>Bu sayfada göster</span>${[['v', 'Vurgular'], ['n', 'Notlar'], ['c', 'Çizimler']].map(([k, a]) => `<button type="button" data-gor="${k}" aria-pressed="${!!gd[k]}" title="${gd[k] ? 'Görünüyor · dokun: gizle (silinmez)' : 'Gizli · dokun: göster'}">${gd[k] ? '◉' : '○'} ${a}</button>`).join('')}<label title="Açtığın her sayfa işaretleri gizli açılır; köşedeki «Göster» çipiyle açarsın. İşaretlerin hepsi burada durur."><input type="checkbox" data-temiz${ga.temiz ? ' checked' : ''}> Sayfalar temiz açılsın</label></div>`;
+      const sekB = (s, ik, ad, n, ek) => `<button type="button" role="tab" data-s="${s}" aria-selected="${s === 'v' ? !['n', 'c', 't', 's', 'x'].includes(sek) : sek === s}"${ek || ''}>${ik}${ad}<small>${n}</small></button>`;
+      kap.innerHTML = `<div class="abv-p-ust"><div class="abv-p-sek" role="tablist">${sekB('v', IK.vurgu, 'Vurgular', V.length)}${NOT_ACIK ? sekB('n', IK.not, 'Notlar', N.length) + sekB('t', '', 'Tümü', V.length + N.length, ' title="Vurgular ve notlar bir arada: birini öbürünün altına sürükleyebilirsin"') : ''}${sekB('c', IK.kalem, 'Çizimler', C.length)}${sekB('s', IK.kirp, 'Sayfalar', S.length, ' title="Kırpılmış bölgeler ve yeni sayfalar (defterler)"')}${sekB('x', IK.sil, 'Çöp', CP.length, ' title="Silinenler 30 gün burada"')}</div><input class="abv-p-ara" type="search" placeholder="Süz" aria-label="İşaretlerde süz" value="${esc(q)}">${sek === 'x' ? '' : `<label class="abv-p-bu"><input type="checkbox"${bu ? ' checked' : ''}> Yalnız bu sayfa</label>`}</div>${gor}${suz}<div class="abv-p-gov">${etkGoster && L.length ? '<div class="abv-p-cik">⇱ Buraya bırak: alt gruptan çıkar</div>' : ''}${govde}</div>`;
+      kap.querySelectorAll('img[data-foto]').forEach((im) => { FDB.al(im.dataset.foto).then((v) => { if (v && im.isConnected) im.src = typeof v === 'string' ? v : URL.createObjectURL(v); else im.remove(); }).catch(() => im.remove()); });
+      const kmId = kap.dataset.kmSec || '';
+      if (kmId) {
+        const li = [...kap.querySelectorAll('li[data-id]')].find((x) => x.dataset.id === kmId);
+        if (!li) kap.dataset.kmSec = '';
+        else {
+          const o = bul(kmId), cur = o ? o.kat || '' : NK[kmId] || '';
+          const A = [...new Set([...katlar(), ...DR.filter((x) => x !== 'Genel')])].sort((a, b) => a.localeCompare(b, 'tr'));
+          li.insertAdjacentHTML('beforeend', `<div class="abv-p-km" role="group" aria-label="Klasör seç">${A.map((x) => `<button type="button" data-km="${esc(x)}" aria-pressed="${x === cur}">📁 ${esc(x)}</button>`).join('')}<button type="button" data-km="" aria-pressed="${!cur}">↺ Otomatik (derse göre)</button><span class="abv-p-kmy"><input type="text" maxlength="60" placeholder="Yeni klasör adı" aria-label="Yeni klasör adı"><button type="button" data-kmy="1">Ekle</button></span></div>`);
+        }
+      }
     };
     // 7 Ara (3): TUT-SÜRÜKLE-BIRAK ile alt grup — vurgu da not da (karışık): ⠿ tutamağını başka satırın üstüne bırak → onun altına;
     // üstteki «alt gruptan çıkar» şeridine bırak → üst düzeye. Fare, kalem, parmak (pointer olayları; tutamakta touch-action:none).
@@ -1811,12 +2005,23 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
     });
     kap.addEventListener('pointercancel', surBitir);
     kap.addEventListener('click', (e) => {
-      const s = e.target.closest('[data-s]'); if (s) { sek = s.dataset.s; yazF(); return; }
+      const s = e.target.closest('[data-s]'); if (s) { sek = s.dataset.s; kap.dataset.kmSec = ''; kap.dataset.bos = ''; yazF(); return; }
+      // 16 Ara (not düzeni): görünüm · çöp kutusu · klasör menüsü
+      const gb = e.target.closest('[data-gor]'); if (gb) { gorVer(gb.dataset.gor, gb.getAttribute('aria-pressed') !== 'true'); return; }
+      const cpL = e.target.closest('li[data-cop]');
+      if (cpL) { const b = e.target.closest('button'); if (!b) return; if (b.dataset.a === 'geri') { if (copGeri(cpL.dataset.cop)) ipucu('Yerine geri geldi.'); } else if (b.dataset.a === 'kalici') copKalici(cpL.dataset.cop); return; }
+      const bo = e.target.closest('[data-a="bosalt"]');
+      if (bo) { if (kap.dataset.bos === '1') { kap.dataset.bos = ''; copBosalt(); ipucu('Çöp kutusu boşaltıldı.'); } else { kap.dataset.bos = '1'; yazF(); setTimeout(() => { if (kap.dataset.bos === '1') { kap.dataset.bos = ''; if (kap.isConnected) yazF(); } }, 4000); } return; }
+      const km = e.target.closest('[data-km]');
+      if (km) { const id = kap.dataset.kmSec; kap.dataset.kmSec = ''; klasorVer(id, km.dataset.km); yazF(); ipucu(km.dataset.km ? '«' + km.dataset.km + '» klasörüne kondu.' : 'Klasör: otomatik (derse göre).'); return; }
+      const kmy = e.target.closest('[data-kmy]');
+      if (kmy) { const inp = kmy.parentElement.querySelector('input'), ad = tek(inp && inp.value); if (!ad) { if (inp) inp.focus(); return; } const id = kap.dataset.kmSec; kap.dataset.kmSec = ''; klasorVer(id, ad); yazF(); ipucu('«' + ad + '» klasörüne kondu.'); return; }
       const ec = e.target.closest('[data-ef]'); if (ec) { const k = ec.dataset.ef; if (ef.has(k)) ef.delete(k); else ef.add(k); yazF(); return; }
       const li = e.target.closest('li[data-id]'); if (!li) return;
       const id = li.dataset.id, a = e.target.closest('button');
       if (!a) return;
-      if (a.dataset.a === 'sil') { sil(id); return; }
+      if (a.dataset.a === 'kat') { kap.dataset.kmSec = kap.dataset.kmSec === id ? '' : id; yazF(); const g = kap.querySelector('.abv-p-km input'); if (g && !dokunmatik()) g.focus(); return; }
+      if (a.dataset.a === 'sil') { if (li.dataset.dis) disSil(id); else sil(id); return; }
       if (a.dataset.a === 'renk') { const o = bul(id); if (o) renkVer(id, ((o.c || 0) + 1) % RENK.length); return; }
       if (a.classList.contains('abv-p-git')) {
         if (li.dataset.dis) { if (e.ctrlKey || e.metaKey) { e.preventDefault(); disPencere(id); } else disGit(id); return; }
@@ -1833,8 +2038,9 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
       e.preventDefault(); e.stopPropagation(); if (li.dataset.dis) disPencere(li.dataset.id); else pencereAc(li.dataset.id);
     });
     kap.addEventListener('input', (e) => { if (e.target.classList.contains('abv-p-ara')) { q = e.target.value; const p = e.target.selectionStart; yazF(); const g = kap.querySelector('.abv-p-ara'); if (g) { g.focus(); try { g.setSelectionRange(p, p); } catch (x) { /* yok */ } } } });
-    kap.addEventListener('change', (e) => { if (e.target.closest('.abv-p-bu')) { bu = e.target.checked; yazF(); } else if (e.target.classList.contains('abv-p-dr')) { dr = e.target.value; kn = ''; yazF(); } else if (e.target.classList.contains('abv-p-kn')) { kn = e.target.value; yazF(); } });
-    const dis = (e) => { if (!e.key || e.key === 'ab:vg') { depoOku(); yazF(); } else if (e.key.startsWith('ak-not:') || e.key.startsWith('abk:')) yazF(); };
+    kap.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.closest && e.target.closest('.abv-p-kmy')) { e.preventDefault(); const b = e.target.closest('.abv-p-kmy').querySelector('[data-kmy]'); if (b) b.click(); } });
+    kap.addEventListener('change', (e) => { if (e.target.matches && e.target.matches('[data-temiz]')) { temizVer(e.target.checked); return; } if (e.target.closest('.abv-p-bu')) { bu = e.target.checked; yazF(); } else if (e.target.classList.contains('abv-p-dr')) { dr = e.target.value; kn = ''; yazF(); } else if (e.target.classList.contains('abv-p-kn')) { kn = e.target.value; yazF(); } });
+    const dis = (e) => { if (!e.key || e.key === 'ab:vg') { depoOku(); yazF(); } else if (e.key.startsWith('ak-not:') || e.key.startsWith('abk:') || e.key.startsWith('ab:beyaz:') || e.key === COP || e.key === NKAT || e.key === GOR) yazF(); };
     addEventListener('storage', dis);
     PANEL = { yaz: yazF, sekme: (s) => { sek = s; yazF(); }, var: () => kap.isConnected };
     yazF(); sayfaAdYukle(() => { if (kap.isConnected) yazF(); });
@@ -1873,6 +2079,8 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
     not: (x, y, foto, o2) => notYukle((N) => N.yeni(x, y, foto, o2)), _depo: () => DEPO,
     disGit, disPencere, hepsi: () => { DIS = disDepo(); return { vurgu: DEPO.o.filter((o) => o.t !== 'n').length, not: DEPO.o.filter((o) => o.t === 'n').length + DIS.notlar.length, cizim: DIS.cizim.length, dis: DIS }; },
     secimden, ezber, notEkle: (x, y) => notYukle((N) => N.yeni(x, y)), kategoriler: katlar, secimSeridi: () => ssAcik(),
+    cop: { liste: () => copOku().o.map((x) => ({ id: x.id, tur: x.tur, ad: x.ad, z: x.z })), geri: copGeri, kalici: copKalici, bosalt: copBosalt }, disSil, klasorVer,
+    gorunum: { durum: gorDurum, ver: gorVer, temiz: temizVer, uygula: () => gorUygula() },
     secKip, // seçerek vurgula kipi: secKip(true / false) aç / kapat, secKip() durum
     secimiVurgula: () => { const D = secimDurumu(); return D ? hemenVurgula(D.r, false) : null; }, // var olan seçimi «Vurgulandı · Geri al» yoluyla
     solUygun, SEKIL, carkKanca: 1, // çark: sol basılı tutta hedef sınıflaması tek yerden (carkKanca: pointerdown'da AbCark.solHedef soruluyor)
@@ -1897,5 +2105,15 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
   addEventListener('ab-esitle-geldi', () => { try { yenidenBagla(); } catch (e) { /* yok */ } }); // eşitleme bu belgede depoyu güncelledi (storage olayı aynı belgede doğmaz)
   d.addEventListener('visibilitychange', () => { if (!d.hidden && CANLI.size) bagla(false); });
   const ilk = () => { stil(); azYaz(); bagla(true); };
+  // 16 Ara (not düzeni): görünüm katmanları + kırp defteri isteği (Notlarım › Sayfalar → başka sayfaya gidildi)
+  if (ANA) {
+    const gorIlk = () => { try { gorUygula(); } catch (e) { /* yok */ } const bz = okuS('ab:beyaz-ac'); if (bz) { yazS('ab:beyaz-ac', null); bzAc(bz); } };
+    if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', () => setTimeout(gorIlk, 400), { once: true }); else setTimeout(gorIlk, 400);
+    addEventListener('hashchange', () => setTimeout(gorUygula, 300));
+    addEventListener('popstate', () => setTimeout(gorUygula, 300));
+    addEventListener('storage', (e) => { if (!e.key || e.key === GOR || e.key.startsWith('ak-not:') || e.key.startsWith('abk:')) setTimeout(gorUygula, 50); });
+    // kalemle yazmaya başlayınca gizli çizim katmanı açılır (yoksa yazdığını görmezsin)
+    try { new MutationObserver(() => { if (H.classList.contains(GZ.c) && kalemAcik()) gorVer('c', true); }).observe(H, { attributes: true, attributeFilter: ['class'] }); } catch (e) { /* yok */ }
+  }
   if (DEPO.o.length || okuS('ab:vg-git')) { if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', ilk, { once: true }); else ilk(); }
 })();

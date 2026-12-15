@@ -752,15 +752,15 @@
   // ───────────────────────── araç şeridi düzeni (Akademi uygulamasıyla ORTAK anahtar; şema: SERIT-SEMA.md)
   // ab:kalem-serit = { v: 1, sira: [kimlik…], yer: { kimlik: 'serit' | 'diger' | 'gizli' } }. Varsayılan araç burada DURMAZ (arac.ilk).
   const S_AN = 'ab:kalem-serit', S_YER = ['serit', 'diger', 'gizli'];
-  // [kimlik, varsayılan yer, ad, nerede: h = her yerde · u = yalnız Akademi uygulaması · s = yalnız sayfalar]
+  // [kimlik, varsayılan yer, ad, nerede: h = her yerde · u = yalnız Akademi uygulaması · s = yalnız sayfalar] — 16 Ara: hepsi h (her öğenin sayfa ve uygulama karşılığı var)
   const S_OGE = [
     ['kalem', 'serit', 'Kalem', 'h'], ['fosforlu', 'serit', 'Fosforlu', 'h'], ['vurgu', 'serit', 'Yazı vurgusu', 'h'], ['silgi', 'serit', 'Silgi', 'h'],
-    ['sekil', 'serit', 'Şekil', 'h'], ['metin', 'serit', 'Yazı', 'u'], ['not', 'serit', 'Not', 'h'], ['sec', 'serit', 'Kement', 'h'],
+    ['sekil', 'serit', 'Şekil', 'h'], ['metin', 'serit', 'Yazı', 'h'], ['not', 'serit', 'Not', 'h'], ['sec', 'serit', 'Kement', 'h'],
     ['renk', 'serit', 'Renk', 'h'], ['boy', 'serit', 'Kalınlık', 'h'], ['geri', 'serit', 'Geri al', 'h'], ['yinele', 'serit', 'Yinele', 'h'],
-    ['bolge', 'diger', 'Bölge seç', 'u'], ['gecirgen', 'diger', 'Sayfayı kullan', 'u'], ['tahta', 'diger', 'Beyaz tahta', 'u'], ['kara', 'diger', 'Kara tahta', 'u'],
-    ['spot', 'diger', 'Spot ışığı', 'u'], ['gizle', 'diger', 'Çizimleri gizle', 'h'], ['temizle', 'diger', 'Sayfayı temizle', 'h'], ['beyaz', 'diger', 'Yeni sayfa', 'h'],
+    ['bolge', 'diger', 'Bölge seç', 'h'], ['gecirgen', 'diger', 'Sayfayı kullan', 'h'], ['tahta', 'diger', 'Beyaz tahta', 'h'], ['kara', 'diger', 'Kara tahta', 'h'],
+    ['spot', 'diger', 'Spot ışığı', 'h'], ['gizle', 'diger', 'Çizimleri gizle', 'h'], ['temizle', 'diger', 'Sayfayı temizle', 'h'], ['beyaz', 'diger', 'Yeni sayfa', 'h'],
     ['kirp', 'diger', 'Kırp', 'h'], ['notlarim', 'diger', 'Notlarım', 'h'],
-    ['lazer', 'diger', 'Lazer', 's'], ['katman', 'diger', 'Katmanlar', 's'], ['senaryo', 'diger', 'Senaryo', 's'], ['uc', 'diger', 'Kalem ucu', 's'],
+    ['lazer', 'diger', 'Lazer', 'h'], ['katman', 'diger', 'Katmanlar', 'h'], ['senaryo', 'diger', 'Senaryo', 'h'], ['uc', 'diger', 'Kalem ucu', 'h'],
   ];
   const S_ESLE = { fosforlu: 'fosfor', sec: 'kement', boy: 'kalinlik', geri: 'geriAl' }; // şerit kimliği → çekirdek araç / eylem adı (öbürleri aynı)
   const S_AD = {}; S_OGE.forEach(o => { S_AD[o[0]] = o; });
