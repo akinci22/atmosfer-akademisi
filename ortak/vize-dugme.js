@@ -17,6 +17,14 @@
         ['soru-cozum/mto303e/vize/', '🎯 Çekirdek + deneme sınavı', 'Vize çekirdeği, deneme 1 soruları ve çözümleri'],
       ],
     },
+    'mto-323': {
+      baslik: '2. VİZE · 17 Aralık',
+      alt: 'Atmosfer Kimyası 2. vizesi için hazırlanan her şey burada.',
+      bag: [
+        ['soru-cozum/mto323/hazirlik/', '✎ 2. vize hazırlığı · 102 soru', '15 konu, çıkma olasılığı, hızlı tur, adım adım çözüm: Chapman, klor katalizi ve ozon deliği, Henry yasası ve asit yağışı, aerosol, sera etkisi, Pinatubo'],
+        ['soru-cozum/mto323/vize/', '🎯 Vizeye özel bölüm', 'Vize çekirdeği ve deneme soruları'],
+      ],
+    },
   };
   const CSS = `.vz-kutu{margin:14px 0 16px;border:2px solid #b42318;border-radius:14px;padding:12px 14px;background:#fff5f4}
 .vz-kutu h2{margin:0;font-size:24px;line-height:1.2;color:#b42318;letter-spacing:.02em}
