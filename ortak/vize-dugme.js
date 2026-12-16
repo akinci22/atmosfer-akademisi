@@ -10,6 +10,7 @@
       baslik: 'VİZE · 16 Aralık',
       alt: 'CFD vizesi için hazırlanan her şey burada.',
       bag: [
+        ['soru-cozum/mto303e/cikarim-izle/', '▶ Çıkarım izle', 'Laplace (eliptik) ve ısı denklemi (parabolik) türetimi tahtada çiziliyormuş gibi adım adım: ne, neden, nereden + üç bakış'],
         ['soru-cozum/mto303e/turetim/', '◆ 6 konu odası', 'Taylor · FTCS · sınıflandırma · Laplace + GS · ısı · RK4 — son 1 saat / sınav yürüyüşü / öğrenci dili / tam türetim'],
         ['soru-cozum/mto303e/vize-defter/', '📓 reMarkable defteriyle eş', 'Tabletteki türetim defterinin aynısı, bölüm başına defter sayfa no'],
         ['soru-cozum/mto303e/vize/', '🎯 Çekirdek + deneme sınavı', 'Vize çekirdeği, deneme 1 soruları ve çözümleri'],
