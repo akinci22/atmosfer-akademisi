@@ -1,0 +1,45 @@
+// Atmosfer Akademisi · ders sayfasına «VİZE» kısmı (16 Ara 2026). Uygulama derlemesine dokunmadan, ders
+// sayfasında (#/ders/<id>) başlığın altına büyük kırmızı VİZE kutusu ekler. Kalıcı gözlemci YOK (Süz/kaydırma
+// yükü olmasın): yalnız rota değişince ~8 sn boyunca kısa aralıkla yerinde mi diye bakar.
+(() => {
+  'use strict';
+  if (window.__vizeDugme) return; window.__vizeDugme = 1;
+  const KOK = new URL('../', document.currentScript ? document.currentScript.src : location.href);
+  const VIZE = {
+    'mto-303': {
+      baslik: 'VİZE · 16 Aralık',
+      alt: 'CFD vizesi için hazırlanan her şey burada.',
+      bag: [
+        ['soru-cozum/mto303e/turetim/', '◆ 6 konu odası', 'Taylor · FTCS · sınıflandırma · Laplace + GS · ısı · RK4 — son 1 saat / sınav yürüyüşü / öğrenci dili / tam türetim'],
+        ['soru-cozum/mto303e/vize-defter/', '📓 reMarkable defteriyle eş', 'Tabletteki türetim defterinin aynısı, bölüm başına defter sayfa no'],
+        ['soru-cozum/mto303e/vize/', '🎯 Çekirdek + deneme sınavı', 'Vize çekirdeği, deneme 1 soruları ve çözümleri'],
+      ],
+    },
+  };
+  const CSS = `.vz-kutu{margin:14px 0 16px;border:2px solid #b42318;border-radius:14px;padding:12px 14px;background:#fff5f4}
+.vz-kutu h2{margin:0;font-size:24px;line-height:1.2;color:#b42318;letter-spacing:.02em}
+.vz-kutu p{margin:2px 0 10px;color:#5a6370;font-size:15px}
+.vz-kutu a{display:block;text-decoration:none;color:#1b1f24;background:#fff;border:1px solid #f0c7c3;border-radius:10px;padding:9px 12px;margin-top:8px}
+.vz-kutu a b{display:block;font-size:17px;color:#b42318} .vz-kutu a span{font-size:14px;color:#5a6370}
+.vz-kutu a:hover{border-color:#b42318}`;
+  function ekle() {
+    const m = location.hash.match(/^#\/ders\/([\w-]+)\/?$/);
+    const v = m && VIZE[m[1]];
+    if (!v) return true;
+    const bas = document.querySelector('header.y8-ders-bas, header.a6-bas');
+    if (!bas) return false;
+    if (bas.querySelector('.vz-kutu')) return true;
+    if (!document.getElementById('vz-stil')) { const s = document.createElement('style'); s.id = 'vz-stil'; s.textContent = CSS; document.head.appendChild(s); }
+    const k = document.createElement('section'); k.className = 'vz-kutu'; k.setAttribute('aria-label', v.baslik);
+    k.innerHTML = `<h2>🎯 ${v.baslik}</h2><p>${v.alt}</p>` + v.bag.map(([y, a, t]) => `<a href="${new URL(y, KOK).href}"><b>${a} →</b><span>${t}</span></a>`).join('');
+    bas.appendChild(k);
+    return true;
+  }
+  let say = null;
+  function izle() {
+    clearInterval(say); let n = 0;
+    say = setInterval(() => { ekle(); if (++n > 27) clearInterval(say); }, 300);
+  }
+  addEventListener('hashchange', izle);
+  izle();
+})();
