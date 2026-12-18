@@ -29,7 +29,7 @@
       baslik: 'VİZE · 22 Aralık',
       alt: 'Sinoptik vize + kısa sınav 2 için hazırlanan her şey burada (cevaplar İngilizce).',
       bag: [
-        ['soru-cozum/mto302e/cikarim-izle/', '▶ Çıkarım izle · 15 soru tipi', 'SYNOP çözme, istasyon modeli, hodograf, izobar, cephe, adveksiyon, trof, kalınlık, yer rüzgârı, okluzyon, jet, termal rüzgâr, kararlılık, meteogram: adım adım, canlı benzetimle'],
+        ['soru-cozum/mto302e/cikarim-izle/', '▶ Çıkarım izle · 16 soru tipi', 'SYNOP çözme, istasyon modeli, hodograf, izobar, cephe, boş harita (izobar + L + cephe), adveksiyon, trof, kalınlık, yer rüzgârı, okluzyon, jet, termal rüzgâr, kararlılık, meteogram: adım adım, canlı benzetimle'],
         ['soru-cozum/mto302e/calis/', '✎ Sınav atölyesi', 'Soru bankası, hızlı tur, adım adım çözüm'],
         ['soru-cozum/mto302e/sc2/', '◆ Soru çözümü 2', 'Çözümlü soru seti'],
         ['soru-cozum/mto302e/harita/', '🗺 Elle harita çizimi', 'İzobar, cephe, trof çizimi alıştırması'],
