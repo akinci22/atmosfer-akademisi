@@ -134,7 +134,7 @@ details.bh-d p{margin:.5em 0 0;color:var(--bh-soluk)}
 </defs></svg></div>
 <div>
 <div class="bh-adim" aria-live="polite"><p class="bh-sayac" id="say"></p><h3 id="ab"></h3><ul id="am"></ul></div>
-<div class="bh-gez"><button id="bas">▶ İzle</button><button id="geri">← Geri</button><button id="ileri" class="ana">İleri →</button></div>
+<div class="bh-gez"><button id="bas" title="Bu küçük gösterimi burada kendiliğinden oynatır; asıl adım adım anlatım «▶ Adım adım izle» düğmesinde">▷ Burada oynat</button><button id="geri">← Geri</button><button id="ileri" class="ana">İleri →</button></div>
 <table class="bh-tablo" id="tab"><thead><tr><th>Yükseklik</th><th>Yön (geldiği)</th><th>Hız (kt)</th><th>u (kt)</th><th>v (kt)</th></tr></thead><tbody></tbody></table>
 <p class="etk">Örnek sondaj: ilk satır (250 m, 160°/10 kt) gerçek ölçüm biçiminde; diğerleri yükseklikle saat yönünde dönen örnek değerler. u, v hesaplanmış.</p>
 </div></div></section>
@@ -213,7 +213,7 @@ function goster(){var x=A[ai];['g-gel','g-vek','g-uv','g-nok','g-egri','g-kes','
  [].forEach.call($('tab').tBodies[0].rows,function(tr,i){tr.classList.toggle('on',x.t.indexOf(i)>=0)});
  $('geri').disabled=ai===0;$('ileri').disabled=ai===A.length-1;}
 function git(d){ai=Math.max(0,Math.min(A.length-1,ai+d));goster();}
-function dur(){if(oyn){clearInterval(oyn);oyn=null;$('bas').textContent='▶ İzle';}}
+function dur(){if(oyn){clearInterval(oyn);oyn=null;$('bas').textContent='▷ Burada oynat';}}
 $('ileri').onclick=function(){dur();git(1)};$('geri').onclick=function(){dur();git(-1)};
 $('bas').onclick=function(){if(oyn)return dur();if(ai===A.length-1)ai=0;goster();$('bas').textContent='❚❚ Dur';oyn=setInterval(function(){if(ai>=A.length-1)return dur();git(1)},4200);};
 // hesap
@@ -224,5 +224,6 @@ function hesap(){var d=parseFloat($('dd').value),V=parseFloat($('vv').value),g=$
 $('dd').oninput=hesap;$('vv').oninput=hesap;hesap();goster();
 })();
 </script>
+<script src="../../ortak/cik-kopru.js" defer></script>
 <script src="../../../ortak/ara-balon.js" defer></script>
 </body></html>

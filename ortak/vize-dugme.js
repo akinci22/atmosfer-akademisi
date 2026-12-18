@@ -1,6 +1,9 @@
 // Atmosfer Akademisi · ders sayfasına «VİZE» kısmı (16 Ara 2026). Uygulama derlemesine dokunmadan, ders
 // sayfasında (#/ders/<id>) başlığın altına büyük kırmızı VİZE kutusu ekler. Kalıcı gözlemci YOK (Süz/kaydırma
 // yükü olmasın): yalnız rota değişince ~8 sn boyunca kısa aralıkla yerinde mi diye bakar.
+// 19 Ara (B1): 302 / 229 kutuları CFD kutusunun sırasıyla eşitlendi (▶ çıkarım izle → ödev / proje adım adım → soru çözümleri →
+// sınav atölyesi → deneme); 351 kutusu eklendi (çıkarım izle sayfası henüz yok, yer tutucu konmadı). Masada iki sütun.
+// 19 Ara (ENT): 302 «Harita ödevi» kartı çıkarım izle ödev konusuna (#/s17odevyer/1); eski harita/odev sayfası ikincil kart.
 (() => {
   'use strict';
   if (window.__vizeDugme) return; window.__vizeDugme = 1;
@@ -29,28 +32,52 @@
       baslik: 'VİZE · 22 Aralık',
       alt: 'Sinoptik vize + kısa sınav 2 için hazırlanan her şey burada (cevaplar İngilizce).',
       bag: [
-        ['soru-cozum/mto302e/cikarim-izle/', '▶ Çıkarım izle · 16 soru tipi', 'SYNOP çözme, istasyon modeli, hodograf, izobar, cephe, boş harita (izobar + L + cephe), adveksiyon, trof, kalınlık, yer rüzgârı, okluzyon, jet, termal rüzgâr, kararlılık, meteogram: adım adım, canlı benzetimle'],
+        ['soru-cozum/mto302e/cikarim-izle/', '▶ Çıkarım izle · soru tipleri', 'SYNOP çözme, istasyon modeli, hodograf, izobar, cephe, boş harita (izobar + L + cephe), adveksiyon, trof, kalınlık, yer rüzgârı, okluzyon, jet, termal rüzgâr, kararlılık, meteogram, harita ödevi: tahtada çiziliyormuş gibi adım adım, canlı benzetimle'],
+        ['soru-cozum/mto302e/cikarim-izle/#/s17odevyer/1', '🗺 Harita ödevi · adım adım izle', 'Yer haritasından başlar; 850 hPa ve 700 / 500 / 300 hPa ayrı konular: her adımda haritanın neresine bakılacağı, tahtada çiziliyormuş gibi'],
+        ['hava-analizi-proje-rehberi/', '🧭 Proje rehberi adım adım', 'Brifing sunumu, proje raporu ve sunumu adım adım'],
+        ['soru-cozum/mto302e/sc2/', '◆ Soru çözümü 2 · 23 soru', 'İstasyon modelinden cephe ve okluzyona çözümlü set; her sorunun yanında ▶ adım adım izle'],
+        ['soru-cozum/mto302e/', '📘 Soru çözüm kitabı', 'İzobar, trof, çekirdek, adveksiyon, barotropik / baroklinik: adım adım çözüm + ▶ adım adım izle'],
         ['soru-cozum/mto302e/calis/', '✎ Sınav atölyesi', 'Soru bankası, hızlı tur, adım adım çözüm'],
-        ['soru-cozum/mto302e/sc2/', '◆ Soru çözümü 2', 'Çözümlü soru seti'],
-        ['soru-cozum/mto302e/harita/', '🗺 Elle harita çizimi', 'İzobar, cephe, trof çizimi alıştırması'],
+        ['soru-cozum/mto302e/kesif/', '🔎 Sorularla keşif', 'Konuyu sorular üzerinden tek akışta gez'],
+        ['soru-cozum/mto302e/harita/', '✏ Elle harita çizimi', 'İzobar, cephe, trof çizimi alıştırması'],
+        ['soru-cozum/mto302e/harita/odev/', '🗺 Harita ödevi sayfası', '5 gerçek harita (yer, 850, 700, 500, 300 hPa) tek sayfada; her haritada ▶ adım adım izle'],
+        ['soru-cozum/mto302e/calis/#deneme', '🎯 Deneme sınavı', 'Süreli deneme, sonunda çözümlerle inceleme'],
       ],
     },
     'mto-229': {
       baslik: '2. VİZE · 22 Aralık',
       alt: 'Bulut ve Yağış Fiziği 2. vizesi için hazırlanan her şey burada (formül sayfası verilir, hesap makinesi gerekir).',
       bag: [
-        ['soru-cozum/mto342e/cikarim-izle/', '▶ Çıkarım izle · 12 soru tipi', 'Kuru kaldırma örneği, kaldırma kuvveti, Kelvin, Köhler, CCN, tohumlama, bulut türleri, kararlılık + LFC/CAPE, Bergeron, sis, higroskopiklik, föhn: adım adım, canlı benzetimle'],
-        ['soru-cozum/mto342e/hazirlik/', '✎ 2. vize hazırlığı', 'Konu konu sorular ve çözümler'],
+        ['soru-cozum/mto342e/cikarim-izle/', '▶ Çıkarım izle · soru tipleri', 'Kuru kaldırma örneği, kaldırma kuvveti, Kelvin, Köhler, CCN, tohumlama, bulut türleri, kararlılık + LFC/CAPE, Bergeron, sis, higroskopiklik, föhn: tahtada çiziliyormuş gibi adım adım, canlı benzetimle'],
+        ['bulut-fizigi-rehberi/', '🧭 Proje rehberi adım adım', 'Gökyüzü fotoğrafından Skew-T’ye: dönem projesi adım adım'],
+        ['soru-cozum/mto342e/', '📘 Soru çözüm kitabı · 46 soru', 'Konu konu adım adım çözüm; çözümün yanında ▶ adım adım izle'],
+        ['soru-cozum/mto342e/hazirlik/', '✎ 2. vize hazırlığı', 'Konu konu sorular ve çözümler; çözümün yanında ▶ adım adım izle'],
         ['soru-cozum/mto342e/calis/', '🎯 Sınav atölyesi', 'Soru bankası ve hızlı tur'],
+        ['soru-cozum/mto342e/calis/#deneme', '⏱ Deneme sınavı', 'Süreli deneme, sonunda çözümlerle inceleme'],
+      ],
+    },
+    'mto-351': {
+      baslik: 'SINAV HAZIRLIĞI',
+      alt: 'Hidrometeoroloji için hazırlanan her şey burada.',
+      bag: [
+        ['hec-hms/', '▶ HEC-HMS Okulu', 'Programa benzeyen etkileşimli benzetim ve üç uygulamalı anlatım: adım adım'],
+        ['hidrometeoroloji-quiz/', '◆ HEC-HMS modelleri ve quiz hazırlığı', 'Ne · neden · ekranda ne; olası sorular ve tek sayfa formül kartı'],
+        ['soru-cozum/mto316/', '📘 Soru çözüm kitabı · 45 soru', 'Su bütçesi, yağış ve ölçüm ağı, radar: adım adım çözüm'],
+        ['soru-cozum/mto316/hazirlik/', '✎ Vize hazırlığı', 'Konu konu sorular ve çözümler'],
+        ['soru-cozum/mto316/calis/', '🎯 Sınav atölyesi', 'Soru bankası, hızlı tur, adım adım çözüm'],
+        ['soru-cozum/mto316/kesif/', '🔎 Sorularla keşif', 'Konuyu sorular üzerinden tek akışta gez'],
+        ['soru-cozum/mto316/calis/#deneme', '⏱ Deneme sınavı', 'Süreli deneme, sonunda çözümlerle inceleme'],
       ],
     },
   };
+  VIZE['mto-342'] = VIZE['mto-229']; VIZE['mto-316'] = VIZE['mto-351'];   // 19 Ara (B1): eş ders kimlikleri
   const CSS = `.vz-kutu{margin:14px 0 16px;border:2px solid #b42318;border-radius:14px;padding:12px 14px;background:#fff5f4}
 .vz-kutu h2{margin:0;font-size:24px;line-height:1.2;color:#b42318;letter-spacing:.02em}
 .vz-kutu p{margin:2px 0 10px;color:#5a6370;font-size:15px}
 .vz-kutu a{display:block;text-decoration:none;color:#1b1f24;background:#fff;border:1px solid #f0c7c3;border-radius:10px;padding:9px 12px;margin-top:8px}
 .vz-kutu a b{display:block;font-size:17px;color:#b42318} .vz-kutu a span{font-size:14px;color:#5a6370}
-.vz-kutu a:hover{border-color:#b42318}`;
+.vz-kutu a:hover{border-color:#b42318}
+@media (min-width:900px){.vz-kutu .vz-izgara{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}.vz-kutu .vz-izgara a:first-child{grid-column:1/-1}}`;
   function ekle() {
     const m = location.hash.match(/^#\/ders\/([\w-]+)\/?$/);
     const v = m && VIZE[m[1]];
@@ -60,7 +87,7 @@
     if (bas.querySelector('.vz-kutu')) return true;
     if (!document.getElementById('vz-stil')) { const s = document.createElement('style'); s.id = 'vz-stil'; s.textContent = CSS; document.head.appendChild(s); }
     const k = document.createElement('section'); k.className = 'vz-kutu'; k.setAttribute('aria-label', v.baslik);
-    k.innerHTML = `<h2>🎯 ${v.baslik}</h2><p>${v.alt}</p>` + v.bag.map(([y, a, t]) => `<a href="${new URL(y, KOK).href}"><b>${a} →</b><span>${t}</span></a>`).join('');
+    k.innerHTML = `<h2>🎯 ${v.baslik}</h2><p>${v.alt}</p>` + '<div class="vz-izgara">' + v.bag.map(([y, a, t]) => `<a href="${new URL(y, KOK).href}"><b>${a} →</b><span>${t}</span></a>`).join('') + '</div>';
     bas.appendChild(k);
     return true;
   }

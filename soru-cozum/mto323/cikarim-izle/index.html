@@ -134,6 +134,19 @@ details.ci-k[open]>summary{margin-bottom:2px}
 .ci-ad.acilsiz{opacity:.75}
 .ci-tursec-k{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--soluk)}
 .ci-tursec{font:inherit;font-size:15px;color:var(--yazi);background:var(--panel);border:1px solid var(--vurgu);border-radius:10px;padding:4px 8px;max-width:min(78vw,420px)}
+/* not araçları (ortak/ara-balon.js yüklenince): Notlarım düğmesi, adıma not, işaretli adımlar */
+.ci-notlarb{border-color:#e6d3a3;background:#fff8e6}
+.ci-notn{font-weight:700}
+.ci-notekle{display:none;margin-left:auto;border:1px solid var(--cizgi);background:var(--panel);border-radius:8px;padding:1px 9px;cursor:pointer;font-size:13px;color:var(--soluk)}
+.ci-notekle:hover{border-color:var(--vurgu);color:var(--vurgu)}
+html.ci-notvar .ci-notekle{display:inline-block}
+.ci-ad{position:relative}
+.ci-ad.ci-isli::after{content:"";position:absolute;top:2px;right:2px;width:7px;height:7px;border-radius:50%;background:#e0a100;box-shadow:0 0 0 1.5px var(--panel)}
+.ci-ad.ci-isli-n::after{background:#7b3fbf}
+.ci-ad.on.ci-isli::after{box-shadow:0 0 0 1.5px var(--vurgu)}
+.ci-ilerleme{position:relative}
+.ci-ilr-is{position:absolute;top:0;bottom:0;width:4px;margin-left:-2px;background:#e0a100;border-radius:2px;pointer-events:none}
+.ci-ilr-is.n{background:#7b3fbf}
 
 </style>
 </head><body>
@@ -146,5 +159,5 @@ akKilit.jsonAl('sayfa.json.kilit',{iste:true,ad:"Çıkarım izle",geri:'../',ger
  var t=document.createElement('div');t.innerHTML=o.html;kok.replaceWith.apply(kok,[].slice.call(t.childNodes));
  (new Function(o.js))();});})();
 </script>
-
+<script src="../../../ortak/ara-balon.js" defer></script>
 </body></html>
