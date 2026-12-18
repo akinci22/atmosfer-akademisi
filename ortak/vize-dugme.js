@@ -25,6 +25,25 @@
         ['soru-cozum/mto323/vize/', '🎯 Vizeye özel bölüm', 'Vize çekirdeği ve deneme soruları'],
       ],
     },
+    'mto-302': {
+      baslik: 'VİZE · 22 Aralık',
+      alt: 'Sinoptik vize + kısa sınav 2 için hazırlanan her şey burada (cevaplar İngilizce).',
+      bag: [
+        ['soru-cozum/mto302e/cikarim-izle/', '▶ Çıkarım izle · 15 soru tipi', 'SYNOP çözme, istasyon modeli, hodograf, izobar, cephe, adveksiyon, trof, kalınlık, yer rüzgârı, okluzyon, jet, termal rüzgâr, kararlılık, meteogram: adım adım, canlı benzetimle'],
+        ['soru-cozum/mto302e/calis/', '✎ Sınav atölyesi', 'Soru bankası, hızlı tur, adım adım çözüm'],
+        ['soru-cozum/mto302e/sc2/', '◆ Soru çözümü 2', 'Çözümlü soru seti'],
+        ['soru-cozum/mto302e/harita/', '🗺 Elle harita çizimi', 'İzobar, cephe, trof çizimi alıştırması'],
+      ],
+    },
+    'mto-229': {
+      baslik: '2. VİZE · 22 Aralık',
+      alt: 'Bulut ve Yağış Fiziği 2. vizesi için hazırlanan her şey burada (formül sayfası verilir, hesap makinesi gerekir).',
+      bag: [
+        ['soru-cozum/mto342e/cikarim-izle/', '▶ Çıkarım izle · 12 soru tipi', 'Kuru kaldırma örneği, kaldırma kuvveti, Kelvin, Köhler, CCN, tohumlama, bulut türleri, kararlılık + LFC/CAPE, Bergeron, sis, higroskopiklik, föhn: adım adım, canlı benzetimle'],
+        ['soru-cozum/mto342e/hazirlik/', '✎ 2. vize hazırlığı', 'Konu konu sorular ve çözümler'],
+        ['soru-cozum/mto342e/calis/', '🎯 Sınav atölyesi', 'Soru bankası ve hızlı tur'],
+      ],
+    },
   };
   const CSS = `.vz-kutu{margin:14px 0 16px;border:2px solid #b42318;border-radius:14px;padding:12px 14px;background:#fff5f4}
 .vz-kutu h2{margin:0;font-size:24px;line-height:1.2;color:#b42318;letter-spacing:.02em}
