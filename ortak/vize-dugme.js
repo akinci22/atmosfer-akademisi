@@ -21,7 +21,7 @@
       ],
     },
     'mto-323': {
-      baslik: '2. VİZE · 17 Aralık',
+      baslik: 'Buraya kadarki konular · toparlama',
       alt: 'Atmosfer Kimyası’nda şimdiye kadarki konuların hepsi tek yerde.',
       bag: [
         ['soru-cozum/mto323/hazirlik/', '✎ Toparlama soruları · 102 soru', '15 konu, çıkma olasılığı, hızlı tur, adım adım çözüm: Chapman, klor katalizi ve ozon deliği, Henry yasası ve asit yağışı, aerosol, sera etkisi, Pinatubo'],
@@ -29,7 +29,7 @@
       ],
     },
     'mto-302': {
-      baslik: 'VİZE · 22 Aralık',
+      baslik: 'Buraya kadarki konular · toparlama',
       alt: 'Sinoptikte şimdiye kadarki konuların hepsi tek yerde (kısa sınav 2 dahil; cevaplar İngilizce).',
       bag: [
         ['soru-cozum/mto302e/cikarim-izle/', '▶ Çıkarım izle · soru tipleri', 'SYNOP çözme, istasyon modeli, hodograf, izobar, cephe, boş harita (izobar + L + cephe), adveksiyon, trof, blokaj (Omega, Rex), kalınlık, yer rüzgârı, okluzyon, jet, termal rüzgâr, kararlılık, sondaj ve indisler (LCL, LFC, TT, K), meteogram, harita ödevi: tahtada çiziliyormuş gibi adım adım, canlı benzetimle'],
@@ -47,7 +47,7 @@
       ],
     },
     'mto-229': {
-      baslik: '2. VİZE · 22 Aralık',
+      baslik: 'Buraya kadarki konular · toparlama',
       alt: 'Bulut ve Yağış Fiziği’nde şimdiye kadarki konuların hepsi tek yerde (formül sayfası verilir, hesap makinesi gerekir).',
       bag: [
         ['soru-cozum/mto342e/cikarim-izle/', '▶ Çıkarım izle · soru tipleri', 'Kuru kaldırma örneği, kaldırma kuvveti, Kelvin, Köhler, CCN, Junge dağılımı, tohumlama, bulut türleri, kararlılık + LFC/CAPE, Bergeron, sis, higroskopiklik, kolon suyu (yağışa geçebilir su, gizli ısı, ısınma), föhn: tahtada çiziliyormuş gibi adım adım, canlı benzetimle'],
@@ -60,7 +60,7 @@
       ],
     },
     'mto-351': {
-      baslik: 'SINAV HAZIRLIĞI',
+      baslik: 'Buraya kadarki konular · toparlama',
       alt: 'Hidrometeoroloji için hazırlanan her şey burada.',
       bag: [
         ['hec-hms/', '▶ HEC-HMS Okulu', 'Programa benzeyen etkileşimli benzetim ve üç uygulamalı anlatım: adım adım'],
