@@ -103,7 +103,16 @@
     const a = /\b(ING|MTO|MAT|FIZ|DNK|KIM)\s?(\d{3}[A-Z]?)\b/.exec(d.title); if (a) return a[1] + ' ' + a[2];
     return '';
   }
-  const sayfaBaslik = () => tek(d.title.replace(/\s*[·|–-]\s*Atmosfer Akademisi\s*$/i, '')) || bolumAl();
+  let BASLIK_FN = null, ICERIK_B = null; // N1-E1: sayfa kendi «konu · adım» başlığını verir (__abVurgu.baslikVer(fn) ya da ab:icerik olayının detail.baslik alanı)
+  addEventListener('ab:icerik', (e) => { const b = e && e.detail && e.detail.baslik; if (b) ICERIK_B = { b: tek(String(b)).slice(0, 120), h: location.hash }; });
+  const GENEL_AD = /^(atmosfer akademisi|akademi|site|konu|sayfa)$/i;
+  const sayfaBaslik = () => {
+    try { const v = BASLIK_FN && BASLIK_FN(); if (v && tek(String(v))) return tek(String(v)).slice(0, 120); } catch (e) { /* sayfanın işlevi bozuksa eski yol */ }
+    if (ICERIK_B && ICERIK_B.h === location.hash) return ICERIK_B.b;
+    const t = tek(d.title.replace(/\s*[·|–-]\s*Atmosfer Akademisi\s*$/i, ''));
+    if ((!t || GENEL_AD.test(t)) && /^#\//.test(location.hash)) { const h = d.querySelector('main h1, [role="main"] h1, h1'); const x = h && !h.closest(UI) && tek(h.innerText || h.textContent); if (x) return x.slice(0, 90); } // N1-2: React rotası başlığı değiştirmiyor → sayfanın ana başlığı
+    return t || bolumAl();
+  };
   function baslikAl(el) { // [bölüm başlığı, bölüm kimliği]
     if (!el) return ['', ''];
     if (el.closest && el.closest('#cekmece')) {
@@ -436,7 +445,7 @@
   function iceYerles(c, dv, kutu, w, h) { // dv: yerleştirilecek öğe; kutu {l,t} ekran
     const k = c.kap;
     if (k === d.body && getComputedStyle(k).position === 'static') { dv.style.transform = `translate(${Math.round(kutu.l + scrollX)}px,${Math.round(kutu.t + scrollY)}px)`; }
-    else { const q = k.getBoundingClientRect(), z = k.offsetWidth ? q.width / k.offsetWidth || 1 : 1; dv.style.transform = `translate(${Math.round((kutu.l - q.left) / z - k.clientLeft + k.scrollLeft)}px,${Math.round((kutu.t - q.top) / z - k.clientTop + k.scrollTop)}px)`; w /= z; h /= z; }
+    else { const q = k.getBoundingClientRect(), z = k.offsetWidth ? q.width / k.offsetWidth || 1 : 1; dv.style.transform = `translate(${Math.round((kutu.l - q.left) / z - k.clientLeft + k.scrollLeft)}px,${Math.round((kutu.t - q.top) / z - k.clientTop + k.scrollTop)}px)`; if (w != null) { w /= z; h /= z; } }
     if (w != null) { dv.style.width = Math.max(4, Math.round(w)) + 'px'; dv.style.height = Math.max(4, Math.round(h)) + 'px'; }
   }
   function sabitYerles(c, dv, kutu, w, h) { // sabit katman: gezen kutunun ve ekranın kenarında kırpılır, örtülüyse gizlenir
@@ -894,10 +903,11 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
   function sil(id, sessiz) { // 16 Ara: silinen ÇÖP KUTUSUNA gider (30 gün geri getirilir); notun fotoğrafı ancak çöpten kalıcı silinince gider
     const i = DEPO.o.findIndex((x) => x.id === id); if (i < 0) return;
     const [o] = DEPO.o.splice(i, 1); izYaz(id, true);
-    SON_SIL = { o, i, cop: copa({ tur: 'vg', o, ad: copAdVg(o) }) };
+    const B = o.t === 'n' ? [] : DEPO.o.filter((n) => n.t === 'n' && n.v === id).map((n) => { const j = DEPO.o.indexOf(n); DEPO.o.splice(j, 1); izYaz(n.id, true); const c2 = CANLI.get(n.id); if (c2) { birak(c2); CANLI.delete(n.id); } return { o: n, i: j, cop: copa({ tur: 'vg', o: n, ad: copAdVg(n) }) }; }); // N1-4: bağlı not vurguyla birlikte
+    SON_SIL = { o, i, cop: copa({ tur: 'vg', o, ad: copAdVg(o) }), B };
     const c = CANLI.get(id); if (c) { birak(c); CANLI.delete(id); }
     sakla(); boya(); kutular(); kartKapat();
-    if (!sessiz) ipucu(o.t === 'n' ? 'Not çöp kutusuna taşındı.' : 'Vurgu çöp kutusuna taşındı.', 'Geri al', () => { if (!SON_SIL) return; const S = SON_SIL; SON_SIL = null; copCikar(S.cop); if (bul(S.o.id)) return; DEPO.o.splice(Math.min(S.i, DEPO.o.length), 0, S.o); izYaz(S.o.id, false); sakla(); bagla(true); });
+    if (!sessiz) ipucu(o.t === 'n' ? 'Not çöp kutusuna taşındı.' : B.length ? 'Vurgu ve notu çöp kutusuna taşındı.' : 'Vurgu çöp kutusuna taşındı.', 'Geri al', () => { if (!SON_SIL) return; const S = SON_SIL; SON_SIL = null; copCikar(S.cop); if (!bul(S.o.id)) { DEPO.o.splice(Math.min(S.i, DEPO.o.length), 0, S.o); izYaz(S.o.id, false); } (S.B || []).forEach((x) => { copCikar(x.cop); if (!bul(x.o.id)) { DEPO.o.splice(Math.min(x.i, DEPO.o.length), 0, x.o); izYaz(x.o.id, false); } }); sakla(); bagla(true); });
   }
   // ---------- çarkın seçim aracı (cark-secim.js): isabet · dikdörtgen · işaretle (sil) / geri al · kategori ----------
   function isaretKutular(c) { // işaretin ekrandaki dikdörtgenleri: yazı satır satır · formül / şekil vurgulanan bölge · not iğnesi
@@ -1003,7 +1013,7 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
       + `<button type="button" class="abv-e" data-a="ust" aria-pressed="${!!o.ust}" title="${o.ust ? 'Alt grubu çöz' : 'Alt grup yap: üstündeki vurgunun altına bağla'}" aria-label="${o.ust ? 'Alt grubu çöz' : 'Alt grup yap'}"><b>⤷</b></button>`
       + `<button type="button" class="abv-e abv-yz" data-a="yz" aria-pressed="${yildiz(o) > 0}" title="Önem: yukarı sürükle artır, aşağı sürükle azalt (tık: sıradaki)" aria-label="Önem: ${yildiz(o)} yıldız"><b>★</b><sup>${yildiz(o) || ''}</sup></button>`
       + '<span class="abv-ay" aria-hidden="true"></span>'
-      + (NOT_ACIK ? `<button type="button" data-a="not" title="Bu vurguya not ekle">${IK.not}<span>Not</span></button>` : '')
+      + (NOT_ACIK ? (DEPO.o.some((n) => n.t === 'n' && n.v === o.id) ? `<button type="button" data-a="not" title="Bu vurgunun notunu aç">${IK.not}<span>Notu aç</span></button>` : `<button type="button" data-a="not" title="Bu vurguya not ekle">${IK.not}<span>Not</span></button>`) : '')
       + `<button type="button" data-a="sil" title="Vurguyu sil">${IK.sil}<span>Sil</span></button>`
       + `<button type="button" data-a="liste" title="İşaretlerim: bütün vurgular ve notlar">${IK.liste}<span>İşaretlerim</span></button>`;
   }
@@ -1408,10 +1418,13 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
       } catch (e) { return ''; }
     }
     function yeni(x, y, foto, o2) { // o2: { m: hazır yazı, sessiz: kutuyu açmadan sakla } (IST-012 kırp → Notlarım)
-      const el = altindaki(x, y); if (!el) { ipucu('Buraya not bırakılamıyor.'); return null; }
+      const el = (o2 && o2.el) || altindaki(x, y); if (!el) { ipucu('Buraya not bırakılamıyor.'); return null; }
       const o = { t: 'n', id: yeniKimlik(), c: 0, m: (o2 && o2.m) || '' };
-      const f = formulKok(el), s = !f && sekilKok(el);
-      if (f || s) {
+      const V = o2 && o2.vurgu && o2.vurgu.t === 'm' && Array.isArray(o2.vurgu.q) ? o2.vurgu : null; // N1-4: vurgudan açılan not o vurguya bağlı (aynı alıntı + kimlik)
+      const f = !V && formulKok(el), s = !V && !f && sekilKok(el);
+      if (V) {
+        Object.assign(o, { k: 'm', kn: 'm', a: V.a, q: V.q.slice(), v: V.id, r: [1, 0], y: V.y || tek(V.q.join('')) });
+      } else if (f || s) {
         const g = f || s, kok = kimlikliAta(g.parentElement || g), L = adaylar(kok, f ? 'f' : 's'), R = g.getBoundingClientRect();
         Object.assign(o, { k: f ? 'f' : 's', kn: f ? 'f' : (simMi(g) ? 'sim' : 's'), a: kokId(kok), i: Math.max(0, L.indexOf(g)), x: f ? formulIz(g) : sekilIz(g), r: [k3((x - R.left) / (R.width || 1)), k3((y - R.top) / (R.height || 1))], y: yakinMetin(g) });
       } else {
@@ -1435,7 +1448,7 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
           Object.assign(o, { k: 'x', kn: 'x', a: kokId(kok), r: [k3((x - R.left) / Math.max(1, R.width)), k3((y - R.top) / Math.max(1, R.height))], y: yakinMetin(el) });
         }
       }
-      baglamEkle(o, el);
+      baglamEkle(o, el); if (V && V.ay) o.ay = V.ay;
       if (o2 && o2.ek && typeof o2.ek === 'object') for (const k of Object.keys(o2.ek)) if (!(k in o)) o[k] = o2.ek[k]; // ek alanlar (ör. kırpma bölgesi kb); var olanların üstüne yazılmaz
       if (foto) { o.f = 1; FDB.koy(o.id, foto).then(() => { if (kId === o.id) fotoGoster(o); }).catch(() => ipucu('Fotoğraf saklanamadı.')); }
       DEPO.o.push(o); sakla(); bagla(true);
@@ -1444,7 +1457,7 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
     }
     function nokta2(c) { // iğnenin işaret ettiği ekran noktası
       const o = c.o, f = o.r || [0, 0];
-      if (c.r) { const L = c.r.getClientRects(); const q = L.length ? L[0] : c.r.getBoundingClientRect(); if (!q || (!q.width && !q.height)) return null; return { l: q.left + sinir(f[0], 0, 1) * Math.max(1, q.width), t: q.top + 2 }; } // sözcüğün üstü: yazıyı örtmez
+      if (c.r) { const L = c.r.getClientRects(); const q = L.length ? (o.v ? L[L.length - 1] : L[0]) : c.r.getBoundingClientRect(); if (!q || (!q.width && !q.height)) return null; return { l: q.left + sinir(f[0], 0, 1) * Math.max(1, q.width), t: q.top + 2 }; } // sözcüğün üstü: yazıyı örtmez
       if (!c.el || !c.el.getClientRects().length) return null;
       const R = c.el.getBoundingClientRect(); return { l: R.left + f[0] * R.width, t: R.top + f[1] * R.height };
     }
@@ -1462,7 +1475,7 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
         c.pin = b; c.kap = kb.kap; c.pinSabit = kb.sabit; b.classList.toggle('abv-sabit', kb.sabit);
         (kb.sabit ? d.body : kb.kap).appendChild(b);
               }
-      c.pin.title = tek(c.o.m).slice(0, 160) || 'Not';
+      c.pin.title = tek(c.o.m).slice(0, 160) || 'Not'; c.pin.setAttribute('aria-label', 'Not: ' + (tek(c.o.m) || 'boş').slice(0, 80));
       const p = nokta2(c); if (!p) { c.pin.hidden = true; return; }
       const sz = c.pin.offsetWidth || 24, q = { l: p.l - 3, t: p.t - sz + 3 };
       if (kb.sabit) { c.pin.style.zIndex = String(kabukZ(capa) + 1); const ok = sabitYerles({ el: capa }, c.pin, q, null, null); c.pin.hidden = !ok; }
@@ -1546,7 +1559,9 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
       if (o && !tek(o.m) && !o.f) { sil(id, true); if (yeniId !== id) ipucu('Boş not silindi.'); } // fotoğraflı not yazısız da kalır
       yeniId = null;
     }
-    function vurgudan(c, x, y) { // vurgu kartındaki «Not»: vurgunun sonuna not
+    function vurgudan(c, x, y) { // vurgu kartındaki «Not»: vurguya bağlı not (varsa açılır, yoksa vurgunun sonuna yeni)
+      const vn = c && c.o && DEPO.o.find((n) => n.t === 'n' && n.v === c.o.id); if (vn) { ac(vn.id); return; }
+      if (c && c.r && c.o && c.o.t === 'm') { const L = c.r.getClientRects(), q = L[L.length - 1]; if (q) { const sc = c.r.startContainer; yeni(q.right - 2, q.top + q.height / 2, null, { vurgu: c.o, el: sc.nodeType === 1 ? sc : sc.parentElement }); return; } }
       if (c && c.r) { const L = c.r.getClientRects(), q = L[L.length - 1]; if (q) { yeni(q.right - 2, q.top + q.height / 2); return; } }
       if (c && c.kutu && !c.kutu.hidden) { const q = c.kutu.getBoundingClientRect(); yeni(q.left + q.width / 2, q.top + q.height / 2); return; }
       yeni(x, y);
@@ -1577,7 +1592,14 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
     if (o.t === 'c') return o.n + ' kalem çizimi';
     return tek(o.m) || '(boş not)';
   }
-  function baglamSatir(o) { return [o.sb, o.b && o.b !== o.sb ? o.b : ''].filter(Boolean).join(' › '); }
+  function baglamSatir(o) { // N1-2: konu adı (sayfa başlığı / Akademi rotası) › adım; genel adlar ('Atmosfer Akademisi', 'Konu') gösterilmez
+    let a = o.p && !GENEL_AD.test(tek(o.p)) && tek(o.p) !== tek(o.b) ? tek(o.p) : '';
+    if (!a && o.s && o.s.indexOf('#/') === 0) { const r = rotaAd(o.s.slice(1))[1]; if (r && !/·\s*(Ana sayfa|Konu)$/.test(r)) a = r; }
+    if (a && o.d) { const dd = KOD_GOR(o.d); if (dd && a.indexOf(dd) === 0) a = a.slice(dd.length).replace(/^\s*[·|–:-]\s*/, ''); } // ders kodu grup başlığında zaten var
+    if (!a || GENEL_AD.test(a)) a = o.sb;
+    if (a && a.length > 56) a = a.slice(0, 55) + '…';
+    return [a, o.b && tek(o.b) !== a ? o.b : ''].filter(Boolean).join(' › ');
+  }
   const kucuk = (s) => tek(s).toLocaleLowerCase('tr');
 
   // ---------- NOT5 (N1, 4 Ara 2026): Notlarım TEK yerde — sitenin her yerindeki notlar ve çizimler ----------
@@ -2082,7 +2104,7 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
     surum: '1', olustur, oturt, sil, renkVer, git, panel: panelAc, pencere: pencereAc, yeniden: () => bagla(true),
     liste: () => DEPO.o.map((o) => ({ ...o })), sayfa: () => [...anahtarlar()],
     canli: () => [...CANLI.values()].map((c) => ({ id: c.o.id, t: c.o.t, bagli: gecerli(c), kutu: !!(c.kutu && !c.kutu.hidden), pin: !!(c.pin && !c.pin.hidden), sabit: !!c.sabit })),
-    not: (x, y, foto, o2) => notYukle((N) => N.yeni(x, y, foto, o2)), _depo: () => DEPO,
+    not: (x, y, foto, o2) => notYukle((N) => N.yeni(x, y, foto, o2)), _depo: () => DEPO, baslikVer: (fn) => { BASLIK_FN = typeof fn === 'function' ? fn : null; }, vurguNotu: (id) => notYukle((N) => N.vurgudan(CANLI.get(id), innerWidth / 2, innerHeight / 2)),
     disGit, disPencere, hepsi: () => { DIS = disDepo(); return { vurgu: DEPO.o.filter((o) => o.t !== 'n').length, not: DEPO.o.filter((o) => o.t === 'n').length + DIS.notlar.length, cizim: DIS.cizim.length, dis: DIS }; },
     secimden, ezber, notEkle: (x, y) => notYukle((N) => N.yeni(x, y)), kategoriler: katlar, secimSeridi: () => ssAcik(),
     cop: { liste: () => copOku().o.map((x) => ({ id: x.id, tur: x.tur, ad: x.ad, z: x.z })), geri: copGeri, kalici: copKalici, bosalt: copBosalt }, disSil, klasorVer,
