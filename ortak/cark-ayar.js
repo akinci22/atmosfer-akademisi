@@ -70,6 +70,7 @@
     ['gorsel.boy', 'Çark boyu', [['kucuk', 'Küçük'], ['orta', 'Orta'], ['buyuk', 'Büyük']]],
     ['gorsel.buyume', 'Seçilen parça', [['1.25/0.8', 'Hafif büyür'], ['1.5/0.5', 'Belirgin'], ['1.8/0.5', 'Çok belirgin']]],
     ['gorsel.etiket', 'Parça adları', [['hep', 'Hep görünür'], ['secilince', 'Yalnız seçilince']]],
+    ['gorsel.aciklama', 'Üstte «ne olacak» cümlesi', 'bool'],
     ['gorsel.yolIzi', 'Yol izi', [['dikey', 'Dikey'], ['yatay', 'Yatay'], ['kapali', 'Kapalı']]],
     ['gorsel.titresim', 'Seçimde titreşim', 'bool', 'dokun'],
     ['gorsel.yuvaYon', 'Az yuvada yön', [['serbest', 'Olduğu gibi'], ['asal', 'Dört ana yöne topla']]],
