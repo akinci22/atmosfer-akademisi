@@ -693,6 +693,8 @@ img.abv-ic,canvas.abv-ic,picture.abv-ic,svg.abv-ic,figure.abv-ic{outline:3px sol
 .abv-kirp-d button[data-k=tamam]{background:#1d5fd6;color:#fff}
 .abv-not-foto{display:block;width:calc(100% - 20px);max-height:200px;object-fit:contain;margin:2px 10px 4px;border-radius:8px;background:#0001}
 .abv-p-suz{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 0 8px}
+.abv-p-katla>summary{cursor:pointer;padding:8px 2px;font:600 13px system-ui,sans-serif;list-style:none}.abv-p-katla>summary::-webkit-details-marker{display:none}
+@media (max-width:599px){.abv-p-ust{position:static}}
 .abv-p-et{display:flex;flex-wrap:wrap;gap:4px}
 .abv-p-et button{display:inline-flex;align-items:center;gap:3px;min-width:34px;height:30px;padding:0 7px;border:1px solid rgba(0,0,0,.18);border-radius:15px;background:transparent;color:inherit;font:700 14px/1 system-ui,sans-serif;cursor:pointer}
 .abv-p-et button small{font-weight:400;font-size:11px;opacity:.7}
@@ -1846,13 +1848,17 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
     const ilkAk = () => { if (okuS('ab:vg-git2')) setTimeout(akParlat, 300); };
     if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', ilkAk, { once: true }); else ilkAk();
   }
+  let KATLA = false; // telefonda «Süz ve göster» katlaması açık mı (yeniden çizimde korunur)
+  addEventListener('toggle', (e) => { const t = e.target; if (t && t.classList && t.classList.contains('abv-p-katla')) KATLA = t.open; }, true);
   function panelAc(sek) {
     if (DEVRET) { try { ustV().panel(sek); return; } catch (e) { /* üst yok */ } }
     stil();
     pnYukle().then((AP) => {
       if (!AP) { ipucu('İşaretlerim penceresi açılamadı.'); return; }
       if (PANEL && PANEL.var()) { if (sek) PANEL.sekme(sek); AP.odakla('abv:liste'); return; }
-      AP.ac({ anahtar: 'abv:liste', sabit: true, baslik: 'İşaretlerim', w: 440, h: Math.min(620, Math.round(innerHeight * 0.78)), yer: 'sol', ciz: (kap) => panelCiz(kap, sek || 'v') });
+      // N1-1 (19 Ara): telefonda panel neredeyse tam boy (eskiden 341 px kalıyor, liste denetimlerin altında görünmüyordu)
+      const dar = innerWidth < 600;
+      AP.ac({ anahtar: 'abv:liste', sabit: true, telTam: true, baslik: 'İşaretlerim', w: dar ? innerWidth - 8 : 440, h: dar ? Math.round(innerHeight * 0.86) : Math.min(620, Math.round(innerHeight * 0.78)), yer: 'sol', ciz: (kap) => panelCiz(kap, sek || 'v') });
     });
   }
   // E7 (3 Ara): işaretin kaynağı yüzen pencerede (ortak/pencere.js — Ctrl + tık'ın açtığı pencereyle aynı tür); iframe adı «abvg:<id>»
@@ -1953,7 +1959,7 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
       const gd = gorDurum(), ga = gorAyar();
       const gor = `<div class="abv-p-gor" role="group" aria-label="Bu sayfada göster"><span>Bu sayfada göster</span>${[['v', 'Vurgular'], ['n', 'Notlar'], ['c', 'Çizimler']].map(([k, a]) => `<button type="button" data-gor="${k}" aria-pressed="${!!gd[k]}" title="${gd[k] ? 'Görünüyor · dokun: gizle (silinmez)' : 'Gizli · dokun: göster'}">${gd[k] ? '◉' : '○'} ${a}</button>`).join('')}<label title="Açtığın her sayfa işaretleri gizli açılır; köşedeki «Göster» çipiyle açarsın. İşaretlerin hepsi burada durur."><input type="checkbox" data-temiz${ga.temiz ? ' checked' : ''}> Sayfalar temiz açılsın</label></div>`;
       const sekB = (s, ik, ad, n, ek) => `<button type="button" role="tab" data-s="${s}" aria-selected="${s === 'v' ? !['n', 'c', 't', 's', 'x'].includes(sek) : sek === s}"${ek || ''}>${ik}${ad}<small>${n}</small></button>`;
-      kap.innerHTML = `<div class="abv-p-ust"><div class="abv-p-sek" role="tablist">${sekB('v', IK.vurgu, 'Vurgular', V.length)}${NOT_ACIK ? sekB('n', IK.not, 'Notlar', N.length) + sekB('t', '', 'Tümü', V.length + N.length, ' title="Vurgular ve notlar bir arada: birini öbürünün altına sürükleyebilirsin"') : ''}${sekB('c', IK.kalem, 'Çizimler', C.length)}${sekB('s', IK.kirp, 'Sayfalar', S.length, ' title="Kırpılmış bölgeler ve yeni sayfalar (defterler)"')}${sekB('x', IK.sil, 'Çöp', CP.length, ' title="Silinenler 30 gün burada"')}</div><input class="abv-p-ara" type="search" placeholder="Süz" aria-label="İşaretlerde süz" value="${esc(q)}">${sek === 'x' ? '' : `<label class="abv-p-bu"><input type="checkbox"${bu ? ' checked' : ''}> Yalnız bu sayfa</label>`}</div>${gor}${suz}<div class="abv-p-gov">${etkGoster && L.length ? '<div class="abv-p-cik">⇱ Buraya bırak: alt gruptan çıkar</div>' : ''}${govde}</div>`;
+      kap.innerHTML = `<div class="abv-p-ust"><div class="abv-p-sek" role="tablist">${sekB('v', IK.vurgu, 'Vurgular', V.length)}${NOT_ACIK ? sekB('n', IK.not, 'Notlar', N.length) + sekB('t', '', 'Tümü', V.length + N.length, ' title="Vurgular ve notlar bir arada: birini öbürünün altına sürükleyebilirsin"') : ''}${sekB('c', IK.kalem, 'Çizimler', C.length)}${sekB('s', IK.kirp, 'Sayfalar', S.length, ' title="Kırpılmış bölgeler ve yeni sayfalar (defterler)"')}${sekB('x', IK.sil, 'Çöp', CP.length, ' title="Silinenler 30 gün burada"')}</div><input class="abv-p-ara" type="search" placeholder="Süz" aria-label="İşaretlerde süz" value="${esc(q)}">${sek === 'x' ? '' : `<label class="abv-p-bu"><input type="checkbox"${bu ? ' checked' : ''}> Yalnız bu sayfa</label>`}</div>${innerWidth < 600 ? `<details class="abv-p-katla"${KATLA || q || bu || ef.size || dr || kn ? ' open' : ''}><summary>Süz ve göster ▾</summary>${gor}${suz}</details>` : gor + suz}<div class="abv-p-gov">${etkGoster && L.length ? '<div class="abv-p-cik">⇱ Buraya bırak: alt gruptan çıkar</div>' : ''}${govde}</div>`;
       kap.querySelectorAll('img[data-foto]').forEach((im) => { FDB.al(im.dataset.foto).then((v) => { if (v && im.isConnected) im.src = typeof v === 'string' ? v : URL.createObjectURL(v); else im.remove(); }).catch(() => im.remove()); });
       const kmId = kap.dataset.kmSec || '';
       if (kmId) {

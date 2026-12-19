@@ -80,6 +80,8 @@ html.abp-bolunmus body{padding-right:50vw;box-sizing:border-box}
     olcUygula(p);
   }
   function ilkYer(o) {
+    // telTam (N1-1, 19 Ara): telefonda liste paneli gibi pencereler neredeyse tam boy açılır (saklı eski boy yok sayılır; üst %45 kuralı onlara uymaz)
+    if (o.telTam && tel()) { const vw0 = W(), vh0 = H(); return { x: 4, y: 8, w: vw0 - 8, h: Math.round(vh0 * 0.86) }; }
     const k = oku(`abp:${o.anahtar}`); if (k && k.w) return k;
     const vw = W(), vh = H(), n = L.length;
     if (tel()) { const y = 8 + n * 30; return { x: 8, y, w: vw - 16, h: Math.max(200, Math.round(vh * 0.45) - y - 8) }; } // telefonda üstte, ekranın üst %45'inde (alttaki panel ve araç satırı açık kalır)
