@@ -1946,6 +1946,8 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
       if (q) { const k = kucuk(q); L = L.filter((o) => kucuk([ozet(o), o.b, o.sb, o.d, KOD_ES[o.d] || '', o.p, o.y, o.m, dersOf(o), etkSem(o), etkAd(o), etkL(o).includes('geri') ? 'geri bak sonra bak' : '', etkL(o).includes('coz') ? 'çözdüm çözdüklerim' : ''].join(' ')).includes(k)); }
       const L0 = L, esay = {}; L0.forEach((o) => etkL(o).forEach((k) => { esay[k] = (esay[k] || 0) + 1; }));
       const DR = [...new Set(L0.map(dersOf))].sort((a, b) => a.localeCompare(b, 'tr'));
+      // N1-8: derse göre kendiliğinden oluşan klasör «Ders: MTO 302E» diye görünür (yalnız gösterim; depo ve süzgeç değeri ders kodu)
+      const OTO = new Set(L0.filter((o) => !(o.dis ? NK[o.id] : o.kat) && KOD_GOR(o.d)).map((o) => KOD_GOR(o.d))), lab = (x) => (OTO.has(x) ? 'Ders: ' + x : x);
       if (dr && !DR.includes(dr)) dr = '';
       const KN = [...new Set(L0.filter((o) => !dr || dersOf(o) === dr).map(konuOf))].sort((a, b) => a.localeCompare(b, 'tr'));
       if (kn && !KN.includes(kn)) kn = '';
@@ -1954,7 +1956,7 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
       if (kn) L = L.filter((o) => konuOf(o) === kn);
       const etkGoster = sek === 'v' || sek === 'n' || sek === 't';
       const suz = sek === 'x' ? '' : `<div class="abv-p-suz">${etkGoster ? `<span class="abv-p-et" role="group" aria-label="Etikete göre süz">${ETK.filter(([k]) => esay[k] || ef.has(k)).map(([k, sm, ad]) => `<button type="button" data-ef="${k}" aria-pressed="${ef.has(k)}" title="${esc(ad)}" aria-label="${esc(ad.split(':')[0])} (${esay[k] || 0})">${sm} ${ETK_KISA[k] || ''}<small>${esay[k] || 0}</small></button>`).join('')}</span>` : ''}`
-        + `<select class="abv-p-dr" aria-label="Klasöre / derse göre süz"><option value="">Tüm klasörler</option>${DR.map((x) => `<option${x === dr ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select>`
+        + `<select class="abv-p-dr" aria-label="Klasöre / derse göre süz"><option value="">Tüm klasörler</option>${DR.map((x) => `<option value="${esc(x)}"${x === dr ? ' selected' : ''}>${esc(lab(x))}</option>`).join('')}</select>`
         + `<select class="abv-p-kn" aria-label="Konu başlığına göre süz"><option value="">Tüm konu başlıkları</option>${KN.map((x) => `<option${x === kn ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select></div>`;
       L.sort((a, b) => (b.z || 0) - (a.z || 0));
       const varL = new Set(L.map((o) => o.id)), COC = new Map();
@@ -1983,7 +1985,7 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
       const govde = sek === 'x'
         ? (copQ.length ? `<p class="abv-p-not">Silinenler ${COP_GUN} gün burada durur; «Geri getir» yerine koyar.</p><ul>${copQ.map(copSatir).join('')}</ul><div class="abv-p-dugler"><button type="button" class="abv-p-yazili${kap.dataset.bos === '1' ? ' abv-p-tehlike' : ''}" data-a="bosalt">${kap.dataset.bos === '1' ? 'Emin misin? Hepsi kalıcı silinir' : 'Çöpü boşalt'}</button></div>`
           : `<p class="abv-p-bos"><b>Çöp kutusu boş.</b><br>Sildiğin vurgu, not, çizim ve kırpılmış sayfalar ${COP_GUN} gün burada durur; istersen geri getirirsin.</p>`)
-        : L.length ? [...G].map(([g, A]) => `<details open><summary>${esc(g)} <small>${[...A.values()].reduce((s, x) => s + x.length, 0)}</small></summary>${[...A].map(([a, X]) => `<h4>${esc(a)}</h4><ul>${X.map(satir).join('')}</ul>`).join('')}</details>`).join('')
+        : L.length ? [...G].map(([g, A]) => `<details open><summary>${esc(lab(g))} <small>${[...A.values()].reduce((s, x) => s + x.length, 0)}</small></summary>${[...A].map(([a, X]) => `<h4>${esc(a)}</h4><ul>${X.map(satir).join('')}</ul>`).join('')}</details>`).join('')
           : `<p class="abv-p-bos">${q || bu || ef.size || dr || kn ? 'Bu süzgeçle eşleşen yok.' : bosMetin}</p>`;
       // GÖRÜNÜM: bu sayfada hangi katman görünsün (silmeden gizle) + «Sayfalar temiz açılsın»
       const gd = gorDurum(), ga = gorAyar();
