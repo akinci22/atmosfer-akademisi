@@ -69,6 +69,18 @@ html.ab-kabuk-acik body>:not(iframe.ab-kabuk){visibility:hidden!important}`;
     return null;
   }
   let EV = null;
+  // ⌂ konduktan sonra altına etkileşimli öğe gelmiş mi (aynı beş nokta; düğmenin kendisi ölçümde görünmez sayılır)
+  function evOrtulu() {
+    if (!EV) return false;
+    const r = EV.getBoundingClientRect(), pe = EV.style.pointerEvents; let dolu = false;
+    EV.style.pointerEvents = 'none';
+    for (const [px, py] of [[r.left + 3, r.top + 3], [r.right - 3, r.top + 3], [r.left + 3, r.bottom - 3], [r.right - 3, r.bottom - 3], [r.left + r.width / 2, r.top + r.height / 2]]) {
+      const e = d.elementFromPoint(px, py);
+      if (e && e.closest && e.closest(ETKIN)) { dolu = true; break; }
+    }
+    EV.style.pointerEvents = pe;
+    return dolu;
+  }
   const EV_SVG = '<path d="M4 11.2 12 4.5l8 6.7"/><path d="M6.5 9.6V19.5h11V9.6"/><path d="M10.2 19.5v-5h3.6v5"/>';
   // sitenin kendi yazılı ev bağına (ör. «← Atmosfer Akademisi») küçük ⌂ simgesi: her sayfada ev bağı simgeyle de tanınır (yeni düğme değil)
   function simgeEkle(a) {
@@ -89,7 +101,8 @@ html.ab-kabuk-acik body>:not(iframe.ab-kabuk){visibility:hidden!important}`;
     const L = [...d.querySelectorAll('a[href]')].filter((a) => a !== EV && evMi(a));
     const gor = L.find(gorunur);
     if (gor) { gor.setAttribute('data-ab-ev', ''); simgeEkle(gor); if (EV) { EV.remove(); EV = null; } return; }
-    if (EV || anaSayfaMi()) return;
+    if (anaSayfaMi()) return;
+    if (EV) { if (!evOrtulu()) return; EV.remove(); EV = null; } // altına sonradan bağ / düğme geldi (parolalı sayfa açıldı, üst çubuk geç çizildi) → başka boş köşe
     const k = bosKose(); if (!k) return;
     stil();
     const a = d.createElement('a');
@@ -101,6 +114,9 @@ html.ab-kabuk-acik body>:not(iframe.ab-kabuk){visibility:hidden!important}`;
   // React gibi geç çizilen sayfalar için birkaç kez bak (düğme eklendikten sonra gerçek ev bağı gelirse kendi ⌂ kalkar)
   [400, 1600, 4000].forEach((t) => setTimeout(evKur, t));
   addEventListener('hashchange', () => setTimeout(evKur, 300));
+  // gövdeye sonradan içerik gelirse (parola girilince açılan sayfa) bir kez daha bak; yalnız gövdenin doğrudan çocukları izlenir
+  (function () { let z = 0; const bak = () => { clearTimeout(z); z = setTimeout(evKur, 350); }; const kur = () => { if (d.body && window.MutationObserver) new MutationObserver(bak).observe(d.body, { childList: true }); };
+    if (d.body) kur(); else addEventListener('DOMContentLoaded', kur); })();
 
   // ───────────────────────────── (b) bağlantı süzgeci
   function hedef(e, buKonum) {
