@@ -9,7 +9,7 @@
   'use strict';
   const w = window, d = document;
   if (w.AbCark) return;
-  const SURUM = 'c10';
+  const SURUM = 'c11';
   const BETIK = (d.currentScript && d.currentScript.src) || '';
   const SORGU = BETIK.indexOf('?') > 0 ? BETIK.slice(BETIK.indexOf('?')) : '?v=' + SURUM;
   const yanAdres = (ad) => { try { return new URL(ad + SORGU, BETIK || location.href).href; } catch (e) { return ad; } };
@@ -604,6 +604,10 @@
 .abc-orb.abc-deger{width:84px;height:84px;margin:-42px 0 0 -42px;font-size:26px}
 .abc-rozet{position:absolute;left:0;top:0;transform:translate(-50%,0);padding:5px 12px;border-radius:14px;background:#0f172a;color:#fff;font-size:14px;font-weight:600;white-space:nowrap;pointer-events:none;max-width:70vw;overflow:hidden;text-overflow:ellipsis}
 .abc-rozet:empty{display:none}
+.abc-parca.abc-ileri::after{content:'›';position:absolute;right:1px;top:1px;width:19px;height:19px;line-height:17px;border-radius:50%;background:var(--abc-acc,#2563eb);color:#fff;font-size:15px;font-weight:700;text-align:center;box-shadow:0 1px 3px rgba(15,23,42,.3);opacity:0;transition:opacity 120ms}
+.abc-parca.abc-ileri.abc-var::after{opacity:1}
+.abc-lej{position:absolute;left:50%;top:calc(10px + env(safe-area-inset-top,0px));transform:translateX(-50%);box-sizing:border-box;width:max-content;max-width:92vw;padding:6px 12px;border-radius:12px;background:rgba(15,23,42,.86);color:#fff;font-size:13px;line-height:1.4;text-align:center;pointer-events:none}
+.abc-lej:empty{display:none}
 .abc-iz{position:absolute;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:6px;pointer-events:auto}
 .abc-iz[hidden]{display:none}
 .abc-cip{display:flex;align-items:center;gap:6px;height:44px;padding:0 12px 0 8px;border-radius:22px;background:rgba(255,255,255,.94);color:#0f172a;border:1px solid rgba(15,23,42,.15);font-size:14px;font-weight:600;cursor:pointer;box-shadow:0 2px 8px rgba(15,23,42,.15)}
@@ -622,7 +626,7 @@
     d.head.appendChild(STIL);
   }
 
-  let PERDE = null, ORB = null, ROZET = null, IZDIV = null, CANLI = null, TUTEL = null;
+  let PERDE = null, ORB = null, ROZET = null, IZDIV = null, CANLI = null, TUTEL = null, LEJ = null;
   const PARCA = {};
   function domKur() {
     if (PERDE || !d.body) return;
@@ -638,7 +642,8 @@
     });
     ORB = ogeYap('div', 'abc-orb'); ROZET = ogeYap('div', 'abc-rozet'); IZDIV = ogeYap('div', 'abc-iz'); IZDIV.hidden = true;
     CANLI = ogeYap('div', 'abc-canli'); CANLI.setAttribute('aria-live', 'polite');
-    PERDE.append(ORB, ROZET, IZDIV, CANLI);
+    LEJ = ogeYap('div', 'abc-lej');
+    PERDE.append(ORB, ROZET, IZDIV, LEJ, CANLI);
     d.body.appendChild(PERDE);
   }
   function gorselUygula() {
@@ -669,7 +674,7 @@
     const b = tam ? baglam(G.acilis) : null;
     for (const dir of DIRS) {
       const p = PARCA[dir], c = sv.cocuk.get(dir);
-      if (!c || deger) { if (tam) { p.classList.remove('abc-var', 'abc-secili'); p.setAttribute('aria-hidden', 'true'); } continue; }
+      if (!c || deger) { if (tam) { p.classList.remove('abc-var', 'abc-secili', 'abc-ileri'); p.setAttribute('aria-hidden', 'true'); } continue; }
       if (tam) {
         const y = c.yuz = yuz(c.n, c.T, b);
         p.querySelector('.abc-simge').innerHTML = simgeHtml(y.simge) || simgeHtml((y.ad || '?').slice(0, 1));
@@ -677,6 +682,7 @@
         p.setAttribute('aria-hidden', 'false'); p.setAttribute('aria-label', y.ad + ', ' + YON_AD[dir]);
         p.classList.toggle('abc-soluk', !c.uygun); p.classList.toggle('abc-tehlike', !!(c.T && c.T.tehlikeli));
         p.classList.toggle('abc-acik-dur', y.acik === true);
+        p.classList.toggle('abc-ileri', c.dv === 'alt' || c.dv === 'arac' || c.dv === 'deger'); // › = seçince içine girilir (alt menü / araç ayarı / değer)
         const pos = GEO.optionPosition(dir, M, EKRAN, O.r, O.d);
         p.style.transform = 'translate(' + pos.left + 'px,' + pos.top + 'px)';
         p.classList.remove('abc-var');
@@ -689,7 +695,7 @@
       requestAnimationFrame(() => { if (!G.acik || G.yigin.length !== sira) return; for (const dir of DIRS) if (sv.cocuk.has(dir) && !deger) PARCA[dir].classList.add('abc-var'); });
     }
     orbCiz(sv, sec);
-    if (tam) izCiz();
+    if (tam) { izCiz(); lejCiz(sv); }
   }
   function orbCiz(sv, sec, orbOff) {
     const M = IZ.merkez; const deger = sv.dv === 'deger'; const D = IZ.deger;
@@ -707,13 +713,28 @@
     } else {
       ORB.textContent = kilit || G.yigin.length > 1 ? '↩' : '';
       const c = sec ? sv.cocuk.get(sec) : null;
-      if (kilit) rozet = 'Bırak: geri';
-      else if (c) rozet = 'Bırak: ' + ((c.yuz && c.yuz.ad) || '');
+      const cad = c ? ((c.yuz && c.yuz.ad) || '') : '';
+      if (kilit) rozet = G.yigin.length > 1 ? 'Bırak: geri' : 'Bırak: kapat';
+      else if (c && c.dv === 'alt') rozet = cad + ' › içine gir';
+      else if (c && c.dv === 'arac') rozet = cad + ' › seç, ayarları aç';
+      else if (c && c.dv === 'deger') rozet = cad + ' › ayarla';
+      else if (c) rozet = 'Bırak: ' + cad;
       else if (sv.dv === 'arac' && IZ.basili) rozet = 'Bırak: ' + yuz(sv.n, sv.T, null).ad;
       else if (IZ.basili && G.buBasisActi) rozet = 'Bırak: vazgeç';
     }
     ROZET.textContent = rozet;
     ROZET.style.transform = 'translate(calc(' + M.x + 'px - 50%),' + (M.y + (deger ? 56 : 48)) + 'px)';
+  }
+  // Açıklama satırı (c11): çarkın dili her seviyede aynı cümleyle üstte durur; «ne yapınca ne olur» ezber gerektirmez.
+  function lejCiz(sv) {
+    if (!LEJ) return;
+    if (ayarAl('gorsel.aciklama') === false) { LEJ.textContent = ''; return; }
+    let m;
+    if (sv.dv === 'deger') m = 'Yukarı: artır  ·  aşağı: azalt  ·  bırak: uygula  ·  dışına dokun: vazgeç';
+    else if (sv.dv === 'arac') m = 'Ortaya dokun: ' + yuz(sv.n, sv.T, null).ad + ' ile başla  ·  çevresi: ayarları  ·  dışına dokun: kapat';
+    else if (G.yigin.length > 1) m = 'Çek ya da dokun: seç  ·  › işaretli: içine girilir  ·  ortadaki ↩: geri  ·  dışına dokun: kapat';
+    else m = 'Çek ya da dokun: seç  ·  › işaretli: içine girilir  ·  dışına dokun: kapat';
+    LEJ.textContent = m;
   }
   function izCiz() {
     const kip = ayarAl('gorsel.yolIzi');
@@ -886,7 +907,7 @@
     if (TUT && e.pointerId === TUT.pid && !G.acik) {
       TUT.son = { x: e.clientX, y: e.clientY };
       const r = TUT.aj.hareket(e.clientX, e.clientY, simdi());
-      if (!TUT.aj.durgun && !(r && r.tur === 'ac')) tutIptal(); // 8 px kaydı: metin seçimi normal sürer
+      if (!TUT.aj.durgun && !(r && r.tur === 'ac')) tutIptal(); // 8 px oynadı: metin seçimi normal sürer
       return;
     }
     if (G.acik) perdeHareket(e);
