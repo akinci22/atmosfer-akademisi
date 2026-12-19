@@ -32,7 +32,7 @@
       baslik: 'VİZE · 22 Aralık',
       alt: 'Sinoptik vize + kısa sınav 2 için hazırlanan her şey burada (cevaplar İngilizce).',
       bag: [
-        ['soru-cozum/mto302e/cikarim-izle/', '▶ Çıkarım izle · soru tipleri', 'SYNOP çözme, istasyon modeli, hodograf, izobar, cephe, boş harita (izobar + L + cephe), adveksiyon, trof, kalınlık, yer rüzgârı, okluzyon, jet, termal rüzgâr, kararlılık, meteogram, harita ödevi: tahtada çiziliyormuş gibi adım adım, canlı benzetimle'],
+        ['soru-cozum/mto302e/cikarim-izle/', '▶ Çıkarım izle · soru tipleri', 'SYNOP çözme, istasyon modeli, hodograf, izobar, cephe, boş harita (izobar + L + cephe), adveksiyon, trof, blokaj (Omega, Rex), kalınlık, yer rüzgârı, okluzyon, jet, termal rüzgâr, kararlılık, sondaj ve indisler (LCL, LFC, TT, K), meteogram, harita ödevi: tahtada çiziliyormuş gibi adım adım, canlı benzetimle'],
         ['soru-cozum/mto302e/cikarim-izle/#/s17odevyer/1', '🗺 Harita ödevi · adım adım izle', 'Yer haritasından başlar; 850 hPa ve 700 / 500 / 300 hPa ayrı konular: her adımda haritanın neresine bakılacağı, tahtada çiziliyormuş gibi'],
         ['soru-cozum/mto302e/harita-izle/', '🌐 Harita ↔ 3B adım adım', 'Harita, üç boyut ve kesit aynı sahnede: cepheler, oklüzyon, siklon, trof, kalınlık, jet, termal rüzgâr, analiz zinciri, indeksler (11 konu)'],
         ['hava-analizi-proje-rehberi/', '🧭 Proje rehberi adım adım', 'Brifing sunumu, proje raporu ve sunumu adım adım'],
@@ -49,7 +49,7 @@
       baslik: '2. VİZE · 22 Aralık',
       alt: 'Bulut ve Yağış Fiziği 2. vizesi için hazırlanan her şey burada (formül sayfası verilir, hesap makinesi gerekir).',
       bag: [
-        ['soru-cozum/mto342e/cikarim-izle/', '▶ Çıkarım izle · soru tipleri', 'Kuru kaldırma örneği, kaldırma kuvveti, Kelvin, Köhler, CCN, tohumlama, bulut türleri, kararlılık + LFC/CAPE, Bergeron, sis, higroskopiklik, föhn: tahtada çiziliyormuş gibi adım adım, canlı benzetimle'],
+        ['soru-cozum/mto342e/cikarim-izle/', '▶ Çıkarım izle · soru tipleri', 'Kuru kaldırma örneği, kaldırma kuvveti, Kelvin, Köhler, CCN, Junge dağılımı, tohumlama, bulut türleri, kararlılık + LFC/CAPE, Bergeron, sis, higroskopiklik, kolon suyu (yağışa geçebilir su, gizli ısı, ısınma), föhn: tahtada çiziliyormuş gibi adım adım, canlı benzetimle'],
         ['bulut-fizigi-rehberi/', '🧭 Proje rehberi adım adım', 'Gökyüzü fotoğrafından Skew-T’ye: dönem projesi adım adım'],
         ['soru-cozum/mto342e/', '📘 Soru çözüm kitabı · 46 soru', 'Konu konu adım adım çözüm; çözümün yanında ▶ adım adım izle'],
         ['soru-cozum/mto342e/hazirlik/', '✎ 2. vize hazırlığı', 'Konu konu sorular ve çözümler; çözümün yanında ▶ adım adım izle'],
