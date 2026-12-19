@@ -10,8 +10,8 @@
   const KOK = new URL('../', document.currentScript ? document.currentScript.src : location.href);
   const VIZE = {
     'mto-303': {
-      baslik: 'VİZE · 16 Aralık',
-      alt: 'CFD vizesi için hazırlanan her şey burada.',
+      baslik: 'Buraya kadarki konular · toparlama',
+      alt: 'CFD’de şimdiye kadarki konuların hepsi tek yerde.',
       bag: [
         ['soru-cozum/mto303e/cikarim-izle/', '▶ Çıkarım izle', 'Laplace (eliptik) ve ısı denklemi (parabolik) türetimi tahtada çiziliyormuş gibi adım adım: ne, neden, nereden + üç bakış'],
         ['soru-cozum/mto303e/kar-cfd/', '❄ Kar yağışı ve CFD', 'Deniz etkili kar, KKD rüzgâr ve fetch, 850 hPa–deniz farkı, model hatası; CFD sorusu ve kısa cevap'],
@@ -22,17 +22,18 @@
     },
     'mto-323': {
       baslik: '2. VİZE · 17 Aralık',
-      alt: 'Atmosfer Kimyası 2. vizesi için hazırlanan her şey burada.',
+      alt: 'Atmosfer Kimyası’nda şimdiye kadarki konuların hepsi tek yerde.',
       bag: [
-        ['soru-cozum/mto323/hazirlik/', '✎ 2. vize hazırlığı · 102 soru', '15 konu, çıkma olasılığı, hızlı tur, adım adım çözüm: Chapman, klor katalizi ve ozon deliği, Henry yasası ve asit yağışı, aerosol, sera etkisi, Pinatubo'],
-        ['soru-cozum/mto323/vize/', '🎯 Vizeye özel bölüm', 'Vize çekirdeği ve deneme soruları'],
+        ['soru-cozum/mto323/hazirlik/', '✎ Toparlama soruları · 102 soru', '15 konu, çıkma olasılığı, hızlı tur, adım adım çözüm: Chapman, klor katalizi ve ozon deliği, Henry yasası ve asit yağışı, aerosol, sera etkisi, Pinatubo'],
+        ['soru-cozum/mto323/vize/', '🎯 Çekirdek ve deneme', 'Konuların çekirdeği ve deneme soruları'],
       ],
     },
     'mto-302': {
       baslik: 'VİZE · 22 Aralık',
-      alt: 'Sinoptik vize + kısa sınav 2 için hazırlanan her şey burada (cevaplar İngilizce).',
+      alt: 'Sinoptikte şimdiye kadarki konuların hepsi tek yerde (kısa sınav 2 dahil; cevaplar İngilizce).',
       bag: [
         ['soru-cozum/mto302e/cikarim-izle/', '▶ Çıkarım izle · soru tipleri', 'SYNOP çözme, istasyon modeli, hodograf, izobar, cephe, boş harita (izobar + L + cephe), adveksiyon, trof, blokaj (Omega, Rex), kalınlık, yer rüzgârı, okluzyon, jet, termal rüzgâr, kararlılık, sondaj ve indisler (LCL, LFC, TT, K), meteogram, harita ödevi: tahtada çiziliyormuş gibi adım adım, canlı benzetimle'],
+        ['soru-cozum/mto302e/kartlar/', '🃏 Soru kartları · parmakla geç', 'Telefonda kart kart: her kart bir soru ve kısa öz cevap. Yukarı it → öğrenci dili, akademik, sahadan, English; aşağı it → adım adım izle kartın içinde. Hazır desteler + kendi desten, üç renkli tik'],
         ['soru-cozum/mto302e/cikarim-izle/#/s17odevyer/1', '🗺 Harita ödevi · adım adım izle', 'Yer haritasından başlar; 850 hPa ve 700 / 500 / 300 hPa ayrı konular: her adımda haritanın neresine bakılacağı, tahtada çiziliyormuş gibi'],
         ['soru-cozum/mto302e/harita-izle/', '🌐 Harita ↔ 3B adım adım', 'Harita, üç boyut ve kesit aynı sahnede: cepheler, oklüzyon, siklon, trof, kalınlık, jet, termal rüzgâr, analiz zinciri, indeksler (11 konu)'],
         ['hava-analizi-proje-rehberi/', '🧭 Proje rehberi adım adım', 'Brifing sunumu, proje raporu ve sunumu adım adım'],
@@ -47,12 +48,13 @@
     },
     'mto-229': {
       baslik: '2. VİZE · 22 Aralık',
-      alt: 'Bulut ve Yağış Fiziği 2. vizesi için hazırlanan her şey burada (formül sayfası verilir, hesap makinesi gerekir).',
+      alt: 'Bulut ve Yağış Fiziği’nde şimdiye kadarki konuların hepsi tek yerde (formül sayfası verilir, hesap makinesi gerekir).',
       bag: [
         ['soru-cozum/mto342e/cikarim-izle/', '▶ Çıkarım izle · soru tipleri', 'Kuru kaldırma örneği, kaldırma kuvveti, Kelvin, Köhler, CCN, Junge dağılımı, tohumlama, bulut türleri, kararlılık + LFC/CAPE, Bergeron, sis, higroskopiklik, kolon suyu (yağışa geçebilir su, gizli ısı, ısınma), föhn: tahtada çiziliyormuş gibi adım adım, canlı benzetimle'],
+        ['soru-cozum/mto342e/kartlar/', '🃏 Soru kartları · parmakla geç', 'Telefonda kart kart: her kart bir soru ve kısa öz cevap. Yukarı it → öğrenci dili, akademik, sahadan, English; aşağı it → adım adım izle kartın içinde. Hazır desteler + kendi desten, üç renkli tik'],
         ['bulut-fizigi-rehberi/', '🧭 Proje rehberi adım adım', 'Gökyüzü fotoğrafından Skew-T’ye: dönem projesi adım adım'],
         ['soru-cozum/mto342e/', '📘 Soru çözüm kitabı · 46 soru', 'Konu konu adım adım çözüm; çözümün yanında ▶ adım adım izle'],
-        ['soru-cozum/mto342e/hazirlik/', '✎ 2. vize hazırlığı', 'Konu konu sorular ve çözümler; çözümün yanında ▶ adım adım izle'],
+        ['soru-cozum/mto342e/hazirlik/', '✎ Toparlama soruları', 'Konu konu sorular ve çözümler; çözümün yanında ▶ adım adım izle'],
         ['soru-cozum/mto342e/calis/', '🎯 Sınav atölyesi', 'Soru bankası ve hızlı tur'],
         ['soru-cozum/mto342e/calis/#deneme', '⏱ Deneme sınavı', 'Süreli deneme, sonunda çözümlerle inceleme'],
       ],
@@ -64,7 +66,7 @@
         ['hec-hms/', '▶ HEC-HMS Okulu', 'Programa benzeyen etkileşimli benzetim ve üç uygulamalı anlatım: adım adım'],
         ['hidrometeoroloji-quiz/', '◆ HEC-HMS modelleri ve quiz hazırlığı', 'Ne · neden · ekranda ne; olası sorular ve tek sayfa formül kartı'],
         ['soru-cozum/mto316/', '📘 Soru çözüm kitabı · 45 soru', 'Su bütçesi, yağış ve ölçüm ağı, radar: adım adım çözüm'],
-        ['soru-cozum/mto316/hazirlik/', '✎ Vize hazırlığı', 'Konu konu sorular ve çözümler'],
+        ['soru-cozum/mto316/hazirlik/', '✎ Toparlama soruları', 'Konu konu sorular ve çözümler'],
         ['soru-cozum/mto316/calis/', '🎯 Sınav atölyesi', 'Soru bankası, hızlı tur, adım adım çözüm'],
         ['soru-cozum/mto316/kesif/', '🔎 Sorularla keşif', 'Konuyu sorular üzerinden tek akışta gez'],
         ['soru-cozum/mto316/calis/#deneme', '⏱ Deneme sınavı', 'Süreli deneme, sonunda çözümlerle inceleme'],
