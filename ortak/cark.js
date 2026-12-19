@@ -9,7 +9,7 @@
   'use strict';
   const w = window, d = document;
   if (w.AbCark) return;
-  const SURUM = 'c9';
+  const SURUM = 'c10';
   const BETIK = (d.currentScript && d.currentScript.src) || '';
   const SORGU = BETIK.indexOf('?') > 0 ? BETIK.slice(BETIK.indexOf('?')) : '?v=' + SURUM;
   const yanAdres = (ad) => { try { return new URL(ad + SORGU, BETIK || location.href).href; } catch (e) { return ad; } };
@@ -410,7 +410,7 @@
     const bg = ayarAl('hassas.bekleGeri') || {};
     const fareSurdur = G.giris === 'fare' && ayarAl('fare.icIce') === 'surdur';
     IZ = new GEO.Izleyici({
-      ekran: EKRAN, yaricap: O.r, esik: +ayarAl('hassas.esik') || 14,
+      ekran: EKRAN, yaricap: O.r, boyut: O.d, esik: +ayarAl('hassas.esik') || 14,
       ileriAcik: !!ayarAl('hassas.ileri') || fareSurdur, bekleSec: !!ayarAl('hassas.bekleSec'),
       bekleGeri: bg.acik !== false, bekleGeriMs: +bg.ms || 2000, bekleGeriKapsam: 'merkez', dokunSec: ayarAl('hassas.dokunSec') !== false,
       gorselMerkezIptal: tekEl ? false : ayarAl('hassas.gorselMerkezIptal') !== false, gorselMerkezR: GEO.SABIT.CENTER_SNAP_R,

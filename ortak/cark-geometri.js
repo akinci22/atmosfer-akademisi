@@ -48,6 +48,12 @@
     TAP_MOVE_MAX: 12,
     TAP_TIME_MAX: 450,
     TAP_HIT_SLACK: 14,
+    // [EK c10] görünen parçanın üstünde olmak = o parça (çapraz / kaymış merkezde yön ölçümü yanılmasın)
+    HIT_ARM_PX: 16, // seviye başından bu kadar oynamadan «üstünde» sayılmaz
+    HIT_EXIT_EXTRA: 18, // üstünden çıkış payı (sınırda titremesin)
+    MIN_DOT: 0.6, // hiçbir parçaya ~53 dereceden yakın olmayan yön: seçim yok
+    HIT_DWELL_MS: 140, // parçanın üstünde bu kadar kalınınca seçilir (hızlı geçiş sayılmaz)
+    ANGLE_STICK: 0.1, // seçili parçadan komşuya geçmek için gereken nokta çarpımı farkı
     // Bekle → geri — SFM :491-501, :520-536, :1148 (v2.50 / v2.54)
     HOLD_BACK_MS: 2000,
     HOLD_BACK_SLOW_MS: 1200,
@@ -216,7 +222,7 @@
         best = opt;
       }
     }
-    if (!best) return null;
+    if (!best || bestDot < SABIT.MIN_DOT) return null; // [EK c10] boş yöne gidiş kimseyi seçmez
     const eff = threshold * (factorFn ? factorFn(best.dir) : 1);
     if (dist < eff) return null;
     return best;
@@ -233,6 +239,10 @@
           const a = DIR_VECTORS[cur.dir];
           const b = DIR_VECTORS[matched.dir];
           const dot = a.dx * b.dx + a.dy * b.dy;
+          // [EK c10] açı yapışkanlığı: sınırda (iki parçaya eşit uzak yön) seçim yer değiştirmez
+          const uz = Math.hypot(dx, dy) || 1;
+          const fark = ((dx * b.dx + dy * b.dy) - (dx * a.dx + dy * a.dy)) / uz;
+          if (fark < SABIT.ANGLE_STICK) return currentKey;
           if (dot >= 0.5) {
             const eff =
               threshold * (factorFn ? factorFn(matched.dir) : 1) * SABIT.ADJACENT_SWITCH_FACTOR +
@@ -499,6 +509,9 @@
       s.mIptal = this._mIptalUygun(x, y);
       s.trail = { x, y };
       s.base = { x, y };
+      s.hitKey = null;
+      s.hitDis = null;
+      s.hitGir = null;
       s.origin = this._norm(x, y); // BS :2523-2525 (advance'te origin = parmak)
       s.advanced = false;
       s.snapped = null;
@@ -602,7 +615,8 @@
       }
       const reach = (dir) => reachFactor(dir, s.origin.x, s.origin.y);
       const opts = this.secenekler;
-      const matched = matchDir(d.dx, d.dy, opts, A.esik, reach);
+      const ust = this._ustunde(x, y, d, now); // [EK c10] görünen parçanın üstünde mi
+      const matched = ust || matchDir(d.dx, d.dy, opts, A.esik, reach);
       // İLERİ (advance) — SFM :940-988. Mesafe KÜMÜLATİF (seviye başı noktadan), rawMag değil.
       if (A.ileriAcik && matched && matched.advance && !s.advanced) {
         const tx = x - s.base.x;
@@ -631,7 +645,7 @@
         }
       }
       s.endDragAt = null;
-      const key = nextSnapKey(d.dx, d.dy, opts, A.esik, reach, s.snapped);
+      const key = ust ? ust.key : nextSnapKey(d.dx, d.dy, opts, A.esik, reach, s.snapped);
       if (A.bekleSec) {
         // SFM checkDwell :719-785 — sayaç yön değişince yeniden kurulur
         if (!key) s.dwellKey = null;
@@ -642,6 +656,50 @@
       }
       s.snapped = key;
       return this._son(r, onceki, now);
+    }
+
+    /** [EK c10] ÜSTÜNDEYSEN O. Parçalar görsel merkezin çevresinde çizilir; yön ise parmağın gidişinden ölçülür.
+     *  Merkez parmaktan kaymışsa (telefonda halka hep ekran ortasında; kenara yakın alt küme) ya da parçaya eğri bir yolla
+     *  varılmışsa ölçülen yön başka parçayı gösterir. Kural: imleç / parmak bir parçanın üstündeyse seçili olan odur. */
+    _ustunde(x, y, d, now) {
+      const s = this._s;
+      const A = this.ayar;
+      if (!this.merkez || !A.ekran || !s.base || !this.secenekler.length) return null;
+      if (Math.hypot(x - s.base.x, y - s.base.y) < SABIT.HIT_ARM_PX) return null;
+      const half = (A.boyut || SABIT.OPTION_SIZE) / 2;
+      if (!s.hitDis) {
+        s.hitDis = new Set();
+        for (const o of this.secenekler) {
+          const p0 = optionPosition(o.dir, this.merkez, A.ekran, A.yaricap, A.boyut);
+          if (Math.hypot(s.base.x - p0.x, s.base.y - p0.y) <= half + SABIT.TAP_HIT_SLACK) s.hitDis.add(o.key);
+        }
+      }
+      let en = null;
+      let enU = Infinity;
+      for (const o of this.secenekler) {
+        const p = optionPosition(o.dir, this.merkez, A.ekran, A.yaricap, A.boyut);
+        const u = Math.hypot(x - p.x, y - p.y);
+        const sinir = half + SABIT.TAP_HIT_SLACK + (s.hitKey === o.key ? SABIT.HIT_EXIT_EXTRA : 0);
+        if (s.hitDis.has(o.key)) {
+          if (u > sinir) s.hitDis.delete(o.key); // seviye başında altındaydı: dışına bir kez çıkınca geçerli olur
+          continue;
+        }
+        if (u <= sinir && u < enU) {
+          en = o;
+          enU = u;
+        }
+      }
+      if (!en) {
+        s.hitGir = null;
+        s.hitKey = null;
+        return null;
+      }
+      if (!s.hitGir || s.hitGir.key !== en.key) s.hitGir = { key: en.key, t: now };
+      // Üstünden hızla GEÇMEK yön hareketidir (baloncuktan savurma eskisi gibi çalışır);
+      // üstünde kısa bir an (HIT_DWELL_MS) DURMAK o parçayı seçer.
+      if (s.hitKey !== en.key && now - s.hitGir.t < SABIT.HIT_DWELL_MS) return null;
+      s.hitKey = en.key;
+      return en;
     }
 
     /** SFM centerSnapTick :539-566 — giriş < 24, çıkış ≥ 46 (histerezis). */
@@ -828,7 +886,9 @@
         if (D.canli !== D.jestBas) return bitir({ tur: 'deger', deger: D.canli });
         return bitir({ tur: 'bos' });
       }
-      const snapped = s.snapped;
+      // [EK c10] bırakış anında görünen bir parçanın üstündeyse o seçilir (durup bırakınca hareket olayı gelmeyebilir)
+      const ustB = s.trail ? this._ustunde(x, y, { dx: x - s.trail.x, dy: y - s.trail.y }, now) : null;
+      const snapped = ustB ? ustB.key : s.snapped;
       if (
         A.gorselMerkezIptal &&
         s.mIptal !== false &&
