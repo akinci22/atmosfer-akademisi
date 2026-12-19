@@ -769,7 +769,24 @@ html.ab-kume-cekik .abi-dug,html.ab-kume-cekik .abb-kdug,html.ab-kume-cekik .abc
       if (K.some((k) => k.left < r.right + 6 && k.right > r.left - 6 && k.top < r.bottom + 6 && k.bottom > r.top - 6)) { ortu = true; break; }
     }
     if (H.classList.contains('ab-kume-sol') !== ortu) H.classList.toggle('ab-kume-sol', ortu);
-    clearTimeout(solZ2); if (ortu) solZ2 = setTimeout(kumeSolBak, 350); // açık kaldıkça bakılır; kapanınca küme geri gelir
+    const pn = panelBak(K);
+    clearTimeout(solZ2); if (ortu || pn) solZ2 = setTimeout(kumeSolBak, ortu ? 350 : 700); // açık kaldıkça bakılır; kapanınca küme geri gelir
+  }
+  // 19 Ara: okuma paneli (çıkarım izle altyazısı / paneli) kümenin altına düşerse telefonda küme kenara çekilir — adım adım ilerlerken sayfa
+  // gezinmediği için «aşağı inerken çekil» devreye girmiyordu. Uca dokunup geri getirilmişse 8 sn yeniden çekilmez; panel kapanınca küme döner.
+  const OKUMA = '.ci-panel, #ci-altyazi';
+  let cekPanel = false;
+  function panelBak(K) {
+    if (!cekilAcik() || !K.length) { if (cekPanel && cekik) cekilKoy(false); cekPanel = false; return false; }
+    const d = cekik ? (parseFloat(document.documentElement.style.getPropertyValue('--ab-cek')) || 0) : 0; // çekikken kutular kaymış: yerinde say
+    let ust = false;
+    for (const m of document.querySelectorAll(OKUMA)) {
+      const r = acikKutu(m); if (!r) continue;
+      if (K.some((k) => k.left - d < r.right && k.right - d > r.left && k.top < r.bottom && k.bottom > r.top)) { ust = true; break; }
+    }
+    if (ust && !cekik && Date.now() - cekGeldi > 8000) { cekilKoy(true); cekPanel = cekik; }
+    else if (!ust && cekPanel) { cekPanel = false; if (cekik) cekilKoy(false); }
+    return ust || cekPanel;
   }
   function solPlan() { clearTimeout(solZ); solZ = setTimeout(kumeSolBak, 40); setTimeout(kumeSolBak, 320); }
   function balonOlay() {
