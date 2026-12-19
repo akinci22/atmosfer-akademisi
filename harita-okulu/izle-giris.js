@@ -8,7 +8,9 @@
   window.__hoIzleGiris = 1;
   var YOL = '../soru-cozum/mto302e/harita-izle/';
   var KONU = {
-    u1soguk: 'Soğuk cephe', u2sicak: 'Sıcak cephe', u3oklus: 'Oklüzyon', u4siklon: 'Dalga siklonu'
+    u1soguk: 'Soğuk cephe', u2sicak: 'Sıcak cephe', u3oklus: 'Oklüzyon', u4siklon: 'Dalga siklonu',
+    u5duragan: 'Durağan cephe', u6trof: 'Trof ve sırt', u7kalinlik: 'Seviyeler ve kalınlık', u8jet: 'Jet çekirdeği',
+    u9termal: 'Termal rüzgâr', u10zincir: 'Analiz zinciri', u11indeks: 'Kararsızlık indeksleri'
   };
   var LAB = {
     cephe: ['u1soguk', 'u2sicak', 'u3oklus', 'u4siklon', 'u5duragan'],
