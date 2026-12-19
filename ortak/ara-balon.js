@@ -35,7 +35,7 @@
   // (ders süzgeci, İngilizce), vurgu.js (tek görünür kod MTO 351E) değişti → '8d'. ESZ5 ARA5: SURUM (akici.js … öbür modüller) '8d'; ctrltik.js ve
   // yeni ara-kart.js (arama motoru + cevap kartı) '8e'.
   const SURUM3 = '9d'; // IST-013 kalem ucu basılı tut · IST-012 vurgu.js seçim şeridi + sessiz fotoğraflı not (IST-011 sol basılı tut)
-  const SURUM_D = { 'ctrltik.js': '9c', 'yuzen.js': SURUM3, 'menu.js': SURUM3, 'ara-kart.js': '8g', 'kalem.js': '9n', 'kalem-cekirdek.js': 'x6', 'kalem-ayar.js': 'x5', 'esitle.js': 'e2', 'akici.js': '9d', 'vurgu.js': '9r', 'cark.js': 'c11', 'sade.js': '9e', 'terim.js': '9d', 'klavye-gez.js': '9c' }; // HIZ 11 Ara: '9c' = başarım düzeltmeleri // ARA5: ctrltik + ara-kart değişti → 8e
+  const SURUM_D = { 'ctrltik.js': '9c', 'yuzen.js': SURUM3, 'menu.js': SURUM3, 'ara-kart.js': '8g', 'kalem.js': '9n', 'kalem-cekirdek.js': 'x6', 'kalem-ayar.js': 'x5', 'esitle.js': 'e2', 'akici.js': '9d', 'vurgu.js': '9s', 'cark.js': 'c11', 'sade.js': '9e', 'terim.js': '9d', 'klavye-gez.js': '9c' }; // HIZ 11 Ara: '9c' = başarım düzeltmeleri // ARA5: ctrltik + ara-kart değişti → 8e
   const oku = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const yaz = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* özel pencere */ } };
   const okuJ = (k) => { try { const x = JSON.parse(oku(k) || 'null'); return x && typeof x === 'object' ? x : {}; } catch (e) { return {}; } };
@@ -1096,7 +1096,19 @@ html.ab-kume-cekik .abi-dug,html.ab-kume-cekik .abb-kdug,html.ab-kume-cekik .abc
       '-',
       { id: 'balon', ad: 'Balona küçült', ik: IK.balon },
       { id: 'kapat', ad: 'Kapat', ik: IK.x, kisa: 'Esc' },
+      ...esOge(),
     ];
+  }
+  // eşitleme durumu menünün sonunda (esitle.js ec2 varsa ve bu cihazda açıksa): dokun → şimdi eşitle
+  const IK_ES = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg>';
+  function esOge() {
+    const E = window.AbEsitle; if (!E || typeof E.acik !== 'function') return [];
+    let a = false, d = null; try { a = !!E.acik(); d = typeof E.durum === 'function' ? E.durum() : null; } catch (e) { return []; }
+    if (!a) return [];
+    const s = d && d.z ? Math.max(0, Math.round((Date.now() - d.z) / 1000)) : -1;
+    const once = s < 0 ? '' : s < 45 ? 'az önce' : s < 3600 ? Math.round(s / 60) + ' dk önce' : s < 86400 ? Math.round(s / 3600) + ' sa önce' : Math.round(s / 86400) + ' gün önce';
+    const ad = !d ? 'Henüz eşitlenmedi · şimdi eşitle' : d.ok ? `Eşitlendi · ${once} · şimdi eşitle` : 'Eşitlenemedi · yeniden dene';
+    return ['-', { id: 'esitle', ad, ik: IK_ES }];
   }
   // ORTAK menü (ETK5-B): capa = açan öğe (altında, sığmazsa üstünde; o.nokta = [x, y] verilirse o noktada) · ogeler = [{id, ad, ik, rol,
   // secili, kisa} | '-'] · sec(id) seçim · o.odak() = kapanınca odak çapaya dönebilir mi. Ders Kitaplığı çekmecesi de kullanır (__abOrtak.menu).
@@ -1168,6 +1180,7 @@ html.ab-kume-cekik .abi-dug,html.ab-kume-cekik .abb-kdug,html.ab-kume-cekik .abc
     menuKapat(false);
     if (id === 'gizSag' || id === 'gizSol') { kenaraGizle(id === 'gizSag' ? 'sag' : 'sol'); return; }
     if (id === 'balon') { kapat(); return; }
+    if (id === 'esitle') { const E = window.AbEsitle, T = (m) => { try { if (window.__abVurgu && window.__abVurgu.ipucu) window.__abVurgu.ipucu(m); } catch (e) { /* yok */ } }; if (E && typeof E.simdi === 'function') { T('Eşitleniyor…'); Promise.resolve().then(() => E.simdi()).then(() => { const d = E.durum && E.durum(); T(d && d.ok === false ? 'Eşitlenemedi' + (d.n ? ' · ' + d.n : '') : 'Eşitlendi.'); }, () => T('Eşitlenemedi.')); } return; }
     if (id === 'kapat') { kapat(); girdi.value = ''; if (pencere._sy) pencere._sy().yaz(''); const G = gom(); if (G && ifHazir) G.ara(''); else bekleyen = { q: '' }; return; }
     if (kenarda) kenardanGetir(false);
     if (id === 'yuzen') D.kip = 'yuzen'; else { D.kip = 'bol'; if (id === 'bolSag') D.yan = 'sag'; else if (id === 'bolSol') D.yan = 'sol'; }

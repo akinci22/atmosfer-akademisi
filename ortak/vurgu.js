@@ -770,6 +770,9 @@ img.abv-ic,canvas.abv-ic,picture.abv-ic,svg.abv-ic,figure.abv-ic{outline:3px sol
 .abv-p-bos b{color:var(--yazi,#16181d)}
 @media (pointer:coarse){.abv-p li>button:not(.abv-p-git){width:42px;height:42px}.abv-p-git{padding:9px 6px}}
 .abv-p-sek{flex-wrap:wrap}
+.abv-p-es{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:8px 0 0;padding:8px 2px 0;border-top:1px solid var(--cizgi,#d3dbe6);font-size:13px;color:var(--ikincil,#5b6472)}
+.abv-p-es[hidden]{display:none}
+.abv-p-es button{margin:0;padding:4px 10px;min-height:32px;border:1px solid var(--cizgi,#d3dbe6);border-radius:999px;background:transparent;color:inherit;font:inherit;cursor:pointer}
 .abv-p-gor{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 8px;font-size:13px;color:var(--ikincil,#5b6472)}
 .abv-p-gor>span{font-weight:700}
 .abv-p-gor button{margin:0;padding:4px 10px;border:1px solid var(--cizgi,#d3dbe6);border-radius:999px;background:transparent;color:inherit;font:inherit;cursor:pointer}
@@ -1766,6 +1769,26 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
     ipucu('Çöp kutusuna taşındı.', 'Geri al', () => copGeri(cop));
     return true;
   }
+  // ---------- eşitleme durum satırı (Notlarım paneli altı; esitle.js ec2: AbEsitle.acik / durum / simdi, olay ab-esitle) ----------
+  let ES_SUR = false;
+  const esOnce = (z) => { const s = Math.max(0, Math.round((Date.now() - (+z || 0)) / 1000)); return s < 45 ? 'az önce' : s < 3600 ? Math.round(s / 60) + ' dk önce' : s < 86400 ? Math.round(s / 3600) + ' sa önce' : Math.round(s / 86400) + ' gün önce'; };
+  function esSatir() {
+    const E = window.AbEsitle; if (!E || typeof E.acik !== 'function') return '';
+    let a = false, d = null; try { a = !!E.acik(); d = typeof E.durum === 'function' ? E.durum() : null; } catch (_) { return ''; }
+    if (!a) return '<span>Bu cihazda eşitleme kapalı · uygulamada Ayarlar › Otomatik eşitleme</span>';
+    if (ES_SUR) return '<span>Eşitleniyor…</span>';
+    const dug = (ad) => `<button type="button" data-a="esitle">${ad}</button>`;
+    if (!d) return '<span>Henüz eşitlenmedi</span>' + dug('Şimdi eşitle');
+    return d.ok ? `<span>Eşitlendi · ${esOnce(d.z)}</span>` + dug('Şimdi eşitle') : `<span>Eşitlenemedi${d.n ? ' · ' + esc(String(d.n).slice(0, 80)) : ''}</span>` + dug('Yeniden dene');
+  }
+  function esTazele() { const el = document.querySelector('.abv-p-es'); if (!el) return; const h = esSatir(); el.innerHTML = h; el.hidden = !h; }
+  function esSimdi() {
+    const E = window.AbEsitle; if (!E || typeof E.simdi !== 'function' || ES_SUR) return;
+    ES_SUR = true; esTazele();
+    let s; try { s = Promise.resolve(E.simdi()); } catch (_) { s = Promise.resolve(); }
+    s.catch(() => {}).then(() => { ES_SUR = false; esTazele(); });
+  }
+  addEventListener('ab-esitle', esTazele);
   function nkOku() { const v = jOku(NKAT, null); return v && v.e && typeof v.e === 'object' && !Array.isArray(v.e) ? v : { v: 1, e: {} }; }
   function klasorVer(id, ad) { // ad '' = otomatik (ders / bölüm)
     ad = tek(ad).slice(0, 60);
@@ -1991,7 +2014,7 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
       const gd = gorDurum(), ga = gorAyar();
       const gor = `<div class="abv-p-gor" role="group" aria-label="Bu sayfada göster"><span>Bu sayfada göster</span>${[['v', 'Vurgular'], ['n', 'Notlar'], ['c', 'Çizimler']].map(([k, a]) => `<button type="button" data-gor="${k}" aria-pressed="${!!gd[k]}" title="${gd[k] ? 'Görünüyor · dokun: gizle (silinmez)' : 'Gizli · dokun: göster'}">${gd[k] ? '◉' : '○'} ${a}</button>`).join('')}<label title="Açtığın her sayfa işaretleri gizli açılır; köşedeki «Göster» çipiyle açarsın. İşaretlerin hepsi burada durur."><input type="checkbox" data-temiz${ga.temiz ? ' checked' : ''}> Sayfalar temiz açılsın</label></div>`;
       const sekB = (s, ik, ad, n, ek) => `<button type="button" role="tab" data-s="${s}" aria-selected="${s === 'v' ? !['n', 'c', 't', 's', 'x'].includes(sek) : sek === s}"${ek || ''}>${ik}${ad}<small>${n}</small></button>`;
-      kap.innerHTML = `<div class="abv-p-ust"><div class="abv-p-sek" role="tablist">${sekB('v', IK.vurgu, 'Vurgular', V.length)}${NOT_ACIK ? sekB('n', IK.not, 'Notlar', N.length) + sekB('t', '', 'Tümü', V.length + N.length, ' title="Vurgular ve notlar bir arada: birini öbürünün altına sürükleyebilirsin"') : ''}${sekB('c', IK.kalem, 'Çizimler', C.length)}${sekB('s', IK.kirp, 'Sayfalar', S.length, ' title="Kırpılmış bölgeler ve yeni sayfalar (defterler)"')}${sekB('x', IK.sil, 'Çöp', CP.length, ' title="Silinenler 30 gün burada"')}</div><input class="abv-p-ara" type="search" placeholder="Süz" aria-label="İşaretlerde süz" value="${esc(q)}">${sek === 'x' ? '' : `<label class="abv-p-bu"><input type="checkbox"${bu ? ' checked' : ''}> Yalnız bu sayfa</label>`}</div>${innerWidth < 600 ? `<details class="abv-p-katla"${KATLA || q || bu || ef.size || dr || kn ? ' open' : ''}><summary>Süz ve göster ▾</summary>${gor}${suz}</details>` : gor + suz}<div class="abv-p-gov">${etkGoster && L.length ? '<div class="abv-p-cik">⇱ Buraya bırak: alt gruptan çıkar</div>' : ''}${govde}</div>`;
+      kap.innerHTML = `<div class="abv-p-ust"><div class="abv-p-sek" role="tablist">${sekB('v', IK.vurgu, 'Vurgular', V.length)}${NOT_ACIK ? sekB('n', IK.not, 'Notlar', N.length) + sekB('t', '', 'Tümü', V.length + N.length, ' title="Vurgular ve notlar bir arada: birini öbürünün altına sürükleyebilirsin"') : ''}${sekB('c', IK.kalem, 'Çizimler', C.length)}${sekB('s', IK.kirp, 'Sayfalar', S.length, ' title="Kırpılmış bölgeler ve yeni sayfalar (defterler)"')}${sekB('x', IK.sil, 'Çöp', CP.length, ' title="Silinenler 30 gün burada"')}</div><input class="abv-p-ara" type="search" placeholder="Süz" aria-label="İşaretlerde süz" value="${esc(q)}">${sek === 'x' ? '' : `<label class="abv-p-bu"><input type="checkbox"${bu ? ' checked' : ''}> Yalnız bu sayfa</label>`}</div>${innerWidth < 600 ? `<details class="abv-p-katla"${KATLA || q || bu || ef.size || dr || kn ? ' open' : ''}><summary>Süz ve göster ▾</summary>${gor}${suz}</details>` : gor + suz}<div class="abv-p-gov">${etkGoster && L.length ? '<div class="abv-p-cik">⇱ Buraya bırak: alt gruptan çıkar</div>' : ''}${govde}</div><div class="abv-p-es" role="status" aria-live="polite"${esSatir() ? '' : ' hidden'}>${esSatir()}</div>`;
       kap.querySelectorAll('img[data-foto]').forEach((im) => { FDB.al(im.dataset.foto).then((v) => { if (v && im.isConnected) im.src = typeof v === 'string' ? v : URL.createObjectURL(v); else im.remove(); }).catch(() => im.remove()); });
       const kmId = kap.dataset.kmSec || '';
       if (kmId) {
@@ -2048,6 +2071,7 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
       const gb = e.target.closest('[data-gor]'); if (gb) { gorVer(gb.dataset.gor, gb.getAttribute('aria-pressed') !== 'true'); return; }
       const cpL = e.target.closest('li[data-cop]');
       if (cpL) { const b = e.target.closest('button'); if (!b) return; if (b.dataset.a === 'geri') { if (copGeri(cpL.dataset.cop)) ipucu('Yerine geri geldi.'); } else if (b.dataset.a === 'kalici') copKalici(cpL.dataset.cop); return; }
+      if (e.target.closest('[data-a="esitle"]')) { esSimdi(); return; }
       const bo = e.target.closest('[data-a="bosalt"]');
       if (bo) { if (kap.dataset.bos === '1') { kap.dataset.bos = ''; copBosalt(); ipucu('Çöp kutusu boşaltıldı.'); } else { kap.dataset.bos = '1'; yazF(); setTimeout(() => { if (kap.dataset.bos === '1') { kap.dataset.bos = ''; if (kap.isConnected) yazF(); } }, 4000); } return; }
       const km = e.target.closest('[data-km]');
@@ -2111,6 +2135,7 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
   // ---------- başlangıç ----------
   depoOku();
   window.__abVurgu = {
+    ipucu: (m, ad, fn) => ipucu(m, ad, fn),
     surum: '1', olustur, oturt, sil, renkVer, git, panel: panelAc, pencere: pencereAc, yeniden: () => bagla(true),
     liste: () => DEPO.o.map((o) => ({ ...o })), sayfa: () => [...anahtarlar()],
     canli: () => [...CANLI.values()].map((c) => ({ id: c.o.id, t: c.o.t, bagli: gecerli(c), kutu: !!(c.kutu && !c.kutu.hidden), pin: !!(c.pin && !c.pin.hidden), sabit: !!c.sabit })),
