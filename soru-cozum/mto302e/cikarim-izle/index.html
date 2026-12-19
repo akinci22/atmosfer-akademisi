@@ -154,6 +154,27 @@ html.ci-notvar .ci-notekle{display:inline-block}
 .ci-ilerleme{position:relative}
 .ci-ilr-is{position:absolute;top:0;bottom:0;width:4px;margin-left:-2px;background:#e0a100;border-radius:2px;pointer-events:none}
 .ci-ilr-is.n{background:#7b3fbf}
+/* v6: ara özet («buraya kadar ne yaptık»), az önce / sırada satırları, dar ekranda sahne altı açıklama */
+.ci-azonce{margin:6px 0 0;font-size:15px;line-height:1.45;color:var(--soluk)}
+.ci-k.ozet,.ci-k.ozetson{border-left-color:#0e8f8f;background:#effafa}
+[data-theme=dark] .ci-k.ozet,[data-theme=dark] .ci-k.ozetson{background:var(--kart)}
+.ci-k h3 small{font-weight:400;font-size:13px;margin-left:6px}
+.ci-ozl,.ci-ozb{list-style:none;margin:4px 0 2px;padding:0}
+.ci-ozl li{margin:0 0 8px;font-size:15.5px;line-height:1.45}
+.ci-ozl li>b{margin-left:5px}
+.ci-ozl li>span{display:block;color:var(--soluk)}
+.ci-ozb li{margin:0 0 6px;font-size:15px;line-height:1.75}
+.ci-ozb li>b{margin-right:6px}
+.ci-k .ci-ozonce{font-size:14px;color:var(--soluk);margin:0 0 7px;line-height:1.9}
+.ci-sirada{display:flex;flex-direction:column;align-items:flex-start;gap:1px;width:100%;text-align:left;margin:14px 0 0;border:1px solid #d3e2f8;background:var(--vz);border-radius:10px;padding:7px 12px;cursor:pointer}
+.ci-sirada small{font-size:13px;color:var(--soluk)}
+.ci-sirada b{font-size:16px;color:var(--vurgu)}
+.ci-altyazi{display:none}
+@media (max-width:900px){
+ .ci-altyazi{display:block;border-left:4px solid var(--vurgu);background:var(--vz);border-radius:8px;padding:6px 10px;font-size:15.5px;line-height:1.45}
+ .ci-altyazi:empty{display:none}
+ .ci-altyazi b{display:block}
+}
 
 </style>
 </head><body>
