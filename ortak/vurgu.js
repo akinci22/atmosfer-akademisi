@@ -1576,7 +1576,13 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
       if (c && c.kutu && !c.kutu.hidden) { const q = c.kutu.getBoundingClientRect(); yeni(q.left + q.width / 2, q.top + q.height / 2); return; }
       yeni(x, y);
     }
-    addEventListener('ab-esitle-once', () => { if (kutu && !kutu.hidden && kId) { clearTimeout(yZ); yazNot(); } }); // eşitleme birleştirmeden önce bekleyen yazı depoya
+    const esOnce = () => { if (kutu && !kutu.hidden && kId) { clearTimeout(yZ); yazNot(); } };
+    addEventListener('ab-esitle-once', esOnce); // eşitleme birleştirmeden önce bekleyen yazı depoya
+    try { // tam ekran kabuğunun çerçevesindeysek eşitlemeyi kök belge yapar: onun olayını da duy
+      const U = [...new Set([window.parent, window.top])].filter((w) => w && w !== window);
+      U.forEach((w) => w.addEventListener('ab-esitle-once', esOnce));
+      if (U.length) addEventListener('pagehide', () => U.forEach((w) => { try { w.removeEventListener('ab-esitle-once', esOnce); } catch (e) { /* yok */ } }));
+    } catch (e) { /* başka köken */ }
     return { css, yeni, ac, kapat, pinYerles, vurgudan, acik: () => !!(kutu && !kutu.hidden) };
   }
   if (NOT_ACIK) NOT = notKatmani();

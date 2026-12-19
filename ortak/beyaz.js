@@ -43,7 +43,53 @@
 
   // ---------- veri (v2: sayfalar) ----------
   const ZMIN = 0.25, ZMAX = 5, ZEMIN = [['bos', 'Düz'], ['cizgi', 'Çizgili'], ['kare', 'Kareli'], ['nokta', 'Noktalı']];
-  let V = { v: 2, a: 0, z: 'bos', s: [] };
+  let V = { v: 2, a: 0, z: 'bos', s: [] }, sonHam = null, sonAnah = ''; // sonHam: bu belgenin depodan son okuduğu / yazdığı ham dize
+  // 19 Ara (eşitleme isteği 2): üç yollu birleşim. B = bu belgenin depodan son okuduğu / depoya son yazdığı (taban), L = bellek, D = depodaki (dışarıda değişmiş).
+  // Dışarıda silinen KESİN düşer (izi «silindi» olan öğe depoya geri yazılırsa çekirdek bunu geri al sayar, çizim diriltir), burada yeni eklenen kalır,
+  // iki yanda değişen öğe alan alan birleşir; damgalı (t) öğede yeni olan, düz değerde bellek kazanır. Bellekteki nesneler YERİNDE güncellenir (geri al yığını onlara bağlı).
+  const UCLU = window.__abUclu || (window.__abUclu = (() => {
+    const S = (x) => JSON.stringify(x), nes = (x) => !!x && typeof x === 'object' && !Array.isArray(x), kim = (x) => (nes(x) && x.i != null ? 'i' + x.i : '');
+    const harita = (A) => { const m = new Map(); for (const x of Array.isArray(A) ? A : []) { const k = kim(x); if (k) m.set(k, x); } return m; };
+    const diz = (L, r) => { L.length = 0; for (const x of r) L.push(x); return L; };
+    function koy(L, D) { // L'yi D'ye eşitler; kimlikli alt nesneler korunur
+      if (nes(L) && nes(D)) { for (const k of Object.keys(L)) if (!(k in D)) delete L[k]; for (const k of Object.keys(D)) L[k] = k in L ? koy(L[k], D[k]) : D[k]; return L; }
+      if (Array.isArray(L) && Array.isArray(D)) { const m = harita(L); return diz(L, D.map((x) => { const k = kim(x), y = k && m.get(k); return y ? koy(y, x) : x; })); }
+      return D;
+    }
+    function uclu(B, L, D) {
+      const sL = S(L), sD = S(D), sB = S(B);
+      if (sL === sD || sD === sB) return L; // dışarıda değişen yok
+      if (sL === sB) return koy(L, D); // yalnız dışarıda değişmiş
+      if (nes(L) && nes(D)) {
+        if (typeof L.t === 'number' && typeof D.t === 'number' && L.t !== D.t) return L.t > D.t ? L : koy(L, D);
+        const b = nes(B) ? B : {};
+        for (const k of new Set([...Object.keys(L), ...Object.keys(D)])) {
+          if (!(k in D)) { if (S(L[k]) === S(b[k])) delete L[k]; }
+          else if (!(k in L)) { if (S(D[k]) !== S(b[k])) L[k] = D[k]; }
+          else L[k] = uclu(b[k], L[k], D[k]);
+        }
+        return L;
+      }
+      if (Array.isArray(L) && Array.isArray(D) && L.concat(D).some(kim)) {
+        const b = Array.isArray(B) ? B : [], mB = harita(b), mL = harita(L), mD = harita(D), bS = new Set(b.filter((x) => !kim(x)).map(S)), gor = new Set(), r = [];
+        for (const x of D) {
+          const k = kim(x);
+          if (!k) { const s = S(x); if (!gor.has(s)) { gor.add(s); r.push(x); } continue; }
+          if (gor.has(k)) continue; gor.add(k);
+          if (mL.has(k)) r.push(uclu(mB.get(k), mL.get(k), x));
+          else if (!mB.has(k)) r.push(x); // tabanda vardı, bellekte yok → burada silindi
+        }
+        for (const y of L) {
+          const k = kim(y);
+          if (!k) { const s = S(y); if (!gor.has(s) && !bS.has(s)) { gor.add(s); r.push(y); } continue; }
+          if (!mD.has(k) && !mB.has(k) && !gor.has(k)) { gor.add(k); r.push(y); } // yalnız burada yeni olan; tabanda olup dışarıda olmayan = dışarıda silindi → düşer
+        }
+        return diz(L, r);
+      }
+      return L;
+    }
+    return uclu;
+  })());
   const ZM = new Map(), ZSIG = new Set(); // sayfa → yakınlaştırma (bu açılış) · genişliğe sığdırılmış sayfalar (pencere boyu değişince yeniden sığar)
   const geri = [], ileri = [];
   let Z = 1, P = null, kok = null, kag = null, sayfa = null, ic = null, svg = null, gl = null, gk = null;
@@ -51,15 +97,30 @@
   const yeniSayfa = (w) => { const W0 = Math.round(w || SAYFA_W()); return { i: yeniId(), o: [], g: [], w: W0, h: Math.round(W0 * 1.414) }; };
   const SY = () => V.s[V.a];
   function yukle() {
-    let v = null; try { v = JSON.parse(oku(ANAH()) || 'null'); } catch (e) { v = null; }
+    sonAnah = ANAH(); sonHam = oku(sonAnah);
+    let v = null; try { v = JSON.parse(sonHam || 'null'); } catch (e) { v = null; }
     if (v && Array.isArray(v.s) && v.s.length) V = { v: 2, a: sinir(+v.a || 0, 0, v.s.length - 1), z: v.z || 'bos', s: v.s.map((s) => Object.assign({ i: yeniId(), o: [], g: [], w: 0, h: 1400 }, s)) };
     else if (v && Array.isArray(v.o)) V = { v: 2, a: 0, z: 'bos', s: [{ i: yeniId(), o: v.o, g: v.g || [], w: 0, h: v.h || 1400 }] }; // v1 → v2
     else V = { v: 2, a: 0, z: 'bos', s: [] };
   }
+  // 19 Ara (eşitleme isteği 2): depo bu belge son okuduğundan beri dışarıda değiştiyse (çizgi sürerken eşitleme / başka belge) önce üç yollu birleşim; yoksa bellekteki eski defter oradakini ezer
+  function disBirlestir() {
+    if (ANAH() !== sonAnah) return;
+    const dis = oku(sonAnah); if (dis === sonHam) return;
+    const J = (s) => { try { const v = JSON.parse(s || 'null'); return v && Array.isArray(v.s) ? v : { v: 2, a: 0, z: 'bos', s: [] }; } catch (e) { return { v: 2, a: 0, z: 'bos', s: [] }; } };
+    const ak = SY(); UCLU(J(sonHam), V, J(dis));
+    for (const s of V.s) { if (!Array.isArray(s.o)) s.o = []; if (!Array.isArray(s.g)) s.g = []; }
+    if (!V.s.length && acik()) V.s.push(yeniSayfa());
+    const i = V.s.indexOf(ak); V.a = i >= 0 ? i : sinir(+V.a || 0, 0, Math.max(0, V.s.length - 1));
+    sonHam = dis;
+    if (acik()) setTimeout(() => { try { hepsiniCiz(); durumYaz(); } catch (e) { /* yok */ } }, 0);
+  }
   function sakla() {
+    disBirlestir();
     const bos = V.s.every((s) => !s.o.length && !s.g.length) && V.s.length <= 1 && V.z === 'bos';
     const v = { v: 2, a: V.a, z: V.z, s: V.s.map((s) => ({ i: s.i, o: s.o, g: s.g, w: s.w, h: s.h })) };
-    if (!yaz(ANAH(), bos ? null : JSON.stringify(v)) && !bos) ipucu('Tarayıcı depolaması dolu: beyaz sayfa yalnız bu açılışta kalır.');
+    const ham = bos ? null : JSON.stringify(v);
+    if (yaz(ANAH(), ham)) { sonHam = ham; sonAnah = ANAH(); } else if (!bos) ipucu('Tarayıcı depolaması dolu: beyaz sayfa yalnız bu açılışta kalır.');
   }
   const adim = (a) => { geri.push(a); if (geri.length > 300) geri.shift(); ileri.length = 0; durumYaz(); };
   function kenar(s) {

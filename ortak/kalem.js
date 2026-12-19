@@ -296,7 +296,53 @@
   // acik: şerit açık (kipli ya da kalem-yalnız) · oto: kalem-yalnız (parmak / fare sayfanın) · hap: kalemle sessizce açılmış oturum (solar)
   function ilkKip() { const v = kalemAyar(true).varsayilan, k = v === 'son' ? oku('ab:kalem-son') : v; return KIP_SAKLA.includes(k) ? k : 'kalem'; }
   const KL = { acik: false, oto: false, hap: false, kip: ilkKip(), renk: sinir(+(oku('ab:krenk') || 0) || 0, 0, 2), geri: [], yz: null, islak: null, sr: null, s: null, stylus: false };
-  let DEPO = { v: 1, o: [] }, sonHam = null; // sonHam: bu belgenin depodan son okuduğu / depoya son yazdığı ham dize (dışarıdan değişti mi?)
+  let DEPO = { v: 1, o: [] }, sonHam = null, sonAnah = ''; // sonHam: bu belgenin depodan son okuduğu / depoya son yazdığı ham dize (dışarıdan değişti mi?)
+  // 19 Ara (eşitleme isteği 2): üç yollu birleşim. B = bu belgenin depodan son okuduğu / depoya son yazdığı (taban), L = bellek, D = depodaki (dışarıda değişmiş).
+  // Dışarıda silinen KESİN düşer (izi «silindi» olan öğe depoya geri yazılırsa çekirdek bunu geri al sayar, çizim diriltir), burada yeni eklenen kalır,
+  // iki yanda değişen öğe alan alan birleşir; damgalı (t) öğede yeni olan, düz değerde bellek kazanır. Bellekteki nesneler YERİNDE güncellenir (geri al yığını onlara bağlı).
+  const UCLU = window.__abUclu || (window.__abUclu = (() => {
+    const S = (x) => JSON.stringify(x), nes = (x) => !!x && typeof x === 'object' && !Array.isArray(x), kim = (x) => (nes(x) && x.i != null ? 'i' + x.i : '');
+    const harita = (A) => { const m = new Map(); for (const x of Array.isArray(A) ? A : []) { const k = kim(x); if (k) m.set(k, x); } return m; };
+    const diz = (L, r) => { L.length = 0; for (const x of r) L.push(x); return L; };
+    function koy(L, D) { // L'yi D'ye eşitler; kimlikli alt nesneler korunur
+      if (nes(L) && nes(D)) { for (const k of Object.keys(L)) if (!(k in D)) delete L[k]; for (const k of Object.keys(D)) L[k] = k in L ? koy(L[k], D[k]) : D[k]; return L; }
+      if (Array.isArray(L) && Array.isArray(D)) { const m = harita(L); return diz(L, D.map((x) => { const k = kim(x), y = k && m.get(k); return y ? koy(y, x) : x; })); }
+      return D;
+    }
+    function uclu(B, L, D) {
+      const sL = S(L), sD = S(D), sB = S(B);
+      if (sL === sD || sD === sB) return L; // dışarıda değişen yok
+      if (sL === sB) return koy(L, D); // yalnız dışarıda değişmiş
+      if (nes(L) && nes(D)) {
+        if (typeof L.t === 'number' && typeof D.t === 'number' && L.t !== D.t) return L.t > D.t ? L : koy(L, D);
+        const b = nes(B) ? B : {};
+        for (const k of new Set([...Object.keys(L), ...Object.keys(D)])) {
+          if (!(k in D)) { if (S(L[k]) === S(b[k])) delete L[k]; }
+          else if (!(k in L)) { if (S(D[k]) !== S(b[k])) L[k] = D[k]; }
+          else L[k] = uclu(b[k], L[k], D[k]);
+        }
+        return L;
+      }
+      if (Array.isArray(L) && Array.isArray(D) && L.concat(D).some(kim)) {
+        const b = Array.isArray(B) ? B : [], mB = harita(b), mL = harita(L), mD = harita(D), bS = new Set(b.filter((x) => !kim(x)).map(S)), gor = new Set(), r = [];
+        for (const x of D) {
+          const k = kim(x);
+          if (!k) { const s = S(x); if (!gor.has(s)) { gor.add(s); r.push(x); } continue; }
+          if (gor.has(k)) continue; gor.add(k);
+          if (mL.has(k)) r.push(uclu(mB.get(k), mL.get(k), x));
+          else if (!mB.has(k)) r.push(x); // tabanda vardı, bellekte yok → burada silindi
+        }
+        for (const y of L) {
+          const k = kim(y);
+          if (!k) { const s = S(y); if (!gor.has(s) && !bS.has(s)) { gor.add(s); r.push(y); } continue; }
+          if (!mD.has(k) && !mB.has(k) && !gor.has(k)) { gor.add(k); r.push(y); } // yalnız burada yeni olan; tabanda olup dışarıda olmayan = dışarıda silindi → düşer
+        }
+        return diz(L, r);
+      }
+      return L;
+    }
+    return uclu;
+  })());
   const anahtar = () => 'abk:' + yol();
   function yolD(p) {
     if (p.length < 4) return `M${p[0]} ${p[1]}h0.01`;
@@ -333,8 +379,8 @@
     if (L.length > IZ_SINIR) L = L.sort(izSira).slice(L.length - IZ_SINIR); // sınır aşılırsa en eski izler gider (dizi sırası değil, zaman)
     DEPO.x = L;
   }
-  function depoAl() {
-    sonHam = oku(anahtar());
+  function depoAl(ham) {
+    sonAnah = anahtar(); sonHam = ham !== undefined ? ham : oku(sonAnah);
     let v = null; try { v = JSON.parse(sonHam || 'null'); } catch (e) { v = null; }
     DEPO = v && Array.isArray(v.o) ? v : { v: 1, o: [] };
     // aynı kimlik iki kez gelmişse (eşitleme birleşimi) en yeni damgalı kalır; izi «silindi» olan çizgi düşer
@@ -350,8 +396,11 @@
     clearTimeout(tazeZ); tazeZ = 0;
     if (KL.s && !KL.s.bitti) { tazeZ = setTimeout(depoTazele, 350); return; } // çizgi sürerken dokunma
     if (oku(anahtar()) === sonHam) return;
+    bellegeAl();
+  }
+  function bellegeAl(ham) { // ham verilirse (dış birleşimin sonucu) depo yerine o okunur
     const eski = new Map(); for (const o of DEPO.o) if (o && o.i != null) eski.set(o.i, o);
-    depoAl();
+    depoAl(ham);
     const duran = new Set();
     DEPO.o = DEPO.o.map((o) => {
       if (!o || o.i == null) return o;
@@ -393,7 +442,16 @@
     if (A && A.menu) { if (A.menuAcik()) { A.menuKapat(false); return; } A.menu(btn, og, sec, klavye, { ad: 'Katmanlar' }); menuIsaret(); return; }
     sec('yeni');
   }
+  // depo bu belge son okuduğundan beri DIŞARIDA değiştiyse (kökteki eşitleme çizgi sürerken birleştirdi, başka belge yazdı) önce birleştir; yoksa bu yazış oradakini ezer
+  function disBirlestir() {
+    if (anahtar() !== sonAnah) return;
+    const dis = oku(sonAnah); if (dis === sonHam) return;
+    const J = (s) => { try { const v = JSON.parse(s || 'null'); return v && Array.isArray(v.o) ? v : { v: 1, o: [] }; } catch (e) { return { v: 1, o: [] }; } };
+    clearTimeout(tazeZ); tazeZ = 0;
+    bellegeAl(JSON.stringify(UCLU(J(sonHam), JSON.parse(JSON.stringify(DEPO)), J(dis))));
+  }
   function sakla() {
+    disBirlestir();
     let j = JSON.stringify(DEPO);
     if (j.length > 600000 && Array.isArray(DEPO.x) && DEPO.x.length > 300) { DEPO.x = DEPO.x.slice().sort(izSira).slice(-300); j = JSON.stringify(DEPO); } // yer daralınca canlı çizgiden önce eski izler gider
     while (j.length > 600000 && DEPO.o.length > 1) { const x = DEPO.o.shift(); const it = OGE.get(x.i); if (it) { it.g.remove(); OGE.delete(x.i); } j = JSON.stringify(DEPO); }
