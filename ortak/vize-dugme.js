@@ -34,6 +34,7 @@
       bag: [
         ['soru-cozum/mto302e/cikarim-izle/', '▶ Çıkarım izle · soru tipleri', 'SYNOP çözme, istasyon modeli, hodograf, izobar, cephe, boş harita (izobar + L + cephe), adveksiyon, trof, kalınlık, yer rüzgârı, okluzyon, jet, termal rüzgâr, kararlılık, meteogram, harita ödevi: tahtada çiziliyormuş gibi adım adım, canlı benzetimle'],
         ['soru-cozum/mto302e/cikarim-izle/#/s17odevyer/1', '🗺 Harita ödevi · adım adım izle', 'Yer haritasından başlar; 850 hPa ve 700 / 500 / 300 hPa ayrı konular: her adımda haritanın neresine bakılacağı, tahtada çiziliyormuş gibi'],
+        ['soru-cozum/mto302e/harita-izle/', '🌐 Harita ↔ 3B adım adım', 'Cepheler ve siklon: harita, üç boyut ve kesit aynı sahnede; soğuk cephe, sıcak cephe, oklüzyon, dalga siklonu'],
         ['hava-analizi-proje-rehberi/', '🧭 Proje rehberi adım adım', 'Brifing sunumu, proje raporu ve sunumu adım adım'],
         ['soru-cozum/mto302e/sc2/', '◆ Soru çözümü 2 · 23 soru', 'İstasyon modelinden cephe ve okluzyona çözümlü set; her sorunun yanında ▶ adım adım izle'],
         ['soru-cozum/mto302e/', '📘 Soru çözüm kitabı', 'İzobar, trof, çekirdek, adveksiyon, barotropik / baroklinik: adım adım çözüm + ▶ adım adım izle'],
