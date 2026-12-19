@@ -1459,6 +1459,7 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
         }
       }
       baglamEkle(o, el); if (V && V.ay) o.ay = V.ay;
+      if (o2 && o2.katOn) { o.kat = tek(o2.katOn + (o.d ? ' · ' + KOD_GOR(o.d) : '')).slice(0, 60); try { katEkle(o.kat); } catch (e) { /* yok */ } } // KE: kırp notu kendi klasöründe (ders adıyla)
       if (o2 && o2.ek && typeof o2.ek === 'object') for (const k of Object.keys(o2.ek)) if (!(k in o)) o[k] = o2.ek[k]; // ek alanlar (ör. kırpma bölgesi kb); var olanların üstüne yazılmaz
       if (foto) { o.f = 1; FDB.koy(o.id, foto).then(() => { if (kId === o.id) fotoGoster(o); }).catch(() => ipucu('Fotoğraf saklanamadı.')); }
       DEPO.o.push(o); sakla(); bagla(true);
@@ -1964,7 +1965,7 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
   if (!menuBagla()) d.addEventListener('abmenu-hazir', menuBagla, { once: true });
   function panelCiz(kap, sek0) {
     let sek = sek0, q = '', bu = false, dr = '', kn = ''; const ef = new Set(), ACIK = new Set(); // ef: etiket süzgeci (biri bile varsa geçer) · dr: ders/kategori · kn: konu başlığı
-    kap.classList.add('abv-p');
+    kap.classList.add('abv-p'); kap.setAttribute('data-abmenu', 'yok'); // KE: satırlarda sitenin basılı tut menüsü yerine Notlarım menüsü (ortak/not-menu.js)
     const yazF = () => {
       DIS = disDepo();
       const V = DEPO.o.filter((o) => o.t !== 'n'), N = DEPO.o.filter((o) => o.t === 'n').concat(DIS.notlar), C = DIS.cizim, S = DIS.sayfa, CP = copOku().o, NK = nkOku().e;

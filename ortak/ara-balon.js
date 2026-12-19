@@ -35,7 +35,7 @@
   // (ders süzgeci, İngilizce), vurgu.js (tek görünür kod MTO 351E) değişti → '8d'. ESZ5 ARA5: SURUM (akici.js … öbür modüller) '8d'; ctrltik.js ve
   // yeni ara-kart.js (arama motoru + cevap kartı) '8e'.
   const SURUM3 = '9d'; // IST-013 kalem ucu basılı tut · IST-012 vurgu.js seçim şeridi + sessiz fotoğraflı not (IST-011 sol basılı tut)
-  const SURUM_D = { 'ctrltik.js': '9c', 'yuzen.js': SURUM3, 'menu.js': SURUM3, 'ara-kart.js': '8g', 'kalem.js': '9o', 'kalem-cekirdek.js': 'x6', 'kalem-ayar.js': 'x5', 'esitle.js': 'e2', 'akici.js': '9d', 'vurgu.js': '9t', 'cark.js': 'c11', 'sade.js': '9e', 'terim.js': '9d', 'klavye-gez.js': '9c' }; // HIZ 11 Ara: '9c' = başarım düzeltmeleri // ARA5: ctrltik + ara-kart değişti → 8e
+  const SURUM_D = { 'ctrltik.js': '9c', 'yuzen.js': SURUM3, 'menu.js': SURUM3, 'ara-kart.js': '8g', 'kalem.js': '9o', 'kalem-cekirdek.js': 'x6', 'kalem-ayar.js': 'x5', 'esitle.js': 'e2', 'akici.js': '9d', 'vurgu.js': '9u', 'cark.js': 'c11', 'sade.js': '9e', 'terim.js': '9d', 'klavye-gez.js': '9c' }; // HIZ 11 Ara: '9c' = başarım düzeltmeleri // ARA5: ctrltik + ara-kart değişti → 8e
   const oku = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const yaz = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* özel pencere */ } };
   const okuJ = (k) => { try { const x = JSON.parse(oku(k) || 'null'); return x && typeof x === 'object' ? x : {}; } catch (e) { return {}; } };
@@ -168,7 +168,7 @@ ${SB_INCE}{scrollbar-width:auto}
   else { const ilkKalem = (e) => { if (e.pointerType !== 'pen') return; removeEventListener('pointerdown', ilkKalem, true); removeEventListener('pointermove', ilkKalem, true); cekirdekYukle(); }; addEventListener('pointerdown', ilkKalem, { capture: true, passive: true }); addEventListener('pointermove', ilkKalem, { capture: true, passive: true }); }
   const kalemYukle = () => { if (kalemIstendi || window.AbKalem) return; // IST-010: iframe'lerde de (tam ekran kabuk, pencere, PDF)
     kalemIstendi = true; cekirdekYukle(); etk7Yukle('kalem.js'); };
-  { const ylt = /^abpn:/.test(window.name || ''), bos = window.requestIdleCallback || ((f) => setTimeout(f, 1200)); if (ylt) etk7Yukle('ctrltik.js'); if (UST) etk7Yukle('tamekran.js'); bos(() => { if (!ylt) etk7Yukle('ctrltik.js'); kalemYukle(); }, { timeout: 4000 }); } // ARA5 A6: tam ekran düğmesi beklemeden // etk7a-yukle
+  { const ylt = /^abpn:/.test(window.name || ''), bos = window.requestIdleCallback || ((f) => setTimeout(f, 1200)); if (ylt) etk7Yukle('ctrltik.js'); if (UST) etk7Yukle('tamekran.js'); etk7Yukle('son-bak.js'); etk7Yukle('not-menu.js'); bos(() => { if (!ylt) etk7Yukle('ctrltik.js'); kalemYukle(); }, { timeout: 4000 }); } // ARA5 A6: tam ekran düğmesi beklemeden // etk7a-yukle
   // ---------- kalemin ilk dokunuşu: kalem.js henüz yoksa olaylar kuyruğa girer, kalem.js hemen yüklenir ve kuyruğu oynatır ----------
   // window.__abKalemErken = [{x, y, t, pid, basinc, tus, tip: 'bas' | 'tasi' | 'bit' | 'iptal'}] (kalem.js erkenOynat ile aynı alanlar);
   // kalem.js devralınca kuyruk { devralindi: true } olur ve buradaki işleyiciler susar.

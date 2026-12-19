@@ -39,13 +39,30 @@
     if (!src) return;
     const s = d.createElement('script'); s.id = 'ab-kabuk-betik'; s.src = src; s.async = true; (d.head || H).appendChild(s);
   })();
+  // KE (20 Ara 2026, Akın: «sitenin her yerinde, eksiksiz, her zaman otomatik tam ekran»):
+  // · ana ekrana eklenen uygulama doğrudan tam ekran açılsın (iPhone dahil) → uygulama bildirimi + Apple meta, çalışma anında eklenir
+  // · eski «kapattım» ayarları (ab:tamekran = '0', çoğu yanlışlıkla) bir kez sıfırlanır; sonradan Ayarlar'dan kapatan yine kapatır
+  // · site menüsüyle çıkış yalnız o sayfa açıkken geçerli (sekme boyu sessionStorage kaldırıldı): sonraki sayfada yeniden zorlanır
+  (function () {
+    try {
+      let bu = d.currentScript && d.currentScript.src;
+      if (!bu) { const s = d.querySelector('script[src*="ortak/tamekran.js"]'); bu = s && s.src; }
+      if (bu && !d.querySelector('link[rel="manifest"]')) {
+        const l = d.createElement('link'); l.rel = 'manifest'; l.href = new URL('uygulama.webmanifest', bu).href; (d.head || H).appendChild(l);
+      }
+      [['mobile-web-app-capable', 'yes'], ['apple-mobile-web-app-capable', 'yes'], ['apple-mobile-web-app-status-bar-style', 'black-translucent']].forEach(([n, c]) => {
+        if (d.querySelector('meta[name="' + n + '"]')) return; const m = d.createElement('meta'); m.name = n; m.content = c; (d.head || H).appendChild(m);
+      });
+    } catch (e) { /* yok */ }
+    try { if (localStorage.getItem('ab:tamekran-goc') !== '2') { localStorage.removeItem('ab:tamekran'); localStorage.setItem('ab:tamekran-goc', '2'); } } catch (e) { /* yok */ }
+  })();
   const ist = H.requestFullscreen ? (o) => H.requestFullscreen(o) : H.webkitRequestFullscreen ? () => H.webkitRequestFullscreen() : null;
   if (!ist || d.fullscreenEnabled === false) { H.classList.add('ab-tam-yok'); window.__abTamEkran = { durum: () => ({ destek: false }), cevir: () => false, dene: () => false }; return; }
   const acik = () => { try { return localStorage.getItem('ab:tamekran') !== '0'; } catch (e) { return true; } };
   const ss = (k, v) => { try { if (v === undefined) return sessionStorage.getItem(k); sessionStorage.setItem(k, v); } catch (e) { return null; } return null; };
   const tamMi = () => !!(d.fullscreenElement || d.webkitFullscreenElement);
   const DOKUN = () => matchMedia('(pointer: coarse)').matches;
-  let bekliyor = false, kapatti = ss('ab:tamekran-kapat') === '1', sonRet = 0;
+  let bekliyor = false, kapatti = false, sonRet = 0; ss('ab:tamekran-kapat', '0');
   function dene(t) {
     if (kapatti || bekliyor || !acik() || tamMi() || d.visibilityState !== 'visible') return false;
     if (t && t.closest && (t.closest('video') || (DOKUN() && t.closest('input, textarea, select, [contenteditable=""], [contenteditable="true"]')))) return false;
@@ -82,7 +99,7 @@
   d.addEventListener('fullscreenchange', degisti); d.addEventListener('webkitfullscreenchange', degisti);
   function cevir() {
     if (tamMi()) {
-      kapatti = true; ss('ab:tamekran-kapat', '1');
+      kapatti = true;
       try { d.dispatchEvent(new CustomEvent('ab:tamekran-cikti')); } catch (x) { /* yok */ }
       try { const p = (d.exitFullscreen || d.webkitExitFullscreen).call(d); if (p && p.catch) p.catch(() => {}); } catch (x) { /* yok */ }
       return false;

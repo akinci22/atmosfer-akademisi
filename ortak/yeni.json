@@ -1,0 +1,101 @@
+{
+"v": 1,
+"o": [
+{
+"a": "Çıkarım izle · 302E",
+"alt": "harita ödevi 3 konu «daha ayrıntılı · sırayla» + Türkçe ↔ English kutuları",
+"u": "soru-cozum/mto302e/cikarim-izle/",
+"t": 1797703784000
+},
+{
+"a": "Çıkarım izle · 342E",
+"alt": "her adıma Türkçe ↔ English cümle cümle açıklama + boş açı kutuları",
+"u": "soru-cozum/mto342e/cikarim-izle/",
+"t": 1797703777000
+},
+{
+"a": "Harita Okulu adım adım",
+"alt": "her konunun sonunda ilgili soru tipine geçiş bağları",
+"u": "soru-cozum/mto302e/harita-izle/",
+"t": 1797686495000
+},
+{
+"a": "Çıkarım izle · 303E",
+"alt": "her adıma altı yeni açıklama açısı (sezgi, benzetme, sayıyla örnek, tersinden, sınav dili) ve ACİL özeti; ara özetler tek cümlelik sınav öze…",
+"u": "soru-cozum/mto303e/cikarim-izle/",
+"t": 1797685833000
+},
+{
+"a": "Eşitleme · uygulama",
+"alt": "silinen çizim hiçbir cihazdan geri gelmez, aynı kimlikli öğe çoğalmaz, geri alınan her yere döner; değişiklikten birkaç saniye sonra kendili…",
+"u": "soru-cozum/mto303e/kar-cfd/",
+"t": 1797668872000
+},
+{
+"a": "Çıkarım izle",
+"alt": "harita ödevi, şekil işaretleme, Junge; adım adresi + not araçları; «Adım adım izle» köprüleri",
+"u": "soru-cozum/mto302e/bloklar-hodograf/",
+"t": 1797638289000
+},
+{
+"a": "MTO 323 neden-sonuç izle",
+"alt": "aerosol optiği eklendi, 13 konu tam",
+"u": "soru-cozum/mto323/cikarim-izle/",
+"t": 1797456512000
+},
+{
+"a": "MTO 323",
+"alt": "parolalı 2. vize hazırlığı (15 konu, 102 soru) + ders sayfası VİZE kutusu",
+"u": "soru-cozum/mto323/hazirlik/",
+"t": 1797404335000
+},
+{
+"a": "Not düzeni",
+"alt": "silinen geri gelmez (3 yollu eşitleme), Notlarım çöp + klasör + Sayfalar, görünüm katmanları, araçlar her yerde",
+"u": "soru-cozum/mto303e/turetim/",
+"t": 1797379020000
+},
+{
+"a": "CFD",
+"alt": "vizeye öz, reMarkable defteriyle eş ayrı sayfa (vize-defter, bölüm başına defter sayfa no)",
+"u": "soru-cozum/mto303e/vize-defter/",
+"t": 1797375216000
+},
+{
+"a": "CFD vize",
+"alt": "üç anlatım katmanı",
+"u": "soru-cozum/mto303e/vize/",
+"t": 1797275858000
+},
+{
+"a": "EKO 201E son gece",
+"alt": "sınıf bilgisi düzeltildi",
+"u": "soru-cozum/eko201e/son-gece/",
+"t": 1797108177000
+},
+{
+"a": "Çark c3",
+"alt": "mini rehberler (Nasıl kullanılır? + /cark/ sayfası), çerçeve içi sayfalarda çark (elçi), uygulama kökü uyarlaması, klavyede modal tuşlar, ro…",
+"u": "cark/",
+"t": 1797089636000
+},
+{
+"a": "Yazı ailesi tek standart",
+"alt": "bütün alt sitelerde IBM Plex Sans (ortak/yazi, ön yükleme), ferah.css",
+"u": "soru-cozum/eko201e/calis/",
+"t": 1796972947000
+},
+{
+"a": "Sadelik",
+"alt": "Ders Kitaplığı ve CFD temelleri giriş metni kısa maddelere çevrildi",
+"u": "cfd-temelleri/",
+"t": 1796938596000
+},
+{
+"a": "EKO 201E vize hazırlığı · parolalı",
+"alt": "98 konu, 256 soru, 76 şekilli soru; atölye bankasında vize dışı TB Böl. 14 yerine Böl. 13 (10. baskıda 14, Üretim maliyetleri) + 256 soruya …",
+"u": "soru-cozum/eko201e/hazirlik/",
+"t": 1796722623000
+}
+]
+}

@@ -1761,7 +1761,7 @@ html[data-theme=dark] .abi-ayar select,html[data-tema=koyu] .abi-ayar select{bac
     ['kalemtus', 'N tuşu: kalemi aç / kapa', 'Yazı alanı dışında; Akademi uygulamasında kendi kalemi'],
     ['ctrltik', 'Ctrl+tık: bölümü ayrı pencerede aç', 'Simülasyon, şekil, formül, soru, bağ … sayfa içinde ayrı pencere'],
     ['ctrlbosluk', 'Ctrl+Boşluk: yeni arama paneli', 'Ayrı, bağımsız arama penceresi (en çok 3). Tablette Ctrl+Boşluk klavye dilini değiştirir: Ctrl+K ya da Ctrl\'e iki kez hızlı bas'],
-    ['tamekran', 'Telefonda otomatik tam ekran', 'İlk dokunuşta; çıkarsan o sayfa açıkken zorlanmaz'],
+    ['tamekran', 'Her yerde otomatik tam ekran', 'Her dokunuşta, tıkta ve tuşta yeniden girer · menüden çıkarsan yalnız o sayfa açıkken zorlanmaz'],
   ];
   const AYAR_EK = [];
   function pencereIle(f) {

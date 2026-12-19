@@ -1,0 +1,13 @@
+{
+  "name": "Atmosfer Akademisi",
+  "short_name": "Akademi",
+  "lang": "tr",
+  "start_url": "../",
+  "scope": "../",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "any",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [{ "src": "../akademi/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }]
+}

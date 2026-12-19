@@ -938,13 +938,21 @@ html[data-ab-temiz=saydam] [data-ab-tz]:hover,html[data-ab-temiz=kucuk] [data-ab
     if (k < 1) { c2 = d.createElement('canvas'); c2.width = Math.round(cv.width * k); c2.height = Math.round(cv.height * k); const x = c2.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(cv, 0, 0, c2.width, c2.height); }
     return tur === 'png' ? c2.toDataURL('image/png') : c2.toDataURL('image/jpeg', 0.92);
   };
+  // KE (20 Ara 2026, Akın: «kırpma kullanıldığında mutlaka otomatik not bırakılmış gibi alınsın, alanına özgü kategorilensin, kolayca silinsin»):
+  // her kırpma (buraya da, yeni sayfaya da) sessizce Notlarım'a fotoğraflı not olur; klasörü «✂ Kırpılanlar · <ders>», konusu bölgenin başlığı.
+  function kirpNot(r, cv, metin) {
+    const v = window.__abVurgu; if (!v || !v.not) return false;
+    try {
+      v.not(r.left + Math.min(14, r.width / 2), r.top + Math.min(14, r.height / 2), tuvalUri(cv, 1800, 'jpg'), { sessiz: true, katOn: '✂ Kırpılanlar', m: '✂ Kırpılan bölge' + (metin ? ` — «${metin}${metin.length >= 140 ? '…' : ''}»` : ''), ek: { kb: [r1(r.left + scrollX), r1(r.top + scrollY), r1(r.width), r1(r.height), r1(scrollX), r1(scrollY)] } });
+      return true;
+    } catch (e) { return false; }
+  }
   function kirpBitti(k, r, cv, metin, kaldir, bitir, ilkArac) {
     const uri = cv.width * cv.height <= 6e6 ? tuvalUri(cv, 4200, 'png') : tuvalUri(cv, 4200, 'jpg');
-    if (k === 'ekle') { bitir(); gorselEkle(uri, r.width, r.height); aracDis(ilkArac); return; }
+    if (k === 'ekle') { kaldir(); const ok = kirpNot(r, cv, metin); bitir(); gorselEkle(uri, r.width, r.height, ok); aracDis(ilkArac); return; }
     // yeni sayfa: önce Notlarım (bölgenin üstündeki öğeye bağlı; beyaz pencere henüz gizliyken), sonra pencere
     kaldir();
-    let notOk = false; const v = window.__abVurgu;
-    if (v && v.not) { try { v.not(r.left + Math.min(14, r.width / 2), r.top + Math.min(14, r.height / 2), tuvalUri(cv, 1800, 'jpg'), { sessiz: true, m: '✂ Kırpılan bölge' + (metin ? ` — «${metin}${metin.length >= 140 ? '…' : ''}»` : ''), ek: { kb: [r1(r.left + scrollX), r1(r.top + scrollY), r1(r.width), r1(r.height), r1(scrollX), r1(scrollY)] } }); notOk = true; } catch (e) { notOk = false; } }
+    const notOk = kirpNot(r, cv, metin);
     bitir();
     ac(() => {
       aracDis(ilkArac);
@@ -953,15 +961,15 @@ html[data-ab-temiz=saydam] [data-ab-tz]:hover,html[data-ab-temiz=kucuk] [data-ab
       GDB.koy(g.i, uri).then(() => {
         sayfaEkle(s, true);
         const s2 = SY(); if (s2 === s) { Z = sinir((kag.clientWidth - 24) / (r.width + 80), ZMIN, 3); ZM.set(s.i, Z); ZSIG.delete(s.i); zUygula(); kag.scrollTop = 0; kag.scrollLeft = 0; durumYaz(); }
-        ipucu(notOk ? 'Kırpılan bölge yeni sayfada · Notlarım’a da eklendi.' : 'Kırpılan bölge yeni sayfada.');
+        ipucu(notOk ? 'Kırpılan bölge yeni sayfada · Notlarım’a da not olarak eklendi (klasör «✂ Kırpılanlar»).' : 'Kırpılan bölge yeni sayfada.');
       }).catch(() => ipucu('Görsel saklanamadı (tarayıcı depolaması).'));
     });
   }
-  function gorselEkle(uri, w0, h0) {
+  function gorselEkle(uri, w0, h0, notOk) {
     if (!sayfa) return; const sy = SY();
     const gen = Math.max(120, sy.w - 40), k = Math.min(1, gen / w0);
     const g = { i: yeniId(), x: 20, y: r1(Math.max(40, kag.scrollTop / Z + 40)), w: r1(w0 * k), h: r1(h0 * k) };
-    GDB.koy(g.i, uri).then(() => { sy.g.push(g); adim({ t: 'gek', s: sy, g }); sakla(); if (SY() === sy) { gl.appendChild(gEl(g)); gk.appendChild(gkEl(g)); boyAyarla(); } ipucu('Kırpılan bölge sayfada (⠿ taşı · ◢ büyüt).'); }).catch(() => ipucu('Görsel saklanamadı.'));
+    GDB.koy(g.i, uri).then(() => { sy.g.push(g); adim({ t: 'gek', s: sy, g }); sakla(); if (SY() === sy) { gl.appendChild(gEl(g)); gk.appendChild(gkEl(g)); boyAyarla(); } ipucu(notOk ? 'Kırpılan bölge sayfada (⠿ taşı · ◢ büyüt) · Notlarım’a da not olarak eklendi.' : 'Kırpılan bölge sayfada (⠿ taşı · ◢ büyüt).'); }).catch(() => ipucu('Görsel saklanamadı.'));
   }
 
   // ---------- temiz ekran ----------
