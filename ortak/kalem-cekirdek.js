@@ -157,6 +157,7 @@
     ['el.kenar', 'el', 'sayi', 12, 'Kenar boşluğu', 'Kavisli ekranda yanlış dokunuşu azaltır', px(0, 56, 2)],
     ['el.alt', 'el', 'sayi', 12, 'Alt boşluk', 'Gezinme çubuğunun üstünde kalır', px(0, 96, 4)],
     ['el.yuzen', 'el', 'sec', 'oto', 'Yüzen düğmelerin yeri', 'Arama balonu, kalem düğmesi', { s: [['oto', 'Otomatik'], ['alt', 'Altta, el yanında'], ['orta', 'Ortada, el yanında'], ['ust', 'Üstte, el yanında']] }],
+    ['el.cekil', 'el', 'sec', 'oto', 'Gezinirken yüzen düğmeler', 'Aşağı inerken metni örtmesin diye kenara çekilir; yukarı çıkınca ya da kenardaki uca dokununca geri gelir', { s: [['oto', 'Telefonda kenara çekilsin'], ['hep', 'Her ekranda kenara çekilsin'], ['yok', 'Hep yerinde kalsın']] }],
     ['el.tutamak', 'el', 'ac', false, 'Kenar tutamağı', 'Kenardan içeri çekince araçlar başparmağın altına gelir'],
     ['el.menuAlt', 'el', 'ac', false, 'Menüler ve pencereler alttan açılsın', 'Tek elle üste uzanmadan'],
     ['el.geriDugme', 'el', 'ac', false, 'Alt köşede «geri» ve «yukarı» düğmeleri', ''],
@@ -739,7 +740,7 @@
     const koyOz = (ad, v) => { if (v) k.setAttribute(ad, v); else k.removeAttribute(ad); };
     koyOz('data-ab-el', taraf); koyOz('data-ab-yan', yan); koyOz('data-ab-rol', A.rol);
     koyOz('data-ab-tekel', A['el.tekEl'] ? '1' : ''); koyOz('data-ab-menualt', A['el.menuAlt'] ? '1' : '');
-    koyOz('data-ab-yuzen', A['el.yuzen'] === 'oto' ? '' : A['el.yuzen']); koyOz('data-ab-spen', c.spen ? '1' : '');
+    koyOz('data-ab-yuzen', A['el.yuzen'] === 'oto' ? '' : A['el.yuzen']); koyOz('data-ab-cekil', A['el.cekil'] === 'oto' ? '' : A['el.cekil']); koyOz('data-ab-spen', c.spen ? '1' : '');
     try {
       const s = k.style, spen = c.spen;
       s.setProperty('--ab-dug', (DUGME[A['el.dugme']] || 44) + 'px'); s.setProperty('--ab-aralik', A['el.aralik'] + 'px');
