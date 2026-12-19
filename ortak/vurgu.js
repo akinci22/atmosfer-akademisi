@@ -61,6 +61,13 @@
   // Metin vurgusunun sonunda simge rozeti; kutulu (formül/şekil) vurguda tutamağın içinde; İşaretlerim satırında ve aramada («formül», «geri bak»…).
   const ETK = [['bakti', '✓', 'Baktım: okudum, tamam'], ['coz', '✔', 'Çözdüm: çözümüm burada, kolay bulayım'],['geri', '↺', 'Sonra bak: yeniden oku'], ['soru', '?', 'Soru işareti: anlamadım, sorulacak'], ['formul', 'ƒ', 'Formül'], ['tanim', '≡', 'Tanım'], ['tip', '◎', 'Soru tipi: sınavda bu kalıpta soru çıkar'], ['bilgi', 'i', 'Bilgi: açıklama, bağlam, neden önemli']];
   const ETK_M = new Map(ETK.map((x) => [x[0], x]));
+  const ETK_KISA = { bakti: 'Baktım', coz: 'Çözdüm', geri: 'Sonra', soru: 'Soru', formul: 'Formül', tanim: 'Tanım', tip: 'Tip', bilgi: 'Bilgi' }; // N1-12: simgenin altında kısa ad (dokunmatikte title görünmez)
+  const bagTemiz = (s, n) => { // N1-9: bağlam satırı yalnız gösterimde temizlenir (çapa değişmez): arayüz yazıları atılır, bitişik TR+EN ayrılır, sözcük sınırında kesilir
+    let t = tek(String(s || '').replace(/📖?\s*Kaynak:\s*\S+(\s*·\s*sayfa(\s*\d+)?)?/g, ' ').replace(/S?ınav notu|📖/g, ' ').replace(/([a-zçğıöşüâîû.!?;:,)»])([A-ZÇĞİÖŞÜ«])/g, '$1 $2'));
+    if (t.length >= 30) t = t.replace(/^[a-zçğıöşü][^\s…]{0,13}\s+/, '… ').replace(/\s+[^\s….!?»]{1,3}$/, ' …'); // iki uçtaki yarım sözcükler
+    if (n && t.length > n) t = t.slice(0, n).replace(/\s+\S*$/, '') + ' …';
+    return t;
+  };
   const etkL = (o) => (Array.isArray(o && o.e) ? o.e.filter((k) => ETK_M.has(k)) : []);
   const yildiz = (o) => Math.max(0, Math.min(3, (o && +o.y) || 0));
   const etkSem = (o) => etkL(o).map((k) => ETK_M.get(k)[1]).join('') + '★'.repeat(yildiz(o));
@@ -679,7 +686,7 @@ html.abv-solde,html.abv-solde *{-webkit-user-select:none!important;user-select:n
 .abv-kart button:hover,.abv-kart button:focus-visible{background:rgba(29,95,214,.1);outline:none}
 .abv-kart .abv-r{padding:0;min-width:28px}
 .abv-kart{flex-wrap:wrap;max-width:min(94vw,560px)}
-.abv-kart .abv-e{padding:0;min-width:28px;font:700 15px/1 system-ui,sans-serif}
+.abv-kart .abv-e{padding:0 2px;min-width:34px;height:38px;flex-direction:column;gap:2px;font:700 15px/1 system-ui,sans-serif}.abv-e .abv-ek,.abv-not-et .abv-ek{display:block;font:500 9.5px/1 system-ui,sans-serif;font-style:normal;opacity:.8}
 .abv-kart .abv-e[aria-pressed=true]{background:#1d5fd6;color:#fff}
 .abv-kart .abv-yz{position:relative;touch-action:none;cursor:ns-resize;color:#d97706}.abv-kart .abv-yz sup{position:absolute;top:1px;right:2px;font:700 10px/1 system-ui,sans-serif}.abv-kart .abv-yz[aria-pressed=true]{background:#d97706;color:#fff}
 .abv-rz{position:fixed;left:0;top:0;z-index:2147481990;min-width:20px;height:20px;padding:0 4px;margin:0;border:1.5px solid #fff;border-radius:10px;background:var(--abv-c,#ffd43b);color:#111;font:700 12px/17px system-ui,sans-serif;letter-spacing:1px;box-shadow:0 1px 4px rgba(0,0,0,.3);cursor:pointer;pointer-events:auto}
@@ -710,7 +717,7 @@ img.abv-ic,canvas.abv-ic,picture.abv-ic,svg.abv-ic,figure.abv-ic{outline:3px sol
 .abv-p-et button[aria-pressed=true]{background:#1d5fd6;border-color:#1d5fd6;color:#fff}
 .abv-p-suz select{max-width:100%;min-width:0;flex:1 1 140px;height:30px;font:13px system-ui,sans-serif;border:1px solid rgba(0,0,0,.18);border-radius:8px;background:transparent;color:inherit}
 .abv-not-et{display:flex;flex-wrap:wrap;gap:4px;padding:2px 10px 4px}
-.abv-not-et button{min-width:28px;height:26px;padding:0 6px;border:1px solid rgba(0,0,0,.15);border-radius:13px;background:transparent;color:inherit;font:700 13px/1 system-ui,sans-serif;cursor:pointer}
+.abv-not-et button{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:40px;height:34px;padding:0 6px;border:1px solid rgba(0,0,0,.15);border-radius:13px;background:transparent;color:inherit;font:700 13px/1 system-ui,sans-serif;cursor:pointer}
 .abv-not-et button[aria-pressed=true]{background:#1d5fd6;border-color:#1d5fd6;color:#fff}
 .abv-kart .abv-r i{display:block;width:16px;height:16px;border-radius:50%;background:var(--r);box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
 .abv-kart .abv-r[aria-checked=true] i{box-shadow:0 0 0 2px #fff,0 0 0 4px #1d5fd6}
@@ -1009,7 +1016,7 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
     const o = bul(kartId); if (!o || !kart) return;
     kart.innerHTML = RENK.map((r, i) => `<button type="button" class="abv-r" data-a="r" data-i="${i}" role="radio" aria-checked="${(o.c || 0) === i}" aria-label="${r[1]}" title="${r[1]}"><i style="--r:${r[0]}"></i></button>`).join('')
       + '<span class="abv-ay" aria-hidden="true"></span>'
-      + ETK.map(([k, sm, ad]) => `<button type="button" class="abv-e" data-a="e" data-k="${k}" aria-pressed="${etkL(o).includes(k)}" title="${ad}" aria-label="${ad}"><b>${sm}</b></button>`).join('')
+      + ETK.map(([k, sm, ad]) => `<button type="button" class="abv-e" data-a="e" data-k="${k}" aria-pressed="${etkL(o).includes(k)}" title="${ad}" aria-label="${ad}"><b>${sm}</b><i class="abv-ek">${ETK_KISA[k] || ''}</i></button>`).join('')
       + `<button type="button" class="abv-e" data-a="ust" aria-pressed="${!!o.ust}" title="${o.ust ? 'Alt grubu çöz' : 'Alt grup yap: üstündeki vurgunun altına bağla'}" aria-label="${o.ust ? 'Alt grubu çöz' : 'Alt grup yap'}"><b>⤷</b></button>`
       + `<button type="button" class="abv-e abv-yz" data-a="yz" aria-pressed="${yildiz(o) > 0}" title="Önem: yukarı sürükle artır, aşağı sürükle azalt (tık: sıradaki)" aria-label="Önem: ${yildiz(o)} yıldız"><b>★</b><sup>${yildiz(o) || ''}</sup></button>`
       + '<span class="abv-ay" aria-hidden="true"></span>'
@@ -1485,7 +1492,7 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
     let kutu = null, kId = null, yZ = 0, yeniId = null;
     function notKutuKur() {
       kutu = d.createElement('section'); kutu.className = 'abv-not abv-ui'; kutu.hidden = true; kutu.setAttribute('role', 'dialog'); kutu.setAttribute('aria-label', 'Not');
-      kutu.innerHTML = `<div class="abv-not-bas"><span></span><button type="button" data-a="kapat" aria-label="Kapat (Esc)" title="Kapat (Esc)">${IK.x}</button></div><textarea placeholder="Notunu yaz… (kendiliğinden saklanır)" aria-label="Not"></textarea><img class="abv-not-foto" alt="Not fotoğrafı" hidden><div class="abv-not-et" role="group" aria-label="Notun etiketi"></div><div class="abv-not-alt"><span></span><button type="button" data-a="altla" title="En son yaptığın vurguyu bu notun altına koy">⤷ Son vurguyu altına</button><button type="button" data-a="sil" title="Notu sil">${IK.sil}Sil</button><button type="button" data-a="liste" title="Notlarım: bütün notlar, bağlamıyla">${IK.liste}Notlarım</button></div>`;
+      kutu.innerHTML = `<div class="abv-not-bas"><span></span><button type="button" data-a="kapat" aria-label="Kapat (Esc)" title="Kapat (Esc)">${IK.x}</button></div><textarea placeholder="Notunu yaz… (kendiliğinden saklanır)" aria-label="Not"></textarea><img class="abv-not-foto" alt="Not fotoğrafı" hidden><div class="abv-not-et" role="group" aria-label="Notun etiketi"></div><div class="abv-not-alt"><span></span><button type="button" data-a="altla" title="En son yaptığın vurguyu bu notun altına koy">⤷ Son vurguyu bu nota bağla</button><button type="button" data-a="sil" title="Notu sil">${IK.sil}Sil</button><button type="button" data-a="liste" title="Notlarım: bütün notlar, bağlamıyla">${IK.liste}Notlarım</button></div>`;
       const ta = kutu.querySelector('textarea');
       // her harfte metin depoya hemen yazılır (hafif: yalnız localStorage); panel / olay güncellemesi 280 ms sonra
       ta.addEventListener('input', () => { yazNot(true); clearTimeout(yZ); yZ = setTimeout(yazNot, 280); });
@@ -1527,7 +1534,7 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
       im.hidden = true; im.removeAttribute('src'); if (!o.f) return;
       FDB.al(o.id).then((u) => { if (u && kId === o.id) { im.src = u; im.hidden = false; } }).catch(() => {});
     }
-    function notEtk() { const o = kId && bul(kId), r = kutu && kutu.querySelector('.abv-not-et'); if (!o || !r) return; r.innerHTML = ETK.map(([k, sm, ad]) => `<button type="button" data-a="e" data-k="${k}" aria-pressed="${etkL(o).includes(k)}" title="${ad}" aria-label="${ad}">${sm}</button>`).join(''); }
+    function notEtk() { const o = kId && bul(kId), r = kutu && kutu.querySelector('.abv-not-et'); if (!o || !r) return; r.innerHTML = ETK.map(([k, sm, ad]) => `<button type="button" data-a="e" data-k="${k}" aria-pressed="${etkL(o).includes(k)}" title="${ad}" aria-label="${ad}">${sm}<i class="abv-ek">${ETK_KISA[k] || ''}</i></button>`).join(''); }
     function ac(id, o2 = {}) {
       const o = bul(id); if (!o) return;
       stil(); if (!kutu) notKutuKur();
@@ -1566,6 +1573,7 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
       if (c && c.kutu && !c.kutu.hidden) { const q = c.kutu.getBoundingClientRect(); yeni(q.left + q.width / 2, q.top + q.height / 2); return; }
       yeni(x, y);
     }
+    addEventListener('ab-esitle-once', () => { if (kutu && !kutu.hidden && kId) { clearTimeout(yZ); yazNot(); } }); // eşitleme birleştirmeden önce bekleyen yazı depoya
     return { css, yeni, ac, kapat, pinYerles, vurgudan, acik: () => !!(kutu && !kutu.hidden) };
   }
   if (NOT_ACIK) NOT = notKatmani();
@@ -1945,7 +1953,7 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
       if (dr) L = L.filter((o) => dersOf(o) === dr);
       if (kn) L = L.filter((o) => konuOf(o) === kn);
       const etkGoster = sek === 'v' || sek === 'n' || sek === 't';
-      const suz = sek === 'x' ? '' : `<div class="abv-p-suz">${etkGoster ? `<span class="abv-p-et" role="group" aria-label="Etikete göre süz">${ETK.map(([k, sm, ad]) => `<button type="button" data-ef="${k}" aria-pressed="${ef.has(k)}" title="${esc(ad)}" aria-label="${esc(ad.split(':')[0])} (${esay[k] || 0})">${sm}<small>${esay[k] || 0}</small></button>`).join('')}</span>` : ''}`
+      const suz = sek === 'x' ? '' : `<div class="abv-p-suz">${etkGoster ? `<span class="abv-p-et" role="group" aria-label="Etikete göre süz">${ETK.filter(([k]) => esay[k] || ef.has(k)).map(([k, sm, ad]) => `<button type="button" data-ef="${k}" aria-pressed="${ef.has(k)}" title="${esc(ad)}" aria-label="${esc(ad.split(':')[0])} (${esay[k] || 0})">${sm} ${ETK_KISA[k] || ''}<small>${esay[k] || 0}</small></button>`).join('')}</span>` : ''}`
         + `<select class="abv-p-dr" aria-label="Klasöre / derse göre süz"><option value="">Tüm klasörler</option>${DR.map((x) => `<option${x === dr ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select>`
         + `<select class="abv-p-kn" aria-label="Konu başlığına göre süz"><option value="">Tüm konu başlıkları</option>${KN.map((x) => `<option${x === kn ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select></div>`;
       L.sort((a, b) => (b.z || 0) - (a.z || 0));
@@ -1962,7 +1970,7 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
       const disBas = (o) => (o.t === 'c' ? IK.kalem + esc(o.n + ' kalem çizimi') : o.t === 'b' ? IK.kirp + esc(o.n + ' sayfa · kırpılmış / yeni sayfa') : esc(tek(o.m).slice(0, 220)));
       const disAlt = (o) => [o.t === 'n' ? 'kalem yazısı' : '', o.t === 'b' ? 'dokun: o sayfada defter açılır' : '', NK[o.id] ? '📁 ' + NK[o.id] : '', tarih(o.z)].filter(Boolean).join(' · ');
       const disSatir = (o) => `<li data-id="${esc(o.id)}" data-dis="${esc(o.dis)}"><button type="button" class="abv-p-git" ${gitBas}><span class="abv-cz" style="--r:${o.t === 'c' ? '#64748b' : o.t === 'b' ? '#7c3aed' : RENK[0][0]}"></span><span><b>${disBas(o)}</b>${((k) => (k ? `<small>${esc(k)}</small>` : ''))(disAlt(o))}</span></button>${ktD}${silD}</li>`;
-      const satir = (o) => o.dis ? disSatir(o) : `<li data-id="${esc(o.id)}"><span class="abv-p-tut" title="Tut ve sürükle: başka bir satırın üstüne bırak → onun alt grubu olur · en üstteki şeride bırak → alt gruptan çıkar" aria-hidden="true">⠿</span><button type="button" class="abv-p-git" ${gitBas}><span class="abv-cz" style="--r:${RENK[sinir(o.c || 0, 0, 4)][0]}"></span><span><b>${etkSem(o) ? `<em class="abv-p-e" title="${esc(etkAd(o))}">${esc(etkSem(o))}</em>` : ''}${esc(ozet(o))}</b>${o.f ? `<img class="abv-p-foto" data-foto="${esc(o.id)}" alt="Notun fotoğrafı">` : ''}${formulCiz(o)}<small>${esc([o.t === 'n' ? TURAD[o.kn || o.k] || '' : '', o.t === 'n' && o.y ? '«' + tek(o.y).slice(0, 70) + '»' : '', o.kat ? '📁 ' + o.kat : '', tarih(o.zd || o.z)].filter(Boolean).join(' · '))}</small></span></button>`
+      const satir = (o) => o.dis ? disSatir(o) : `<li data-id="${esc(o.id)}"><span class="abv-p-tut" title="Tut ve sürükle: başka bir satırın üstüne bırak → onun alt grubu olur · en üstteki şeride bırak → alt gruptan çıkar" aria-hidden="true">⠿</span><button type="button" class="abv-p-git" ${gitBas}><span class="abv-cz" style="--r:${RENK[sinir(o.c || 0, 0, 4)][0]}"></span><span><b>${etkSem(o) ? `<em class="abv-p-e" title="${esc(etkAd(o))}">${esc(etkSem(o))}</em>` : ''}${esc(ozet(o))}</b>${o.f ? `<img class="abv-p-foto" data-foto="${esc(o.id)}" alt="Notun fotoğrafı">` : ''}${formulCiz(o)}<small>${esc([o.t === 'n' ? TURAD[o.kn || o.k] || '' : '', o.t === 'n' && o.y ? '«' + bagTemiz(o.y, 70) + '»' : '', o.kat ? '📁 ' + o.kat : '', tarih(o.zd || o.z)].filter(Boolean).join(' · '))}</small></span></button>`
         + `<button type="button" class="abv-rn" data-a="renk" title="Rengi değiştir" aria-label="Rengi değiştir"><i style="--r:${RENK[sinir(o.c || 0, 0, 4)][0]}"></i></button>${ktD}${silD}${COC.has(o.id) ? `<details class="abv-p-alt"${ACIK.has(o.id) ? ' open' : ''}><summary>${COC.get(o.id).length} alt işaret</summary><ul>${COC.get(o.id).map(satir).join('')}</ul></details>` : ''}</li>`;
       // çöp kutusu satırları
       const copTur = { vg: 'Vurgu / not', ak: 'Uygulama yazısı / çizimi', abk: 'Sayfa çizimi', bz: 'Kırpılmış / yeni sayfa' };
