@@ -38,5 +38,39 @@
     "tip": "audio/mp4"
    }
   ]
+ },
+ "_genel": {
+  "ses": [
+   {
+    "d": "PD_342E_6232c556.m4a.kilit",
+    "sure": "27:32",
+    "tip": "audio/mp4",
+    "ad": "Podcast · bulut1"
+   },
+   {
+    "d": "PD_342E_2b6dee5b.m4a.kilit",
+    "sure": "10:07",
+    "tip": "audio/mp4",
+    "ad": "Podcast · bulut2"
+   },
+   {
+    "d": "PD_342E_b42f2955.m4a.kilit",
+    "sure": "10:23",
+    "tip": "audio/mp4",
+    "ad": "Podcast · bulut3"
+   },
+   {
+    "d": "PD_342E_34dddc30.m4a.kilit",
+    "sure": "15:13",
+    "tip": "audio/mp4",
+    "ad": "Podcast · bulut4"
+   },
+   {
+    "d": "PD_342E_67c8372a.m4a.kilit",
+    "sure": "21:54",
+    "tip": "audio/mp4",
+    "ad": "Podcast · bulut5"
+   }
+  ]
  }
 }
