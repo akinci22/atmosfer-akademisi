@@ -210,6 +210,13 @@
     "sure": "10:08",
     "tip": "audio/mp4"
    }
+  ],
+  "gorsel": [
+   {
+    "d": "IG_G2.png.kilit",
+    "ad": "İnfografik · Cepheler",
+    "tip": "image/png"
+   }
   ]
  },
  "s17odevyer": {
@@ -706,6 +713,13 @@
     "tip": "audio/mp4",
     "ad": "Podcast · Kararlılık, sondaj, hodograf · kararlilik2"
    }
+  ],
+  "gorsel": [
+   {
+    "d": "IG_G5.png.kilit",
+    "ad": "İnfografik · Kararlılık, sondaj, hodograf",
+    "tip": "image/png"
+   }
   ]
  },
  "s22sondaj": {
@@ -716,6 +730,13 @@
     "tip": "audio/mp4",
     "ad": "Podcast · Kararlılık, sondaj, hodograf · kararlilik2"
    }
+  ],
+  "gorsel": [
+   {
+    "d": "IG_G5.png.kilit",
+    "ad": "İnfografik · Kararlılık, sondaj, hodograf",
+    "tip": "image/png"
+   }
   ]
  },
  "s3hodograf": {
@@ -725,6 +746,58 @@
     "sure": "25:01",
     "tip": "audio/mp4",
     "ad": "Podcast · Kararlılık, sondaj, hodograf · kararlilik2"
+   }
+  ],
+  "gorsel": [
+   {
+    "d": "IG_G5.png.kilit",
+    "ad": "İnfografik · Kararlılık, sondaj, hodograf",
+    "tip": "image/png"
+   }
+  ]
+ },
+ "s10okluzyon": {
+  "gorsel": [
+   {
+    "d": "IG_G2.png.kilit",
+    "ad": "İnfografik · Cepheler",
+    "tip": "image/png"
+   }
+  ]
+ },
+ "s14meteogram": {
+  "gorsel": [
+   {
+    "d": "IG_G2.png.kilit",
+    "ad": "İnfografik · Cepheler",
+    "tip": "image/png"
+   }
+  ]
+ },
+ "s1synop": {
+  "gorsel": [
+   {
+    "d": "IG_G4.png.kilit",
+    "ad": "İnfografik · SYNOP ve istasyon",
+    "tip": "image/png"
+   }
+  ]
+ },
+ "s2model": {
+  "gorsel": [
+   {
+    "d": "IG_G4.png.kilit",
+    "ad": "İnfografik · SYNOP ve istasyon",
+    "tip": "image/png"
+   }
+  ]
+ },
+ "s20isaretle": {
+  "gorsel": [
+   {
+    "d": "IG_G4.png.kilit",
+    "ad": "İnfografik · SYNOP ve istasyon",
+    "tip": "image/png"
    }
   ]
  }
