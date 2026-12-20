@@ -41,6 +41,13 @@
     "sure": "16:46",
     "tip": "audio/mp4"
    }
+  ],
+  "gorsel": [
+   {
+    "d": "IG_H3.png.kilit",
+    "ad": "İnfografik · Soğuk bulut ve yağış",
+    "tip": "image/png"
+   }
   ]
  },
  "b8kararlilik": {
@@ -382,6 +389,33 @@
    {
     "d": "IG_H2.png.kilit",
     "ad": "İnfografik · Çekirdeklenme",
+    "tip": "image/png"
+   }
+  ]
+ },
+ "b6tohum": {
+  "gorsel": [
+   {
+    "d": "IG_H3.png.kilit",
+    "ad": "İnfografik · Soğuk bulut ve yağış",
+    "tip": "image/png"
+   }
+  ]
+ },
+ "b7bulut": {
+  "gorsel": [
+   {
+    "d": "IG_H3.png.kilit",
+    "ad": "İnfografik · Soğuk bulut ve yağış",
+    "tip": "image/png"
+   }
+  ]
+ },
+ "b10sis": {
+  "gorsel": [
+   {
+    "d": "IG_H3.png.kilit",
+    "ad": "İnfografik · Soğuk bulut ve yağış",
     "tip": "image/png"
    }
   ]
