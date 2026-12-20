@@ -7,6 +7,13 @@
     "sure": "9:39",
     "tip": "audio/mp4"
    }
+  ],
+  "gorsel": [
+   {
+    "d": "IG_H1.png.kilit",
+    "ad": "İnfografik · Parsel termodinamiği",
+    "tip": "image/png"
+   }
   ]
  },
  "b4kohler": {
@@ -36,6 +43,13 @@
     "ad": "Podcast · Kararlılık, LFC, CAPE",
     "sure": "14:47",
     "tip": "audio/mp4"
+   }
+  ],
+  "gorsel": [
+   {
+    "d": "IG_H1.png.kilit",
+    "ad": "İnfografik · Parsel termodinamiği",
+    "tip": "image/png"
    }
   ]
  },
@@ -224,6 +238,93 @@
     "d": "SL_342E_04d9801e.pdf.kilit",
     "tip": "application/pdf",
     "ad": "Slaytlar · midterm blueprint EN"
+   },
+   {
+    "d": "SL_342E_6c4432a7.pdf.kilit",
+    "tip": "application/pdf",
+    "ad": "Slaytlar · atmospheric stability and brun"
+   },
+   {
+    "d": "SL_342E_440e391f.pdf.kilit",
+    "tip": "application/pdf",
+    "ad": "Slaytlar · atmospheric thermodynamics exa"
+   },
+   {
+    "d": "SL_342E_73c17829.pdf.kilit",
+    "tip": "application/pdf",
+    "ad": "Slaytlar · atmospheric thermodynamics exa"
+   },
+   {
+    "d": "IG_342E_97d1a802.png.kilit",
+    "tip": "image/png",
+    "ad": "İnfografik · bulut fiziği nem hesaplama reh"
+   },
+   {
+    "d": "IG_342E_3f4b7c2e.png.kilit",
+    "tip": "image/png",
+    "ad": "İnfografik · bulut fiziği sınav analiz rehb"
+   },
+   {
+    "d": "IG_342E_48a44c61.png.kilit",
+    "tip": "image/png",
+    "ad": "İnfografik · bulut fiziği sınav rehberi"
+   },
+   {
+    "d": "IG_342E_ff54b2df.png.kilit",
+    "tip": "image/png",
+    "ad": "İnfografik · bulut fiziği ve yağış formülle"
+   },
+   {
+    "d": "IG_342E_e49be5d3.png.kilit",
+    "tip": "image/png",
+    "ad": "İnfografik · bulut mikro fiziği ve kristal"
+   },
+   {
+    "d": "IG_342E_510f1e59.png.kilit",
+    "tip": "image/png",
+    "ad": "İnfografik · bulut mikro fiziği özet kağıdı"
+   },
+   {
+    "d": "IG_342E_2e78c381.png.kilit",
+    "tip": "image/png",
+    "ad": "İnfografik · buz kristali büyüme rehberi"
+   },
+   {
+    "d": "SL_342E_b19a507c.pdf.kilit",
+    "tip": "application/pdf",
+    "ad": "Slaytlar · convective energy physics"
+   },
+   {
+    "d": "SL_342E_8662b0e1.pdf.kilit",
+    "tip": "application/pdf",
+    "ad": "Slaytlar · ice crystal blueprints"
+   }
+  ]
+ },
+ "b2kuvvet": {
+  "gorsel": [
+   {
+    "d": "IG_H1.png.kilit",
+    "ad": "İnfografik · Parsel termodinamiği",
+    "tip": "image/png"
+   }
+  ]
+ },
+ "b12fohn": {
+  "gorsel": [
+   {
+    "d": "IG_H1.png.kilit",
+    "ad": "İnfografik · Parsel termodinamiği",
+    "tip": "image/png"
+   }
+  ]
+ },
+ "b14kolon": {
+  "gorsel": [
+   {
+    "d": "IG_H1.png.kilit",
+    "ad": "İnfografik · Parsel termodinamiği",
+    "tip": "image/png"
    }
   ]
  }
