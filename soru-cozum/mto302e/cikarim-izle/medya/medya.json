@@ -781,6 +781,14 @@
     "ad": "İnfografik · SYNOP ve istasyon",
     "tip": "image/png"
    }
+  ],
+  "ses": [
+   {
+    "d": "s1synop.m4a.kilit",
+    "ad": "Podcast · SYNOP çözme",
+    "sure": "11:31",
+    "tip": "audio/mp4"
+   }
   ]
  },
  "s2model": {
@@ -789,6 +797,14 @@
     "d": "IG_G4.png.kilit",
     "ad": "İnfografik · SYNOP ve istasyon",
     "tip": "image/png"
+   }
+  ],
+  "ses": [
+   {
+    "d": "s2model.m4a.kilit",
+    "ad": "Podcast · İstasyon modeli",
+    "sure": "17:57",
+    "tip": "audio/mp4"
    }
   ]
  },
