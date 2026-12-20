@@ -38,6 +38,45 @@
     "sure": "15:40",
     "tip": "audio/mp4",
     "ad": "Podcast · pd frml"
+   },
+   {
+    "d": "PD_302E_d2825423.m4a.kilit",
+    "sure": "11:56",
+    "tip": "audio/mp4",
+    "ad": "Podcast · pd soru"
+   },
+   {
+    "d": "PD_302E_928d0b6d.m4a.kilit",
+    "sure": "10:45",
+    "tip": "audio/mp4",
+    "ad": "Podcast · pd"
+   }
+  ],
+  "gorsel": [
+   {
+    "d": "IG_302E_cab1cd6d.png.kilit",
+    "tip": "image/png",
+    "ad": "İnfografik · inf cheat"
+   },
+   {
+    "d": "IG_302E_afe4771e.png.kilit",
+    "tip": "image/png",
+    "ad": "İnfografik · inf entr"
+   },
+   {
+    "d": "IG_302E_6b3a9654.png.kilit",
+    "tip": "image/png",
+    "ad": "İnfografik · inf frml"
+   },
+   {
+    "d": "IG_302E_528f7140.png.kilit",
+    "tip": "image/png",
+    "ad": "İnfografik · inf soru"
+   },
+   {
+    "d": "SL_302E_4267cf65.pdf.kilit",
+    "tip": "application/pdf",
+    "ad": "Slaytlar · sld"
    }
   ]
  },
