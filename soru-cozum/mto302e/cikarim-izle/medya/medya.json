@@ -612,5 +612,35 @@
     "tip": "image/png"
    }
   ]
+ },
+ "s13kararlilik": {
+  "ses": [
+   {
+    "d": "PD_G5_b3afb65f.m4a.kilit",
+    "sure": "25:01",
+    "tip": "audio/mp4",
+    "ad": "Podcast · Kararlılık, sondaj, hodograf · kararlilik2"
+   }
+  ]
+ },
+ "s22sondaj": {
+  "ses": [
+   {
+    "d": "PD_G5_b3afb65f.m4a.kilit",
+    "sure": "25:01",
+    "tip": "audio/mp4",
+    "ad": "Podcast · Kararlılık, sondaj, hodograf · kararlilik2"
+   }
+  ]
+ },
+ "s3hodograf": {
+  "ses": [
+   {
+    "d": "PD_G5_b3afb65f.m4a.kilit",
+    "sure": "25:01",
+    "tip": "audio/mp4",
+    "ad": "Podcast · Kararlılık, sondaj, hodograf · kararlilik2"
+   }
+  ]
  }
 }
