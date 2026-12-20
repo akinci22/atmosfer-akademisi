@@ -18,5 +18,47 @@
     "tip": "audio/mp4"
    }
   ]
+ },
+ "_genel": {
+  "ses": [
+   {
+    "d": "PD_302E_bd85056e.m4a.kilit",
+    "sure": "13:30",
+    "tip": "audio/mp4",
+    "ad": "Podcast · Jet Akımları ve Sel Getiren At"
+   },
+   {
+    "d": "PD_302E_314184ce.m4a.kilit",
+    "sure": "25:47",
+    "tip": "audio/mp4",
+    "ad": "Podcast · pd entr"
+   },
+   {
+    "d": "PD_302E_786ffb67.m4a.kilit",
+    "sure": "15:40",
+    "tip": "audio/mp4",
+    "ad": "Podcast · pd frml"
+   }
+  ]
+ },
+ "s5cephe": {
+  "ses": [
+   {
+    "d": "s5cephe.m4a.kilit",
+    "ad": "Podcast · Yüzey cephe analizi",
+    "sure": "10:08",
+    "tip": "audio/mp4"
+   }
+  ]
+ },
+ "s17odevyer": {
+  "ses": [
+   {
+    "d": "s17odevyer.m4a.kilit",
+    "ad": "Podcast · Yer haritası ödevi",
+    "sure": "10:03",
+    "tip": "audio/mp4"
+   }
+  ]
  }
 }
