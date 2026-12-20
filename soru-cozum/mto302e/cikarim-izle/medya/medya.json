@@ -13,6 +13,11 @@
     "d": "IG_G1.png.kilit",
     "ad": "İnfografik · Yer haritası",
     "tip": "image/png"
+   },
+   {
+    "d": "SL_G1.pdf.kilit",
+    "ad": "Slaytlar · Yer haritası",
+    "tip": "application/pdf"
    }
   ]
  },
@@ -78,6 +83,11 @@
     "d": "IG_G3.png.kilit",
     "ad": "İnfografik · Üst seviye",
     "tip": "image/png"
+   },
+   {
+    "d": "SL_G3.pdf.kilit",
+    "ad": "Slaytlar · Üst seviye",
+    "tip": "application/pdf"
    }
   ]
  },
@@ -216,6 +226,11 @@
     "d": "IG_G1.png.kilit",
     "ad": "İnfografik · Yer haritası",
     "tip": "image/png"
+   },
+   {
+    "d": "SL_G1.pdf.kilit",
+    "ad": "Slaytlar · Yer haritası",
+    "tip": "application/pdf"
    }
   ]
  },
@@ -281,6 +296,11 @@
     "d": "IG_G3.png.kilit",
     "ad": "İnfografik · Üst seviye",
     "tip": "image/png"
+   },
+   {
+    "d": "SL_G3.pdf.kilit",
+    "ad": "Slaytlar · Üst seviye",
+    "tip": "application/pdf"
    }
   ]
  },
@@ -346,6 +366,11 @@
     "d": "IG_G3.png.kilit",
     "ad": "İnfografik · Üst seviye",
     "tip": "image/png"
+   },
+   {
+    "d": "SL_G3.pdf.kilit",
+    "ad": "Slaytlar · Üst seviye",
+    "tip": "application/pdf"
    }
   ]
  },
@@ -411,6 +436,11 @@
     "d": "IG_G3.png.kilit",
     "ad": "İnfografik · Üst seviye",
     "tip": "image/png"
+   },
+   {
+    "d": "SL_G3.pdf.kilit",
+    "ad": "Slaytlar · Üst seviye",
+    "tip": "application/pdf"
    }
   ]
  },
@@ -476,6 +506,11 @@
     "d": "IG_G3.png.kilit",
     "ad": "İnfografik · Üst seviye",
     "tip": "image/png"
+   },
+   {
+    "d": "SL_G3.pdf.kilit",
+    "ad": "Slaytlar · Üst seviye",
+    "tip": "application/pdf"
    }
   ]
  },
@@ -541,6 +576,11 @@
     "d": "IG_G3.png.kilit",
     "ad": "İnfografik · Üst seviye",
     "tip": "image/png"
+   },
+   {
+    "d": "SL_G3.pdf.kilit",
+    "ad": "Slaytlar · Üst seviye",
+    "tip": "application/pdf"
    }
   ]
  },
@@ -593,6 +633,12 @@
     "sure": "23:36",
     "tip": "audio/mp4",
     "ad": "Podcast · Üst seviye · trof9"
+   },
+   {
+    "d": "s12termal.m4a.kilit",
+    "ad": "Podcast · Termal rüzgâr",
+    "sure": "12:38",
+    "tip": "audio/mp4"
    }
   ],
   "gorsel": [
@@ -600,6 +646,11 @@
     "d": "IG_G3.png.kilit",
     "ad": "İnfografik · Üst seviye",
     "tip": "image/png"
+   },
+   {
+    "d": "SL_G3.pdf.kilit",
+    "ad": "Slaytlar · Üst seviye",
+    "tip": "application/pdf"
    }
   ]
  },
@@ -617,6 +668,11 @@
     "d": "IG_G1.png.kilit",
     "ad": "İnfografik · Yer haritası",
     "tip": "image/png"
+   },
+   {
+    "d": "SL_G1.pdf.kilit",
+    "ad": "Slaytlar · Yer haritası",
+    "tip": "application/pdf"
    }
   ]
  },
@@ -634,6 +690,11 @@
     "d": "IG_G1.png.kilit",
     "ad": "İnfografik · Yer haritası",
     "tip": "image/png"
+   },
+   {
+    "d": "SL_G1.pdf.kilit",
+    "ad": "Slaytlar · Yer haritası",
+    "tip": "application/pdf"
    }
   ]
  },
