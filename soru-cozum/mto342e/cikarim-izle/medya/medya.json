@@ -354,6 +354,14 @@
     "ad": "İnfografik · Parsel termodinamiği",
     "tip": "image/png"
    }
+  ],
+  "ses": [
+   {
+    "d": "b12fohn.m4a.kilit",
+    "ad": "Podcast · Föhn, çiy, kırağı",
+    "sure": "23:37",
+    "tip": "audio/mp4"
+   }
   ]
  },
  "b14kolon": {
@@ -433,6 +441,14 @@
     "ad": "İnfografik · Soğuk bulut ve yağış",
     "tip": "image/png"
    }
+  ],
+  "ses": [
+   {
+    "d": "b7bulut.m4a.kilit",
+    "ad": "Podcast · Bulut adı ve tabanı",
+    "sure": "15:34",
+    "tip": "audio/mp4"
+   }
   ]
  },
  "b10sis": {
@@ -441,6 +457,14 @@
     "d": "IG_H3.png.kilit",
     "ad": "İnfografik · Soğuk bulut ve yağış",
     "tip": "image/png"
+   }
+  ],
+  "ses": [
+   {
+    "d": "b10sis.m4a.kilit",
+    "ad": "Podcast · Sis türleri",
+    "sure": "18:30",
+    "tip": "audio/mp4"
    }
   ]
  }
