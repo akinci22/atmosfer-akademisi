@@ -763,6 +763,14 @@
     "ad": "İnfografik · Cepheler",
     "tip": "image/png"
    }
+  ],
+  "ses": [
+   {
+    "d": "s10okluzyon.m4a.kilit",
+    "ad": "Podcast · Oklüzyon",
+    "sure": "17:10",
+    "tip": "audio/mp4"
+   }
   ]
  },
  "s14meteogram": {
@@ -771,6 +779,14 @@
     "d": "IG_G2.png.kilit",
     "ad": "İnfografik · Cepheler",
     "tip": "image/png"
+   }
+  ],
+  "ses": [
+   {
+    "d": "s14meteogram.m4a.kilit",
+    "ad": "Podcast · Meteogram",
+    "sure": "20:19",
+    "tip": "audio/mp4"
    }
   ]
  },
@@ -814,6 +830,14 @@
     "d": "IG_G4.png.kilit",
     "ad": "İnfografik · SYNOP ve istasyon",
     "tip": "image/png"
+   }
+  ],
+  "ses": [
+   {
+    "d": "s20isaretle.m4a.kilit",
+    "ad": "Podcast · Şekil işaretleme",
+    "sure": "16:23",
+    "tip": "audio/mp4"
    }
   ]
  },
