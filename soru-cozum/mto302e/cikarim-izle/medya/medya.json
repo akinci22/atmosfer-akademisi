@@ -435,12 +435,6 @@
     "ad": "Podcast · Üst seviye · soru"
    },
    {
-    "d": "s11jet.m4a.kilit",
-    "ad": "Podcast · Jet ve izotak",
-    "sure": "14:46",
-    "tip": "audio/mp4"
-   },
-   {
     "d": "PD_G3_a38670a5.m4a.kilit",
     "sure": "12:42",
     "tip": "audio/mp4",
@@ -469,6 +463,12 @@
     "sure": "23:36",
     "tip": "audio/mp4",
     "ad": "Podcast · Üst seviye · trof9"
+   },
+   {
+    "d": "s11jet.m4a.kilit",
+    "ad": "Podcast · Jet ve izotak",
+    "sure": "16:12",
+    "tip": "audio/mp4"
    }
   ],
   "gorsel": [
