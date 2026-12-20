@@ -337,6 +337,14 @@
     "ad": "İnfografik · Parsel termodinamiği",
     "tip": "image/png"
    }
+  ],
+  "ses": [
+   {
+    "d": "b2kuvvet.m4a.kilit",
+    "ad": "Podcast · Kaldırma kuvveti",
+    "sure": "24:04",
+    "tip": "audio/mp4"
+   }
   ]
  },
  "b12fohn": {
@@ -364,6 +372,14 @@
     "ad": "İnfografik · Çekirdeklenme",
     "tip": "image/png"
    }
+  ],
+  "ses": [
+   {
+    "d": "b3kelvin.m4a.kilit",
+    "ad": "Podcast · Kelvin etkisi",
+    "sure": "13:41",
+    "tip": "audio/mp4"
+   }
   ]
  },
  "b5ccn": {
@@ -372,6 +388,14 @@
     "d": "IG_H2.png.kilit",
     "ad": "İnfografik · Çekirdeklenme",
     "tip": "image/png"
+   }
+  ],
+  "ses": [
+   {
+    "d": "b5ccn.m4a.kilit",
+    "ad": "Podcast · Aktive CCN",
+    "sure": "18:31",
+    "tip": "audio/mp4"
    }
   ]
  },
