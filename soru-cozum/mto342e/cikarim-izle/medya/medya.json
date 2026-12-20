@@ -371,6 +371,14 @@
     "ad": "İnfografik · Parsel termodinamiği",
     "tip": "image/png"
    }
+  ],
+  "ses": [
+   {
+    "d": "b14kolon.m4a.kilit",
+    "ad": "Podcast · Kolon suyu ve gizli ısı",
+    "sure": "13:34",
+    "tip": "audio/mp4"
+   }
   ]
  },
  "b3kelvin": {
@@ -414,6 +422,14 @@
     "ad": "İnfografik · Çekirdeklenme",
     "tip": "image/png"
    }
+  ],
+  "ses": [
+   {
+    "d": "b11higro.m4a.kilit",
+    "ad": "Podcast · Higroskopiklik",
+    "sure": "22:49",
+    "tip": "audio/mp4"
+   }
   ]
  },
  "b13junge": {
@@ -422,6 +438,14 @@
     "d": "IG_H2.png.kilit",
     "ad": "İnfografik · Çekirdeklenme",
     "tip": "image/png"
+   }
+  ],
+  "ses": [
+   {
+    "d": "b13junge.m4a.kilit",
+    "ad": "Podcast · Junge dağılımı",
+    "sure": "17:50",
+    "tip": "audio/mp4"
    }
   ]
  },
