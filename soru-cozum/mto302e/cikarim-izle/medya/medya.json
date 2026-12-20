@@ -7,6 +7,13 @@
     "sure": "13:39",
     "tip": "audio/mp4"
    }
+  ],
+  "gorsel": [
+   {
+    "d": "IG_G1.png.kilit",
+    "ad": "İnfografik · Yer haritası",
+    "tip": "image/png"
+   }
   ]
  },
  "s18odev850": {
@@ -195,6 +202,13 @@
     "ad": "Podcast · Yer haritası ödevi",
     "sure": "10:03",
     "tip": "audio/mp4"
+   }
+  ],
+  "gorsel": [
+   {
+    "d": "IG_G1.png.kilit",
+    "ad": "İnfografik · Yer haritası",
+    "tip": "image/png"
    }
   ]
  },
@@ -524,6 +538,13 @@
     "sure": "23:24",
     "tip": "audio/mp4"
    }
+  ],
+  "gorsel": [
+   {
+    "d": "IG_G1.png.kilit",
+    "ad": "İnfografik · Yer haritası",
+    "tip": "image/png"
+   }
   ]
  },
  "s9yerruzgar": {
@@ -533,6 +554,13 @@
     "ad": "Podcast · Yerde rüzgâr",
     "sure": "22:42",
     "tip": "audio/mp4"
+   }
+  ],
+  "gorsel": [
+   {
+    "d": "IG_G1.png.kilit",
+    "ad": "İnfografik · Yer haritası",
+    "tip": "image/png"
    }
   ]
  }
