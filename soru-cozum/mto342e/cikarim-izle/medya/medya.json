@@ -24,6 +24,13 @@
     "sure": "14:04",
     "tip": "audio/mp4"
    }
+  ],
+  "gorsel": [
+   {
+    "d": "IG_H2.png.kilit",
+    "ad": "İnfografik · Çekirdeklenme",
+    "tip": "image/png"
+   }
   ]
  },
  "b9bergeron": {
@@ -339,6 +346,42 @@
    {
     "d": "IG_H1.png.kilit",
     "ad": "İnfografik · Parsel termodinamiği",
+    "tip": "image/png"
+   }
+  ]
+ },
+ "b3kelvin": {
+  "gorsel": [
+   {
+    "d": "IG_H2.png.kilit",
+    "ad": "İnfografik · Çekirdeklenme",
+    "tip": "image/png"
+   }
+  ]
+ },
+ "b5ccn": {
+  "gorsel": [
+   {
+    "d": "IG_H2.png.kilit",
+    "ad": "İnfografik · Çekirdeklenme",
+    "tip": "image/png"
+   }
+  ]
+ },
+ "b11higro": {
+  "gorsel": [
+   {
+    "d": "IG_H2.png.kilit",
+    "ad": "İnfografik · Çekirdeklenme",
+    "tip": "image/png"
+   }
+  ]
+ },
+ "b13junge": {
+  "gorsel": [
+   {
+    "d": "IG_H2.png.kilit",
+    "ad": "İnfografik · Çekirdeklenme",
     "tip": "image/png"
    }
   ]
