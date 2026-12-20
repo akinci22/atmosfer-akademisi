@@ -1,0 +1,32 @@
+{
+ "b1ornek": {
+  "ses": [
+   {
+    "d": "b1ornek.m4a.kilit",
+    "ad": "Podcast · Kuru kaldırma ve ısıtma",
+    "sure": "9:39",
+    "tip": "audio/mp4"
+   }
+  ]
+ },
+ "b4kohler": {
+  "ses": [
+   {
+    "d": "b4kohler.m4a.kilit",
+    "ad": "Podcast · Köhler eğrisi",
+    "sure": "14:04",
+    "tip": "audio/mp4"
+   }
+  ]
+ },
+ "b9bergeron": {
+  "ses": [
+   {
+    "d": "b9bergeron.m4a.kilit",
+    "ad": "Podcast · Bergeron süreci",
+    "sure": "16:46",
+    "tip": "audio/mp4"
+   }
+  ]
+ }
+}

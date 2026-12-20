@@ -72,19 +72,21 @@
 
   let kok = null;
   function ciz() {
-    const id = konu(), m = liste && liste[id];
-    if (!m || !((m.ses || []).length + (m.gorsel || []).length)) { if (kok) kok.hidden = true; return; }
+    const id = konu(), m = (liste && id && liste[id]) || {}, gn = (liste && id && liste._genel) || {};
+    const gs = gn.ses || [], gg = gn.gorsel || [];
+    if (!((m.ses || []).length + (m.gorsel || []).length + gs.length + gg.length)) { if (kok) kok.hidden = true; return; }
     if (!kok) {
       const st = el('style'); st.textContent = css; document.head.appendChild(st);
       kok = el('div', 'akm'); document.body.appendChild(kok);
     }
     kok.hidden = false; kok.innerHTML = '';
-    const n = (m.ses || []).length, g = (m.gorsel || []).length;
-    const d = el('button', 'akm-d', (n ? '🎧 Podcast' : '') + (n && g ? ' · ' : '') + (g ? '🖼 Görsel ' + g : ''));
+    const n = (m.ses || []).length, g = (m.gorsel || []).length, ns = n + gs.length, ng = g + gg.length;
+    const d = el('button', 'akm-d', (ns ? '🎧 Podcast' : '') + (ns && ng ? ' · ' : '') + (ng ? '🖼 Görsel ' + ng : ''));
     d.setAttribute('aria-expanded', String(acik));
     const p = el('div', 'akm-p'); p.hidden = !acik;
     if (n) { p.appendChild(el('h4', '', 'Bu sorunun podcasti')); m.ses.forEach((x) => sesKur(p, x, id)); }
     if (g) { p.appendChild(el('h4', '', 'Görseller (soru grubu)')); m.gorsel.forEach((x) => gorselKur(p, x)); }
+    if (gs.length + gg.length) { p.appendChild(el('h4', '', 'Ders geneli')); gs.forEach((x) => sesKur(p, x, id)); gg.forEach((x) => gorselKur(p, x)); }
     d.onclick = () => { acik = !acik; p.hidden = !acik; d.setAttribute('aria-expanded', String(acik)); };
     kok.append(d, p);
   }
