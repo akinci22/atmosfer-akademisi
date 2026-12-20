@@ -16,6 +16,12 @@
     "ad": "Podcast · 850 hPa adveksiyon ödevi",
     "sure": "14:29",
     "tip": "audio/mp4"
+   },
+   {
+    "d": "PD_G3_670887ad.m4a.kilit",
+    "sure": "14:46",
+    "tip": "audio/mp4",
+    "ad": "Podcast · Üst seviye · kavram"
    }
   ]
  },
@@ -97,6 +103,66 @@
     "ad": "Podcast · Yer haritası ödevi",
     "sure": "10:03",
     "tip": "audio/mp4"
+   }
+  ]
+ },
+ "s19odevust": {
+  "ses": [
+   {
+    "d": "PD_G3_670887ad.m4a.kilit",
+    "sure": "14:46",
+    "tip": "audio/mp4",
+    "ad": "Podcast · Üst seviye · kavram"
+   }
+  ]
+ },
+ "s6adveksiyon": {
+  "ses": [
+   {
+    "d": "PD_G3_670887ad.m4a.kilit",
+    "sure": "14:46",
+    "tip": "audio/mp4",
+    "ad": "Podcast · Üst seviye · kavram"
+   }
+  ]
+ },
+ "s7trof": {
+  "ses": [
+   {
+    "d": "PD_G3_670887ad.m4a.kilit",
+    "sure": "14:46",
+    "tip": "audio/mp4",
+    "ad": "Podcast · Üst seviye · kavram"
+   }
+  ]
+ },
+ "s11jet": {
+  "ses": [
+   {
+    "d": "PD_G3_670887ad.m4a.kilit",
+    "sure": "14:46",
+    "tip": "audio/mp4",
+    "ad": "Podcast · Üst seviye · kavram"
+   }
+  ]
+ },
+ "s8kalinlik": {
+  "ses": [
+   {
+    "d": "PD_G3_670887ad.m4a.kilit",
+    "sure": "14:46",
+    "tip": "audio/mp4",
+    "ad": "Podcast · Üst seviye · kavram"
+   }
+  ]
+ },
+ "s12termal": {
+  "ses": [
+   {
+    "d": "PD_G3_670887ad.m4a.kilit",
+    "sure": "14:46",
+    "tip": "audio/mp4",
+    "ad": "Podcast · Üst seviye · kavram"
    }
   ]
  }
