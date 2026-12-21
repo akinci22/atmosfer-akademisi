@@ -216,6 +216,11 @@
     "d": "IG_G2.png.kilit",
     "ad": "İnfografik · Cepheler",
     "tip": "image/png"
+   },
+   {
+    "d": "SL_G2.pdf.kilit",
+    "ad": "Slaytlar · Cepheler",
+    "tip": "application/pdf"
    }
   ]
  },
@@ -725,6 +730,11 @@
     "d": "IG_G5.png.kilit",
     "ad": "İnfografik · Kararlılık, sondaj, hodograf",
     "tip": "image/png"
+   },
+   {
+    "d": "SL_G5.pdf.kilit",
+    "ad": "Slaytlar · Kararlılık, sondaj, hodograf",
+    "tip": "application/pdf"
    }
   ]
  },
@@ -748,6 +758,11 @@
     "d": "IG_G5.png.kilit",
     "ad": "İnfografik · Kararlılık, sondaj, hodograf",
     "tip": "image/png"
+   },
+   {
+    "d": "SL_G5.pdf.kilit",
+    "ad": "Slaytlar · Kararlılık, sondaj, hodograf",
+    "tip": "application/pdf"
    }
   ]
  },
@@ -771,6 +786,11 @@
     "d": "IG_G5.png.kilit",
     "ad": "İnfografik · Kararlılık, sondaj, hodograf",
     "tip": "image/png"
+   },
+   {
+    "d": "SL_G5.pdf.kilit",
+    "ad": "Slaytlar · Kararlılık, sondaj, hodograf",
+    "tip": "application/pdf"
    }
   ]
  },
@@ -780,6 +800,11 @@
     "d": "IG_G2.png.kilit",
     "ad": "İnfografik · Cepheler",
     "tip": "image/png"
+   },
+   {
+    "d": "SL_G2.pdf.kilit",
+    "ad": "Slaytlar · Cepheler",
+    "tip": "application/pdf"
    }
   ],
   "ses": [
@@ -797,6 +822,11 @@
     "d": "IG_G2.png.kilit",
     "ad": "İnfografik · Cepheler",
     "tip": "image/png"
+   },
+   {
+    "d": "SL_G2.pdf.kilit",
+    "ad": "Slaytlar · Cepheler",
+    "tip": "application/pdf"
    }
   ],
   "ses": [
