@@ -844,6 +844,11 @@
     "d": "IG_G4.png.kilit",
     "ad": "İnfografik · SYNOP ve istasyon",
     "tip": "image/png"
+   },
+   {
+    "d": "SL_G4.pdf.kilit",
+    "ad": "Slaytlar · SYNOP ve istasyon",
+    "tip": "application/pdf"
    }
   ],
   "ses": [
@@ -861,6 +866,11 @@
     "d": "IG_G4.png.kilit",
     "ad": "İnfografik · SYNOP ve istasyon",
     "tip": "image/png"
+   },
+   {
+    "d": "SL_G4.pdf.kilit",
+    "ad": "Slaytlar · SYNOP ve istasyon",
+    "tip": "application/pdf"
    }
   ],
   "ses": [
@@ -878,6 +888,11 @@
     "d": "IG_G4.png.kilit",
     "ad": "İnfografik · SYNOP ve istasyon",
     "tip": "image/png"
+   },
+   {
+    "d": "SL_G4.pdf.kilit",
+    "ad": "Slaytlar · SYNOP ve istasyon",
+    "tip": "application/pdf"
    }
   ],
   "ses": [
@@ -895,6 +910,11 @@
     "d": "IG_G6.png.kilit",
     "ad": "İnfografik · Kavramsal",
     "tip": "image/png"
+   },
+   {
+    "d": "SL_G6.pdf.kilit",
+    "ad": "Slaytlar · Kavramsal",
+    "tip": "application/pdf"
    }
   ],
   "ses": [
@@ -912,6 +932,11 @@
     "d": "IG_G6.png.kilit",
     "ad": "İnfografik · Kavramsal",
     "tip": "image/png"
+   },
+   {
+    "d": "SL_G6.pdf.kilit",
+    "ad": "Slaytlar · Kavramsal",
+    "tip": "application/pdf"
    }
   ],
   "ses": [
@@ -929,6 +954,11 @@
     "d": "IG_G6.png.kilit",
     "ad": "İnfografik · Kavramsal",
     "tip": "image/png"
+   },
+   {
+    "d": "SL_G6.pdf.kilit",
+    "ad": "Slaytlar · Kavramsal",
+    "tip": "application/pdf"
    }
   ],
   "ses": [
