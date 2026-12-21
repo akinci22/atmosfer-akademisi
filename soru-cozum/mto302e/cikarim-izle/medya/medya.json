@@ -758,6 +758,12 @@
     "sure": "25:01",
     "tip": "audio/mp4",
     "ad": "Podcast · Kararlılık, sondaj, hodograf · kararlilik2"
+   },
+   {
+    "d": "s3hodograf.m4a.kilit",
+    "ad": "Podcast · Hodograf",
+    "sure": "10:14",
+    "tip": "audio/mp4"
    }
   ],
   "gorsel": [
@@ -860,6 +866,14 @@
     "ad": "İnfografik · Kavramsal",
     "tip": "image/png"
    }
+  ],
+  "ses": [
+   {
+    "d": "s15kavram.m4a.kilit",
+    "ad": "Podcast · Kavramsal sorular",
+    "sure": "23:02",
+    "tip": "audio/mp4"
+   }
   ]
  },
  "s21blokaj": {
@@ -868,6 +882,14 @@
     "d": "IG_G6.png.kilit",
     "ad": "İnfografik · Kavramsal",
     "tip": "image/png"
+   }
+  ],
+  "ses": [
+   {
+    "d": "s21blokaj.m4a.kilit",
+    "ad": "Podcast · Blokaj",
+    "sure": "15:30",
+    "tip": "audio/mp4"
    }
   ]
  },
