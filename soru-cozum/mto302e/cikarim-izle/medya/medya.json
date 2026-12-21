@@ -209,6 +209,12 @@
     "ad": "Podcast · Yüzey cephe analizi",
     "sure": "10:08",
     "tip": "audio/mp4"
+   },
+   {
+    "d": "PD_G2_ded860f5.m4a.kilit",
+    "sure": "22:27",
+    "tip": "audio/mp4",
+    "ad": "Podcast · Cepheler · Soru çözümü"
    }
   ],
   "gorsel": [
@@ -723,6 +729,12 @@
     "ad": "Podcast · Kararlılık indisleri",
     "sure": "26:11",
     "tip": "audio/mp4"
+   },
+   {
+    "d": "PD_G5_b5a5ff94.m4a.kilit",
+    "sure": "17:28",
+    "tip": "audio/mp4",
+    "ad": "Podcast · Kararlılık, sondaj, hodograf · Soru çözümü"
    }
   ],
   "gorsel": [
@@ -751,6 +763,12 @@
     "ad": "Podcast · Sondaj okuma",
     "sure": "25:58",
     "tip": "audio/mp4"
+   },
+   {
+    "d": "PD_G5_b5a5ff94.m4a.kilit",
+    "sure": "17:28",
+    "tip": "audio/mp4",
+    "ad": "Podcast · Kararlılık, sondaj, hodograf · Soru çözümü"
    }
   ],
   "gorsel": [
@@ -779,6 +797,12 @@
     "ad": "Podcast · Hodograf",
     "sure": "10:14",
     "tip": "audio/mp4"
+   },
+   {
+    "d": "PD_G5_b5a5ff94.m4a.kilit",
+    "sure": "17:28",
+    "tip": "audio/mp4",
+    "ad": "Podcast · Kararlılık, sondaj, hodograf · Soru çözümü"
    }
   ],
   "gorsel": [
@@ -813,6 +837,12 @@
     "ad": "Podcast · Oklüzyon",
     "sure": "17:10",
     "tip": "audio/mp4"
+   },
+   {
+    "d": "PD_G2_ded860f5.m4a.kilit",
+    "sure": "22:27",
+    "tip": "audio/mp4",
+    "ad": "Podcast · Cepheler · Soru çözümü"
    }
   ]
  },
@@ -835,6 +865,12 @@
     "ad": "Podcast · Meteogram",
     "sure": "20:19",
     "tip": "audio/mp4"
+   },
+   {
+    "d": "PD_G2_ded860f5.m4a.kilit",
+    "sure": "22:27",
+    "tip": "audio/mp4",
+    "ad": "Podcast · Cepheler · Soru çözümü"
    }
   ]
  },
@@ -923,6 +959,12 @@
     "ad": "Podcast · Kavramsal sorular",
     "sure": "23:02",
     "tip": "audio/mp4"
+   },
+   {
+    "d": "PD_G6_6edc7743.m4a.kilit",
+    "sure": "22:26",
+    "tip": "audio/mp4",
+    "ad": "Podcast · Kavramsal · Soru çözümü"
    }
   ]
  },
@@ -945,6 +987,12 @@
     "ad": "Podcast · Blokaj",
     "sure": "15:30",
     "tip": "audio/mp4"
+   },
+   {
+    "d": "PD_G6_6edc7743.m4a.kilit",
+    "sure": "22:26",
+    "tip": "audio/mp4",
+    "ad": "Podcast · Kavramsal · Soru çözümü"
    }
   ]
  },
@@ -967,6 +1015,12 @@
     "ad": "Podcast · Proje vaka analizi",
     "sure": "22:59",
     "tip": "audio/mp4"
+   },
+   {
+    "d": "PD_G6_6edc7743.m4a.kilit",
+    "sure": "22:26",
+    "tip": "audio/mp4",
+    "ad": "Podcast · Kavramsal · Soru çözümü"
    }
   ]
  }
