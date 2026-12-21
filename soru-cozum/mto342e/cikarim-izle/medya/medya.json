@@ -13,6 +13,11 @@
     "d": "IG_H1.png.kilit",
     "ad": "İnfografik · Parsel termodinamiği",
     "tip": "image/png"
+   },
+   {
+    "d": "SL_H1.pdf.kilit",
+    "ad": "Slaytlar · Parsel termodinamiği",
+    "tip": "application/pdf"
    }
   ]
  },
@@ -30,6 +35,11 @@
     "d": "IG_H2.png.kilit",
     "ad": "İnfografik · Çekirdeklenme",
     "tip": "image/png"
+   },
+   {
+    "d": "SL_H2.pdf.kilit",
+    "ad": "Slaytlar · Çekirdeklenme",
+    "tip": "application/pdf"
    }
   ]
  },
@@ -64,6 +74,11 @@
     "d": "IG_H1.png.kilit",
     "ad": "İnfografik · Parsel termodinamiği",
     "tip": "image/png"
+   },
+   {
+    "d": "SL_H1.pdf.kilit",
+    "ad": "Slaytlar · Parsel termodinamiği",
+    "tip": "application/pdf"
    }
   ]
  },
@@ -336,6 +351,11 @@
     "d": "IG_H1.png.kilit",
     "ad": "İnfografik · Parsel termodinamiği",
     "tip": "image/png"
+   },
+   {
+    "d": "SL_H1.pdf.kilit",
+    "ad": "Slaytlar · Parsel termodinamiği",
+    "tip": "application/pdf"
    }
   ],
   "ses": [
@@ -353,6 +373,11 @@
     "d": "IG_H1.png.kilit",
     "ad": "İnfografik · Parsel termodinamiği",
     "tip": "image/png"
+   },
+   {
+    "d": "SL_H1.pdf.kilit",
+    "ad": "Slaytlar · Parsel termodinamiği",
+    "tip": "application/pdf"
    }
   ],
   "ses": [
@@ -370,6 +395,11 @@
     "d": "IG_H1.png.kilit",
     "ad": "İnfografik · Parsel termodinamiği",
     "tip": "image/png"
+   },
+   {
+    "d": "SL_H1.pdf.kilit",
+    "ad": "Slaytlar · Parsel termodinamiği",
+    "tip": "application/pdf"
    }
   ],
   "ses": [
@@ -387,6 +417,11 @@
     "d": "IG_H2.png.kilit",
     "ad": "İnfografik · Çekirdeklenme",
     "tip": "image/png"
+   },
+   {
+    "d": "SL_H2.pdf.kilit",
+    "ad": "Slaytlar · Çekirdeklenme",
+    "tip": "application/pdf"
    }
   ],
   "ses": [
@@ -404,6 +439,11 @@
     "d": "IG_H2.png.kilit",
     "ad": "İnfografik · Çekirdeklenme",
     "tip": "image/png"
+   },
+   {
+    "d": "SL_H2.pdf.kilit",
+    "ad": "Slaytlar · Çekirdeklenme",
+    "tip": "application/pdf"
    }
   ],
   "ses": [
@@ -421,6 +461,11 @@
     "d": "IG_H2.png.kilit",
     "ad": "İnfografik · Çekirdeklenme",
     "tip": "image/png"
+   },
+   {
+    "d": "SL_H2.pdf.kilit",
+    "ad": "Slaytlar · Çekirdeklenme",
+    "tip": "application/pdf"
    }
   ],
   "ses": [
@@ -438,6 +483,11 @@
     "d": "IG_H2.png.kilit",
     "ad": "İnfografik · Çekirdeklenme",
     "tip": "image/png"
+   },
+   {
+    "d": "SL_H2.pdf.kilit",
+    "ad": "Slaytlar · Çekirdeklenme",
+    "tip": "application/pdf"
    }
   ],
   "ses": [
