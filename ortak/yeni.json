@@ -2,6 +2,18 @@
 "v": 1,
 "o": [
 {
+"a": "Hidrometeoroloji projesi",
+"alt": "durum ve anlatı sayfası (parolalı, gizli) + ders sayfasında gizli bağ",
+"u": "soru-cozum/mto316/proje-durum/",
+"t": 1798037573000
+},
+{
+"a": "Gizli kısımlar · ana kural",
+"alt": "parolasız cihazda kilitli bağ/kutu hiç görünmez, parola bir kez girilir; MTO 323 sunum anlatısı (parolalı)",
+"u": "soru-cozum/mto323/sunum/",
+"t": 1798037003000
+},
+{
 "a": "CFD · 303E",
 "alt": "16 soru tipi adım adım + bölüm kartları (176 kart, 121 dokunulabilir terim, bölüme göre tanım), büyük yazı, sahnede tam ekran; soru sayfasın…",
 "u": "soru-cozum/mto303e/kartlar/",
@@ -72,12 +84,6 @@
 "alt": "vizeye öz, reMarkable defteriyle eş ayrı sayfa (vize-defter, bölüm başına defter sayfa no)",
 "u": "soru-cozum/mto303e/vize-defter/",
 "t": 1797375216000
-},
-{
-"a": "CFD vize",
-"alt": "üç anlatım katmanı",
-"u": "soru-cozum/mto303e/vize/",
-"t": 1797275858000
 }
 ]
 }

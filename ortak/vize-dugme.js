@@ -14,7 +14,7 @@
       baslik: 'Buraya kadarki konular · toparlama',
       alt: 'CFD’de şimdiye kadarki konuların hepsi tek yerde.',
       bag: [
-        ['soru-cozum/mto303e/kartlar/', '🃏 Bölüm kartları · büyük yazı', '16 bölüm, telefonda kart kart. Noktalı çizgili kelimeye dokun → tanım, formül, geçtiği kartlar; aşağı it ve tut → o adımın animasyonu; yazı boyutu A+ … A+++'],
+        ['soru-cozum/mto303e/kartlar/', '🃏 Bölüm kartları · büyük yazı', '16 bölüm, telefonda kart kart. Noktalı çizgili kelimeye dokun → tanım, formül, geçtiği kartlar; yukarı it ve tut → o adımın animasyonu; aşağı it ve tut → buraya kadar ne yaptık; yazı boyutu A+ … A+++'],
         ['soru-cozum/mto303e/cikarim-izle/', '▶ Soru tipleri adım adım · animasyonlu', '16 soru tipi: toplam türev, Euler, RK4, sonlu fark, PDE tipi, Laplace, sınır koşulu, Thomas, ısı, adveksiyon şemaları, von Neumann, dalga, türbülans, OpenFOAM, kod okuma; benzetimi kendin oynat'],
         ['soru-cozum/mto303e/kar-cfd/', '❄ Kar yağışı ve CFD', 'Deniz etkili kar, KKD rüzgâr ve fetch, 850 hPa–deniz farkı, model hatası; CFD sorusu ve kısa cevap'],
         ['soru-cozum/mto303e/turetim/', '◆ 6 konu odası', 'Taylor · FTCS · sınıflandırma · Laplace + GS · ısı · RK4 — son 1 saat / sınav yürüyüşü / öğrenci dili / tam türetim'],
@@ -65,6 +65,9 @@
       baslik: 'Buraya kadarki konular · toparlama',
       alt: 'Hidrometeoroloji için hazırlanan her şey burada.',
       bag: [
+        ['soru-cozum/mto316/anlati/', '📖 Büyük resimden projeye · anlatı', 'Genelden özele: her kavramda ne yapılıyor, amacı, formülü, gerçek hayatta nerede kullanılıyor, projende ne işe yarıyor; CFD, bulut fiziği, dinamik, sayısal yöntemler ve NWP bağlantısıyla'],
+        ['soru-cozum/mto316/kartlar/', '🃏 Bölüm kartları · büyük yazı', '19 bölüm, telefonda kart kart. Noktalı çizgili kelimeye dokun → tanım, formül, öteki derslerdeki karşılığı; yukarı it ve tut → o adımın animasyonu; aşağı it ve tut → buraya kadar ne yaptık'],
+        ['soru-cozum/mto316/cikarim-izle/', '▶ Soru tipleri adım adım · animasyonlu', '19 konu: su bütçesi, Z–R, Thiessen, IDF, PMP, risk, SCS-CN, birim hidrograf, Clark, Muskingum, D8, NSE ve proje akışı; benzetimi kendin oynat'],
         ['hec-hms/', '▶ HEC-HMS Okulu', 'Programa benzeyen etkileşimli benzetim ve üç uygulamalı anlatım: adım adım'],
         ['hidrometeoroloji-quiz/', '◆ HEC-HMS modelleri ve quiz hazırlığı', 'Ne · neden · ekranda ne; olası sorular ve tek sayfa formül kartı'],
         ['soru-cozum/mto316/', '📘 Soru çözüm kitabı · 45 soru', 'Su bütçesi, yağış ve ölçüm ağı, radar: adım adım çözüm'],
