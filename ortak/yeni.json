@@ -2,6 +2,12 @@
 "v": 1,
 "o": [
 {
+"a": "CFD · 303E",
+"alt": "16 soru tipi adım adım + bölüm kartları (176 kart, 121 dokunulabilir terim, bölüme göre tanım), büyük yazı, sahnede tam ekran; soru sayfasın…",
+"u": "soru-cozum/mto303e/kartlar/",
+"t": 1798019988000
+},
+{
 "a": "Takıldığın yerler",
 "alt": "160 kart",
 "u": "soru-cozum/mto302e/takildiklarim/",
@@ -42,12 +48,6 @@
 "alt": "silinen çizim hiçbir cihazdan geri gelmez, aynı kimlikli öğe çoğalmaz, geri alınan her yere döner; değişiklikten birkaç saniye sonra kendili…",
 "u": "soru-cozum/mto303e/kar-cfd/",
 "t": 1797668872000
-},
-{
-"a": "Çıkarım izle",
-"alt": "harita ödevi, şekil işaretleme, Junge; adım adresi + not araçları; «Adım adım izle» köprüleri",
-"u": "soru-cozum/mto302e/bloklar-hodograf/",
-"t": 1797638289000
 },
 {
 "a": "MTO 323 neden-sonuç izle",
