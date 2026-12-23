@@ -1,0 +1,48 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><title>Proje durumu</title><link rel="icon" href="data:,">
+<style>
+:root{--z:#f6f7fb;--k:#fff;--y:#111827;--s:#4b5563;--c:#e5e7eb;--l:#1f3b73;--t:#1d7a8c;--o:#c2410c;--ob:#fff4ec}
+@media (prefers-color-scheme:dark){:root{--z:#0f141c;--k:#171e29;--y:#e8ecf3;--s:#a6b0c0;--c:#2a3444;--l:#9cc3ff;--t:#5fc4d6;--o:#fb923c;--ob:#2a1d14}}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--z);color:var(--y);font:17px/1.6 "IBM Plex Sans","Segoe UI",system-ui,-apple-system,sans-serif}
+main{max-width:860px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 16px 64px}
+a{color:var(--l)}h1,h2,h3{line-height:1.25}h1{font-size:1.85rem;margin:.2em 0 .1em}h3{font-size:1.08rem;margin:22px 0 8px}
+h2{font-size:1.35rem;margin:34px 0 12px;padding-top:8px;border-top:2px solid var(--c)}
+.kic{margin:8px 0 0;color:var(--t);font-weight:700;font-size:.85rem;letter-spacing:.04em;text-transform:uppercase}.alt{margin:0;color:var(--s)}
+.bil{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}.bil span{background:var(--k);border:1px solid var(--c);border-radius:999px;padding:6px 12px;font-size:.88rem}
+.tek{background:var(--k);border:2px solid var(--l);border-radius:14px;padding:14px 16px;font-size:1.05rem}
+.not{color:var(--s);font-size:.92rem}
+.ds{display:grid;gap:8px}.dr{display:flex;gap:12px;align-items:flex-start;background:var(--k);border:1px solid var(--c);border-radius:12px;padding:10px 12px}
+.dr div{display:grid}.dr span:not(.rz){color:var(--s);font-size:.92rem}
+.rz{flex:none;border:1.5px solid;border-radius:999px;padding:1px 9px;font-size:.82rem;font-weight:700;white-space:nowrap;margin-top:2px}
+.eks li{margin:6px 0}
+.zc{list-style:none;padding:0;margin:0;border-left:3px solid var(--t)}.zc li{padding:0 0 14px 16px;position:relative}
+.zc li::before{content:'';position:absolute;left:-8px;top:6px;width:13px;height:13px;border-radius:50%;background:var(--t)}
+.zc .tr{display:block;color:var(--t);font-weight:700;font-size:.88rem}.zc p{margin:4px 0 0;color:var(--s)}
+.zn{counter-reset:z;list-style:none;padding:0;display:grid;gap:8px}.zn li{counter-increment:z;display:grid;grid-template-columns:auto 1fr;gap:2px 12px;background:var(--k);border:1px solid var(--c);border-radius:12px;padding:10px 12px}
+.zn li::before{content:counter(z);grid-row:span 2;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--l);color:#fff;font-weight:700}
+@media (prefers-color-scheme:dark){.zn li::before{color:#0f141c}}
+.zn span{color:var(--s);font-size:.95rem}
+details summary{cursor:pointer;font-weight:650}
+.pr,.sc{background:var(--k);border:1px solid var(--c);border-radius:12px;padding:12px 14px;margin:0 0 10px}.pr p,.sc p{margin:8px 0 0}
+.pr[open] summary,.sc[open] summary{color:var(--l)}
+.fm{font-family:"IBM Plex Mono",Consolas,monospace;font-size:.92rem;background:var(--ob);color:var(--o);border-radius:8px;padding:6px 10px;overflow-x:auto}
+.dn,.mt,.bg,.ot{display:grid;gap:8px}.dn div,.mt div,.bg div,.ot div{background:var(--k);border:1px solid var(--c);border-radius:12px;padding:10px 12px;display:grid;gap:2px}
+.dn span,.mt span,.bg span{color:var(--s);font-size:.95rem}
+.mt code{font-family:"IBM Plex Mono",Consolas,monospace;font-size:.88rem;color:var(--o);overflow-x:auto;white-space:nowrap}
+.ot .tr{color:var(--t);font-weight:700;font-size:.88rem}
+.ad li{margin:8px 0}
+.rb{background:var(--k);border:1px solid var(--c);border-left:4px solid var(--t);border-radius:12px;padding:12px 14px;margin:0 0 10px}
+.rb-u{display:flex;justify-content:space-between;gap:10px}.rb-u span{color:var(--s);font-size:.9rem;white-space:nowrap}.rb ul{margin:8px 0 0;padding-left:1.2em}
+</style><script src="../../../ortak/gizli.js"></script></head><body>
+<div id="akk-kok"><p style="padding:2rem 1rem;opacity:.7">Parolalı sayfa açılıyor…</p></div>
+<script src="../../../soru-cozum/ortak/kilit-ortak.js"></script>
+<script>
+(function(){var kok=document.getElementById('akk-kok');
+akKilit.jsonAl('sayfa.json.kilit',{iste:true,ad:"Proje durumu",geri:'../',geriAd:'Geri dön'}).then(function(o){
+ if(!o){kok.innerHTML='<p style="padding:2rem 1rem">Sayfa açılamadı. Yenile ya da biraz sonra dene.</p>';return;}
+ var t=document.createElement('div');t.innerHTML=o.html;kok.replaceWith.apply(kok,[].slice.call(t.childNodes));
+ (new Function(o.js))();});})();
+</script>
+
+</body></html>
