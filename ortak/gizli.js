@@ -1,7 +1,7 @@
 // Atmosfer Akademisi · gizli kısımlar (ortak/gizli.js, 23.12.2026 — ANA KURAL).
 // 1) Parolayla açılan her kısım, bu cihazda parola HİÇ girilmediyse görünmez: kilitli sayfaya giden bağ, onu taşıyan
 //    satır/kutu, «kilitli» düğmesi, parola kutusu. Ziyaretçi için o kısım hiç yokmuş gibidir.
-// 2) Parola bir kez girilir: anahtar kalıcı saklanır (10 yıl), süresi dolmuş eski kayıt da yenilenir; bir daha sorulmaz,
+// 2) Parola bir kez girilir: anahtar kalıcı saklanır (10 yıl), süresi dolmuş eski anahtar da yenilenir; bir daha sorulmaz,
 //    gizli kısımlar o cihazda kendiliğinden görünür.
 // Sayfanın <head>'inde EŞZAMANLI yüklenir (tools/ortak_enjekte.mjs koyar): gövde ayrıştırılırken eklenen bağları boyanmadan
 // işaretler. İlk giriş: herhangi bir sayfada adresin sonuna #kilit → parola formu (soru-cozum/ortak/kilit-ortak.js); ya da
@@ -91,8 +91,8 @@
     if (k && !bos(k)) k.removeAttribute('data-gizli');
   }
   if (!acik) {
-    const g = new MutationObserver((kayit) => {
-      for (const m of kayit) {
+    const g = new MutationObserver((degisim) => {
+      for (const m of degisim) {
         if (m.type === 'attributes') { if (m.target.tagName === 'A') { m.target.removeAttribute('data-gizli'); bag(m.target); } continue; }
         m.addedNodes.forEach(tara);
         if (m.target.nodeType === 1) yeniden(m.target);
@@ -115,6 +115,14 @@
   const hashBak = () => { if (location.hash === '#kilit' && !acik) gir(); };
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', hashBak); else hashBak();
   addEventListener('hashchange', hashBak);
+
+  // İçkin medya: anahtarlı cihazda ders sayfalarının içinde ilgili podcast parçası, infografik, slayt (ortak/medya-yerinde.js)
+  if (acik && window.top === window && !/\/soru-cozum\/dinle\//.test(location.pathname)) {
+    const m = d.createElement('script');
+    m.src = KOK + 'ortak/medya-yerinde.js';
+    m.async = true;
+    (d.head || html).appendChild(m);
+  }
 
   window.akGizli = { acik, kilitli: kilitliMi, gir };
 })();
