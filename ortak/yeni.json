@@ -2,6 +2,18 @@
 "v": 1,
 "o": [
 {
+"a": "Dinle",
+"alt": "podcast kitaplığı (ders → grup → konu), aynı sayfada infografik / PDF / adım adım, 0,5×–2× hız; 🎧 düğmesi parolasız cihazda yok",
+"u": "soru-cozum/dinle/",
+"t": 1798055722000
+},
+{
+"a": "Hidrometeoroloji · 351E",
+"alt": "19 izle konusu (su bütçesi, Z–R, alan ortalaması, ölçer ağı, çift kütle, IDF, Horton, PMP, dönüş aralığı, buharlaşma, Thornthwaite, SCS-CN, …",
+"u": "soru-cozum/mto316/cikarim-izle/",
+"t": 1798049575000
+},
+{
 "a": "Hidrometeoroloji · 351E",
 "alt": "büyük resimden projeye anlatı (14 bölüm, parolalı) + 5 izle konusu (kayıp SCS-CN, Clark, öteleme, metrikler, proje akışı) + bölüm kartları; …",
 "u": "soru-cozum/mto316/anlati/",
@@ -78,18 +90,6 @@
 "alt": "parolalı 2. vize hazırlığı (15 konu, 102 soru) + ders sayfası VİZE kutusu",
 "u": "soru-cozum/mto323/hazirlik/",
 "t": 1797404335000
-},
-{
-"a": "Not düzeni",
-"alt": "silinen geri gelmez (3 yollu eşitleme), Notlarım çöp + klasör + Sayfalar, görünüm katmanları, araçlar her yerde",
-"u": "soru-cozum/mto303e/turetim/",
-"t": 1797379020000
-},
-{
-"a": "CFD",
-"alt": "vizeye öz, reMarkable defteriyle eş ayrı sayfa (vize-defter, bölüm başına defter sayfa no)",
-"u": "soru-cozum/mto303e/vize-defter/",
-"t": 1797375216000
 }
 ]
 }

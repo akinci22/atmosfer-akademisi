@@ -1,4 +1,5 @@
 <!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="data:,">
+<meta name="color-scheme" content="light dark"><script>try{var H=document.documentElement;if(!H.getAttribute('data-theme')&&matchMedia('(prefers-color-scheme: dark)').matches)H.setAttribute('data-theme','dark')}catch(e){}</script>
 <title>MTO 323 · Vize II · Neden-sonuç zincirleri adım adım · Atmosfer Akademisi</title>
 <link rel="stylesheet" href="../../../ortak/ferah.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
@@ -243,6 +244,20 @@ html.ci-notvar .ci-notekle{display:inline-block}
 .ci-ust{position:sticky}
 html.ci-gom .ci-ust,html.ci-gom .ci-hiz,html.ci-gom #ci-bas{display:none!important}
 html.ci-gom body{font-size:16px}
+/* öteki derslerle bağ kutusu (a.bag) */
+.ci-bagl{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.ci-bagl li{border:1px solid #e3e7ee;border-left:4px solid #7b3fbf;border-radius:10px;padding:9px 12px;background:#fff}
+.ci-bagl li.ci-bt-cfd{border-left-color:#1f6fd1}.ci-bagl li.ci-bt-bulut{border-left-color:#5a8fd8}.ci-bagl li.ci-bt-dinamik{border-left-color:#e07b00}
+.ci-bagl li.ci-bt-sayisal{border-left-color:#1d7a46}.ci-bagl li.ci-bt-nwp{border-left-color:#b3261e}
+.ci-bagt{display:inline-block;font-size:13.5px;font-weight:700;letter-spacing:.01em;color:#3b4350;margin-bottom:3px}
+.ci-bagl p{margin:2px 0 6px;line-height:1.5}
+.ci-bagu{display:inline-block;border:1px solid #d3e2f8;border-radius:999px;padding:6px 12px;font-size:14.5px;font-weight:600;color:var(--vurgu);text-decoration:none;background:var(--zemin)}
+.ci-bagu:hover{background:var(--vz)}
+[data-theme=dark] .ci-bagl li{background:transparent;border-color:#39414d}
+[data-theme=dark] .ci-bagt{color:#c9d1dc}
+
+/* 23.12: hidro «Büyük resim» zincir SVG kendi başlığını taşır → motorun sahne etiketi başlığın üstüne binmesin */
+.ci-sahne:has(svg[data-ad^="Büyük resim · yağıştan"]) .ci-sahne-ad{display:none}
 
 </style>
 <script src="../../../ortak/gizli.js"></script></head><body>
@@ -256,4 +271,5 @@ akKilit.jsonAl('sayfa.json.kilit',{iste:true,ad:"Çıkarım izle",geri:'../',ger
  (new Function(o.js))();});})();
 </script>
 <script src="../../../ortak/ara-balon.js" defer></script>
+<script src="../../../soru-cozum/ortak/sinav-medya.js" defer></script>
 </body></html>
