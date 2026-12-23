@@ -7,6 +7,7 @@
 (() => {
   'use strict';
   if (window.__vizeDugme) return; window.__vizeDugme = 1;
+  try { const x = JSON.parse(localStorage.getItem('ak-defter-anahtar') || 'null'); if (!x || !x.k) return; } catch (e) { return; } // ANA KURAL 23.12: parola girilmemiş cihazda VİZE kutusu hiç yok
   const KOK = new URL('../', document.currentScript ? document.currentScript.src : location.href);
   const VIZE = {
     'mto-303': {

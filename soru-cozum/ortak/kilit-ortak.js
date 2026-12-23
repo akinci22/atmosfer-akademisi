@@ -18,13 +18,13 @@
   async function coz(anahtar, bayt) {
     return new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bayt.slice(0, 12) }, anahtar, bayt.slice(12)));
   }
-  function sakla(ham, uzun) {
-    try { localStorage.setItem(ANAHTAR, JSON.stringify({ k: b64e(ham), t: Date.now() + (uzun ? 30 * 864e5 : 12 * 36e5) })); } catch (e) { /* özel pencere */ }
+  function sakla(ham) { // 23.12.2026 ANA KURAL: parola bir kez girilir, kalıcı (10 yıl) saklanır
+    try { localStorage.setItem(ANAHTAR, JSON.stringify({ k: b64e(ham), t: Date.now() + 3650 * 864e5 })); } catch (e) { /* özel pencere */ }
   }
   async function saklanan() {
     try {
       const x = JSON.parse(localStorage.getItem(ANAHTAR) || 'null');
-      if (!x || x.t < Date.now()) return null;
+      if (!x || !x.k) return null; // süre bakılmaz: bir kez girilen parola kalıcı
       return await crypto.subtle.importKey('raw', b64(x.k), 'AES-GCM', false, ['decrypt']);
     } catch (e) { return null; }
   }
@@ -53,20 +53,19 @@
       kap.className = 'akk';
       kap.innerHTML = '<form autocomplete="on"><h2></h2><p>Bu bölüm parolayla açılır.</p>'
         + '<label for="akk-p">Parola</label><input id="akk-p" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" required>'
-        + '<label class="akk-h"><input type="checkbox" id="akk-hat"> Bu cihazda hatırla</label>'
         + '<button type="submit">Aç</button><p class="akk-x" role="alert" hidden>Parola yanlış.</p>'
         + (sec.geri ? '<p><a></a></p>' : '') + '</form>';
       kap.querySelector('h2').textContent = sec.ad || 'Parola';
       if (sec.geri) { const a = kap.querySelector('a'); a.href = sec.geri; a.textContent = sec.geriAd || 'Geri dön'; }
       document.body.appendChild(kap);
-      const form = kap.querySelector('form'), inp = kap.querySelector('#akk-p'), hat = kap.querySelector('#akk-hat'), hata = kap.querySelector('.akk-x'), dg = kap.querySelector('button');
+      const form = kap.querySelector('form'), inp = kap.querySelector('#akk-p'), hata = kap.querySelector('.akk-x'), dg = kap.querySelector('button');
       inp.focus();
       form.addEventListener('submit', async (e) => {
         e.preventDefault(); hata.hidden = true; dg.disabled = true;
         try {
           const k = await turet(inp.value);
           const v = await jsonCoz(k, bayt);
-          sakla(await crypto.subtle.exportKey('raw', k), hat.checked);
+          sakla(await crypto.subtle.exportKey('raw', k));
           kap.remove();
           tamam(v);
         } catch (err) { hata.hidden = false; inp.select(); } finally { dg.disabled = false; }
