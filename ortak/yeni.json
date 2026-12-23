@@ -2,10 +2,22 @@
 "v": 1,
 "o": [
 {
-"a": "Çıkarım izle · 302E",
-"alt": "harita ödevi 3 konu «daha ayrıntılı · sırayla» + Türkçe ↔ English kutuları",
+"a": "Takıldığın yerler",
+"alt": "160 kart",
+"u": "soru-cozum/mto302e/takildiklarim/",
+"t": 1797915989000
+},
+{
+"a": "Soru kartları 302E",
+"alt": "harita quizi desteleri (hızlı tur 42 · çizim ve okuma 37 · tuzaklar 22 · bütün 153), bağ #d=q-hizli",
+"u": "soru-cozum/mto302e/kartlar/",
+"t": 1797792069000
+},
+{
+"a": "Konu medyası · podcast / görsel",
+"alt": "eşitleme",
 "u": "soru-cozum/mto302e/cikarim-izle/",
-"t": 1797703784000
+"t": 1797769375000
 },
 {
 "a": "Çıkarım izle · 342E",
@@ -66,36 +78,6 @@
 "alt": "üç anlatım katmanı",
 "u": "soru-cozum/mto303e/vize/",
 "t": 1797275858000
-},
-{
-"a": "EKO 201E son gece",
-"alt": "sınıf bilgisi düzeltildi",
-"u": "soru-cozum/eko201e/son-gece/",
-"t": 1797108177000
-},
-{
-"a": "Çark c3",
-"alt": "mini rehberler (Nasıl kullanılır? + /cark/ sayfası), çerçeve içi sayfalarda çark (elçi), uygulama kökü uyarlaması, klavyede modal tuşlar, ro…",
-"u": "cark/",
-"t": 1797089636000
-},
-{
-"a": "Yazı ailesi tek standart",
-"alt": "bütün alt sitelerde IBM Plex Sans (ortak/yazi, ön yükleme), ferah.css",
-"u": "soru-cozum/eko201e/calis/",
-"t": 1796972947000
-},
-{
-"a": "Sadelik",
-"alt": "Ders Kitaplığı ve CFD temelleri giriş metni kısa maddelere çevrildi",
-"u": "cfd-temelleri/",
-"t": 1796938596000
-},
-{
-"a": "EKO 201E vize hazırlığı · parolalı",
-"alt": "98 konu, 256 soru, 76 şekilli soru; atölye bankasında vize dışı TB Böl. 14 yerine Böl. 13 (10. baskıda 14, Üretim maliyetleri) + 256 soruya …",
-"u": "soru-cozum/eko201e/hazirlik/",
-"t": 1796722623000
 }
 ]
 }

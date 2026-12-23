@@ -13,7 +13,8 @@
       baslik: 'Buraya kadarki konular · toparlama',
       alt: 'CFD’de şimdiye kadarki konuların hepsi tek yerde.',
       bag: [
-        ['soru-cozum/mto303e/cikarim-izle/', '▶ Çıkarım izle', 'Laplace (eliptik) ve ısı denklemi (parabolik) türetimi tahtada çiziliyormuş gibi adım adım: ne, neden, nereden + üç bakış'],
+        ['soru-cozum/mto303e/kartlar/', '🃏 Bölüm kartları · büyük yazı', '16 bölüm, telefonda kart kart. Noktalı çizgili kelimeye dokun → tanım, formül, geçtiği kartlar; aşağı it ve tut → o adımın animasyonu; yazı boyutu A+ … A+++'],
+        ['soru-cozum/mto303e/cikarim-izle/', '▶ Soru tipleri adım adım · animasyonlu', '16 soru tipi: toplam türev, Euler, RK4, sonlu fark, PDE tipi, Laplace, sınır koşulu, Thomas, ısı, adveksiyon şemaları, von Neumann, dalga, türbülans, OpenFOAM, kod okuma; benzetimi kendin oynat'],
         ['soru-cozum/mto303e/kar-cfd/', '❄ Kar yağışı ve CFD', 'Deniz etkili kar, KKD rüzgâr ve fetch, 850 hPa–deniz farkı, model hatası; CFD sorusu ve kısa cevap'],
         ['soru-cozum/mto303e/turetim/', '◆ 6 konu odası', 'Taylor · FTCS · sınıflandırma · Laplace + GS · ısı · RK4 — son 1 saat / sınav yürüyüşü / öğrenci dili / tam türetim'],
         ['soru-cozum/mto303e/vize-defter/', '📓 reMarkable defteriyle eş', 'Tabletteki türetim defterinin aynısı, bölüm başına defter sayfa no'],
