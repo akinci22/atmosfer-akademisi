@@ -114,6 +114,10 @@ button{font:inherit;color:inherit}
 .ci-pbas{font-size:1.36em;line-height:1.28;margin:0;letter-spacing:-.005em}
 /* «bu adımda neye çalışıyorum»: düz, okunur tek cümle */
 .ci-lead{margin:0;font-size:1.04em;line-height:1.58;color:var(--yazi)}
+/* adım sorusu: başlığın altında tek satır; adımda yazılanlar bu soruya cevaptır */
+.ci-asoru{display:flex;gap:10px;align-items:flex-start;margin:0;font-size:1.06em;line-height:1.5;font-weight:600;color:var(--yazi)}
+.ci-asoru-i{flex:none;width:1.55em;height:1.55em;border-radius:50%;display:grid;place-items:center;background:var(--vz);color:var(--vurgu);font-weight:700;font-size:.92em}
+.ci-cek{background:transparent;box-shadow:inset 0 0 0 1.5px var(--vurgu);color:var(--vurgu);font-weight:600}
 .ci-k{border-left:4px solid var(--cizgi);background:var(--kart);border-radius:12px;padding:10px 14px;margin:0}
 .ci-k h3{font-size:16px;margin:0 0 4px;color:var(--yazi);font-weight:700;letter-spacing:.01em}
 .ci-k p{margin:0}
@@ -426,6 +430,8 @@ html.ci-gomulu .ci-ana{padding:8px}
 @media print{.ci-ust,.ci-alt,.ci-karo{display:none!important}html.ci-var,html.ci-var body{height:auto;overflow:visible}#ci-kok{height:auto;display:block}.ci-ana{display:block}.ci-panel{overflow:visible}}
 /* yüzen kümenin kenardaki ucu sayacın üstüne gelmesin */
 @media (min-width:700px){html[data-ab-kume=kenar] .ci-alt{padding-right:30px}}
+/* giriş şemasında sağ alt köşe doludur: büyütme düğmesi sağ üste alınır */
+html.ci-giriste .ci-sahne:not(.h5a-tam) .h5a-tam-d{top:6px;bottom:auto}
 
 /* Odak eki (odak.js): çözüm görünümü anahtarı, kip, komut paleti, materyal çekmecesi. Renkler motorun belirteçlerinden (stil.css). */
 .od-ik{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;vertical-align:-4px}
@@ -772,7 +778,7 @@ html[data-theme=dark] .yk-liste{box-shadow:0 0 0 1px rgba(255,255,255,.06),0 14p
 a.ci-mb.yk-secili{background:var(--vz,#eef4fd);border-radius:4px}
 
 </style>
-<script src="../../../ortak/gizli.js"></script></head><body>
+</head><body>
 <div id="akk-kok"><p style="padding:2rem 1rem;opacity:.7">Parolalı sayfa açılıyor…</p></div>
 <script src="../../../soru-cozum/ortak/kilit-ortak.js"></script>
 <script>
