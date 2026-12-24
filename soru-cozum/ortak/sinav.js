@@ -579,7 +579,7 @@ ${konu ? `<section><h2 class="sv-etiket">Konu</h2><p class="sv-yan-k">${esc(konu
   function kesifUst() {
     const k = S.kesif, n = ana.querySelector('.kz-n'); if (!n) return;
     n.textContent = `${Math.min(k.i + 1, k.kuyruk.length)} / ${k.kuyruk.length}`;
-    ana.querySelector('.kz-ok').textContent = `· kayıtlı doğru ${dogruSay()} / ${B.sorular.length}${k.d + k.y ? ` · bu tur: doğru ${k.d}, tekrar ${k.y}` : ''}`;
+    ana.querySelector('.kz-ok').textContent = `· toplam doğru ${dogruSay()} / ${B.sorular.length}${k.d + k.y ? ` · bu tur: doğru ${k.d}, tekrar ${k.y}` : ''}`;
     const q = SORU.get(k.kuyruk[k.i]), s = ana.querySelector('#kz-konu'); if (s && q) s.value = q.konu;
   }
   function kesifYeni(ilk) {
@@ -596,7 +596,7 @@ ${konu ? `<section><h2 class="sv-etiket">Konu</h2><p class="sv-yan-k">${esc(konu
       akis.insertAdjacentHTML('beforeend', `<h2 class="kz-konu">${esc(ko ? ko.ad : 'Diğer sorular')}${ko && ko.hafta != null ? `<span>${ko.hafta}. hafta</span>` : ''}</h2>`);
     }
     const sec = d.createElement('section'); sec.className = 'kz-adim'; akis.appendChild(sec);
-    if (DURUM[q.id] === 1) sec.insertAdjacentHTML('beforeend', '<p class="kz-once">✓ Bunu daha önce doğru yaptın, kayıtlı</p>');
+    if (DURUM[q.id] === 1) sec.insertAdjacentHTML('beforeend', '<p class="kz-once">✓ Bunu daha önce doğru yaptın</p>');
     aktif = kartKur(q, { mod: 'kesif', kap: sec });
     kesifUst();
     if (!ilk) { let az = false; try { az = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { /* yok */ } sec.scrollIntoView({ block: 'start', behavior: az ? 'auto' : 'smooth' }); }
