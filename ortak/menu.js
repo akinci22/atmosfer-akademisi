@@ -20,7 +20,8 @@
              alt?: Oge[] | Oge[][] | () => (bunlar ya da Promise),   // iç içe (tembel olabilir)
              etiket?: true (küme başlığı, tıklanmaz) | ipucu?: true (küçük açıklama satırı, tıklanmaz) }
      Yüksek öncelikli sağlayıcının bölümleri üstte; «bas» ilk dönen sağlayıcıdan; aynı id iki kez gelirse ilki kalır.
-   Çağrı:      AbMenu.ac(el, x?, y?, { dokunma?, klavye? }) → bool · AbMenu.kapat() · AbMenu.acik (getter) · AbMenu.bildir(metin)
+   Çağrı:      AbMenu.ac(el, x?, y?, { dokunma?, klavye? }) → bool · AbMenu.ac(el | null, x, y, { yalniz: 'kement', ogeler: [{ id, ad, simge, etkin?, alt?, sec() }], baslik? })
+               → YALNIZ verilen öğeler (sağlayıcısız; iç içe, klavye, dokunmada alt sayfa aynı) · AbMenu.kapat() · AbMenu.acik (getter) · AbMenu.bildir(metin)
                AbMenu.baglam(el, x, y) → h · AbMenu.topla(h) → { bas, bolumler } (sınama) · yüklenince document «abmenu-hazir».
    Yerleşik sağlayıcılar (modülü yoksa satırı çıkmaz): seçim · formül / terim (AbTerim) · bağ / açılır · şekil · blok ([data-abctx]) ·
      öğe (düğme, sekme, başlık) · yüzen pencere (AbYuzen / AbPencere) · sayfa (ara, içindekiler, geri, tam ekran, tema, kalem, notlarım).
@@ -68,11 +69,12 @@
   // sitenin ortak kabuk yüzeyleri: kendi hareketleri var (sürükle, taşı) → basılı tut / iki parmak onlara karışmaz
   const KABUK = '.abm, .abe, .ab-balon, .ab-tut, .ab-ust, .ab-kulak, .ab-boy, .ab-menu, .ab-cip, .abi-ui, .abi-yuzey, .abp-bas, .abp-t, .abv-ui, .ab-ic, .kg-hud, .t9klavye-menu, .t9klavye-perde';
   // React Akademi kökü: orada t9klavye kendi sağ tık / basılı tut menüsünü yönetir (tur9-klavye.ts «html.t9klavye» sınıfını sagTikKur() ile birlikte koyar)
-  const reactKok = () => window.__t9sagtik === true || H.classList.contains('t9klavye');
+  const reactKok = () => window.__t9sagtik === true || H.classList.contains('t9klavye') || H.getAttribute('data-ab-kalem') === 'uygulama' || !!window.__akKomutTus || !!d.querySelector('meta[name="atmosfer-akademisi"][content="tek-kok"]');   // kisim.js ile aynı tanım
   const menuKapali = () => oku('ab:menu') === '0';
   // kalem «açık» = kipli oturum ya da süren çizgi; kalem-yalnız oturum (html.abi-oto / kalem-oto / t9kalem-oto: parmak ve fare serbest) açık sayılmaz
   const kalemAcik = () => {
     const c = H.classList;
+    if (c.contains('abi-kement')) return true;   // kement kipi
     if (c.contains('abi-ciziyor') || c.contains('kalem-ciziyor') || c.contains('t9kalem-ciziyor')) return true;
     if (c.contains('abi-kalemde') || c.contains('kalem-acik') || c.contains('t9kalem-tahta')) return true;
     if (c.contains('t9kalem-acik')) return !c.contains('t9kalem-oto');
@@ -160,6 +162,7 @@ html.abm-dok :is(a[href],img,button,summary,[role=button],[role=tab],figure,canv
 .abm-y{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
 .abm-o kbd{flex:none;margin-left:14px;padding:0;border:0;background:none;box-shadow:none;font:500 12.5px/1 system-ui,-apple-system,"Segoe UI",sans-serif;color:#5b6472;white-space:nowrap}
 .abm-ok{flex:none;margin-left:8px;color:#5b6472;font-size:17px;line-height:1}
+.abm-tik{flex:none;margin-left:10px;color:#0a84ff;font-weight:700;line-height:1}
 .abm-o.abm-on,.abm-o:focus-visible{background:#eff4ff;color:#1d4ed8;outline:none}
 .abm-o.abm-on>svg,.abm-o.abm-on kbd,.abm-o.abm-on .abm-ok{color:inherit}
 .abm-o:focus-visible{box-shadow:inset 0 0 0 2px #1d4ed8}
@@ -254,6 +257,7 @@ html.abm-dok :is(a[href],img,button,summary,[role=button],[role=tab],figure,canv
       b.querySelector('.abm-y').textContent = o.ad; if (o.tus && !A.sayfa) b.querySelector('kbd').textContent = o.tus;
       if (o.alt) { b.setAttribute('aria-haspopup', 'menu'); b.setAttribute('aria-expanded', 'false'); }
       if (o.kapali) b.setAttribute('aria-disabled', 'true');
+      if (o.__etkin) { b.setAttribute('role', 'menuitemcheckbox'); b.setAttribute('aria-checked', 'true'); b.querySelector('.abm-y').insertAdjacentHTML('afterend', '<span class="abm-tik" aria-hidden="true">✓</span>'); }   // yalnız «yalniz» öğelerinde (etkin)
       const s = { el: b, oge: o, pn: p }; b.__abm = s; p.S.push(s); el.appendChild(b);
     };
     if (geriAd != null) { satir({ id: '__geri', ad: geriAd || 'Geri', simge: IK.geri, geri: true }); if (bolumler.length) ayrac(); }
@@ -745,19 +749,38 @@ html.abm-dok :is(a[href],img,button,summary,[role=button],[role=tab],figure,canv
   // AÇ / KAPAT
   // =====================================================================================================================
   let sonTur = 'mouse', sonAcilis = 0;
+  // YALNIZ VERİLEN ÖĞELER (kement «⋯» vb.): sağlayıcılar toplanmaz; aynı panel, iç içe, klavye, dokunmada alt sayfa
+  // öğe = { id, ad, simge?, etkin? (basılı → ✓), kapali?, grup? (değişince ayraç), tus?, alt?: öğe[] | () => (öğe[] | Promise), sec(altId?) }
+  // alt öğenin kendi sec'i yoksa üst öğenin sec(alt.id)'si çalışır
+  function yalnizOge(o, ust) {
+    if (!o || !o.ad) return null;
+    if (o.etiket || o.ipucu) return { ad: String(o.ad), etiket: !!o.etiket, ipucu: !!o.ipucu };
+    const x = { id: o.id != null ? String(o.id) : undefined, ad: String(o.ad), simge: o.simge || '', tus: o.tus, kapali: !!o.kapali, __etkin: o.etkin === true,
+      calistir: () => { if (typeof o.sec === 'function') o.sec(); else if (ust && typeof ust.sec === 'function') ust.sec(o.id); } };
+    if (o.alt) x.alt = () => { let A = o.alt; if (typeof A === 'function') A = A(); return A && typeof A.then === 'function' ? A.then((L) => yalnizCevir(L, o), () => []) : yalnizCevir(A, o); };
+    return x;
+  }
+  function yalnizCevir(A, ust) { // öğe[] | öğe[][] → Oge[][] (sıra korunur; grup değişince yeni bölüm)
+    if (!Array.isArray(A)) return [];
+    const B = [];
+    if (Array.isArray(A[0])) A.forEach((L) => B.push((Array.isArray(L) ? L : []).map((o) => yalnizOge(o, ust)).filter(Boolean)));
+    else { let g = null, L = null; for (const o of A) { const x = yalnizOge(o, ust); if (!x) continue; const og = o.grup || ''; if (!L || og !== g) { L = []; B.push(L); g = og; } L.push(x); } }
+    return B.filter((L) => L.length);
+  }
   function ac(el, x, y, o) {
     o = o || {};
     if (!el || el.nodeType !== 1) el = d.activeElement && d.activeElement !== d.body ? d.activeElement : d.body;
     if (!el) return false;
     const klavye = !!o.klavye, dokunma = o.dokunma != null ? !!o.dokunma : (!klavye && sonTur === 'touch');
     if (x == null || y == null) { const r = el.getBoundingClientRect(); x = r.left + Math.min(28, r.width / 2); y = Math.min(r.bottom, innerHeight - 8); }
-    const h = baglam(el, x, y, { dokunma, klavye, kalem: sonTur === 'pen' });
-    const M = topla(h);
+    let M;
+    if (o.yalniz) { const bs = o.baslik ? (typeof o.baslik === 'string' ? { ad: o.baslik } : o.baslik) : null; M = { bas: bs, bolumler: yalnizCevir(o.ogeler) }; }
+    else M = topla(baglam(el, x, y, { dokunma, klavye, kalem: sonTur === 'pen' }));
     if (!M.bolumler.length) return false;
     hepsiniKapat('yeni');
     const g = gostericiSec(), ot = g === G ? { x: 0, y: 0, k: 1 } : otele();
     UZAK = g === G ? null : g;
-    try { g.goster(M, ot.x + x * ot.k, ot.y + y * ot.k, { dokunma, klavye, gercekOdak: g === G && klavye, kapaninca: () => { if (UZAK === g) UZAK = null; } }); }
+    try { g.goster(M, ot.x + x * ot.k, ot.y + y * ot.k, { dokunma, klavye, gercekOdak: g === G && klavye, kapaninca: (n) => { if (UZAK === g) UZAK = null; if (typeof o.kapaninca === 'function') { try { o.kapaninca(n); } catch (e) { /* yok */ } } } }); }
     catch (e) { UZAK = null; return false; }
     sonAcilis = simdi();
     return true;
@@ -894,6 +917,7 @@ html.abm-dok :is(a[href],img,button,summary,[role=button],[role=tab],figure,canv
     if (klv && z - sonAcilis < 700 && herhangiAcik()) { e.preventDefault(); return; }   // tuşla az önce açtık
     if (!klv && e.shiftKey) return;                                                     // Shift + sağ tık: tarayıcının menüsü
     if (tur === 'pen') { e.preventDefault(); return; }                                   // kalem tuşu silgidir: menü yok (yazı alanında da; §4.2 «her zaman»)
+    if (!klv && tur !== 'touch' && kalemAcik()) return;                                   // çizim / kement kipinde sağ tık sitenin menüsünü açmaz
     if (yaziAlani(t) || t.closest('[data-abmenu="yok"]')) return;
     if (tur === 'touch') {
       if (z - ikiSon < 900) { e.preventDefault(); return; }
@@ -1001,7 +1025,7 @@ html.abm-dok :is(a[href],img,button,summary,[role=button],[role=tab],figure,canv
 
   // =====================================================================================================================
   const AbMenu = {
-    surum: SURUM, ekle, ac, bildir, baglam, topla,
+    surum: SURUM, ekle, ac, bildir, baglam, topla, yalniz: true, // yalniz: ac(…, {yalniz, ogeler}) desteklenir (kement-menu.js buna bakar)
     kapat: () => hepsiniKapat('istek'),
     sil: (ad) => { const i = SAGLAYICI.findIndex((s) => s.ad === ad); if (i >= 0) SAGLAYICI.splice(i, 1); return i >= 0; },
     durum: () => ({ acik: herhangiAcik(), yerel: G.durum(), uzak: !!(UZAK && UZAK.acik()), react: reactKok(), saglayici: SAGLAYICI.map((s) => s.ad), tut: !!TUT, sec: !!KAY }),

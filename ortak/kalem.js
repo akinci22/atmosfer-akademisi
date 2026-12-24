@@ -9,7 +9,7 @@
    ya da ayrı pencereye) göre saklanır; o öğe gezinse / sayfa değişse de yazının üstünde kalır. Rota (#…/…) başına ayrı. Sabit kabukların
    (üst çubuk, çekmece, pencere) altında kalan sayfa çizgileri kırpılır.
    Depo (localStorage, try/catch): abk:<yol> {v:1, o:[{i, a: seçici, h: rota, r: renk, w: kalınlık, f: fosforlu, p: [x,y,…] bağlı yerel]}]} ·
-   ab:arac ('0' = araç düğmesi yok) · ab:kalemtus ('0' = N tuşu kapalı) · ab:krenk (son renk); sessionStorage abk:gizli ('1' = çizimler gizli).
+   ab:arac ('0' = araç düğmesi yok) · ab:kalemtus ('0' = N tuşu kapalı) · ab:krenk (son renk). Çizim katmanı her açılışta gizli gelir (aşağıda K8).
    Öbür katmanlara kanca: window.AbKalem = { ac(kip), kapat(), acik(), kip(), kipEkle({id, ad, ik, sira, isle:{bas,tasi,bit,iptal}}),
    menuEkle({id, ad, sec}), capa:{bul, secici, rota, olc, sec}, yerles() }; 'abkalem' olayı {acik, kip, oto, hap}.
 
@@ -39,7 +39,15 @@
      (.abi-yuzey[data-p=gez]); tarayıcı kalemi de gezdirirse (erken pointercancel) bir daha denenmez: ab:kalem-ta = '0'.
    · Kasma yok: ıslak mürekkep tuvalde (getContext('2d', {desynchronized: true})), yalnız yeni parçalar, kare başına bir boyama (rAF);
      getCoalescedEvents + pointerrawupdate (varsa); çizerken DOM okunmaz; uzun yol saklanırken 600 noktalık parçalara bölünür (geri al tek adım).
-   · Ölçüm: AbKalem._olcum() → {islem, kare} (ms; n, ort, p50, p95, en). */
+   · Ölçüm: AbKalem._olcum() → {islem, kare} (ms; n, ort, p50, p95, en).
+
+   KEMENT EKLERİ (K8 · K9; ortak/kement.js ile birlikte):
+   · K8: çizim katmanı sayfa açılınca GİZLİ gelir (html.abi-gizle). Kullanıcı çizince ya da «göster» deyince yalnız o açılışta görünür olur;
+     depo biçimi ve eşitleme aynıdır, hiçbir çizim silinmez. Katman gizliyken silgi / kement / temizle görünmeyen çizgiye dokunmaz.
+   · K9: çizgide isteğe bağlı e alanı (işaret kimliği; DOM'da data-e). İşaretli çizgi katman gizliyken de görünür. Boş e = işaretsiz.
+   · Şeritteki «sec»: window.AbKement varsa AbKement.ac() (kalem oturumu kapanır; kement kipinde kalem ucu kendiliğinden çizmez); yoksa eski yol.
+   · AbKalem.halkaIcinde(P, {gizliDahil, kural: 'degen' | 'cogu'}) → [{i, g, katman, kutu: {x, y, w, h}, e}] · noktada(x, y, pay) → öğe | null ·
+     isaretVer(i | i[], isaretId | null) → {n, geri()} · kaldir(i | i[]) → {n, geri()} · gizli() · cizimGoster(v). Koordinatlar görünüm uzayında. */
 (function () {
   'use strict';
   if (window.AbKalem) return;
@@ -344,6 +352,19 @@
     return uclu;
   })());
   const anahtar = () => 'abk:' + yol();
+  // ---------- K8 · K9: çizim katmanı sayfa açılınca GİZLİ gelir; işaretli çizgi (o.e → data-e) gizliyken de görünür ----------
+  // Görünürlük yalnız bu açılışa özeldir (kullanıcı çizince ya da «göster» deyince); depo, eşitleme ve çizimlerin kendisi değişmez.
+  const gizliMi = () => H.classList.contains('abi-gizle');
+  function gizliYap(g, sessiz) { // g: true = gizle · false = göster
+    if (gizliMi() === !!g) return;
+    H.classList.toggle('abi-gizle', !!g);
+    if (!sessiz) ipucu(g ? 'Çizimler gizlendi (yerinde duruyor).' : 'Çizimler görünüyor.');
+    seritDurum();
+  }
+  let gizliIpT = -1e4;
+  const gizliIp = () => { gizliIpT = performance.now(); ipucu('Çizimler gizli.', 'Göster', () => gizliYap(false)); }; // silgi / kement / temizle görünmeyen çizgiye dokunmaz
+  const gizliSay = () => { const G = new Set(); OGE.forEach((it) => { if (it.tur === 'k' && it.t && !it.o.e && !katGizli(it.o.k)) G.add(it.o.g || it.o.i); }); return G.size; }; // bu görünümde katman gizliyken görünmeyen çizgi sayısı
+  const eYaz = (g, o) => { if (o.e) g.setAttribute('data-e', o.e); else g.removeAttribute('data-e'); };
   function yolD(p) {
     if (p.length < 4) return `M${p[0]} ${p[1]}h0.01`;
     let s = `M${p[0]} ${p[1]}`;
@@ -357,6 +378,7 @@
     ic.appendChild(p); g.appendChild(ic); g.setAttribute('class', 'abi-o');
     const it = { tur: 'k', o, g, ic, t: null, yerles(m, ko) { ic.setAttribute('transform', `translate(${r1(m.x - ko.x)} ${r1(m.y - ko.y)})`); it.t = [m.x, m.y]; } };
     if (katGizli(o.k)) g.classList.add('abi-kgiz'); // katman gizli (plan() satır içi display'i yönetir; sınıf ayrı)
+    eYaz(g, o);
     OGE.set(o.i, it); return it;
   }
   // Silinen çizginin izi: DEPO.x = [{ i, t, x: 1 | 0 }]. Çizgi `o` dizisinden gerçekten çıkar (eski okuyucular değişmez); eşitleme hiçbir şeyi
@@ -410,6 +432,7 @@
       for (const k of Object.keys(e)) delete e[k];
       Object.assign(e, o);
       const cz = it.ic.firstChild; if (cz) { cz.setAttribute('d', yolD(e.p)); cz.setAttribute('stroke', e.r); cz.setAttribute('stroke-width', e.w); }
+      eYaz(it.g, e);
       return e;
     });
     for (const [i, it] of [...OGE]) if (it.tur === 'k' && !duran.has(i)) { it.g.remove(); OGE.delete(i); }
@@ -477,6 +500,7 @@
     }
     if (L.length > 1) for (const o of L) o.g = L[0].i; // ortak çizgi kimliği: silgi bir parçaya değince bütün çizgi gider
     for (const o of L) { DEPO.o.push(o); ogeKur(o); }
+    gizliYap(false, true); // K8: kişi çizdiğini görür — katman bu açılışta görünür olur
     sakla(); KL.geri.push(L.length === 1 ? { t: 'ek', o: L[0] } : { t: 'ekler', L }); gozle(); hemenYerles(); // ıslak iz silinirken kuru çizgi aynı karede görünür (titreme yok)
   }
   const BOLUT = 600;
@@ -515,6 +539,7 @@
   function temizle() {
     const L = [...OGE.values()].filter((it) => it.tur === 'k' && it.t && (it.o.k || 'k1') === aktifKat()).map((it) => it.o);
     if (!L.length) { ipucu('Bu görünümde çizim yok.'); return; }
+    if (gizliMi() && L.some((o) => !o.e)) { gizliIp(); return; } // K8: görünmeyen çizgi var → önce göster (kişi göremediğini silmez)
     L.forEach((o) => ogeSil(o, false)); KL.geri.push({ t: 'temiz', L }); sakla(); plan();
     ipucu(`${L.length} çizim temizlendi.`, 'Geri al', geriAl);
   }
@@ -528,32 +553,32 @@
   }
   function silAt(x, y) {
     if (planli) hemenYerles(); // az önce çizilen (henüz yerleşmemiş) çizgi de silinebilsin
-    let n = 0;
+    let n = 0, sakli = false; const gz = gizliMi(); // K8: katman gizliyken silgi yalnız görünen (işaretli) çizgiyi siler
     for (const it of [...OGE.values()]) {
       if (it.tur !== 'k' || !it.t || OGE.get(it.o.i) !== it) continue; // aynı dokunuşta grupça silinen parça atlanır
       if ((it.o.k || 'k1') !== aktifKat() || katGizli(it.o.k)) continue; // silgi yalnız yazılan (görünür) katmanda
       const o = it.o, lx = x - it.t[0], ly = y - it.t[1], esik = Math.max(10, o.w / 2 + 5), p = o.p;
       for (let j = 0; j + 1 < p.length; j += 2) {
         const bx = j + 3 < p.length ? p[j + 2] : p[j], by = j + 3 < p.length ? p[j + 3] : p[j + 1];
-        if (uzak(lx, ly, p[j], p[j + 1], bx, by) <= esik) { cizgiSil(o); n++; break; }
+        if (uzak(lx, ly, p[j], p[j + 1], bx, by) <= esik) { if (gz && !o.e) sakli = true; else { cizgiSil(o); n++; } break; }
       }
     }
     if (n) { sakla(); plan(); }
+    else if (sakli && performance.now() - gizliIpT > 4000) gizliIp(); // silgi gizli çizginin üstünden geçti: tek satır + «Göster»
   }
 
   // ---------- çarkın seçim aracı (cark-secim.js) için: çizgi isabeti · dikdörtgen · işaretle (sil) / geri al · renk ----------
   // Bölütlenmiş çizgi (o.g) tek çizgidir: kimliği ilk parçanın kimliği. Varsayılan yalnız yazılan katman; { tum: true } bütün görünür katmanlar.
-  function kGruplar(tum) {
-    const G = new Map();
-    if (H.classList.contains('abi-gizle')) return G; // çizimler gizliyken seçilecek bir şey yok
+  function kGruplar(tum, gizliDahil) {
+    const G = new Map(), gz = !gizliDahil && gizliMi(); // K8 · K9: katman gizliyken yalnız görünen (işaretli) çizgiler seçilir; gizliDahil hepsini verir
     if (planli) hemenYerles();
     for (const it of OGE.values()) {
       if (it.tur !== 'k' || !it.t) continue;
       const o = it.o;
-      if (katGizli(o.k) || (!tum && (o.k || 'k1') !== aktifKat())) continue;
+      if (katGizli(o.k) || (!tum && (o.k || 'k1') !== aktifKat()) || (gz && !o.e)) continue;
       const a = o.g || o.i; let g = G.get(a);
-      if (!g) { g = { i: a, g: o.g || '', katman: o.k || 'k1', L: [], l: Infinity, t: Infinity, r: -Infinity, b: -Infinity }; G.set(a, g); }
-      g.L.push(it);
+      if (!g) { g = { i: a, g: o.g || '', katman: o.k || 'k1', e: '', L: [], l: Infinity, t: Infinity, r: -Infinity, b: -Infinity }; G.set(a, g); }
+      g.L.push(it); if (o.e && !g.e) g.e = o.e;
       const p = o.p, h = (o.w || 2) / 2, ox = it.t[0], oy = it.t[1];
       for (let j = 0; j + 1 < p.length; j += 2) { const X = p[j] + ox, Y = p[j + 1] + oy; if (X - h < g.l) g.l = X - h; if (X + h > g.r) g.r = X + h; if (Y - h < g.t) g.t = Y - h; if (Y + h > g.b) g.b = Y + h; }
     }
@@ -624,6 +649,124 @@
     const eski = L.map((o) => [o, o.r]);
     L.forEach((o) => renkYaz(o, dogrudan || sira[o.f ? 0 : 1]));
     KL.geri.push({ t: 'renk', L: eski }); sakla(); return true;
+  }
+
+  // ---------- kement (ortak/kement.js) için: halka (çokgen) ve nokta sorgusu · işaret (K9) · kaldır ----------
+  // Koordinatlar çağrı anındaki görünüm (client) uzayında. Halka: [[x, y], …] · [{x, y}, …] · düz [x, y, …]; açık halka son → ilk noktayla kapanır.
+  // Sonuç öğesi { i, g, katman, kutu: {x, y, w, h}, e }: i = çizginin kimliği (bölütlenmiş çizgide ortak kimlik), e = işaret kimliği ya da ''.
+  const kOge = (g) => ({ i: g.i, g: g.g, katman: g.katman, kutu: { x: r1(g.l), y: r1(g.t), w: r1(g.r - g.l), h: r1(g.b - g.t) }, e: g.e || '' });
+  function halkaDuz(P) {
+    let Q = [];
+    if (!P || typeof P.length !== 'number') return Q;
+    const duz = typeof P[0] === 'number';
+    for (let j = 0; j < P.length; j += duz ? 2 : 1) {
+      const n = duz ? [P[j], P[j + 1]] : Array.isArray(P[j]) ? P[j] : P[j] ? [P[j].x, P[j].y] : [];
+      if (typeof n[0] === 'number' && typeof n[1] === 'number' && isFinite(n[0]) && isFinite(n[1])) Q.push(n[0], n[1]);
+    }
+    for (let a = 2; Q.length > 720 && a <= 64; a *= 2) { // çok sık halka seyreltilir (en çok 360 köşe): bırakıştaki sorgu kısa kalsın
+      const R = [Q[0], Q[1]];
+      for (let j = 2; j < Q.length; j += 2) if (Math.abs(Q[j] - R[R.length - 2]) + Math.abs(Q[j + 1] - R[R.length - 1]) >= a) R.push(Q[j], Q[j + 1]);
+      Q = R;
+    }
+    return Q;
+  }
+  // nokta halkanın içinde mi — sıfırdan farklı sarım: halkanın kendini kestiği / uçlarının bindiği yer de içeridir
+  function sarim(x, y, Q) {
+    let w = 0;
+    for (let i = 0, j = Q.length - 2; i < Q.length; j = i, i += 2) {
+      const xj = Q[j], yj = Q[j + 1], xi = Q[i], yi = Q[i + 1], yan = (xi - xj) * (y - yj) - (x - xj) * (yi - yj);
+      if (yj <= y) { if (yi > y && yan > 0) w++; } else if (yi <= y && yan < 0) w--;
+    }
+    return w !== 0;
+  }
+  const yon = (ax, ay, bx, by, cx, cy) => (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
+  function kenaraDeger(ax, ay, bx, by, Q, h) { // a–b bölütü halkanın bir kenarını kesiyor ya da çizgi kalınlığının yarısı (h) kadar yakınından geçiyor mu
+    const l = Math.min(ax, bx) - h, r = Math.max(ax, bx) + h, t = Math.min(ay, by) - h, b = Math.max(ay, by) + h;
+    for (let i = 0, j = Q.length - 2; i < Q.length; j = i, i += 2) {
+      const cx = Q[j], cy = Q[j + 1], dx = Q[i], dy = Q[i + 1];
+      if ((cx < l && dx < l) || (cx > r && dx > r) || (cy < t && dy < t) || (cy > b && dy > b)) continue;
+      if (yon(cx, cy, dx, dy, ax, ay) * yon(cx, cy, dx, dy, bx, by) < 0 && yon(ax, ay, bx, by, cx, cy) * yon(ax, ay, bx, by, dx, dy) < 0) return true;
+      if (Math.min(uzak(ax, ay, cx, cy, dx, dy), uzak(bx, by, cx, cy, dx, dy), uzak(cx, cy, ax, ay, bx, by), uzak(dx, dy, ax, ay, bx, by)) <= h) return true;
+    }
+    return false;
+  }
+  // çizgi (bölütlenmiş çizginin bütün parçaları) halkaya göre → 'degen': halkaya değiyor ya da içinde · 'cogu': uzunluğunun en az %60'ı içinde
+  function halkada(g, Q, K, cogu) {
+    let ic = 0, top = 0;
+    for (const it of g.L) {
+      const o = it.o, p = o.p, ox = it.t[0], oy = it.t[1], h = Math.max(0.5, (o.w || 2) / 2);
+      for (let j = 0; j + 1 < p.length; j += 2) {
+        const ax = p[j] + ox, ay = p[j + 1] + oy;
+        if (!cogu && ax >= K.l && ax <= K.r && ay >= K.t && ay <= K.b && sarim(ax, ay, Q)) return true; // içerme
+        if (j + 3 >= p.length) continue;
+        const bx = p[j + 2] + ox, by = p[j + 3] + oy;
+        if (!cogu) {
+          if (Math.max(ax, bx) < K.l - h || Math.min(ax, bx) > K.r + h || Math.max(ay, by) < K.t - h || Math.min(ay, by) > K.b + h) continue;
+          if (kenaraDeger(ax, ay, bx, by, Q, h)) return true; // kesişim (uçları dışarıda kalan uzun bölüt de)
+          continue;
+        }
+        const L = Math.hypot(bx - ax, by - ay), n = Math.max(1, Math.ceil(L / 6)); top += L;
+        for (let k = 0; k < n; k++) { const f = (k + 0.5) / n, x = ax + (bx - ax) * f, y = ay + (by - ay) * f; if (x >= K.l && x <= K.r && y >= K.t && y <= K.b && sarim(x, y, Q)) ic += L / n; }
+      }
+    }
+    return cogu && top > 0 && ic / top >= 0.6;
+  }
+  // sec: { gizliDahil: katman gizliyken görünmeyen çizgiler de · kural: 'degen' (varsayılan) | 'cogu' · aktif: yalnız yazılan katman }
+  function kHalka(P, sec) {
+    const out = [], Q = halkaDuz(P); if (Q.length < 6) return out; // en az üç köşe
+    const K = { l: Infinity, t: Infinity, r: -Infinity, b: -Infinity };
+    for (let j = 0; j < Q.length; j += 2) { if (Q[j] < K.l) K.l = Q[j]; if (Q[j] > K.r) K.r = Q[j]; if (Q[j + 1] < K.t) K.t = Q[j + 1]; if (Q[j + 1] > K.b) K.b = Q[j + 1]; }
+    const cogu = !!sec && sec.kural === 'cogu';
+    for (const g of kGruplar(!(sec && sec.aktif), !!(sec && sec.gizliDahil)).values()) {
+      if (g.r < K.l || g.l > K.r || g.b < K.t || g.t > K.b) continue;
+      if (halkada(g, Q, K, cogu)) out.push(kOge(g));
+    }
+    return out;
+  }
+  function kNokta(x, y, pay, sec) { // en yakın çizgi (çizginin kenarından en çok pay px; varsayılan 6); eşitlikte sonra çizilen (üstteki)
+    const py = typeof pay === 'number' && pay >= 0 ? pay : 6; let en = null, enU = Infinity;
+    for (const g of kGruplar(true, !!(sec && sec.gizliDahil)).values()) {
+      if (x < g.l - py || x > g.r + py || y < g.t - py || y > g.b + py) continue;
+      for (const it of g.L) {
+        const o = it.o, lx = x - it.t[0], ly = y - it.t[1], h = (o.w || 2) / 2, p = o.p;
+        for (let j = 0; j + 1 < p.length; j += 2) { const b = bolutSon(p, j), u = Math.max(0, uzak(lx, ly, p[j], p[j + 1], b[0], b[1]) - h); if (u <= py && u <= enU) { enU = u; en = g; } }
+      }
+    }
+    return en ? kOge(en) : null;
+  }
+  function kSecili(i) { // kimlik(ler) → depodaki parçalar (bölütlenmiş çizgi bütün parçalarıyla)
+    const G = new Set([].concat(i).filter((x) => (typeof x === 'string' && x) || typeof x === 'number'));
+    if (!G.size) return [];
+    for (const o of DEPO.o) if (o && o.g != null && G.has(o.i)) G.add(o.g);
+    return DEPO.o.filter((o) => o && (G.has(o.i) || (o.g != null && G.has(o.g))));
+  }
+  function eKoy(o, e) { // işaret alanı + damga (eşitlemede yeni olan kazanır) + DOM
+    if (e) o.e = e; else if (esitlemeVar() || (Array.isArray(DEPO.x) && DEPO.x.length)) o.e = ''; else delete o.e; // eşitlemede alan silmek karşı cihaza geçmez: boş değer «işaretsiz» demektir (izYaz ile aynı koşul)
+    o.t = Date.now();
+    const it = OGE.get(o.i); if (it) eYaz(it.g, o);
+  }
+  // K9: çizgiye işaret (isaretId = işaret sözlüğü kimliği; null / '' kaldırır). İşaretli çizgi katman gizliyken de görünür, depoda durur, eşitlenir.
+  // Dönüş { n, geri() }: geri() her parçayı önceki işaretine döndürür (o arada silinen parça atlanır).
+  function kIsaretVer(i, isaretId) {
+    if (isaretId && typeof isaretId !== 'string' && typeof isaretId !== 'number') return { n: 0, geri() { return false; } }; // tanınmayan değer: dokunma
+    const e = isaretId ? String(isaretId).trim().slice(0, 64) : '', onceki = [];
+    for (const o of kSecili(i)) { if ((o.e || '') === e) continue; onceki.push([o.i, o.e || '']); eKoy(o, e); }
+    if (onceki.length) sakla();
+    return {
+      n: onceki.length,
+      geri() {
+        let n = 0;
+        for (const [id, v] of onceki) { const o = DEPO.o.find((x) => x && x.i === id); if (o && (o.e || '') !== v) { eKoy(o, v); n++; } }
+        if (n) sakla();
+        return n > 0;
+      },
+    };
+  }
+  // kement «sil»: var olan silme yolu (izi kalır, tek geri al adımı; Ctrl+Z de geri getirir). geri() o adımı geri alır (zaten dönmüşse false).
+  function kKaldir(i) {
+    const L = kSecili(i), a = { t: 'temiz', L };
+    if (L.length) { if (KL.s && !KL.s.bitti) cizgiIptal(); L.forEach((o) => ogeSil(o, false)); KL.geri.push(a); sakla(); plan(); }
+    return { n: L.length, geri() { const j = KL.geri.indexOf(a); if (j < 0) return false; KL.geri.splice(j, 1); a.L.forEach(ogeGeri); sakla(); gozle(); plan(); return true; } };
   }
 
   // ---------- çizim yüzeyi (kipli açılışta her işaretçi) + kapı (kalem-yalnız oturumda yalnız kalem) ----------
@@ -918,7 +1061,11 @@
     } catch (x) { /* yok */ }
     return false;
   };
-  const otoUygun = () => !kipli() && !akademi() && !uyg() && !digerKalem() && !okumaKalemi();
+  // evrensel kement (ortak/kement.js → window.AbKement; kip bayrağı html.abi-kement): kement kipinde kalem ucu kendiliğinden çizmez (dokunuş /
+  // halka kementindir), kalem oturumu ile kement kipi aynı anda açık kalmaz. Kement yüklü değilse hiçbir şey değişmez.
+  const kementX = () => { const K = window.AbKement; return K && typeof K.ac === 'function' ? K : null; };
+  const kementte = () => H.classList.contains('abi-kement');
+  const otoUygun = () => !kipli() && !akademi() && !uyg() && !digerKalem() && !okumaKalemi() && !kementte();
   // çarkın kırp-çiz kipi (cark-eylem.js, html.abc-cizkip): kalem / fare sürüklemesi kırpmayı başlatır, sayfaya çizgi düşmez.
   // Kapı yine kurulur (kalem sürüklemesinde tarayıcı sayfayı çekmesin); kalem oturumu ile kip aynı anda açık kalmaz.
   // Seçim kipi (cark-secim.js, html.abc-seckip) aynı kuralla çalışır: kalem ucu çizmez, dokunuş / sürükleme seçim aracına geçer.
@@ -1388,6 +1535,7 @@
 .abi-sayfa path,.abi-kat path,.abi-yuzey path{fill:none;stroke-linecap:round;stroke-linejoin:round}
 .abi-f{mix-blend-mode:multiply}
 html.abi-gizle .abi-sayfa,html.abi-gizle .abi-kat{visibility:hidden}
+html.abi-gizle:not(.abv-gz-c) g.abi-o[data-e],html.abi-gizle .abi-sayfa defs rect,html.abi-gizle .abi-kat defs rect{visibility:visible}
 g.abi-kgiz{display:none}
 .abi-yuzey{position:fixed;inset:0;z-index:2147482004;touch-action:pinch-zoom;cursor:crosshair;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 .abi-yuzey[data-k=silgi],.abi-yuzey[data-s=silgi]{cursor:cell}
@@ -1605,8 +1753,8 @@ html[data-theme=dark] .abi-ayar select,html[data-tema=koyu] .abi-ayar select{bac
     const dk = DIS.get(id);
     if (dk && dk.ad) return dk.ad;
     return { kalem: ad('kalem'), fosforlu: ad('fosfor'), silgi: ad('silgi'), renk: 'Kalem rengi (dokun: sıradaki)', boy: 'Çizgi kalınlığı: ' + (KAL_AD[kalemAyar().kalinlik] || 'Orta') + ' (dokun: sıradaki)', geri: ad('geri'),
-      gizle: H.classList.contains('abi-gizle') ? 'Çizimleri göster' : 'Çizimleri gizle', temizle: 'Bu görünümdeki çizimleri temizle', beyaz: ad('beyaz'), kirp: 'Kırp → yeni sayfada aç', notlarim: 'Notlarım', katman: ad('kat'), senaryo: 'Kalemin görevi ve senaryo',
-      sekil: 'Şekil: çiz, düz çizgi · dikdörtgen · elips olur', metin: 'Yazı: yazının gideceği yere dokun', sec: 'Kement: çevresini çiz, içindekiler silinsin', yinele: 'Yinele',
+      gizle: gizliMi() ? 'Çizimleri göster' + (gizliSay() ? ` (${gizliSay()})` : '') : 'Çizimleri gizle', temizle: 'Bu görünümdeki çizimleri temizle', beyaz: ad('beyaz'), kirp: 'Kırp → yeni sayfada aç', notlarim: 'Notlarım', katman: ad('kat'), senaryo: 'Kalemin görevi ve senaryo',
+      sekil: 'Şekil: çiz, düz çizgi · dikdörtgen · elips olur', metin: 'Yazı: yazının gideceği yere dokun', sec: kementX() ? 'Kement: dokun ya da çevresini çiz, seç' : 'Kement: çevresini çiz, içindekiler silinsin', yinele: 'Yinele',
       bolge: 'Bölge seç → yeni sayfada aç', gecirgen: H.classList.contains('abi-gecir') ? 'Kaleme dön' : 'Sayfayı kullan (kalem beklesin)', tahta: 'Tahta: boş sayfa aç', kara: 'Kara tahta: boş sayfa aç',
       spot: 'Spot ışığı (Esc: kapat)', lazer: 'Lazer işaretçi (Esc: kapat)', uc: 'Kalem ucu hareketleri' }[id] || id;
   }
@@ -1682,7 +1830,7 @@ html[data-theme=dark] .abi-ayar select,html[data-tema=koyu] .abi-ayar select{bac
     const bb = s.querySelector('[data-oge=boy]'); if (bb) { bb.title = ogeAd('boy'); bb.setAttribute('aria-label', bb.title); }
     const cb = s.querySelector('[data-oge=gecirgen]'); if (cb) { cb.setAttribute('aria-pressed', String(H.classList.contains('abi-gecir'))); cb.title = ogeAd('gecirgen'); cb.setAttribute('aria-label', cb.title); }
   }
-  function gizleDegis() { const g = !H.classList.contains('abi-gizle'); H.classList.toggle('abi-gizle', g); yazS('abk:gizli', g ? '1' : null); ipucu(g ? 'Çizimler gizlendi (yerinde duruyor).' : 'Çizimler görünüyor.'); seritDurum(); }
+  function gizleDegis() { gizliYap(!gizliMi()); }
   // bir şerit öğesinin işi (şeritten ya da «Diğer» kutusundan); tik: şeritten dokunuş (kalem düğmesine yeniden dokunmak rengi değiştirir)
   function ogeIs(id, btn, klavye, tik) {
     switch (id) {
@@ -1704,7 +1852,9 @@ html[data-theme=dark] .abi-ayar select,html[data-tema=koyu] .abi-ayar select{bac
       case 'katman': katMenu(btn, klavye); return;
       case 'senaryo': gorevMenu(btn, klavye); return;
       case 'sekil': case 'metin': kipSec(KIP_AD[id]); return;
-      case 'sec': { // çarkın seçim aracı (taşı · renk · sil) üst belgede varsa o; yoksa kalemin kement silgisi
+      case 'sec': { // evrensel kement (ortak/kement.js) yüklüyse o: kalem oturumu kapanır (iki tam ekran yüzey üst üste binmez); yoksa çarkın seçim aracı (üst belgede), o da yoksa kalemin kement silgisi
+        const K = kementX(); if (K) { kapat(); try { K.ac(); return; } catch (e) { /* açılamadı: eski yol */ } }
+        if (!K && typeof window.__abKementAc === 'function') { let yolda = false; try { yolda = window.__abKementAc() === true; } catch (e) { /* yükleyici açamadı: eski yol */ } if (yolda) { kapat(); return; } } // kement daha yüklenmediyse yükleyici (ara-balon.js) getirir ve açar
         const C = window.AbCark; let ust = false; try { ust = window === window.top; } catch (e) { /* başka köken */ }
         if (ust && C && C.secim && typeof C.secim.ac === 'function') { kapat(); C.secim.ac(); return; }
         kipSec('kement'); return;
@@ -1923,6 +2073,7 @@ html[data-theme=dark] .abi-ayar select,html[data-tema=koyu] .abi-ayar select{bac
     if (akademi() && (!k || k === 'kalem') && !disSay()) { akademiKalem(); return; }
     if (KL.acik && k) { kipSec(k); return; }
     try { const C = window.AbCark; if (C && typeof C.cizKip === 'function' && C.cizKip()) C.cizKip(false); if (C && C.secim && C.secim.acik && C.secim.acik()) C.secim.kapat(); } catch (x) { /* çark yok */ } // kalem açılınca çarkın kırp-çiz ve seçim kipi kapanır
+    try { const K = kementX(); if (K && typeof K.kapat === 'function' && (kementte() || K.acik === true)) K.kapat(); } catch (x) { /* kement yok */ } // evrensel kement kipi de
     const AY = kalemAyar(true), oto = !akademi() && kalemle !== false && (KL.hap || kalemle === true || (KL.acik && KL.oto)) && AY.oto && !AY.parmak;
     otoTemizle(); cizgiIptal();
     KL.hap = false; KL.acik = true; KL.oto = oto;
@@ -1945,6 +2096,7 @@ html[data-theme=dark] .abi-ayar select,html[data-tema=koyu] .abi-ayar select{bac
   }
   d.addEventListener('abcizkip', (e) => { if (e.detail && e.detail.acik && (KL.acik || KL.hap)) kapat(); }); // çarkın kırp-çiz kipi açılınca sayfadaki kalem oturumu kapanır
   d.addEventListener('abcseckip', (e) => { if (e.detail && e.detail.acik && (KL.acik || KL.hap)) kapat(); }); // seçim kipi de öyle
+  d.addEventListener('abkement', (e) => { if (e.detail && e.detail.tip === 'ac' && (KL.acik || KL.hap)) kapat(); }); // evrensel kement (kement.js) hangi yoldan açılırsa açılsın
   // Akademi uygulamasının kalemi (t9kalem; komut tuşu N)
   function beyazYukle(f) { // IST-009: beyaz yüzen sayfa (ortak/beyaz.js, ilk basışta yüklenir)
     if (window.AbBeyaz) { f(window.AbBeyaz); return; }
@@ -1961,7 +2113,7 @@ html[data-theme=dark] .abi-ayar select,html[data-tema=koyu] .abi-ayar select{bac
   function sunum(k) { if (KL.acik || KL.hap) kapat(); ekYukle((E) => E[k]()); }
   function gecirDegis() {
     const on = !H.classList.contains('abi-gecir'); H.classList.toggle('abi-gecir', on); cizgiIptal(); seritDurum();
-    ipucu(on ? 'Sayfa senin: tıkla, kaydır, seç. Kaleme dönmek için bir kalem aracına dokun.' : 'Kalem yeniden yazıyor.');
+    ipucu(on ? 'Sayfa senin: tıkla, gezin, seç. Kaleme dönmek için bir kalem aracına dokun.' : 'Kalem yeniden yazıyor.');
   }
   function sekilTani(P) { // serbest çizgi → düz çizgi / dikdörtgen / elips (tanınmazsa null: çizildiği gibi kalır)
     const n = P.length >> 1; if (n < 4) return null;
@@ -1981,16 +2133,10 @@ html[data-theme=dark] .abi-ayar select,html[data-tema=koyu] .abi-ayar select{bac
     if (eh < 0.16) { const E = []; for (let i = 0; i <= 48; i++) { const t = (i / 48) * Math.PI * 2; E.push(cx + a * Math.cos(t), cy + b * Math.sin(t)); } return E; }
     return null;
   }
-  const icinde = (x, y, P) => { let ic = false; for (let i = 0, j = P.length - 2; i < P.length; j = i, i += 2) { const xi = P[i], yi = P[i + 1], xj = P[j], yj = P[j + 1]; if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) ic = !ic; } return ic; };
-  function kementSil(P) { // çizilen halkanın içinde noktası olan çizgiler (yazılan katman) silinir; geri al tek adım
+  function kementSil(P) { // çizilen halkanın içine aldığı ya da kestiği GÖRÜNEN çizgiler (yazılan katman) silinir; geri al tek adım. Katman gizliyken görünmeyen çizgi silinmez (K8)
     if (P.length < 8) return;
-    if (planli) hemenYerles();
-    const G = new Set();
-    for (const it of OGE.values()) {
-      if (it.tur !== 'k' || !it.t || katGizli(it.o.k) || (it.o.k || 'k1') !== aktifKat()) continue;
-      const p = it.o.p; for (let j = 0; j + 1 < p.length; j += 2) if (icinde(p[j] + it.t[0], p[j + 1] + it.t[1], P)) { G.add(it.o.g || it.o.i); break; }
-    }
-    if (!G.size) { ipucu('Halkanın içinde çizim yok.'); return; }
+    const G = new Set(kHalka(P, { aktif: true }).map((x) => x.i)); // bölüt × halka kesişimi + içerme (noktası içeride olmayan uzun çizgi de)
+    if (!G.size) { if (gizliMi() && kHalka(P, { aktif: true, gizliDahil: true }).length) gizliIp(); else ipucu('Halkanın içinde çizim yok.'); return; }
     const L = DEPO.o.filter((o) => o && G.has(o.g || o.i));
     L.forEach((o) => ogeSil(o, false)); KL.geri.push({ t: 'temiz', L }); sakla(); plan();
     ipucu(`${G.size} çizim silindi.`, 'Geri al', geriAl);
@@ -2061,7 +2207,7 @@ html[data-theme=dark] .abi-ayar select,html[data-tema=koyu] .abi-ayar select{bac
       const y = K[(K.findIndex((x) => x.i === aktifKat()) + 1) % K.length];
       katYaz((L) => { DEPO.ak = y.i; const x = L.find((q) => q.i === y.i); if (x) x.g = 0; }); ipucu(`${y.a}: yeni çizgiler buraya.`); return true;
     }
-    if (id === 'gizle') { const g = !H.classList.contains('abi-gizle'); H.classList.toggle('abi-gizle', g); yazS('abk:gizli', g ? '1' : null); ipucu(g ? 'Çizimler gizlendi (yerinde duruyor).' : 'Çizimler görünüyor.'); return true; }
+    if (id === 'gizle') { gizliYap(!gizliMi()); return true; }
     if (id === 'temizle') { temizle(); return true; }
     return false;
   }
@@ -2125,7 +2271,7 @@ html[data-theme=dark] .abi-ayar select,html[data-tema=koyu] .abi-ayar select{bac
   });
 
   // ---------- başlangıç ----------
-  if (okuS('abk:gizli') === '1') H.classList.add('abi-gizle');
+  H.classList.add('abi-gizle'); // K8: çizim katmanı her açılışta gizli gelir (işaretli çizgiler görünür: data-e); çizince ya da «göster» deyince bu açılışta açılır
   stil(); yukle(); dugKur();
   if (kalemAyar().yer === 'sabit' && !uyg()) { seritKur(); KL.sr.hidden = false; }
   // N7: çizgi sürerken metin seçimi olay düzeyinde önlenir (eskiden html.abi-ciziyor body{user-select:none} — kalıtılan özellik,
@@ -2137,7 +2283,7 @@ html[data-theme=dark] .abi-ayar select,html[data-tema=koyu] .abi-ayar select{bac
     if (okuS('abk:git') === id) yazS('abk:git', null);
     const a = bulSec(it.o.a);
     if (!a || (it.o.h || '') !== rota(a) || !a.getClientRects().length) { if ((deneme || 0) < 25) setTimeout(() => goster(id, (deneme || 0) + 1), 200); return false; }
-    if (H.classList.contains('abi-gizle')) { H.classList.remove('abi-gizle'); yazS('abk:gizli', null); }
+    if (!it.o.e) gizliYap(false, true); // işaretli çizgi zaten görünür: katmanın gerisi gizli kalır (K8)
     hemenYerles();
     let r = it.g.getBoundingClientRect();
     if (r.bottom < 0 || r.top > innerHeight || r.right < 0 || r.left > innerWidth) {
@@ -2176,6 +2322,11 @@ html[data-theme=dark] .abi-ayar select,html[data-tema=koyu] .abi-ayar select{bac
     // secKipTanir: seçim kipinde (html.abc-seckip) kalem ucu çizmez, dokunuş / sürükleme seçim aracına geçer
     isabet: (x, y, sec) => kIsabet(x, y, sec), kutuIcinde: (r, sec) => kKutuIcinde(r, sec), isaretle: (i) => kIsaretle(i), isaretKaldir: (i) => kIsaretKaldir(i),
     renkVer: (i, v) => kRenkVer(i, v), metinUstu: (x, y) => metinUstu(x, y), secKipTanir: 1,
+    // evrensel kement (ortak/kement.js): halka / nokta sorgusu (görünüm koordinatı) → { i, g, katman, kutu: {x, y, w, h}, e } · işaret (K9) · kaldır;
+    // gizli(): çizim katmanı gizli mi (K8) · cizimGoster(v): göster (false: gizle), yalnız bu açılış için
+    halkaIcinde: (P, sec) => kHalka(P, sec), noktada: (x, y, pay, sec) => kNokta(x, y, pay, sec),
+    isaretVer: (i, isaretId) => kIsaretVer(i, isaretId), kaldir: (i) => kKaldir(i),
+    gizli: () => gizliMi(), cizimGoster: (v) => { gizliYap(v === false, true); return !gizliMi(); },
     // N7 sınama / ölçüm: olay işleme süresi ve çizim karesi aralığı (ms); dokunma kararı (sahte TouchEvent ile)
     _olcum: () => ({ islem: ozetle(OLC.islem), kare: ozetle(OLC.kare), raw: RAW }), _olcSifirla: () => { OLC.islem = []; OLC.kare = []; },
     _dokun: (e) => dokunKarar(e), _parmakGez: () => !!(KL.yz && KL.yz.dataset.p === 'gez'),
@@ -2187,7 +2338,7 @@ html[data-theme=dark] .abi-ayar select,html[data-tema=koyu] .abi-ayar select{bac
       try { if (KL.yz && KL.yz.hasPointerCapture && KL.yz.hasPointerCapture(id)) KL.yz.releasePointerCapture(id); } catch (x) { /* yok */ }
       cizgiIptal(); return true;
     },
-    _durum: () => ({ acik: KL.acik, kip: KL.kip, n: DEPO.o.length, gorunur: [...OGE.values()].filter((it) => it.t).length, geri: KL.geri.length, dug: !!dug,
+    _durum: () => ({ acik: KL.acik, kip: KL.kip, n: DEPO.o.length, gorunur: [...OGE.values()].filter((it) => it.t).length, geri: KL.geri.length, dug: !!dug, gizli: gizliMi(), gizliSay: gizliSay(),
       oto: KL.oto, hap: KL.hap, stylus: KL.stylus, kapi: !!(KL.yz && KL.yz.classList.contains('abi-hazir')), ciziyor: !!KL.s, arac: KL.s ? KL.s.arac : '', parmak: PARMAK.size, kalinlik: DEPO.o.length ? DEPO.o[DEPO.o.length - 1].w : 0 }),
   };
   // çekirdek: hazırsa hemen bağlan; değilse yükle. Erken kuyruk: görev ayarı (ab:kalem-x) yoksa görev kesin «akıllı»dır → beklemeden oynar;

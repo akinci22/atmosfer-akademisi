@@ -35,7 +35,7 @@
   // (ders süzgeci, İngilizce), vurgu.js (tek görünür kod MTO 351E) değişti → '8d'. ESZ5 ARA5: SURUM (akici.js … öbür modüller) '8d'; ctrltik.js ve
   // yeni ara-kart.js (arama motoru + cevap kartı) '8e'.
   const SURUM3 = '9d'; // IST-013 kalem ucu basılı tut · IST-012 vurgu.js seçim şeridi + sessiz fotoğraflı not (IST-011 sol basılı tut)
-  const SURUM_D = { 'ctrltik.js': '9c', 'yuzen.js': SURUM3, 'menu.js': SURUM3, 'ara-kart.js': '8g', 'kalem.js': '9o', 'kalem-cekirdek.js': 'x6', 'kalem-ayar.js': 'x5', 'esitle.js': 'e2', 'akici.js': '9d', 'vurgu.js': '9u', 'cark.js': 'c11', 'sade.js': '9e', 'terim.js': '9d', 'klavye-gez.js': '9c', 'kisim.js': 'k2' }; // HIZ 11 Ara: '9c' = başarım düzeltmeleri // ARA5: ctrltik + ara-kart değişti → 8e
+  const SURUM_D = { 'ctrltik.js': '9c', 'yuzen.js': SURUM3, 'menu.js': '9e', 'ara-kart.js': '8g', 'kalem.js': '9p', 'kalem-cekirdek.js': 'x6', 'kalem-ayar.js': 'x5', 'esitle.js': 'e2', 'akici.js': '9d', 'vurgu.js': '9v', 'cark.js': 'c11', 'sade.js': '9e', 'terim.js': '9d', 'klavye-gez.js': '9c', 'kisim.js': 'k3', 'isaret.js': 'i1', 'kement.js': 'km1', 'kement-menu.js': 'km1', 'kement-eylem.js': 'km1', 'sayfam.js': 's1' }; // HIZ 11 Ara: '9c' = başarım düzeltmeleri // ARA5: ctrltik + ara-kart değişti → 8e
   const oku = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const yaz = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* özel pencere */ } };
   const okuJ = (k) => { try { const x = JSON.parse(oku(k) || 'null'); return x && typeof x === 'object' ? x : {}; } catch (e) { return {}; } };
@@ -51,6 +51,7 @@
     if (c.contains('abi-ciziyor') || c.contains('kalem-ciziyor') || c.contains('t9kalem-ciziyor')) return true;
     if (c.contains('abi-kalemde') || c.contains('kalem-acik') || c.contains('t9kalem-tahta')) return true;
     if (c.contains('t9kalem-acik')) return !c.contains('t9kalem-oto');
+    if (c.contains('abi-kement')) return true; // kement kipi (ortak/kement.js): seçimi kement yapar, Seçince Ara balonu susar
     return !!document.querySelector('.abi-yuzey, .t9kalem-ortu');
   };
   const yaziAlani = (el) => !!(el && el.closest && el.closest('input, textarea, select, [contenteditable=""], [contenteditable="true"]'));
@@ -150,12 +151,14 @@ ${SB_INCE}{scrollbar-width:auto}
   (function () { const yukle = () => { if (window.__abVurgu || document.getElementById('abv-betik')) return; const s = document.createElement('script'); s.id = 'abv-betik'; s.src = `${KOK}ortak/vurgu.js?v=${SURUM_D['vurgu.js'] || SURUM3}`; s.async = true; (document.head || document.documentElement).appendChild(s); }; const bos = window.requestIdleCallback || ((f) => setTimeout(f, 900)); const basla = () => bos(yukle, { timeout: 2500 }); if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', basla, { once: true }); else basla(); })();
 
   // ETK7 (A): kalem her yerde (ortak/kalem.js) · Ctrl+tık ayrı pencere + Ctrl+Boşluk (ortak/ctrltik.js) · telefonda tam ekran (ortak/tamekran.js) — tembel, boşta
-  const etk7Yukle = (ad) => { const s = document.createElement('script'); s.src = `${KOK}ortak/${ad}?v=${SURUM_D[ad] || SURUM}`; s.async = true; (document.head || document.documentElement).appendChild(s); };
+  const etk7Yukle = (ad) => { const s = document.createElement('script'); s.src = `${KOK}ortak/${ad}?v=${SURUM_D[ad] || SURUM}`; s.async = true; (document.head || document.documentElement).appendChild(s); return s; };
   // ETKİLEŞİM (8a): sitenin bağlam menüsü + ipucu (menu.js) · yüzen pencere taşı / boyut + sürükleyerek sırala (yuzen.js) · formül terimleri (terim.js; formül yoksa boşta bekler) — her belge, hemen
   // FERAH (11 Ara): site geneli yazı standardı (ortak/ferah.css) — sayfa kendi <link> satırını taşımıyorsa buradan eklenir
   if (!document.querySelector('link[href*="ortak/ferah.css"]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = `${KOK}ortak/ferah.css?v=1`; (document.head || document.documentElement).appendChild(l); }
   etk7Yukle('menu.js'); etk7Yukle('yuzen.js'); etk7Yukle('terim.js');
   // KISIM: sol tık / tek dokunuş = o kısma özgü hap (ortak/kisim.js → AbKisim) — her belge, hemen (ilk etkileşimden önce hazır)
+  // İŞARET: sitenin tek işaret sözlüğü (emoji + renk) ve deposu (ortak/isaret.js → AbIsaret) — her belge, hemen
+  if (!window.AbIsaret) etk7Yukle('isaret.js');
   if (!window.AbKisim) etk7Yukle('kisim.js');
   // ÇARK (IST-014): sitenin gezinme + araç girişi (ortak/cark.js; yanındaki cark-*.js dosyalarını kendi sürüm ekiyle kendisi yükler).
   // Akademi uygulamasının kökünde de yüklenir; çark orada kendi «uygulama» kipine geçer (cark-eylem.js). Kökte «?cark=0» → çarksız eski yol (sınamalar için).
@@ -170,7 +173,25 @@ ${SB_INCE}{scrollbar-width:auto}
   else { const ilkKalem = (e) => { if (e.pointerType !== 'pen') return; removeEventListener('pointerdown', ilkKalem, true); removeEventListener('pointermove', ilkKalem, true); cekirdekYukle(); }; addEventListener('pointerdown', ilkKalem, { capture: true, passive: true }); addEventListener('pointermove', ilkKalem, { capture: true, passive: true }); }
   const kalemYukle = () => { if (kalemIstendi || window.AbKalem) return; // IST-010: iframe'lerde de (tam ekran kabuk, pencere, PDF)
     kalemIstendi = true; cekirdekYukle(); etk7Yukle('kalem.js'); };
-  { const ylt = /^abpn:/.test(window.name || ''), bos = window.requestIdleCallback || ((f) => setTimeout(f, 1200)); if (ylt) etk7Yukle('ctrltik.js'); if (!window.__abTamEkran) etk7Yukle('tamekran.js'); /* güvence: sayfa kendisi yüklemediyse buradan (her belgede; iframe'de dosya yalnız üst belgeye iletir) */ etk7Yukle('son-bak.js'); etk7Yukle('not-menu.js'); bos(() => { if (!ylt) etk7Yukle('ctrltik.js'); kalemYukle(); }, { timeout: 4000 }); } // ARA5 A6: tam ekran düğmesi beklemeden // etk7a-yukle
+  { const ylt = /^abpn:/.test(window.name || ''), bos = window.requestIdleCallback || ((f) => setTimeout(f, 1200)); if (ylt) etk7Yukle('ctrltik.js'); if (!window.__abTamEkran) etk7Yukle('tamekran.js'); /* güvence: sayfa kendisi yüklemediyse buradan (her belgede; iframe'de dosya yalnız üst belgeye iletir) */ etk7Yukle('son-bak.js'); etk7Yukle('sayfam.js'); /* «Sayfam'a ekle»: kısım menüsüne AbKisim.ekle ile bağlanır */ etk7Yukle('not-menu.js'); bos(() => { if (!ylt) etk7Yukle('ctrltik.js'); kalemYukle(); }, { timeout: 4000 }); } // ARA5 A6: tam ekran düğmesi beklemeden // etk7a-yukle
+  // KEMENT (24 Ara): evrensel seçim aracı (ortak/kement.js → AbKement) + seçim hapı (kement-menu.js) + eylemler (kement-eylem.js).
+  // Yalnız arayüzün sahibi belgede (üst belge ya da tam ekran kabuk çerçevesi); pencere içi / gömülü çerçevelerde yüklenmez.
+  // Boşta (en geç 4 sn) yüklenir; S tuşuna ya da bir «seç» girişine daha önce basılırsa hemen. Üç dosyanın sırası önemsiz:
+  // uydular AbKement.hazir / window.AbKementKuyruk ile bağlanır. window.__abKementAc(kip?): yükle + aç (kalem şeridi, çark).
+  let kementIstendi = false, kementBitti = false; // kementBitti: çekirdek dosyası geldi ya da gelemedi; sonrasında AbKement yoksa beklenecek bir şey kalmamıştır
+  const kementYukle = () => { if (kementIstendi || !ANA) return; kementIstendi = true; if (!window.AbKement) { const s = etk7Yukle('kement.js'); s.onload = s.onerror = () => { kementBitti = true; }; } else kementBitti = true; if (!window.AbKementMenu) etk7Yukle('kement-menu.js'); if (!window.AbKementEylem) etk7Yukle('kement-eylem.js'); };
+  if (ANA) {
+    window.__abKementAc = (kip) => { if (kementBitti && !window.AbKement) return false; /* çekirdek yok: çağıran kendi eski yoluna düşer */ kementYukle(); (window.AbKementKuyruk = window.AbKementKuyruk || []).push((K) => { try { K.ac(kip); } catch (e) { /* açılamadı */ } }); return true; };
+    (window.requestIdleCallback || ((f) => setTimeout(f, 1500)))(kementYukle, { timeout: 4000 });
+    const kementTus = (e) => { // çekirdek gelene dek S tuşu burada: çekirdeğin kendi koşullarıyla aynı (kement.js tus)
+      if (window.AbKement) { removeEventListener('keydown', kementTus, true); return; }
+      if (e.defaultPrevented || e.isComposing || e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || (e.key !== 's' && e.key !== 'S')) return;
+      const t = e.target; if (t && t.nodeType === 1 && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || (t !== document.body && t.closest && t.closest('.abi-ui, .abm, .abks, .abv-ui, .ab-menu')))) return;
+      if (uygKok() || window.__t9sagtik === true || document.documentElement.classList.contains('t9klavye') || oku('ab:kement') === '0') return;
+      e.preventDefault(); e.stopPropagation(); removeEventListener('keydown', kementTus, true); window.__abKementAc();
+    };
+    addEventListener('keydown', kementTus, true);
+  }
   // ---------- kalemin ilk dokunuşu: kalem.js henüz yoksa olaylar kuyruğa girer, kalem.js hemen yüklenir ve kuyruğu oynatır ----------
   // window.__abKalemErken = [{x, y, t, pid, basinc, tus, tip: 'bas' | 'tasi' | 'bit' | 'iptal'}] (kalem.js erkenOynat ile aynı alanlar);
   // kalem.js devralınca kuyruk { devralindi: true } olur ve buradaki işleyiciler susar.

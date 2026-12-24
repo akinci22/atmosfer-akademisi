@@ -1762,6 +1762,8 @@
       e.preventDefault(); e.stopPropagation(); return;
     }
     if (!C.acik || !C.simdi) return;
+    // kement (evrensel seçim aracı) açıkken oklar birimler arasında gezinir: oynatıcı almaz
+    if (/^Arrow/.test(e.key) && d.documentElement.classList.contains('abi-kement')) return;
     var agr = e.getModifierState && e.getModifierState('AltGraph');
     if ((e.ctrlKey || e.altKey) && !agr) return;
     var yol0 = e.composedPath ? e.composedPath() : [e.target], t = yol0[0], a = d.activeElement;

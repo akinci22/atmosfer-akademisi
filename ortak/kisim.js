@@ -23,6 +23,10 @@
            alt: (h) => [{ ad, simge?, yap() }] → satırın alt dalı (yap yerine) · acik: true → eylemden sonra hap açık kalır
          AbKisim.ac(el) → bool · AbKisim.kapat() · AbKisim.acik · AbKisim.secili() → [el] · AbKisim.goster() (gizlenenlerin hepsi geri)
          AbKisim.bak(el) → { el, tur, kim } | null (sınama) · AbKisim.durum() · document olayı «abkisim» { tur: ac | kapat | isaret | gizle | goster | boy }
+         AbKisim.eylemler(el) → [{ id, ad, simge, grup: ana | isaret | duzen | diger, etkin (basılı görünüm), kapali?, kategori?, alt?: [{ id, ad, simge, etkin, kapali? }] }]
+           (hapın o kısım için gösterdikleri; yan etkisiz, hap açılmaz) · AbKisim.uygula(el, id, deger?) → { ad, geri() } | undefined
+           (isaret + sözlük kimliği | null · d0–d3 · gizle · pencere · yazi + kucult | buyut | sifirla · özgü eylem kimliği [+ alt sırası])
+   İşaretle: ortak/isaret.js (AbIsaret, sekiz işaret) yüklüyse onun seçicisi ve deposu; yoksa yukarıdaki üç kademe. Kement kipinde (html.abi-kement) tek tık hap açmaz.
    Bir bileşen kendi içinde kısım menüsü istemiyorsa kök öğesine data-abkisim="yok" koyar; kendi kısmını tanıtmak isterse
    data-abkisim="kutu" (ya da tur adı) ve isterse data-abkisim-kim="<sabit kimlik>".
    Yerleşik özgü eylemler: formül → terimler (alt dal), TeX kopyala · şekil / görsel → büyüt · tablo → büyük pencerede aç ·
@@ -46,6 +50,7 @@
   const azHareket = () => !!(W.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) || H.dataset.hareket === 'az' || oku('ab:hareket') === 'az';
   const kalemAcik = () => {
     const c = H.classList;
+    if (c.contains('abi-kement')) return true;   // kement kipi: seçimi kement yapar, tek tık hapı susar
     if (c.contains('abi-ciziyor') || c.contains('kalem-ciziyor') || c.contains('t9kalem-ciziyor')) return true;
     if (c.contains('abi-kalemde') || c.contains('kalem-acik') || c.contains('t9kalem-tahta')) return true;
     if (c.contains('t9kalem-acik')) return !c.contains('t9kalem-oto');
@@ -92,6 +97,14 @@
   function tikHepsi() { try { const x = JSON.parse(oku(TIK) || '{}'); return x && typeof x === 'object' && !Array.isArray(x) ? x : {}; } catch (e) { return {}; } }
   function isaretAl(kim) { const T = W.AbTik; if (T && T.al) return T.al(tikOn + kim); const x = tikHepsi()[tikOn + kim]; return x && x.d > 0 && x.d < 4 ? x.d : 0; }
   function isaretKoy(kim, dz) { const T = W.AbTik; if (T && T.koy) { T.koy(tikOn + kim, dz); return; } const B = tikHepsi(); B[tikOn + kim] = { d: dz, t: Date.now() }; yaz(TIK, JSON.stringify(B)); }
+  // TEK İŞARET SÖZLÜĞÜ (ortak/isaret.js → AbIsaret) varsa kısım işaretleri oradan gelir (sekiz işaret); yoksa eski üç kademe (ab:tik)
+  const IS = () => { const I = W.AbIsaret; return I && typeof I.isaretle === 'function' && typeof I.hedefte === 'function' && typeof I.al === 'function' ? I : null; };
+  const hedefAl = (kim) => tikOn + kim;
+  const DZ_IS = ['', 'goz', 'bakti', 'anladi'];
+  function isaretler(kim) { const I = IS(); if (!I) return []; try { return (I.hedefte('tik', hedefAl(kim), SAYFA) || []).filter((k) => k && k.isaret && !k.sil && I.al(k.isaret)); } catch (e) { return []; } }
+  const bayrakMi = (k) => { const t = IS() && IS().al(k.isaret); return !!t && t.grup !== 'durum'; };
+  let ISN = 0;   // bu sayfada AbIsaret'te kısım işareti var mı (gözlemci ucuz kalsın)
+  function isSay() { const I = IS(); ISN = 0; if (!I || typeof I.bul !== 'function') return 0; try { ISN = (I.bul({ tur: 'tik', hedefOnEk: tikOn }) || []).length; } catch (e) { ISN = 0; } return ISN; }
 
   const fnv = (s) => { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); } return (h >>> 0).toString(36); };
   const BIZIM = '.abks, .abks-cip, .abks-liste, .abks-tut';
@@ -266,18 +279,21 @@
   }
   function elUygula(el, kim, tur) {
     const s = durumAl(kim) || {}, dz = isaretAl(kim);
+    const by = IS() ? isaretler(kim).filter(bayrakMi)[0] : null, br = by ? (IS().al(by.isaret) || {}).renk || '' : '';   // bayrak işareti (soru, tuzak…): sağ kenarda ince renk çizgisi
     if (tur) el.__abksTur = tur; el.__abksKim = kim;
     kendi(() => {
+      if (br) { el.setAttribute('data-abks-e', by.isaret); el.style.setProperty('--abks-e', br); } else if (el.hasAttribute('data-abks-e')) { el.removeAttribute('data-abks-e'); el.style.removeProperty('--abks-e'); }
       if (dz) { el.setAttribute('data-abks-d', dz); if (icMi(el)) el.setAttribute('data-abks-ic', ''); else el.removeAttribute('data-abks-ic'); } else { el.removeAttribute('data-abks-d'); el.removeAttribute('data-abks-ic'); }
       if ((s.b | 0) !== (+el.getAttribute('data-abks-b') || 0) || (s.b && turEl(el) === 'sekil')) boyUygula(el, s.b | 0, turEl(el));
       if (s.g) { tutamacKoy(el); el.setAttribute('data-abks-g', ''); } else if (el.hasAttribute('data-abks-g')) { el.removeAttribute('data-abks-g'); tutamacSil(el); }
       if (s.k) katUygula(el, kim, true); else if (el.hasAttribute('data-abks-k')) katUygula(el, kim, false);
     });
-    if (dz || s.g || s.b || s.k) ISLI.add(el); else ISLI.delete(el);
+    if (dz || br || s.g || s.b || s.k) ISLI.add(el); else ISLI.delete(el);
   }
   function uygulaHepsi() {
     const S = sayfaV(), T = tikHepsi(), ist = new Set(Object.keys(S));
     for (const a in T) if (a.indexOf(tikOn) === 0 && T[a] && T[a].d > 0 && T[a].d < 4) ist.add(a.slice(tikOn.length));
+    { const I = IS(); if (I && typeof I.bul === 'function') { try { const B = I.bul({ tur: 'tik', hedefOnEk: tikOn }) || []; ISN = B.length; B.forEach((k) => { if (k && k.hedef && !k.sil) ist.add(String(k.hedef).slice(tikOn.length)); }); } catch (e) { /* yok */ } } }
     const M = ist.size ? bulHepsi(ist) : new Map(), bulunan = new Set(M.values());
     for (const el of Array.from(ISLI)) { if (!el.isConnected) { ISLI.delete(el); continue; } if (!bulunan.has(el)) elUygula(el, el.__abksKim || kimlik(el)); }
     M.forEach((el, kim) => elUygula(el, kim));
@@ -287,7 +303,7 @@
   }
   let uyZ = 0, uySon = 0;
   function uygulaPlan(hemen) { if (uyZ) return; const bekle = hemen ? 0 : Math.max(320, 900 - (simdi() - uySon)); uyZ = setTimeout(() => { uyZ = 0; uySon = simdi(); uygulaHepsi(); }, bekle); }
-  const isVar = () => ISLI.size > 0 || Object.keys(sayfaV()).length > 0 || oku(TIK) != null && (oku(TIK) || '').indexOf('"' + tikOn) >= 0;
+  const isVar = () => ISLI.size > 0 || ISN > 0 || Object.keys(sayfaV()).length > 0 || oku(TIK) != null && (oku(TIK) || '').indexOf('"' + tikOn) >= 0;
   function gozKur() {
     if (GOZ || !d.body || !W.MutationObserver) return;
     GOZ = new MutationObserver((L) => {
@@ -455,6 +471,22 @@ html.abt-kapali [data-abks-d]{box-shadow:none!important}
 @media print{.abks,.abks-cip,.abks-liste,.abks-tut{display:none!important}[data-abks-sec]{outline:0!important}}`;
     (d.head || H).appendChild(s);
   }
+  // AbIsaret varken renkler sözlükten (göz attım · baktım · anladım her yerde aynı renk); bayrak işareti sağ kenarda ince çizgi
+  function isStil() {
+    const I = IS(); if (!I || d.getElementById('abks-stil-is')) return;
+    stil();
+    const rk = (n, y) => { let t = null; try { t = I.al(DZ_IS[n]); } catch (e) { t = null; } return String(t && t.renk ? t.renk : y).replace(/[^#\w(),.%\s-]/g, ''); };
+    const C = ['', rk(1, '#8e8e93'), rk(2, '#0a84ff'), rk(3, '#34c759')], E = 'inset -2px 0 0 0 var(--abks-e)';
+    let c = `[data-abks-e]{box-shadow:${E}!important}`;
+    for (let n = 1; n < 4; n++) {
+      c += `[data-abks-d="${n}"]{box-shadow:-3px 0 0 0 ${C[n]}!important}[data-abks-ic][data-abks-d="${n}"]{box-shadow:inset 3px 0 0 0 ${C[n]}!important}`
+        + `[data-abks-e][data-abks-d="${n}"]{box-shadow:-3px 0 0 0 ${C[n]},${E}!important}[data-abks-e][data-abks-ic][data-abks-d="${n}"]{box-shadow:inset 3px 0 0 0 ${C[n]},${E}!important}`
+        + `.abks button[data-d="${n}"],.abks button[data-e=d${n}][aria-pressed=true]{background:${C[n]}}`;
+    }
+    c += 'html.abt-kapali [data-abks-e],html.abt-kapali [data-abks-e][data-abks-d],html.abt-kapali [data-abks-e][data-abks-ic][data-abks-d]{box-shadow:none!important}'
+      + '.abks button .abks-rz{pointer-events:none}@media print{[data-abks-e]{box-shadow:none!important}}';
+    const s = d.createElement('style'); s.id = 'abks-stil-is'; s.textContent = c; (d.head || H).appendChild(s);
+  }
 
   // ---- hap ----
   const SAG = [];
@@ -536,9 +568,64 @@ html.abt-kapali [data-abks-d]{box-shadow:none!important}
         + dug('daha', cok ? 'Daha · ' + SEC.length + ' kısım seçili' : COK ? 'Daha · çoklu seçim açık' : 'Daha', IK.uc, { dal: true, rozet: cok ? String(SEC.length) : COK ? '+' : '' });
     }
     HAP.innerHTML = h;
+    if (!DAL && IS()) isRozet();
     const ilk = HAP.querySelector('button'); if (ilk) ilk.tabIndex = 0;
     HAP.classList.toggle('abks-koyu', koyuMu()); HAP.classList.toggle('abks-dok', dokunur()); HAP.classList.remove('abks-sik');
     HAP.setAttribute('data-dal', DAL || 'kok');
+  }
+  // AbIsaret: seçili kısımların ORTAK işaretleri (yeni → eski)
+  function ortakIsaret(L) { if (!L.length) return []; const A = L.map((s) => isaretler(s.kim)); return A[0].filter((k) => A.every((B) => B.some((x) => x.isaret === k.isaret))); }
+  // hapın «İşaretle» düğmesi: işaret varsa simge yerine sözlüğün küçük rozeti (emoji yalnız seçim anında görünür; içerikte yalnız ince renk)
+  function isaretAdlari(K) { const I = IS(); return K.map((k) => { const t = I && I.al(k.isaret); return t ? t.ad : ''; }).filter(Boolean); }
+  function isRozet() {
+    const I = IS(), b = HAP.querySelector('button[data-e=isaret]'); if (!I || !b) return;
+    const K = ortakIsaret(SEC);
+    b.removeAttribute('data-d');
+    if (!K.length) { b.setAttribute('aria-label', 'İşaretle'); b.innerHTML = ikon(IK.isaret); return; }
+    let r = null; try { r = typeof I.rozet === 'function' ? I.rozet(K[0].isaret, { boy: 20 }) : null; } catch (e) { r = null; }
+    if (r && r.nodeType === 1) { r.classList.add('abks-rz'); r.setAttribute('aria-hidden', 'true'); b.textContent = ''; b.appendChild(r); }
+    b.setAttribute('aria-label', 'İşaret: ' + isaretAdlari(K).join(', '));
+  }
+  // İşaretle (AbIsaret): sözlüğün kendi seçicisi (seç + koy / kaldır tek adım); çoklu seçimde tek seçici, hepsine uygulanır
+  let ISBEK = 0;
+  function isaretSec(L, capa) {
+    const I = IS(), no = ++ISBEK; listeKapat(); titret();
+    const bitti = (v) => { if (ISBEK === no) ISBEK = 0; if (v) kapat(); else if (ACIK) tazele('isaret'); };
+    let p = null;
+    try {
+      const G = L.map((s) => ({ tur: 'tik', hedef: hedefAl(s.kim), sayfa: SAYFA, baslik: baslikYap(s).slice(0, 80), rota: location.hash || undefined }));
+      p = Promise.resolve(I.isaretle(capa, G.length === 1 ? G[0] : G)).then((r) => {
+        L.forEach((s) => { if (s.el.isConnected) elUygula(s.el, s.kim, s.tur); });
+        if (r) { const g = r.girdi; olay('isaret', { isaret: g ? g.isaret : '', eylem: r.eylem, n: L.length }); }
+        return !!r;
+      });
+    } catch (e) { p = null; }
+    if (!p) { bitti(false); return; }
+    p.then(bitti, () => bitti(false));
+  }
+  // programla işaret (uygula · çoklu seçim): id = sözlük kimliği | null (hepsini kaldır). Hepsinde varsa kaldırır, yoksa koyar; durum işareti hedefte TEK
+  function isUygula(L, id) {
+    const I = IS(); if (!I || !L.length) return undefined;
+    const t = id ? I.al(id) : null; if (id && !t) return undefined;
+    const sil = [], kon = [], hepsinde = !!id && L.every((s) => isaretler(s.kim).some((k) => k.isaret === id));
+    try {
+      L.forEach((s) => {
+        const K = isaretler(s.kim);
+        const S = !id ? K : hepsinde ? K.filter((k) => k.isaret === id) : t.grup === 'durum' ? K.filter((k) => k.isaret !== id && !bayrakMi(k)) : [];
+        if (S.length) { I.kaldir(S.map((k) => k.kim)); sil.push.apply(sil, S); }
+        if (id && !hepsinde && !K.some((k) => k.isaret === id)) { const k = I.koy({ tur: 'tik', sayfa: SAYFA, hedef: hedefAl(s.kim), isaret: id, baslik: baslikYap(s).slice(0, 80), rota: location.hash || undefined }); if (k) kon.push(k); }
+        if (s.el.isConnected) elUygula(s.el, s.kim, s.tur);
+      });
+    } catch (e) { /* sözlük hatası hapı bozmaz */ }
+    if (!sil.length && !kon.length) return undefined;
+    olay('isaret', { isaret: id || '', eylem: kon.length ? 'koy' : 'kaldir', n: L.length });
+    return {
+      ad: kon.length ? 'İşaret: ' + t.ad : 'İşaret kaldırıldı',
+      geri: () => {
+        try { if (kon.length) I.kaldir(kon.map((k) => k.kim)); if (sil.length) I.koy(sil.map((k) => { const x = Object.assign({}, k); delete x.sil; return x; })); } catch (e) { /* yok */ }
+        L.forEach((s) => { if (s.el.isConnected) elUygula(s.el, s.kim, s.tur); });
+      },
+    };
   }
   // «Daha» listesinin bölümleri: kısma özgü (sağlayıcıların kategorisiyle) · Seçim · Sayfa
   function dahaModel() {
@@ -677,6 +764,7 @@ html.abt-kapali [data-abks-d]{box-shadow:none!important}
   }
   function eylem(id, b, klavye) {
     const L = SEC.slice(); if (!L.length) return;
+    if (id === 'isaret' && IS()) { isaretSec(L, b); return; }   // tek işaret sözlüğü: sekiz işaret, aynı emoji ve renk
     if (id === 'isaret' || id === 'yazi') { listeKapat(); DAL = id; const dz = isaretAl(L[L.length - 1].kim); tazele(id === 'isaret' ? 'd' + (dz || 1) : 'buyut'); titret(); return; }   // alt dala in
     if (id === 'geri') { const eski = DAL; DAL = ''; tazele(eski); return; }
     if (/^d[0-3]$/.test(id)) { let dz = +id[1]; if (dz && L.every((s) => isaretAl(s.kim) === dz)) dz = 0; L.forEach((s) => isaretle(s, dz)); titret(); olay('isaret', { d: dz, n: L.length }); kapat(); return; }   // etkin olana yine dokun = kaldır
@@ -941,8 +1029,8 @@ html.abt-kapali [data-abks-d]{box-shadow:none!important}
     if (!t.isConnected) return;
     const k = kisimBul(t);
     if (!k) { if (ACIK) kapat(); return; }
-    const ekleKip = ACIK && (e.shiftKey || COK), ayni = ACIK && SEC.length === 1 && SEC[0].el === k.el;
-    if (ayni) { kapat(); return; }                         // aynı kısma ikinci tık
+    const ekleKip = ACIK && (e.shiftKey || COK), ayni = ACIK && !ekleKip && SEC.length === 1 && SEC[0].el === k.el;
+    if (ayni) { kapat(); return; }                         // aynı kısma ikinci tık (çoklu seçimde tık seçimden çıkarır: aşağıda)
     const x = e.clientX, y = e.clientY;
     if (ekleKip) { acKisim(k, { ekle: true, x, y }); return; }
     if (ACIK) kapat();
@@ -950,7 +1038,7 @@ html.abt-kapali [data-abks-d]{box-shadow:none!important}
     if (sonTur === 'mouse') acZ = setTimeout(ac, 190); else ac();
   }, false);
   W.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && ACIK) { // bir katman geri: alt liste → liste → alt dal → kapat
+    if (e.key === 'Escape' && ACIK && !ISBEK) { // bir katman geri: alt liste → liste → alt dal → kapat (işaret seçicisi açıkken Esc onundur)
       e.preventDefault(); e.stopPropagation();
       if (LISTE) { const o = LISTE.contains(d.activeElement); if (LYOL.length) { LYOL.pop(); listeCiz(o); } else { listeKapat(); if (o) { const b = HAP.querySelector('button[data-e=daha]'); if (b) b.focus({ preventScroll: true }); } } }
       else if (DAL) { const eski = DAL; DAL = ''; tazele(eski); }
@@ -987,12 +1075,116 @@ html.abt-kapali [data-abks-d]{box-shadow:none!important}
   menuBagla(); d.addEventListener('abmenu-hazir', menuBagla);
   try { if (W.AbTik && W.AbTik.dinle) W.AbTik.dinle((k) => { if (k == null || String(k).indexOf(tikOn) === 0) uygulaPlan(); }); } catch (e) { /* yok */ }
 
-  function basla() { stil(); gozKur(); if (isVar()) uygulaPlan(true); }
+  // tek işaret sözlüğü değişince (bu sekme, başka sekme, eşitleme) kısım izleri ve açık hap yenilenir
+  function isDegisti(e) {
+    const k = e && e.detail ? e.detail.girdi : null, K = Array.isArray(k) ? k : k ? [k] : [];
+    if (K.length && !K.some((x) => x && String(x.hedef || '').indexOf(tikOn) === 0)) return;
+    isStil(); isSay(); uygulaPlan(true);
+    if (ACIK && !LISTE) setTimeout(() => { if (ACIK && !LISTE) tazele(DAL || 'isaret'); }, 0);
+  }
+  d.addEventListener('abisaret:degisti', isDegisti); d.addEventListener('abisaret:yenilendi', isDegisti); d.addEventListener('abisaret:hazir', isDegisti);
+  d.addEventListener('abkement', (e) => { if (ACIK && e.detail && e.detail.tip === 'ac') kapat(); });   // kement kipi açılınca açık hap kapanır
+
+  // =====================================================================================================================
+  // DIŞ EYLEM ARAYÜZÜ (kement ve öbür modüller): hapın gösterdiği eylemler, hapı açmadan; programla çalıştırma + geri al
+  // =====================================================================================================================
+  function kisimAl(el) {
+    if (!el || el.nodeType !== 1 || !el.closest || kapali() || bizimMi(el)) return null;
+    const k = kisimBul(el) || (el.closest(YUZEY) ? null : { el, tur: turBul(el) || 'kutu' });
+    return k ? secYap(k) : null;
+  }
+  const NOKTA_IK = (renk) => `<circle cx="12" cy="12" r="5.6" fill="${esc(String(renk || 'currentColor').replace(/[^#\w(),.%\s-]/g, ''))}" stroke="none"/>`;
+  function ozguBir(s) { // tek kısım için sağlayıcı eylemleri (kementin kendi sağlayıcısı köprüde ikilenmesin diye dışarıda)
+    const r = s.el.getBoundingClientRect(), h = { el: s.el, tur: s.tur, kim: s.kim, hepsi: [s.el], cok: false, x: r.left + r.width / 2, y: r.top }, O = [];
+    for (const g of SAG) {
+      if (/^kement/.test(g.ad)) continue;
+      let R = null; try { R = g.fn(h); } catch (e) { R = null; }
+      if (Array.isArray(R)) for (const o of R) if (o && o.id && o.ad && typeof o.yap === 'function' && !O.some((x) => x.o.id === o.id) && !YERLESIK[o.id]) O.push({ o, h });
+    }
+    return O;
+  }
+  const YERLESIK = { isaret: 1, gizle: 1, pencere: 1, yazi: 1, kucult: 1, buyut: 1, sifirla: 1, d0: 1, d1: 1, d2: 1, d3: 1, daha: 1, geri: 1 };
+  function ozguAlt(x) { if (!x.o.alt) return null; let A = null; try { A = typeof x.o.alt === 'function' ? x.o.alt(x.h) : x.o.alt; } catch (e) { A = null; } return Array.isArray(A) ? A.filter((y) => y && y.ad) : null; }
+  function eylemListe(el) {
+    const s = kisimAl(el); if (!s) return [];
+    const I = IS(), dz = isaretAl(s.kim), b = boyAl(s), L = [];
+    if (I) {
+      const K = isaretler(s.kim); let T = []; try { T = I.liste() || []; } catch (e) { T = []; }
+      L.push({ id: 'isaret', ad: K.length ? 'İşaret: ' + isaretAdlari(K).join(', ') : 'İşaretle', simge: IK.isaret, grup: 'isaret', etkin: K.length > 0,
+        alt: T.map((t) => ({ id: t.id, ad: t.ad, simge: NOKTA_IK(t.renk), emoji: t.emoji, renk: t.renk, grup: t.grup, etkin: K.some((k) => k.isaret === t.id) })) });
+    } else {
+      L.push({ id: 'isaret', ad: dz ? 'İşaret: ' + AD[dz] : 'İşaretle', simge: dz ? DZ_IK[dz] : IK.isaret, grup: 'isaret', etkin: dz > 0,
+        alt: [1, 2, 3].map((n) => ({ id: 'd' + n, ad: AD[n], simge: DZ_IK[n], etkin: dz === n })).concat(dz ? [{ id: 'd0', ad: 'İşareti kaldır', simge: IK.kaldir, etkin: false }] : []) });
+    }
+    L.push({ id: 'gizle', ad: 'Gizle', simge: IK.gizle, grup: 'duzen', etkin: false });
+    L.push({ id: 'pencere', ad: 'Ayrı pencerede aç', simge: IK.pencere, grup: 'ana', etkin: false });
+    if (yaziliMi(s)) L.push({ id: 'yazi', ad: 'Yazı boyu', simge: IK.yazi, grup: 'duzen', etkin: !!b, alt: [
+      { id: 'kucult', ad: 'Yazıyı küçült', simge: IK.aEksi, etkin: false, kapali: b <= BMIN },
+      { id: 'buyut', ad: 'Yazıyı büyüt', simge: IK.aArti, etkin: false, kapali: b >= BMAX },
+      { id: 'sifirla', ad: 'Yazı boyunu sıfırla', simge: IK.sifirla, etkin: false, kapali: !b }] });
+    ozguBir(s).forEach((x) => {
+      const A = ozguAlt(x), o = { id: x.o.id, ad: x.o.ad, simge: x.o.simge, grup: 'diger', etkin: !!x.o.basili, kategori: x.o.kategori ? String(x.o.kategori) : (TUR_AD[s.tur] || 'Kısım') };
+      if (A) o.alt = A.map((y, i) => ({ id: String(i), ad: y.ad, simge: y.simge, etkin: !!y.basili }));
+      L.push(o);
+    });
+    return L;
+  }
+  function uygulaBir(el, id, deger) {
+    const s = kisimAl(el); if (!s || id == null) return undefined;
+    id = String(id);
+    const yeni = () => { if (ACIK) setTimeout(() => { if (ACIK) tazele(DAL || 'isaret'); }, 0); };
+    let R;
+    if (id === 'isaret' || /^d[0-3]$/.test(id)) {
+      let v = /^d[0-3]$/.test(id) ? id : deger;
+      if (v === undefined) return undefined;
+      if (typeof v === 'number') v = 'd' + v;
+      v = v == null ? '' : String(v);
+      const I = IS();
+      if (I) { if (/^d[0-3]$/.test(v)) v = DZ_IS[+v[1]]; R = isUygula([s], v || null); }
+      else {
+        const n = /^d[0-3]$/.test(v) ? +v[1] : DZ_IS.indexOf(v), eski = isaretAl(s.kim);   // '' = kaldır; sözlüksüz yalnız üç durum
+        if (n < 0) return undefined;
+        let dz = n; if (dz && eski === dz) dz = 0;   // etkin olana yine = kaldır (hapla aynı)
+        if (dz === eski) return undefined;
+        isaretle(s, dz); olay('isaret', { d: dz, n: 1 });
+        R = { ad: dz ? 'İşaret: ' + AD[dz] : 'İşaret kaldırıldı', geri: () => { if (s.el.isConnected) isaretle(s, eski); } };
+      }
+    } else if (id === 'gizle') {
+      if (s.el.hasAttribute('data-abks-g')) return undefined;
+      if (ACIK && SEC.some((x) => x.el === s.el)) kapat();
+      gizle([s]); titret();
+      R = { ad: 'Gizlendi', geri: () => { if (s.el.isConnected && s.el.hasAttribute('data-abks-g')) gosterBir(s.el); } };
+    } else if (id === 'pencere') {
+      pencereAc([s]);
+      const anahtar = 'ks-' + fnv(SAYFA + '|' + s.kim);
+      R = { ad: 'Pencerede açıldı', geri: () => { try { const P = W.AbPencere; if (P && P.kapat) P.kapat(anahtar); } catch (e) { /* yok */ } } };
+    } else if (id === 'yazi' || id === 'kucult' || id === 'buyut' || id === 'sifirla') {
+      const ne = id === 'yazi' ? String(deger || '') : id, b0 = boyAl(s);
+      if (ne === 'kucult' || ne === 'buyut') boyDegis(s, ne === 'buyut' ? 1 : -1); else if (ne === 'sifirla') boyDegis(s, -b0); else return undefined;
+      if (boyAl(s) === b0) return undefined;
+      R = { ad: ne === 'sifirla' ? 'Yazı boyu sıfırlandı' : ne === 'buyut' ? 'Yazı büyüdü' : 'Yazı küçüldü', geri: () => { if (!s.el.isConnected) return; durumKoy(s.kim, 'b', b0); elUygula(s.el, s.kim, s.tur); } };
+    } else {
+      const x = ozguBir(s).find((y) => y.o.id === id); if (!x) return undefined;
+      const katli = s.el.hasAttribute('data-abks-k'), odak0 = ODAK ? ODAK.el : null;
+      try {
+        if (deger != null && x.o.alt) { const A = ozguAlt(x) || [], y = A[+deger] || A.find((z) => z.id === deger || z.ad === deger); if (!y || typeof y.yap !== 'function') return undefined; y.yap(); }
+        else x.o.yap(x.h);
+      } catch (e) { return undefined; }
+      if (id === 'katla') R = { ad: x.o.ad, geri: () => { if (s.el.isConnected) katla(s.el, s.kim, katli); } };
+      else if (id === 'yalniz') R = { ad: x.o.ad, geri: () => odakla(odak0 && odak0.isConnected ? odak0 : null) };
+    }
+    yeni();
+    return R;
+  }
+
+  function basla() { stil(); isStil(); isSay(); gozKur(); if (isVar()) uygulaPlan(true); }
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', basla, { once: true }); else basla();
   W.addEventListener('load', () => { if (isVar()) uygulaPlan(); }, { once: true });
 
   W.AbKisim = {
     surum: SURUM, ekle,
+    eylemler: (el) => { try { return eylemListe(el); } catch (e) { return []; } },
+    uygula: (el, id, deger) => { try { return uygulaBir(el, id, deger); } catch (e) { return undefined; } },
     ac: (el) => { if (!el || el.nodeType !== 1 || kapali() || reactKok()) return false; const k = kisimBul(el) || (el.closest(YUZEY) ? null : { el, tur: turBul(el) || 'kutu' }); return k ? !!acKisim(k, { klavye: false }) : false; },
     kapat: () => kapat(),
     get acik() { return ACIK; },

@@ -46,13 +46,14 @@
   const ORTU = '.abi-kapi, .abi-yuzey, .t9kalem-yas, .t9kalem-uc, .t9kalem-kapi, .t9kalem-ortu, .t9kalem-sayfa, .t9kalem-svg'; // kalemin saydam katmanları: altındaki yazı aranırken geçilir
   const kendi = (n) => { const e = n && (n.nodeType === 1 ? n : n.parentElement); return !!(e && e.closest && e.closest('.abv-ui')); };
   // kalem «açık» = kipli oturum ya da süren çizgi; kalem-yalnız oturum (html.abi-oto / kalem-oto / t9kalem-oto: parmak ve fare serbest) açık sayılmaz
-  const kalemAcik = () => {
+  const cizimAcik = () => {
     const c = H.classList;
     if (c.contains('abi-ciziyor') || c.contains('kalem-ciziyor') || c.contains('t9kalem-ciziyor')) return true;
     if (c.contains('abi-kalemde') || c.contains('kalem-acik') || c.contains('t9kalem-tahta')) return true;
     if (c.contains('t9kalem-acik')) return !c.contains('t9kalem-oto');
     return !!d.querySelector('.abi-yuzey, .t9kalem-ortu');
   };
+  const kalemAcik = () => H.classList.contains('abi-kement') || cizimAcik(); // kement kipi (ortak/kement.js): basılı tut vurgusu, seçim şeridi, tekerlek notu susar
   const dokunmatik = () => !!(window.matchMedia && matchMedia('(hover: none), (pointer: coarse)').matches);
 
   // ---------- renkler ----------
@@ -326,9 +327,11 @@
   function sakla() {
     let j = JSON.stringify(DEPO);
     if (j.length > 1500000 && Array.isArray(DEPO.x) && DEPO.x.length > 300) { DEPO.x = DEPO.x.slice().sort((a, b) => (+a.ts || 0) - (+b.ts || 0)).slice(-300); j = JSON.stringify(DEPO); } // yer daralınca canlı işaretten önce eski izler gider
-    while (j.length > 1500000 && DEPO.o.length > 1) { DEPO.o.shift(); j = JSON.stringify(DEPO); }
+    let dusen = 0; // yer bitince en eski işaret sessizce yok olmaz: çöp kutusuna taşınır (geri getirilebilir) + ipucu
+    while (j.length > 1500000 && DEPO.o.length > 1) { const o = DEPO.o.shift(); dusen++; try { copa({ tur: 'vg', o, ad: copAdVg(o) }); } catch (e) { /* çöp de yazılamadı */ } j = JSON.stringify(DEPO); }
     const dolu = DEPO.o.length || (Array.isArray(DEPO.x) && DEPO.x.length); // silinenlerin izi de saklanır (eşitlemede dirilmesin)
     if (!yaz('ab:vg', dolu ? j : null) && DEPO.o.length) ipucu('Tarayıcı depolaması dolu ya da kapalı: işaret yalnız bu açılışta kalır.');
+    else if (dusen) ipucu('İşaret deposu doldu: en eski ' + dusen + ' işaret çöp kutusuna taşındı.');
     d.dispatchEvent(new CustomEvent('abvurgu', { detail: { n: DEPO.o.length } }));
     if (BILINEN && ANA && DEPO.o.some((o) => !BILINEN.has(o.id)) && (H.classList.contains('abv-gz-v') || H.classList.contains('abv-gz-n'))) setTimeout(() => { try { gorVer('v', 1); gorVer('n', 1); } catch (e) { /* yok */ } }, 0);
     BILINEN = new Set(DEPO.o.map((o) => o.id));
@@ -478,7 +481,7 @@
     dv.querySelector('.abv-tut').addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); const q = dv.getBoundingClientRect(); kartAc(c.o.id, q.right, q.top, false); });
     return dv;
   }
-  // metin vurgusunun son satırının sonunda sabit konumlu simge rozeti (kaydırmada rAF ile izler; tıkla → vurgu kartı)
+  // metin vurgusunun son satırının sonunda sabit konumlu simge rozeti (gezinmede rAF ile izler; tıkla → vurgu kartı)
   let rzRaf = 0;
   function etkRozet(c) {
     const sm = etkSem(c.o);
@@ -820,6 +823,40 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
     clearTimeout(ipZ); ipZ = setTimeout(() => { if (ipEl) ipEl.hidden = true; }, dugAd ? 6500 : 2800);
   }
 
+  // ---------- K5 / K6 (kement işi): boş yere dokunuş vurgu üretmez · şeride / araç düğmesine basıştan sonraki 600 ms vurgu yok ----------
+  // sonBas: sayfaya değen son basış (belge koordinatı; x2, y2, tu: bırakış) · arayuzT: kendi arayüzümüze (şerit, araç düğmesi, çark, kart) son basış / bırakış anı
+  let sonBas = { x: -1e9, y: -1e9, x2: -1e9, y2: -1e9, t: -1e9, tu: -2e9 }, arayuzT = -1e9;
+  const arayuzMu = (t) => !!(t instanceof Element && (t.closest(UI) || t.closest(CARK)) && !t.closest(ORTU) && !t.closest('.abkm-yuzey'));
+  addEventListener('pointerdown', (e) => { const n = performance.now(); if (arayuzMu(e.target)) arayuzT = n; else sonBas = { x: e.clientX + scrollX, y: e.clientY + scrollY, x2: e.clientX + scrollX, y2: e.clientY + scrollY, t: n, tu: -2e9 }; }, { capture: true, passive: true });
+  addEventListener('pointerup', (e) => { const n = performance.now(); if (arayuzMu(e.target)) arayuzT = n; else { sonBas.x2 = e.clientX + scrollX; sonBas.y2 = e.clientY + scrollY; sonBas.tu = n; } }, { capture: true, passive: true });
+  const arayuzYakin = () => performance.now() - arayuzT < 600 || (sonBas.t >= arayuzT && sonBas.t - arayuzT < 600);
+  function tamIsabet(x, y, pay) { // noktada gerçekten yazı / formül / şeklin KENDİSİ var mı (kap boşluğu, satır sonu, sayfa kenarı sayılmaz)
+    const el = altindaki(x, y); if (!el) return false;
+    if (formulKok(el)) return true;
+    if (el.closest(SEKIL)) return !!sekilKok(el);
+    const c = caret(x, y); if (!c || c[0].nodeType !== 3) return false;
+    const r = d.createRange(); try { r.setStart(c[0], c[1]); r.collapse(true); } catch (e) { return false; }
+    sozcukSinir(r); if (r.collapsed) return false;
+    let L = []; try { L = [...r.getClientRects()]; } catch (e) { L = []; }
+    return L.some((q) => q.width > 0.5 && x >= q.left - pay && x <= q.right + pay && y >= q.top - pay / 2 && y <= q.bottom + pay / 2);
+  }
+  function kipUygun(r) { // «seçerek vurgula»: seçim gerçek bir sürüklemeden mi geldi, ya da son basışın dibinde mi
+    if (arayuzYakin()) return false;
+    const B = sonBas, n = performance.now();
+    if (B.tu >= B.t && n - B.tu < 1500 && Math.hypot(B.x2 - B.x, B.y2 - B.y) > 8) return true; // sürükleyerek seçim: eskisi gibi
+    let s = null; try { s = getSelection(); } catch (e) { s = null; }
+    if (s) for (const u of [s.anchorNode, s.focusNode]) if (u === d.body || u === H || u === d) return false; // ucu gövdenin kendisi: boş yer / tümünü seç
+    let L = []; try { L = [...r.getClientRects()]; } catch (e) { L = []; }
+    const x = B.x - scrollX, y = B.y - scrollY;
+    return L.some((q) => q.width > 0.5 && x >= q.left - 16 && x <= q.right + 16 && y >= q.top - 16 && y <= q.bottom + 16);
+  }
+  function kipCiz(P, tur) { // şerit «Vurgula» kipi: çizgi ya da dokunuş; dokunuş yalnız yazının / formülün / şeklin kendisinde iş görür (en yakın sözcüğe atlamaz)
+    if (arayuzYakin()) return null;
+    if (P.length < 4) P = [P[0], P[1], P[0] + 0.1, P[1] + 0.1];
+    if (yolUzun(P) < 10 && !tamIsabet(P[0], P[1], tur === 'touch' ? 10 : 5)) return null;
+    return olustur(P);
+  }
+
   // ---------- vurgu oluştur / değiştir / sil ----------
   function olustur(P) {
     let o = null; try { o = oturt(P); } catch (e) { o = null; }
@@ -903,7 +940,7 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
   function etkVer(id, k) {
     const o = bul(id); if (!o || !ETK_M.has(k)) return;
     const e = new Set(etkL(o)); if (e.has(k)) e.delete(k); else e.add(k);
-    const yeni = ETK.map((x) => x[0]).filter((x) => e.has(x)); if (yeni.length) o.e = yeni; else delete o.e;
+    const yeni = ETK.map((x) => x[0]).filter((x) => e.has(x)).concat(Array.isArray(o.e) ? o.e.filter((x) => typeof x === 'string' && !ETK_M.has(x)) : []); if (yeni.length) o.e = yeni; else delete o.e; // sözlük işaretleri (isaretVer) yerinde kalır
     sakla(); kutular();
   }
   function renkVer(id, i) { const o = bul(id); if (!o) return; o.c = sinir(i, 0, RENK.length - 1); renk = o.c; yaz('ab:vgrenk', String(renk)); kipRenk(); renkDuyur(); sakla(); bagla(false); boya(); kutular(); }
@@ -931,13 +968,15 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
     return L.filter((q) => q.width > 0.5 && q.height > 0.5);
   }
   const birlesik = (L) => { let l = Infinity, t = Infinity, r = -Infinity, b = -Infinity; for (const q of L) { l = Math.min(l, q.left); t = Math.min(t, q.top); r = Math.max(r, q.right); b = Math.max(b, q.bottom); } return { left: l, top: t, right: r, bottom: b }; };
-  function isabet(x, y) { // → [{ id, t, kutu }]
-    const out = [];
+  function isabet(x, y, pay) { // → [{ id, t, kutu }] · K7: pay verilmezse 6 px (dokunmada 10); tam isabet önce, sonra en küçük kutu (iç içe işaretlerde içteki), eşitse en yeni
+    const out = [], p0 = pay >= 0 ? +pay : sonTur === 'mouse' ? 6 : 10;
     for (const c of CANLI.values()) {
-      const L = isaretKutular(c), p = c.o.t === 'm' ? 1 : c.o.t === 'n' ? 8 : 0;
-      if (L.some((q) => x >= q.left - p && x <= q.right + p && y >= q.top - p && y <= q.bottom + p)) out.push({ id: c.o.id, t: c.o.t, kutu: birlesik(L) });
+      const L = isaretKutular(c), p = c.o.t === 'n' ? Math.max(8, p0) : p0; let u = Infinity;
+      for (const q of L) u = Math.min(u, Math.max(q.left - x, x - q.right, q.top - y, y - q.bottom, 0));
+      if (u <= p) { const k = birlesik(L); out.push({ id: c.o.id, t: c.o.t, kutu: k, _u: u, _a: (k.right - k.left) * (k.bottom - k.top), _z: +c.o.z || 0 }); }
     }
-    return out;
+    out.sort((a, b) => (a._u > 0) - (b._u > 0) || a._a - b._a || a._u - b._u || b._z - a._z); // eşitlikte en yeni
+    return out.map((q) => ({ id: q.id, t: q.t, kutu: q.kutu }));
   }
   function kutuIcinde(r) {
     const out = []; if (!r) return out;
@@ -964,6 +1003,27 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
     if (bul(id)) return false;
     DEPO.o.splice(Math.min(s.i, DEPO.o.length), 0, s.o); izYaz(id, false);
     sakla(); bagla(true); return true;
+  }
+  // ortak işaret sözlüğü köprüsü (AbIsaret, ortak/isaret.js): öğenin `e` dizisine işaret kimliği. Saklama biçimi aynı (e = ['soru', 'tuzak', …]);
+  // kartın kendi etiketleri (formül, tanım…) yerinde kalır, renk (c) değişmez. isaretVer(id | id[], isaretId) ekler (durum grubundaysa öbür durum
+  // işareti çıkar) · isaretVer(id | id[], null) sözlük işaretlerini kaldırır (üçüncü değer verilirse yalnız o kimliği) → { geri() }
+  const ISR = ['goz', 'bakti', 'anladi', 'soru', 'tekrar', 'onemli', 'tuzak', 'fikir'];
+  const isrTanim = (k) => { try { const A = window.AbIsaret; return A && typeof A.al === 'function' ? A.al(k) : null; } catch (e) { return null; } };
+  const isrMi = (k) => ISR.includes(k) || /^k_/.test(k) || !!isrTanim(k);
+  const isrDurum = (k) => { const t = isrTanim(k); return t ? t.grup === 'durum' : ISR.indexOf(k) >= 0 && ISR.indexOf(k) < 3; };
+  function isaretVer(ids, isaretId, yalniz) {
+    const L = (Array.isArray(ids) ? ids : [ids]).map(bul).filter(Boolean), eski = L.map((o) => [o.id, Array.isArray(o.e) ? o.e.slice() : o.e]);
+    const k = isaretId == null || isaretId === '' ? null : String(isaretId).slice(0, 40);
+    let degisti = false;
+    for (const o of L) {
+      const e0 = Array.isArray(o.e) ? o.e.filter((x) => typeof x === 'string') : typeof o.e === 'string' && o.e ? [o.e] : [];
+      let e1 = k ? e0.filter((x) => x !== k && !(isrDurum(k) && isrDurum(x))).concat(k) : e0.filter((x) => (yalniz ? x !== yalniz : !isrMi(x)));
+      e1 = ETK.map((x) => x[0]).filter((x) => e1.includes(x)).concat(e1.filter((x) => !ETK_M.has(x))); // sıra: kart etiketleri (ETK sırası), sonra öbürleri
+      if (JSON.stringify(e1) === JSON.stringify(o.e === undefined ? [] : o.e)) continue;
+      if (e1.length) o.e = e1; else delete o.e; degisti = true;
+    }
+    if (degisti) { sakla(); kutular(); }
+    return { geri() { let g = false; for (const [id, e] of eski) { const o = bul(id); if (!o) continue; if (e === undefined) delete o.e; else o.e = Array.isArray(e) ? e.slice() : e; g = true; } if (g) { sakla(); kutular(); } return g; } };
   }
   function katVer(id, ad) { // işaretin Notlarım kategorisi; uygulamanın açık eşlemesi (ab:vg-kat → e) başka kategori gösteriyorsa o da güncellenir
     const o = bul(id); ad = tek(ad).slice(0, 60); if (!o || !ad) return false;
@@ -1004,7 +1064,7 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
       kart.addEventListener('pointerenter', () => clearTimeout(kartZ));
       d.addEventListener('pointerdown', (e) => { if (kart && !kart.hidden && !kart.contains(e.target)) kartKapat(); }, true);
       addEventListener('keydown', (e) => { if (e.key === 'Escape' && kart && !kart.hidden) { kartKapat(); e.stopPropagation(); } }, true);
-      addEventListener('scroll', (e) => { if (kart && !kart.hidden && !kart.contains(e.target)) kartKapat(); }, { capture: true, passive: true });
+      addEventListener('scroll', (e) => { if (kart && !kart.hidden && !kart.contains(e.target) && performance.now() - kartT > 400) kartKapat(); }, { capture: true, passive: true }); // K7: açılışın hemen ardındaki kıpırtı kartı kapatmaz
       d.body.appendChild(kart);
     }
     kartId = id; kartYaz();
@@ -1012,9 +1072,10 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
     const w = kart.offsetWidth, h = kart.offsetHeight, W = H.clientWidth || innerWidth;
     let yy = y - h - 14; if (yy < 8) yy = y + 18; yy = sinir(yy, 8, innerHeight - h - 8);
     kart.style.transform = `translate(${Math.round(sinir(x - w / 2, 8, W - w - 8))}px,${Math.round(yy)}px)`;
-    clearTimeout(kartZ); if (yeni) kartZ = setTimeout(kartKapat, 5200);
+    kartT = performance.now();
+    clearTimeout(kartZ); if (yeni) kartZ = setTimeout(kartKapat, sonTur === 'mouse' ? 5200 : 12000); // K7: dokunmada / kalemde üstüne gelip durduracak imleç yok → erken kapanmasın
   }
-  let yzSur = false;
+  let yzSur = false, kartT = -1e9;
   function kartYaz() {
     const o = bul(kartId); if (!o || !kart) return;
     kart.innerHTML = RENK.map((r, i) => `<button type="button" class="abv-r" data-a="r" data-i="${i}" role="radio" aria-checked="${(o.c || 0) === i}" aria-label="${r[1]}" title="${r[1]}"><i style="--r:${r[0]}"></i></button>`).join('')
@@ -1033,11 +1094,13 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
     if (e.button !== 0 || !CANLI.size || e.defaultPrevented) return;
     const t = e.target; if (!(t instanceof Element) || t.closest(UI) || t.closest('a[href], button, input, textarea, select, label, summary, [role=button], [role=tab], [role=slider]')) return;
     const s = window.getSelection && getSelection(); if (s && !s.isCollapsed && tek(s.toString())) return;
-    for (const c of CANLI.values()) {
-      if (!c.r || c.o.t !== 'm') continue;
-      let L = []; try { L = c.r.getClientRects(); } catch (x) { continue; }
-      for (const q of L) if (e.clientX >= q.left - 1 && e.clientX <= q.right + 1 && e.clientY >= q.top - 1 && e.clientY <= q.bottom + 1) { kartAc(c.o.id, e.clientX, q.top, false); return; }
-    }
+    // K7: isabet() yolu — pay 6 px (dokunmada 10), yalnız yazı değil formül / şekil / not da; iç içe ise en küçük kutu. Gizlenen katmandaki işaret seçilmez.
+    const dok = (e.pointerType || sonTur) !== 'mouse', gv = H.classList.contains(GZ.v), gn = H.classList.contains(GZ.n);
+    const q = isabet(e.clientX, e.clientY, dok ? 10 : 6).find((x) => (x.t === 'n' ? !gn : !gv) && (x.t === 'm' || x.t === 'n' || !t.closest(SOL_ENGEL))); // tuval, video: kendi etkileşimi kalır (tutamak açar)
+    if (!q) return;
+    e.preventDefault(); // bu tık vurguyu seçti: aynı tıkla kısım hapı (kisim.js) açılıp kartın üstüne binmesin
+    if (q.t === 'n') { notYukle((N) => N.ac(q.id)); return; }
+    kartAc(q.id, e.clientX, Math.max(q.kutu.top, e.clientY - 12), false);
   });
 
   // ---------- sağ tık basılı tut → vurgulayıcı ----------
@@ -1274,7 +1337,10 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
     const D = secimDurumu();
     if (!D) { ssGizle(); return; }
     if (performance.now() - olaySon < 600 && D.t === olayMetin) return; // olayla işlendi
-    if (KIP) { if (D.buyuk) ssBak(true); else hemenVurgula(D.r, kalemle()); return; }
+    if (KIP) {
+      if (!kipUygun(D.r)) { ssGizle(); if (performance.now() - sonBas.t < 2500) secimYok(); return; } // K5 / K6: boş yere dokunuş, arayüze basış → vurgu yok, seçim sessizce bırakılır
+      if (D.buyuk) ssBak(true); else hemenVurgula(D.r, kalemle()); return;
+    }
     if (kalemle()) {
       if (kalemAcik()) { ssGizle(); return; }
       const k = kalemKarar();
@@ -1662,6 +1728,8 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
     const b = BOLUM[s0] || insan(s0) || 'Site';
     return [dd, h ? b + ' · ' + insan(String(h).split('/').pop()) : b];
   }
+  const cizIsr = (q) => !!(q && q.e && (!Array.isArray(q.e) || q.e.length)); // K8: çizgi işaret taşıyor mu (işaretsiz çizim listeye girmez; depoda durur)
+  const cizIsrL = (L) => [...new Set(L.flatMap((q) => [].concat(q.e || [])).filter((x) => typeof x === 'string'))];
   function disDepo() {
     const notlar = [], cizim = [], sayfa = [];
     let n = 0; try { n = localStorage.length; } catch (e) { n = 0; }
@@ -1672,15 +1740,16 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
         let v = null; try { v = JSON.parse(oku(k) || 'null'); } catch (e) { v = null; }
         const O = v && Array.isArray(v.o) ? v.o : []; if (!O.length) continue;
         const r = k.slice(7), [dd, ad] = rotaAd(r);
-        let ciz = 0, x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+        let ciz = 0, x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity; const cizE = [];
         O.forEach((o, j) => {
           if (!o) return;
           if (o.t === 'm' && tek(o.m)) { notlar.push({ dis: 'ak', t: 'n', id: akImza(r, o), k, r, x: +o.x || 0, y: +o.y || 0, m: String(o.m), p: ad, d: dd, s: '#/' + r, kn: 'x', c: 0, z: +o.zt || 0 }); return; } // kimlik içerikten: önceki satır silinince kaymasın (klasör eşlemesi)
-          ciz++;
+          if (!cizIsr(o)) return; // K8
+          ciz++; cizE.push(o);
           const A = o.t === 'k' ? o.p : o.a; if (!Array.isArray(A)) return;
           for (let q = 0; q + 1 < A.length; q += 2) { x0 = Math.min(x0, A[q]); x1 = Math.max(x1, A[q]); y0 = Math.min(y0, A[q + 1]); y1 = Math.max(y1, A[q + 1]); }
         });
-        if (ciz) cizim.push({ dis: 'ak', t: 'c', id: 'akc:' + r, k, r, n: ciz, x: isFinite(x0) ? x0 : 0, y: isFinite(y0) ? y0 : 0, w: isFinite(x1) ? x1 - x0 : 0, h: isFinite(y1) ? y1 - y0 : 0, p: ad, d: dd, s: '#/' + r, c: 2 });
+        if (ciz) cizim.push({ dis: 'ak', t: 'c', id: 'akc:' + r, k, r, n: ciz, ei: cizIsrL(cizE), x: isFinite(x0) ? x0 : 0, y: isFinite(y0) ? y0 : 0, w: isFinite(x1) ? x1 - x0 : 0, h: isFinite(y1) ? y1 - y0 : 0, p: ad, d: dd, s: '#/' + r, c: 2 });
       } else if (k.startsWith('abk:') && k !== 'abk:gizli') {
         let v = null; try { v = JSON.parse(oku(k) || 'null'); } catch (e) { v = null; }
         let O = v && Array.isArray(v.o) ? v.o : [];
@@ -1688,13 +1757,14 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
           const M = new Map(); for (const q of v.x) { if (!q || q.i == null) continue; const e = M.get(q.i); if (!e || (+q.t || 0) >= (+e.t || 0)) M.set(q.i, q); }
           O = O.filter((o) => { const q = o && M.get(o.i); return !(q && q.x); });
         }
+        O = O.filter(cizIsr); // K8
         if (!O.length) continue;
         let yol = k.slice(4); yol = yol.startsWith(KOKYOL) ? yol.slice(KOKYOL.length) : yol.replace(/^\/+/, '');
         const G = new Map();
         for (const o of O) { if (!o) continue; const h = o.h || ''; if (!G.has(h)) G.set(h, []); G.get(h).push(o); }
         for (const [h, L] of G) {
           const [dd, ad] = yolAd(yol, h);
-          cizim.push({ dis: 'abk', t: 'c', id: 'abk:' + yol + '|' + h, k, yol, h, ilk: L[0].i, n: new Set(L.map((o) => o.g || o.i)).size, p: ad, d: dd, s: yol + (h ? '#' + h : ''), c: 2 });
+          cizim.push({ dis: 'abk', t: 'c', id: 'abk:' + yol + '|' + h, k, yol, h, ei: cizIsrL(L), ilk: L[0].i, n: new Set(L.map((o) => o.g || o.i)).size, p: ad, d: dd, s: yol + (h ? '#' + h : ''), c: 2 });
         }
       } else if (k.startsWith('ab:beyaz:')) { // 16 Ara: kırpılmış bölge / yeni sayfa defterleri (ortak/beyaz.js; sayfa başına bir defter)
         const v = jOku(k, null), S = v && Array.isArray(v.s) ? v.s : []; if (!S.length) continue;
@@ -1762,10 +1832,10 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
       let L = [];
       if (o.dis === 'ak') {
         if (o.t === 'n') { const j = v.o.findIndex((q) => q && q.t === 'm' && akImza(o.r, q) === o.id); if (j < 0) return false; L = v.o.splice(j, 1); }
-        else { L = v.o.filter((q) => q && q.t !== 'm'); v.o = v.o.filter((q) => q && q.t === 'm'); }
+        else { L = v.o.filter((q) => q && q.t !== 'm' && cizIsr(q)); v.o = v.o.filter((q) => q && (q.t === 'm' || !cizIsr(q))); } // K8: satır yalnız işaretli çizimleri gösterir → yalnız onlar çöpe gider
       } else {
         const h = o.h || '';
-        L = v.o.filter((q) => q && (q.h || '') === h); v.o = v.o.filter((q) => !(q && (q.h || '') === h));
+        L = v.o.filter((q) => q && (q.h || '') === h && cizIsr(q)); v.o = v.o.filter((q) => !(q && (q.h || '') === h && cizIsr(q))); // K8: işaretsiz (gizli katmandaki) çizgiye dokunulmaz
         if (L.length && (esitlemeVar() || (Array.isArray(v.x) && v.x.length))) { const t = Date.now(); v.x = (Array.isArray(v.x) ? v.x : []).concat(L.filter((q) => q.i != null).map((q) => ({ i: q.i, t, x: 1 }))); }
       }
       if (!L.length) return false;
@@ -1999,7 +2069,8 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
       const ktD = `<button type="button" data-a="kat" title="Klasöre koy" aria-label="Klasöre koy">${IK.klasor}</button>`;
       const silD = `<button type="button" data-a="sil" title="Sil (çöp kutusuna; ${COP_GUN} gün geri getirilir)" aria-label="Sil">${IK.sil}</button>`;
       const gitBas = `title="Yerine git · ${MAC ? '⌘' : 'Ctrl'} + tık, ${MAC ? '⌘' : 'Ctrl'} + Enter ya da orta tık: yüzen pencerede"`;
-      const disBas = (o) => (o.t === 'c' ? IK.kalem + esc(o.n + ' kalem çizimi') : o.t === 'b' ? IK.kirp + esc(o.n + ' sayfa · kırpılmış / yeni sayfa') : esc(tek(o.m).slice(0, 220)));
+      const isrEm = (o) => (o.ei || []).map((k) => { const t = isrTanim(k); return t && t.emoji ? t.emoji : ''; }).join('');
+      const disBas = (o) => (o.t === 'c' ? IK.kalem + esc((isrEm(o) ? isrEm(o) + ' ' : '') + o.n + ' işaretli çizim') : o.t === 'b' ? IK.kirp + esc(o.n + ' sayfa · kırpılmış / yeni sayfa') : esc(tek(o.m).slice(0, 220)));
       const disAlt = (o) => [o.t === 'n' ? 'kalem yazısı' : '', o.t === 'b' ? 'dokun: o sayfada defter açılır' : '', NK[o.id] ? '📁 ' + NK[o.id] : '', tarih(o.z)].filter(Boolean).join(' · ');
       const disSatir = (o) => `<li data-id="${esc(o.id)}" data-dis="${esc(o.dis)}"><button type="button" class="abv-p-git" ${gitBas}><span class="abv-cz" style="--r:${o.t === 'c' ? '#64748b' : o.t === 'b' ? '#7c3aed' : RENK[0][0]}"></span><span><b>${disBas(o)}</b>${((k) => (k ? `<small>${esc(k)}</small>` : ''))(disAlt(o))}</span></button>${ktD}${silD}</li>`;
       const satir = (o) => o.dis ? disSatir(o) : `<li data-id="${esc(o.id)}"><span class="abv-p-tut" title="Tut ve sürükle: başka bir satırın üstüne bırak → onun alt grubu olur · en üstteki şeride bırak → alt gruptan çıkar" aria-hidden="true">⠿</span><button type="button" class="abv-p-git" ${gitBas}><span class="abv-cz" style="--r:${RENK[sinir(o.c || 0, 0, 4)][0]}"></span><span><b>${etkSem(o) ? `<em class="abv-p-e" title="${esc(etkAd(o))}">${esc(etkSem(o))}</em>` : ''}${esc(ozet(o))}</b>${o.f ? `<img class="abv-p-foto" data-foto="${esc(o.id)}" alt="Notun fotoğrafı">` : ''}${formulCiz(o)}<small>${esc([o.t === 'n' ? TURAD[o.kn || o.k] || '' : '', o.t === 'n' && o.y ? '«' + bagTemiz(o.y, 70) + '»' : '', o.kat ? '📁 ' + o.kat : '', tarih(o.zd || o.z)].filter(Boolean).join(' · '))}</small></span></button>`
@@ -2039,12 +2110,12 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
     kap.addEventListener('toggle', (e) => { const t = e.target; if (!t.classList || !t.classList.contains('abv-p-alt')) return; const li = t.closest('li[data-id]'); if (li) { if (t.open) ACIK.add(li.dataset.id); else ACIK.delete(li.dataset.id); } }, true);
     let SUR = null;
     const surBitir = () => { if (!SUR) return; if (SUR.hay) SUR.hay.remove(); kap.classList.remove('abv-p-surukle'); kap.querySelectorAll('.abv-p-hedef, .abv-p-tasinan').forEach((x) => x.classList.remove('abv-p-hedef', 'abv-p-tasinan')); SUR = null; };
-    const kaydirici = () => { for (let x = kap; x && x !== d.documentElement; x = x.parentElement) { const c = getComputedStyle(x); if (x.scrollHeight > x.clientHeight + 2 && /auto|scroll/.test(c.overflowY)) return x; } return null; };
+    const gezinKap = () => { for (let x = kap; x && x !== d.documentElement; x = x.parentElement) { const c = getComputedStyle(x); if (x.scrollHeight > x.clientHeight + 2 && /auto|scroll/.test(c.overflowY)) return x; } return null; };
     kap.addEventListener('pointerdown', (e) => {
       const h = e.target.closest('.abv-p-tut'); if (!h || e.button > 0) return;
       const li = h.closest('li[data-id]'); if (!li || !bul(li.dataset.id)) return;
       e.preventDefault(); e.stopPropagation();
-      SUR = { id: li.dataset.id, li, x: e.clientX, y: e.clientY, akt: false, hedef: null, cik: false, sc: kaydirici() };
+      SUR = { id: li.dataset.id, li, x: e.clientX, y: e.clientY, akt: false, hedef: null, cik: false, sc: gezinKap() };
       try { h.setPointerCapture(e.pointerId); } catch (x) { /* yok */ }
     });
     kap.addEventListener('pointermove', (e) => {
@@ -2123,7 +2194,7 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
     const K = ANA && window.AbKalem; if (!K || K.__abv) return !!K;
     K.__abv = true;
     try {
-      VKIP = { id: 'vurgu', ad: 'Vurgula: çiz ya da dokun (metne, formüle, şekle oturur)', ik: IK.vurgu, sira: 10, renk: RENK[renk][0], kalin: 18, isle: { bit: (e, s) => { if (s && s.p && s.p.length >= 2) olustur(s.p.length >= 4 ? s.p : [s.p[0], s.p[1], s.p[0] + 0.1, s.p[1] + 0.1]); } } };
+      VKIP = { id: 'vurgu', ad: 'Vurgula: çiz ya da dokun (metne, formüle, şekle oturur)', ik: IK.vurgu, sira: 10, renk: RENK[renk][0], kalin: 18, isle: { bit: (e, s) => { if (s && s.p && s.p.length >= 2) kipCiz(s.p, s.tip || (e && e.pointerType) || ''); } } };
       K.kipEkle(VKIP);
       if (NOT_ACIK) K.kipEkle({ id: 'not', ad: 'Not bırak: notun gideceği yere dokun', ik: IK.not, sira: 11, iz: false, isle: { bit: (e, s) => { const n = s.p.length; notYukle((N) => N.yeni(s.p[n - 2], s.p[n - 1])); } } });
       K.menuEkle({ id: 'abv-liste', ad: 'İşaretlerim (vurgular)', ik: IK.liste, sec: () => panelAc('v') });
@@ -2157,6 +2228,7 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
     // çarkın seçim aracı: isabet(x, y) / kutuIcinde({left, top, right, bottom}) → [{ id, t, kutu }] · isaretle(id) ipucusuz siler, isaretKaldir(id) geri getirir ·
     // katVer(id, ad) Notlarım kategorisi · UI: bu katmanın kendi arayüz seçicileri (çark bunların üstünde açılmaz)
     isabet, kutuIcinde, isaretle, isaretKaldir, katVer, UI,
+    isaretVer, // ortak işaret sözlüğü (AbIsaret) köprüsü: isaretVer(id | id[], isaretId | null) → { geri() }; öğenin e dizisine yazar
     // sınama / tanı: işaretin ekrandaki kutuları (metin aralığı satırları ya da öğe kutusu)
     _kutu: (id) => { const c = CANLI.get(id); if (!c || !gecerli(c)) return []; let L = []; try { L = c.r ? [...c.r.getClientRects()] : c.el ? [c.el.getBoundingClientRect()] : []; } catch (e) { L = []; } return L.filter((q) => q.width > 0.5 || q.height > 0.5).map((q) => [Math.round(q.left), Math.round(q.top), Math.round(q.width), Math.round(q.height)]); },
   };
@@ -2183,7 +2255,7 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
     addEventListener('popstate', () => setTimeout(gorUygula, 300));
     addEventListener('storage', (e) => { if (!e.key || e.key === GOR || e.key.startsWith('ak-not:') || e.key.startsWith('abk:')) setTimeout(gorUygula, 50); });
     // kalemle yazmaya başlayınca gizli çizim katmanı açılır (yoksa yazdığını görmezsin)
-    try { new MutationObserver(() => { if (H.classList.contains(GZ.c) && kalemAcik()) gorVer('c', true); }).observe(H, { attributes: true, attributeFilter: ['class'] }); } catch (e) { /* yok */ }
+    try { new MutationObserver(() => { if (H.classList.contains(GZ.c) && cizimAcik()) gorVer('c', true); }).observe(H, { attributes: true, attributeFilter: ['class'] }); } catch (e) { /* yok */ }
   }
   if (DEPO.o.length || okuS('ab:vg-git')) { if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', ilk, { once: true }); else ilk(); }
 })();
