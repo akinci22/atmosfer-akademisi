@@ -260,7 +260,8 @@ html.ab-kabuk-acik body>:not(iframe.ab-kabuk){visibility:hidden!important}`;
     if (e.origin !== location.origin || !F || e.source !== F.contentWindow) return;
     const m = e.data;
     if (!m || m.ab !== 'kabuk-git' || typeof m.url !== 'string') return;
-    if (kabukMu()) git(m.url);
+    // podcast çalarken / oynatıcı açıkken tam ekran düşmüş olsa da kabukta aç (gerçek belgeye geçiş sesi öldürürdü; medyaSurer aşağıda, çağrı anında tanımlı)
+    if (kabukMu() || medyaSurer()) git(m.url);
     else { try { const u = new URL(m.url, location.href); if (u.origin === location.origin) { SERBEST = Date.now() + 3000; location.assign(u.href); } } catch (x) { /* yok */ } }
   });
   addEventListener('popstate', (e) => {
@@ -278,9 +279,14 @@ html.ab-kabuk-acik body>:not(iframe.ab-kabuk){visibility:hidden!important}`;
   });
   // tam ekrandan çıkış: kendiliğinden tam ekran açıkken kabuk KALIR (sayfa yeniden yüklenmez; sonraki harekette yeniden girilir).
   // Ayar kapalıysa kabuktaki sayfa gerçek belge olur (tam olmayan gezinme normal).
+  // Podcast (ortak/medya-yerinde.js) sesi BU belgede yaşar: ses çalarken, oynatıcı açıkken ya da sekme gizliyken (Chrome'dan çıkış, alt-tab)
+  // yeniden yükleme YAPILMAZ, ses ölmez; gerçek belgeye geçiş sonraki gezinmeye kalır (kabuktaki sayfa olduğu gibi kullanılabilir).
+  const medyaSurer = () => {
+    try { const C = window.__abMedyaCekirdek; return !!(C && C.simdi && (C.acik || (typeof C.caliyor === 'function' && C.caliyor()))); } catch (e) { return false; }
+  };
   const cikis = () => {
     if (!F || d.fullscreenElement || d.webkitFullscreenElement || ZORLA) return;
-    if (tamBekle()) return;
+    if (tamBekle() || medyaSurer() || d.visibilityState === 'hidden') return;
     const u = cocukKonum() || location.href; SERBEST = Date.now() + 3000; location.replace(u);
   };
   d.addEventListener('fullscreenchange', cikis);
