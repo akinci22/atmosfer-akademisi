@@ -129,3 +129,8 @@ html.sc-ic-cekmece:not(.tam) .ic[open]{position:fixed;z-index:40;top:0;left:0;bo
 .dersler .ab-ik{width:22px;height:22px;color:var(--m)}
 .dersler .ders>a:first-child{display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:start}
 .dersler .ders>a:first-child>.ab-ik{grid-row:span 2;margin:4px 0 0}
+
+/* tam genişlik (ortak/tamekran.js → html[data-ab-en=tam]): ders listesi ortada dar sütun değil, ekranı dolduran kart ızgarası */
+@media (min-width:900px){html[data-ab-en=tam] .dersler{max-width:none;margin:0 clamp(18px,2.8vw,60px);padding:0;grid-template-columns:repeat(auto-fill,minmax(min(100%,23rem),1fr));gap:14px;align-items:start}
+html[data-ab-en=tam] .dersler .ders{border:1px solid var(--c);border-radius:16px;padding:4px 16px 2px;background:var(--z,transparent)}
+html[data-ab-en=tam] .dersler .ders>a:first-child{border-top:0}}

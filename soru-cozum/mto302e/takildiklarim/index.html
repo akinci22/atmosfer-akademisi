@@ -160,15 +160,18 @@ html[data-kt-kat] .kt-geri-d{opacity:1}
 </style>
 <script src="../../../ortak/gizli.js"></script></head><body>
 <div id="akk-kok"><p style="padding:2rem 1rem;opacity:.7">Parolalı sayfa açılıyor…</p></div>
-<script src="../../../../../soru-cozum/ortak/kilit-ortak.js"></script>
+<script src="../../../soru-cozum/ortak/kilit-ortak.js"></script>
 <script>
 (function(){var kok=document.getElementById('akk-kok');
+function haber(){try{document.dispatchEvent(new CustomEvent('ab:icerik',{bubbles:true,detail:{kok:document.body,kaynak:'kilit'}}))}catch(e){}}
 akKilit.jsonAl('sayfa.json.kilit',{iste:true,ad:"Takıldığın yerler",geri:'../',geriAd:'Geri dön'}).then(function(o){
  if(!o){kok.innerHTML='<p style="padding:2rem 1rem">Sayfa açılamadı. Yenile ya da biraz sonra dene.</p>';return;}
  var t=document.createElement('div');t.innerHTML=o.html;kok.replaceWith.apply(kok,[].slice.call(t.childNodes));
- (new Function(o.js))();});})();
+ var ts=document.getElementById('abt-stil');if(ts)ts.id='abt-stil-o';
+ try{(new Function(o.js))();}finally{var ps=document.getElementById('abt-stil');if(ps&&ps!==ts)ps.id='kt-abt-stil';if(ts)ts.id='abt-stil';haber();setTimeout(haber,900);}});})();
 </script>
 <script src="../../../ortak/esitle.js" defer></script>
 <script src="../../../ortak/tamekran.js" defer></script>
 <script src="../../../ortak/son-bak.js" defer></script>
+<script src="../../../ortak/ara-balon.js" defer></script>
 </body></html>

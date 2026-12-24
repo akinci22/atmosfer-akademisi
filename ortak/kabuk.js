@@ -1,4 +1,4 @@
-/* ortak/kabuk.js — AŞAMA 5 · İZ AKIS5 K7 (4 Ara 2026): her sayfada minicik ⌂ + tam ekranda site içi geçiş kabuğu.
+/* ortak/kabuk.js — AŞAMA 5 · İZ AKIS5 K7: her sayfada minicik ⌂ + tam ekranda site içi geçiş kabuğu.
    Yükleyen: ortak/tamekran.js (yalnız üst belge); kabuk iframe'ine de bu betik üst belge tarafından eklenir.
    (a) ⌂ ev: belgede görünür bir ev bağlantısı (site köküne giden a[href]; React HUD'da [data-ab-ev]) varsa ona data-ab-ev konur, çift düğme olmaz;
        yoksa boş bir köşeye minicik ⌂ (aria-label «Ana sayfa»). Sitenin ana sayfasında eklenmez.
@@ -9,7 +9,13 @@
        Kabuktaki sayfa bağlantıları postMessage ({ab:'kabuk-git', url}) ile üste iletir (köken + kaynak denetimi). Tam ekrandan çıkılırsa
        kabuktaki sayfa gerçek belge olarak açılır (location.replace). Tam ekran değilken normal gezinme.
    Yüzen pencere / gömülü kitaplık iframe'lerinde hiçbir şey yapmaz. Saf JS, bağımlılıksız; stil kendi <style id="ab-kabuk-stil"> öğesinde.
-   Dış kanca: window.__abKabuk = { git(url), kapat(), durum(), zorla(bool) } — zorla(true) tam ekranı taklit eder (başsız sınama). */
+   Sürüm k2 (iz T): tam ekran KENDİLİĞİNDEN açılacaksa (Ayarlar'da açık + tarayıcı destekliyor) kabuk HER ZAMAN kullanılır; yalnız «şu an
+       tam ekran mı» diye bakılmaz. Neden: bir sayfada ilk hareket çoğu zaman bağlantı tıkıdır; tam ekran isteği o anda henüz sonuçlanmamıştır,
+       eski sürüm gezinmeyi tarayıcıya bırakıyor, istek gezinmeyle ölüyor, varılan sayfa yine tam ekransız açılıyordu (ana sayfadan izle /
+       anlatı / proje sayfalarına geçişte görülen düşme). Ayrıca: tam ekrandan çıkınca kabuktaki sayfa YENİDEN YÜKLENMEZ (sonraki harekette
+       yeniden girilir); betikle yapılan site içi gezinme (location.href, form) Navigation API ile yakalanıp kabukta açılır; gölge kökteki
+       bağlantılar da görülür.
+   Dış kanca: window.__abKabuk = { surum, git(url), kapat(), durum(), zorla(bool) } — zorla(true) tam ekranı taklit eder (başsız sınama). */
 (function () {
   'use strict';
   if (window.__abKabuk) return;
@@ -121,7 +127,8 @@ html.ab-kabuk-acik body>:not(iframe.ab-kabuk){visibility:hidden!important}`;
   // ───────────────────────────── (b) bağlantı süzgeci
   function hedef(e, buKonum) {
     if (e.defaultPrevented || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return null;
-    const a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+    let a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+    if (!a && e.composedPath) { for (const x of e.composedPath()) { if (x && x.tagName === 'A' && x.hasAttribute && x.hasAttribute('href')) { a = x; break; } } } // gölge kök
     if (!a || a.hasAttribute('download')) return null;
     const tg = (a.getAttribute('target') || '').trim().toLowerCase();
     if (tg && tg !== '_self' && tg !== '_top') return null;
@@ -140,13 +147,27 @@ html.ab-kabuk-acik body>:not(iframe.ab-kabuk){visibility:hidden!important}`;
       e.preventDefault();
       try { window.parent.postMessage({ ab: 'kabuk-git', url }, location.origin); } catch (x) { location.href = url; }
     }, false);
-    window.__abKabuk = { gomulu: true, durum: () => ({ gomulu: true }), git: (u) => { try { window.parent.postMessage({ ab: 'kabuk-git', url: String(u) }, location.origin); } catch (x) { /* yok */ } }, kapat: () => false, zorla: () => false };
+    window.__abKabuk = { surum: 'k2', gomulu: true, durum: () => ({ gomulu: true }), git: (u) => { try { window.parent.postMessage({ ab: 'kabuk-git', url: String(u) }, location.origin); } catch (x) { /* yok */ } }, kapat: () => false, zorla: () => false };
     return;
   }
 
   // ───────────────────────────── üst belge: kabuk
   let ZORLA = false;
   const tamMi = () => ZORLA || d.fullscreenElement === H || d.webkitFullscreenElement === H;
+  // kendiliğinden tam ekran açık mı (ayar + destek): açıksa tam ekran isteği sürerken / reddedilmişken de kabuk kullanılır
+  const tamBekle = () => {
+    try {
+      const t = window.__abTamEkran, s = t && t.durum ? t.durum() : null;
+      if (s && s.destek !== undefined) return !!(s.destek && s.acik);
+      return localStorage.getItem('ab:tamekran') !== '0' && d.fullscreenEnabled !== false && !!(H.requestFullscreen || H.webkitRequestFullscreen);
+    } catch (e) { return false; }
+  };
+  const kabukMu = () => {
+    const f = d.fullscreenElement || d.webkitFullscreenElement;
+    if (f && f !== H && !ZORLA) return false; // sayfanın kendi öğe tam ekranı (okuma kipi, sahne, video): kabuk görünmezdi
+    return tamMi() || tamBekle();
+  };
+  let SERBEST = 0; // kendi yaptığımız gerçek gezinme (yakalanmaz)
   const ILK = location.href, ILK_BASLIK = d.title;
   let F = null;
   let SONK = false; // son geçmiş girdisi kabuğa mı ait
@@ -214,17 +235,33 @@ html.ab-kabuk-acik body>:not(iframe.ab-kabuk){visibility:hidden!important}`;
     return true;
   }
   addEventListener('click', (e) => {
-    if (!tamMi() || F) return;
+    if (F || !kabukMu()) return;
     const url = hedef(e, location.href); if (!url) return;
     e.preventDefault();
     git(url);
   }, false);
+  // betikle yapılan site içi gezinme (location.href = …, location.assign, form GET, _top hedefli bağ): kabukta aç, tam ekran düşmesin
+  try {
+    if (window.navigation && window.navigation.addEventListener) window.navigation.addEventListener('navigate', (e) => {
+      if (SERBEST > Date.now() || !e.cancelable || e.hashChange || e.downloadRequest || e.formData) return;
+      if (e.navigationType !== 'push' && e.navigationType !== 'replace') return;
+      const hd = e.destination; if (!hd || hd.sameDocument) return;
+      let u; try { u = new URL(hd.url); } catch (x) { return; }
+      if (!/^https?:$/.test(u.protocol) || u.origin !== location.origin || !u.pathname.startsWith(KOKY)) return;
+      const son = u.pathname.split('/').pop() || '';
+      if (/\.[a-z0-9]{2,5}$/i.test(son) && !/\.html?$/i.test(son)) return;
+      if (!F && hashsiz(u.href) === hashsiz(location.href)) return;
+      if (!kabukMu()) return;
+      e.preventDefault();
+      git(u.href, e.navigationType !== 'replace');
+    });
+  } catch (x) { /* destek yok: tık süzgeci yeter */ }
   addEventListener('message', (e) => {
     if (e.origin !== location.origin || !F || e.source !== F.contentWindow) return;
     const m = e.data;
     if (!m || m.ab !== 'kabuk-git' || typeof m.url !== 'string') return;
-    if (tamMi()) git(m.url);
-    else { try { const u = new URL(m.url, location.href); if (u.origin === location.origin) location.assign(u.href); } catch (x) { /* yok */ } }
+    if (kabukMu()) git(m.url);
+    else { try { const u = new URL(m.url, location.href); if (u.origin === location.origin) { SERBEST = Date.now() + 3000; location.assign(u.href); } } catch (x) { /* yok */ } }
   });
   addEventListener('popstate', (e) => {
     if (!e.isTrusted) return; // yönlendiricilere kendi yaydığımız haber
@@ -239,15 +276,21 @@ html.ab-kabuk-acik body>:not(iframe.ab-kabuk){visibility:hidden!important}`;
       if (SONK || kapandi) { SONK = false; try { dispatchEvent(new HashChangeEvent('hashchange', { oldURL: '', newURL: location.href })); } catch (x) { /* yok */ } }
     }
   });
-  // tam ekrandan çıkış: kabuktaki sayfa gerçek belge olur (tam olmayan gezinme normal)
-  const cikis = () => { if (!F || d.fullscreenElement || d.webkitFullscreenElement || ZORLA) return; const u = cocukKonum() || location.href; location.replace(u); };
+  // tam ekrandan çıkış: kendiliğinden tam ekran açıkken kabuk KALIR (sayfa yeniden yüklenmez; sonraki harekette yeniden girilir).
+  // Ayar kapalıysa kabuktaki sayfa gerçek belge olur (tam olmayan gezinme normal).
+  const cikis = () => {
+    if (!F || d.fullscreenElement || d.webkitFullscreenElement || ZORLA) return;
+    if (tamBekle()) return;
+    const u = cocukKonum() || location.href; SERBEST = Date.now() + 3000; location.replace(u);
+  };
   d.addEventListener('fullscreenchange', cikis);
   d.addEventListener('webkitfullscreenchange', cikis);
 
   window.__abKabuk = {
+    surum: 'k2',
     git: (u) => git(u),
     kapat,
-    durum: () => ({ tam: tamMi(), zorla: ZORLA, acik: !!F, url: cocukKonum(), ilk: ILK, kok: KOK.href, ev: d.querySelectorAll('[data-ab-ev]').length }),
+    durum: () => ({ tam: tamMi(), bekle: tamBekle(), zorla: ZORLA, acik: !!F, url: cocukKonum(), ilk: ILK, kok: KOK.href, ev: d.querySelectorAll('[data-ab-ev]').length }),
     zorla: (v) => { ZORLA = !!v; if (!ZORLA) cikis(); return ZORLA; },
   };
 })();

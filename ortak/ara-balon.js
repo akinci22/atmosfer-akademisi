@@ -29,13 +29,13 @@
   const asilW = () => { if (ANA) return window; const T = window.top; try { if (T.document.documentElement.classList.contains('ab-kabuk-acik')) { const k = T.frames.abkabuk; if (k && k !== window && k.document) return k; } } catch (e) { /* başka köken */ } return T; };
   const BETIK = document.currentScript;
   const KOK = new URL('..', BETIK && BETIK.src ? BETIK.src : location.href).href;
-  const SURUM = '9b'; // IST-013: tablette kalem ucu basılı tut → vurgu (kalem.js _birak), Ctrl+K / Ctrl×2 arama. IST-012: tablette seçim şeridi, ✂ kırp → yeni sayfa düğmesi, beyaz sayfa v2 (IST-011: sol tık basılı tut → vurgu)
+  const SURUM = '9c'; // 9c: kisim.js (sol tık = o kısma özgü etkileşim) + tam ekran güvencesi · IST-013: tablette kalem ucu basılı tut → vurgu (kalem.js _birak), Ctrl+K / Ctrl×2 arama. IST-012: tablette seçim şeridi, ✂ kırp → yeni sayfa düğmesi, beyaz sayfa v2 (IST-011: sol tık basılı tut → vurgu)
   // ORT3 (3 Ara): değişen vurgu.js / ctrltik.js / pencere.js ve ara-sayfa.json ayrı damgayla (önbellekte eskisi kalmasın).
   // ORT4 (aşama 4): pencere.js (mini Geri), yuzen.js (iframe C iletimi), menu.js (pencere Geri), ctrltik.js + ara-sayfa.json + ara-dizin.json
   // (ders süzgeci, İngilizce), vurgu.js (tek görünür kod MTO 351E) değişti → '8d'. ESZ5 ARA5: SURUM (akici.js … öbür modüller) '8d'; ctrltik.js ve
   // yeni ara-kart.js (arama motoru + cevap kartı) '8e'.
   const SURUM3 = '9d'; // IST-013 kalem ucu basılı tut · IST-012 vurgu.js seçim şeridi + sessiz fotoğraflı not (IST-011 sol basılı tut)
-  const SURUM_D = { 'ctrltik.js': '9c', 'yuzen.js': SURUM3, 'menu.js': SURUM3, 'ara-kart.js': '8g', 'kalem.js': '9o', 'kalem-cekirdek.js': 'x6', 'kalem-ayar.js': 'x5', 'esitle.js': 'e2', 'akici.js': '9d', 'vurgu.js': '9u', 'cark.js': 'c11', 'sade.js': '9e', 'terim.js': '9d', 'klavye-gez.js': '9c' }; // HIZ 11 Ara: '9c' = başarım düzeltmeleri // ARA5: ctrltik + ara-kart değişti → 8e
+  const SURUM_D = { 'ctrltik.js': '9c', 'yuzen.js': SURUM3, 'menu.js': SURUM3, 'ara-kart.js': '8g', 'kalem.js': '9o', 'kalem-cekirdek.js': 'x6', 'kalem-ayar.js': 'x5', 'esitle.js': 'e2', 'akici.js': '9d', 'vurgu.js': '9u', 'cark.js': 'c11', 'sade.js': '9e', 'terim.js': '9d', 'klavye-gez.js': '9c', 'kisim.js': 'k2' }; // HIZ 11 Ara: '9c' = başarım düzeltmeleri // ARA5: ctrltik + ara-kart değişti → 8e
   const oku = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const yaz = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* özel pencere */ } };
   const okuJ = (k) => { try { const x = JSON.parse(oku(k) || 'null'); return x && typeof x === 'object' ? x : {}; } catch (e) { return {}; } };
@@ -155,6 +155,8 @@ ${SB_INCE}{scrollbar-width:auto}
   // FERAH (11 Ara): site geneli yazı standardı (ortak/ferah.css) — sayfa kendi <link> satırını taşımıyorsa buradan eklenir
   if (!document.querySelector('link[href*="ortak/ferah.css"]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = `${KOK}ortak/ferah.css?v=1`; (document.head || document.documentElement).appendChild(l); }
   etk7Yukle('menu.js'); etk7Yukle('yuzen.js'); etk7Yukle('terim.js');
+  // KISIM: sol tık / tek dokunuş = o kısma özgü hap (ortak/kisim.js → AbKisim) — her belge, hemen (ilk etkileşimden önce hazır)
+  if (!window.AbKisim) etk7Yukle('kisim.js');
   // ÇARK (IST-014): sitenin gezinme + araç girişi (ortak/cark.js; yanındaki cark-*.js dosyalarını kendi sürüm ekiyle kendisi yükler).
   // Akademi uygulamasının kökünde de yüklenir; çark orada kendi «uygulama» kipine geçer (cark-eylem.js). Kökte «?cark=0» → çarksız eski yol (sınamalar için).
   const uygKok = () => { try { return document.documentElement.getAttribute('data-ab-kalem') === 'uygulama' || !!window.__akKomutTus || !!document.querySelector('meta[name="atmosfer-akademisi"][content="tek-kok"]'); } catch (e) { return false; } };
@@ -168,7 +170,7 @@ ${SB_INCE}{scrollbar-width:auto}
   else { const ilkKalem = (e) => { if (e.pointerType !== 'pen') return; removeEventListener('pointerdown', ilkKalem, true); removeEventListener('pointermove', ilkKalem, true); cekirdekYukle(); }; addEventListener('pointerdown', ilkKalem, { capture: true, passive: true }); addEventListener('pointermove', ilkKalem, { capture: true, passive: true }); }
   const kalemYukle = () => { if (kalemIstendi || window.AbKalem) return; // IST-010: iframe'lerde de (tam ekran kabuk, pencere, PDF)
     kalemIstendi = true; cekirdekYukle(); etk7Yukle('kalem.js'); };
-  { const ylt = /^abpn:/.test(window.name || ''), bos = window.requestIdleCallback || ((f) => setTimeout(f, 1200)); if (ylt) etk7Yukle('ctrltik.js'); if (UST) etk7Yukle('tamekran.js'); etk7Yukle('son-bak.js'); etk7Yukle('not-menu.js'); bos(() => { if (!ylt) etk7Yukle('ctrltik.js'); kalemYukle(); }, { timeout: 4000 }); } // ARA5 A6: tam ekran düğmesi beklemeden // etk7a-yukle
+  { const ylt = /^abpn:/.test(window.name || ''), bos = window.requestIdleCallback || ((f) => setTimeout(f, 1200)); if (ylt) etk7Yukle('ctrltik.js'); if (!window.__abTamEkran) etk7Yukle('tamekran.js'); /* güvence: sayfa kendisi yüklemediyse buradan (her belgede; iframe'de dosya yalnız üst belgeye iletir) */ etk7Yukle('son-bak.js'); etk7Yukle('not-menu.js'); bos(() => { if (!ylt) etk7Yukle('ctrltik.js'); kalemYukle(); }, { timeout: 4000 }); } // ARA5 A6: tam ekran düğmesi beklemeden // etk7a-yukle
   // ---------- kalemin ilk dokunuşu: kalem.js henüz yoksa olaylar kuyruğa girer, kalem.js hemen yüklenir ve kuyruğu oynatır ----------
   // window.__abKalemErken = [{x, y, t, pid, basinc, tus, tip: 'bas' | 'tasi' | 'bit' | 'iptal'}] (kalem.js erkenOynat ile aynı alanlar);
   // kalem.js devralınca kuyruk { devralindi: true } olur ve buradaki işleyiciler susar.
@@ -717,7 +719,12 @@ html.ab-kume-cekik .abi-dug,html.ab-kume-cekik .abb-kdug,html.ab-kume-cekik .abc
   // ✂ ve çark kolonu metnin üstünden kenara kayar; balonun 18 px'lik ucu kalır. Yukarı çıkınca, sayfa başında, uca dokununca ya da arama
   // açılınca geri gelir. Yalnız CSS «translate» (konum transform'una eklenir) — çark / kalem dosyaları değişmez.
   let cekik = false, cekGeldi = 0;
-  const cekilAcik = () => { const v = document.documentElement.getAttribute('data-ab-cekil') || 'oto'; return v === 'hep' || (v !== 'yok' && genis() <= 600); };
+  // Sayfa kendi sabit yerleşimini kuruyorsa (izle motoru: html[data-ab-kume=kenar]) küme her genişlikte kenarda bekler: yalnız 18 px'lik uç görünür,
+    // uca dokununca gelir; adım değişince, içerik gezdirilince ya da birkaç saniye boşta kalınca yeniden çekilir (yüzen öğe içeriğin üstünde durmaz).
+    const kenarSayfa = () => document.documentElement.getAttribute('data-ab-kume') === 'kenar';
+    const cekilAcik = () => { const v = document.documentElement.getAttribute('data-ab-cekil') || 'oto'; return v === 'hep' || (v !== 'yok' && (kenarSayfa() || genis() <= 600)); };
+    let kenarZ = 0;
+    const kenarPlan = (ms) => { clearTimeout(kenarZ); if (!kenarSayfa()) return; kenarZ = setTimeout(() => { if (!kenarSayfa() || cekik) return; if (balon && balon.matches(':hover')) return kenarPlan(2500); cekilKoy(true); if (!cekik) kenarPlan(4000); }, ms == null ? 5000 : ms); };
   function cekilKoy(on) {
     if (on && (acik || !balon || balon.hidden || D.gizli || kenarda || balon.classList.contains('ab-tasiniyor') || menuAcikMi() || !cekilAcik())) on = false;
     if (on === cekik) return;
@@ -726,6 +733,7 @@ html.ab-kume-cekik .abi-dug,html.ab-kume-cekik .abb-kdug,html.ab-kume-cekik .abc
     if (on) { const B = bBoy(), sol = D.kenar === 'sol', d = B - 6 + (sol ? 0 : sagPay()); H.style.setProperty('--ab-cek', (sol ? -d : d) + 'px'); }
     H.classList.toggle('ab-kume-cekik', on);
     if (balon) balon.setAttribute('aria-label', on ? 'Yüzen düğmeleri geri getir' : 'Sitede ara (masada boşluğa basılı tut)');
+    if (!on) kenarPlan();
   }
   function cekilKur() {
     const SON = new WeakMap(); let birik = 0, yon = 0;
@@ -736,6 +744,7 @@ html.ab-kume-cekik .abi-dug,html.ab-kume-cekik .abb-kdug,html.ab-kume-cekik .abc
       if (!t || t.nodeType !== 1 || (t !== R && t.closest('.ab-pencere, .ab-menu, .abv-p, .abc-kolon, [data-kalem-arayuz]'))) return;
       const y = t.scrollTop, o = SON.get(t); SON.set(t, y);
       if (o == null || y === o) return;
+      if (kenarSayfa()) { if (!cekik && Math.abs(y - o) > 6) cekilKoy(true); return; }
       if (t !== R && t !== document.body && t.clientHeight < innerHeight * 0.5) return; // küçük kutular (tablo, kod) sayılmaz
       if (y < 48) { birik = 0; cekilKoy(false); return; }
       const dy = y - o, s = dy > 0 ? 1 : -1;
@@ -744,6 +753,8 @@ html.ab-kume-cekik .abi-dug,html.ab-kume-cekik .abb-kdug,html.ab-kume-cekik .abc
       if (birik > 36) cekilKoy(true); else if (birik < -36) cekilKoy(false);
     }, { capture: true, passive: true });
     addEventListener('resize', () => { if (cekik && !cekilAcik()) cekilKoy(false); }, { passive: true });
+    if (kenarSayfa()) kenarPlan(700);
+    document.addEventListener('ci:adim', () => { if (kenarSayfa() && !cekik) kenarPlan(350); });
     // uca dokunmak yalnız geri getirir (sürükleme / arama başlamaz)
     balon.addEventListener('pointerdown', (e) => { if (!cekik) return; cekGeldi = Date.now(); cekilKoy(false); e.stopImmediatePropagation(); e.preventDefault(); }, true);
     balon.addEventListener('click', (e) => { if (Date.now() - cekGeldi > 700) return; e.stopImmediatePropagation(); e.preventDefault(); }, true);
