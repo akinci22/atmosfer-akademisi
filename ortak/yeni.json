@@ -2,22 +2,46 @@
 "v": 1,
 "o": [
 {
+"a": "MTO 303E izle",
+"alt": "HW2 · 2B ısı adım adım podcast (26 dk, 16/16 adım eşli) + içkin medya dizini",
+"u": "soru-cozum/mto303e/cikarim-izle/",
+"t": 1798210843000
+},
+{
+"a": "MTO 316",
+"alt": "proje adım adım üç izle konusu (ne · nasıl · neden, benzetimli) + adımlarla eş zamanlı podcast; proje-durum güncel",
+"u": "soru-cozum/mto316/anlati/",
+"t": 1798195551000
+},
+{
+"a": "Metin düzeltmeleri",
+"alt": "harita okulunda sürgü / ilerleme sözcükleri, sınav atölyesinde sayaç yazısı",
+"u": "harita-okulu/",
+"t": 1798087520000
+},
+{
+"a": "Sabitler",
+"alt": "izle motoru yenilendi (tam genişlik, üç adımlı giriş, iç içe ilgililer), anlatı izle motorunda, kısım menüsü, kendiliğinden tam ekran, oynat…",
+"u": "soru-cozum/mto302e/cikarim-izle/",
+"t": 1798086981000
+},
+{
 "a": "Dinle",
-"alt": "podcast kitaplığı (ders → grup → konu), aynı sayfada infografik / PDF / adım adım, 0,5×–2× hız; 🎧 düğmesi parolasız cihazda yok",
+"alt": "süzgeçten geçmeyen 3 eski slayt destesi listeden çıkarıldı",
 "u": "soru-cozum/dinle/",
-"t": 1798055722000
+"t": 1798064068000
+},
+{
+"a": "MTO 323 / 388 / EKO 201E",
+"alt": "bölüm kartları ve terim sayfaları; tüm derslerde yüzen ‹ › düğmeleri ve tek renk düzeni (açık + koyu tema)",
+"u": "soru-cozum/mto323/kartlar/",
+"t": 1798063724000
 },
 {
 "a": "Hidrometeoroloji · 351E",
 "alt": "19 izle konusu (su bütçesi, Z–R, alan ortalaması, ölçer ağı, çift kütle, IDF, Horton, PMP, dönüş aralığı, buharlaşma, Thornthwaite, SCS-CN, …",
 "u": "soru-cozum/mto316/cikarim-izle/",
 "t": 1798049575000
-},
-{
-"a": "Hidrometeoroloji · 351E",
-"alt": "büyük resimden projeye anlatı (14 bölüm, parolalı) + 5 izle konusu (kayıp SCS-CN, Clark, öteleme, metrikler, proje akışı) + bölüm kartları; …",
-"u": "soru-cozum/mto316/anlati/",
-"t": 1798040365000
 },
 {
 "a": "Hidrometeoroloji projesi",
@@ -50,12 +74,6 @@
 "t": 1797792069000
 },
 {
-"a": "Konu medyası · podcast / görsel",
-"alt": "eşitleme",
-"u": "soru-cozum/mto302e/cikarim-izle/",
-"t": 1797769375000
-},
-{
 "a": "Çıkarım izle · 342E",
 "alt": "her adıma Türkçe ↔ English cümle cümle açıklama + boş açı kutuları",
 "u": "soru-cozum/mto342e/cikarim-izle/",
@@ -68,28 +86,10 @@
 "t": 1797686495000
 },
 {
-"a": "Çıkarım izle · 303E",
-"alt": "her adıma altı yeni açıklama açısı (sezgi, benzetme, sayıyla örnek, tersinden, sınav dili) ve ACİL özeti; ara özetler tek cümlelik sınav öze…",
-"u": "soru-cozum/mto303e/cikarim-izle/",
-"t": 1797685833000
-},
-{
 "a": "Eşitleme · uygulama",
 "alt": "silinen çizim hiçbir cihazdan geri gelmez, aynı kimlikli öğe çoğalmaz, geri alınan her yere döner; değişiklikten birkaç saniye sonra kendili…",
 "u": "soru-cozum/mto303e/kar-cfd/",
 "t": 1797668872000
-},
-{
-"a": "MTO 323 neden-sonuç izle",
-"alt": "aerosol optiği eklendi, 13 konu tam",
-"u": "soru-cozum/mto323/cikarim-izle/",
-"t": 1797456512000
-},
-{
-"a": "MTO 323",
-"alt": "parolalı 2. vize hazırlığı (15 konu, 102 soru) + ders sayfası VİZE kutusu",
-"u": "soru-cozum/mto323/hazirlik/",
-"t": 1797404335000
 }
 ]
 }
