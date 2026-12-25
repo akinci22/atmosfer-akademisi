@@ -2,6 +2,12 @@
 "v": 1,
 "o": [
 {
+"a": "Terim katmanındaki formül simgeleri artık tık yutmaz",
+"alt": "tik modülü yalnız kendi düğmelerini yakalar (Sıradaki düğmesindeki formüle dokununca adım ilerler)",
+"u": "soru-cozum/eko201e/kartlar/",
+"t": 1798213108000
+},
+{
 "a": "Sinoptik (302E) + Bulut fiziği · 342E",
 "alt": "her konu üç adımlı girişle açılır, her adımda soru satırı ve çekirdek işareti (36 konu)",
 "u": "soru-cozum/mto302e/cikarim-izle/",
