@@ -8,7 +8,8 @@
 
    GİRDİ (kip açıkken)
      Kalem / fare : sürükle = halka · dokun / tık = tek seç · Shift / Ctrl + tık = ekle / çıkar · Alt + sürükle = kutu
-     Parmak       : dokun = tek seç · 300 ms bekle + sürükle = halka · hızlı sürükleme sayfayı olağan biçimde gezdirir ·
+     Parmak       : yalnız gezdirir (varsayılan; kement kalemle) · «Parmakla da kement» açıkken (kalem ayarı kement.parmak ya da
+                    ayar({parmak: true})): dokun = tek seç · 300 ms bekle + sürükle = halka · hızlı sürükleme sayfayı gezdirir ·
                     iki parmak gezdirir / yakınlaştırır
      Klavye       : S aç / kapat · Esc önce seçimi bırakır, sonra çıkar · ← → adaylar arasında · ↑ genişlet · ↓ içine in ·
                     Enter = menü iste · Ctrl+Z geri al
@@ -52,16 +53,20 @@
   // AYAR
   // =====================================================================================================================
   const AYAR_ANAHTAR = 'ab:kement-ayar';
-  const AY = { kural: 'cogu', esik: 0.6, bekle: 300 };
-  (() => { try { const x = JSON.parse(oku(AYAR_ANAHTAR) || 'null'); if (x && typeof x === 'object') { if (x.kural === 'degen' || x.kural === 'cogu') AY.kural = x.kural; if (x.bekle >= 120 && x.bekle <= 900) AY.bekle = +x.bekle; } } catch (e) { /* yok */ } })();
+  const AY = { kural: 'cogu', esik: 0.6, bekle: 300, parmak: false };
+  (() => { try { const x = JSON.parse(oku(AYAR_ANAHTAR) || 'null'); if (x && typeof x === 'object') { if (x.kural === 'degen' || x.kural === 'cogu') AY.kural = x.kural; if (x.bekle >= 120 && x.bekle <= 900) AY.bekle = +x.bekle; if (typeof x.parmak === 'boolean') AY.parmak = x.parmak; } } catch (e) { /* yok */ } })();
   function ayar(yeni) {
     if (yeni && typeof yeni === 'object') {
       if (yeni.kural === 'degen' || yeni.kural === 'cogu') AY.kural = yeni.kural;
       if (yeni.bekle >= 120 && yeni.bekle <= 900) AY.bekle = +yeni.bekle;
-      yaz(AYAR_ANAHTAR, JSON.stringify({ kural: AY.kural, bekle: AY.bekle }));
+      if (typeof yeni.parmak === 'boolean') { AY.parmak = yeni.parmak; try { const X = W.AbKalemX; if (X && typeof X.yaz === 'function') X.yaz('kement.parmak', yeni.parmak); } catch (e) { /* yok */ } }
+      yaz(AYAR_ANAHTAR, JSON.stringify({ kural: AY.kural, bekle: AY.bekle, parmak: AY.parmak }));
     }
-    return { kural: AY.kural, esik: AY.esik, bekle: AY.bekle };
+    return { kural: AY.kural, esik: AY.esik, bekle: AY.bekle, parmak: parmakAcik() };
   }
+  // parmakla kement: kalem ayarlarındaki «Parmakla da kement» (kement.parmak) belirler; çekirdek yoksa kendi ayarı. Kapalıyken parmak yalnız gezdirir.
+  function parmakAcik() { try { const X = W.AbKalemX; if (X && typeof X.al === 'function') { const v = X.al('kement.parmak'); if (typeof v === 'boolean') return v; } } catch (e) { /* yok */ } return !!AY.parmak; }
+  function parmakBagla() { try { const X = W.AbKalemX; if (X && typeof X.bagla === 'function') X.bagla(['kement.parmak'], 'kement'); } catch (e) { /* yok */ } }
   const ESIK_YARI = 0.4, ESIK_YEDEK = 0.3;     // kapsayıcıya yükseltme alt sınırı · boş kalan halkada «en çok kapsanan» yedeği
   const ADIM = 3, DOKUN = 8, DOKUN_P = 10, CEVRE = 24;   // yol adımı · dokunuş eşiği (fare / kalem, parmak) · en küçük halka çevresi
   const SOZ_BLOK = 12, SOZ_SINIR = 1500, ADAY_SOZSUZ = 1500, DOGRULA_SINIR = 60;
@@ -902,7 +907,7 @@
     olcuAl(); SX = W.scrollX || W.pageXOffset || 0; SY = W.scrollY || W.pageYOffset || 0;
     const x = e.clientX, y = e.clientY;
     G = { id: e.pointerId, tip, x0: x, y0: y, lx: x, ly: y, t0: simdi(), P: [[x + SX, y + SY]], enUzak: 0, cevre: 0, surukle: false, ciz: false, bitti: false, kirli: false,
-      kutu: KIP === 'kutu' || (tip === 'mouse' && e.altKey), ekle: !!(e.shiftKey || e.ctrlKey || e.metaKey), hazir: tip !== 'touch', gez: null, gezdi: false, vx: 0, vy: 0, lt: simdi(), A: null, zam: 0, kenar: 0 };
+      kutu: KIP === 'kutu' || (tip === 'mouse' && e.altKey), ekle: !!(e.shiftKey || e.ctrlKey || e.metaKey), hazir: tip !== 'touch', yalnizGez: tip === 'touch' && !parmakAcik(), gez: null, gezdi: false, vx: 0, vy: 0, lt: simdi(), A: null, zam: 0, kenar: 0 };
     if (e.altKey) sonAlt = simdi();
     try { YZ.setPointerCapture(e.pointerId); } catch (x2) { /* yok */ }
     if (tip !== 'touch') { e.preventDefault(); try { G.A = topla(); } catch (x2) { G.A = null; } }
@@ -910,7 +915,7 @@
       const g = gezerAlt(x, y), belge = g === belgeGezer();
       if (!(belge && YZ.getAttribute('data-p') === 'gez')) G.gez = g;                               // iç kutu ya da tarayıcının gezdiremediği durum: JS ile
       const h = G;
-      h.zam = setTimeout(() => { h.zam = 0; if (G !== h || h.bitti || h.gezdi) return; h.hazir = true; h.gez = null; try { if (navigator.vibrate) navigator.vibrate(8); } catch (x2) { /* yok */ } try { h.A = topla(); } catch (x2) { h.A = null; } cizIste(); }, AY.bekle);
+      if (!h.yalnizGez) h.zam = setTimeout(() => { h.zam = 0; if (G !== h || h.bitti || h.gezdi) return; h.hazir = true; h.gez = null; try { if (navigator.vibrate) navigator.vibrate(8); } catch (x2) { /* yok */ } try { h.A = topla(); } catch (x2) { h.A = null; } cizIste(); }, AY.bekle);
     }
   }
   function tasi(e) {
@@ -951,6 +956,7 @@
     if (g.tip === 'pen') sonKalem = t0;
     const x = e.clientX, y = e.clientY, giris = g.tip === 'pen' ? 'kalem' : g.tip === 'touch' ? 'parmak' : 'fare';
     const ekle = g.ekle || !!(e.shiftKey || e.ctrlKey || e.metaKey);
+    if (g.yalnizGez && !g.gezdi) { cizIste(); return; }                    // parmakla kement kapalı: dokunuş seçmez
     if (g.tip === 'touch' && !g.hazir && g.gezdi) { if (g.gez && Math.abs(g.vx) + Math.abs(g.vy) > 0.15 && simdi() - g.lt < 120) ivme(g.gez, g.vx, g.vy); cizIste(); return; }   // sayfa gezdirildi: seçim yok
     SX = W.scrollX || W.pageXOffset || 0; SY = W.scrollY || W.pageYOffset || 0; G_SON.t = t0;
     const dokunus = !g.surukle || (!g.kutu && g.cevre < CEVRE);
@@ -997,6 +1003,7 @@
     return KIP;
   }
   function ac(kip) {
+    parmakBagla();
     if (!d.body) return false;
     if (kip) kipKoy(kip, !ACIK);
     if (ACIK) return true;

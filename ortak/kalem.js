@@ -83,7 +83,7 @@
   // ---------- kalem çekirdeği (ortak/kalem-cekirdek.js → window.AbKalemX): ayar, görev (rol), hareket ----------
   // X bağlanınca ayar ve görev oradan okunur; çekirdek yoksa / yüklenemezse X null kalır ve eski davranış aynen sürer (her kullanım korumalı).
   let X = null;
-  const X_SURUM = 'x5'; // ara-balon.js SURUM_D['kalem-cekirdek.js'] ile aynı
+  const X_SURUM = 'x7'; // ara-balon.js SURUM_D['kalem-cekirdek.js'] ile aynı
   const XA = () => { if (!X) return null; try { return X.hepsi(); } catch (e) { return null; } };
   const sikiRol = (r) => r === 'ciz' || r === 'cizvurgu'; // «kalem tıklamaz» görevleri
   const rolAl = () => { const A = XA(); return A ? A.rol : 'akilli'; };

@@ -80,6 +80,7 @@
     ['tus.tut', 'tus', 'eylem', 'yok', 'Tuş basılı + basılı tut', ''],
     ['tus.hava', 'tus', 'eylem', 'arac:silgi', 'Havada tuşa tek bas', 'Kalem ekrana değmeden. Araç seçiliyse bir daha basınca önceki araca döner'],
     ['tus.havaCift', 'tus', 'eylem', 'yok', 'Havada tuşa çift bas', ''],
+    ['tus.yazKilit', 'tus', 'sayi', 500, 'Yazarken araç değişmesin', 'Kalem ekrandan kalktıktan sonra bu süre içinde havada tuşa basış ve uçla çift dokunuş yok sayılır: yazarken tuşa değince araç değişmez', ms(0, 1500, 50)],
     ['tus.silgiUcu', 'tus', 'sec', 'silgi', 'Silgi ucu (kalemin arkası)', 'Destekleyen kalemlerde', { s: TUT, destek: 'tut:' }],
     ['tus.kod', 'tus', 'sec', 'oto', 'Tuş sinyali', '«Tuşu öğret» bunu kendisi ayarlar', { s: [['oto', 'Otomatik'], ['2', 'Yan tuş'], ['32', 'Silgi sinyali']] }],
 
@@ -98,6 +99,7 @@
     ['parmak.ikiCift', 'parmak', 'eylem', 'geriAl', 'İki parmakla çift dokunuş', '', { eski: 'ciftDokun', esle: { geriAl: 'gerial', yok: 'yok' } }],
     ['parmak.uc', 'parmak', 'eylem', 'yinele', 'Üç parmakla dokunuş', ''],
     ['parmak.herZaman', 'parmak', 'ac', false, 'Parmak hareketleri kalem kapalıyken de çalışsın', ''],
+    ['kement.parmak', 'parmak', 'ac', false, 'Parmakla da kement', 'Kapalıyken kement yalnız kalemle (ve fareyle) seçer; parmak sayfayı gezdirir'],
 
     ['uc.tip', 'cizgi', 'sec', 'tukenmez', 'Kalem ucu', '', { s: Object.keys(UC).map(k => [k, UC[k].ad]) }],
     ['uc.aci', 'cizgi', 'sayi', 45, 'Kaligrafi ucu açısı', '', { en: 0, cok: 170, adim: 5, birim: '°' }],
@@ -433,7 +435,7 @@
   // hangi ayar / eylem BU belgede gerçekten uygulanıyor: motorlar ve modüller bildirir; panel yalnız bunları etkin gösterir
   // ayar → onu uygulayanlar (çekirdek, motor adları): bir motor çekilince (uygulama bayrağı) yalnız kendi bildirdikleri düşer
   const BAGLI = new Map();
-  ['uc.dokunMs', 'uc.ciftMs', 'uc.esik', 'uc.tutMs', 'tus.kod', 'tus.dokun', 'tus.cift', 'tus.tut', 'tus.hava', 'tus.havaCift', 'uc.cift', 'parmak.iki', 'parmak.ikiCift', 'parmak.uc', 'parmak.herZaman', 'el.titresim', 'samsung.profil', 'rol.arayuz', 'rol.yazi'].forEach(k => BAGLI.set(k, new Set(['cekirdek'])));
+  ['uc.dokunMs', 'uc.ciftMs', 'uc.esik', 'uc.tutMs', 'tus.kod', 'tus.dokun', 'tus.cift', 'tus.tut', 'tus.hava', 'tus.havaCift', 'tus.yazKilit', 'uc.cift', 'parmak.iki', 'parmak.ikiCift', 'parmak.uc', 'parmak.herZaman', 'el.titresim', 'samsung.profil', 'rol.arayuz', 'rol.yazi'].forEach(k => BAGLI.set(k, new Set(['cekirdek'])));
   const OZ_EYLEM = ['yok', 'senaryoDongu', 'geri', 'ileri', 'ust', 'tamEkran', 'ayar'];
   function bagla(l, kim) { kim = kim || 'genel'; let d = false; (l || []).forEach(k => { if (!HARITA[k]) return; let s = BAGLI.get(k); if (!s) { BAGLI.set(k, (s = new Set())); d = true; } s.add(kim); }); if (d) olay('abkalemx', { k: '*', neden: 'bagla' }); }
   function bagCoz(l, kim) { kim = kim || 'genel'; let d = false; (l || []).forEach(k => { const s = BAGLI.get(k); if (s && s.delete(kim) && !s.size) { BAGLI.delete(k); d = true; } }); if (d) olay('abkalemx', { k: '*', neden: 'bagla' }); }
@@ -508,7 +510,7 @@
   const penSon = { t: 0, x: 0, y: 0, asagi: false };
   // hava: değmeden basılı tuş { t, x, y, son, sx, sy, kul } · havaT: son havadaki kalem olayı · iz: son işaretçi basışından beri havada tuş görüldü · kesikT: tuş basılıyken olay akışının son kesildiği an
   // bek: bırakılan havadaki tuşun bekleyen eylemi · sec: tuş basılıyken tarayıcının yaptığı yazı seçimi { t, n, z } · secYok: bu ana dek seçim değişimi sayılmaz
-  const TN = { pen: null, hava: null, tap: {}, par: new Map(), tur: null, yut: new Map(), tusT: 0, dur: false, havaT: 0, iz: false, kesikT: -1e9, bek: null, sec: null, secYok: 0 };
+  const TN = { pen: null, hava: null, tap: {}, par: new Map(), tur: null, yut: new Map(), tusT: 0, dur: false, havaT: 0, iz: false, kesikT: -1e9, bek: null, sec: null, secYok: 0, gecisT: -1e9, havaSonT: -1e9, yazT: -1e9, cizT: -1e9 };
   const IZ = new Set();
   function izYay(e) {
     if (!IZ.size) return;
@@ -532,7 +534,7 @@
   function cikar(ad, bag) {
     if (TN.dur) return false; const id = al(ad); if (!id || id === 'yok') return false;
     const ok = eylem(id, Object.assign({ hareket: ad }, bag));
-    if (ok && (ad === 'tus.hava' || ad === 'tus.havaCift') && ARAC_EYLEM.test(id)) tusSoz(id);
+    if (ok && (ad === 'tus.hava' || ad === 'tus.havaCift') && ARAC_EYLEM.test(id)) { TN.gecisT = now(); tusSoz(id); }
     return ok;
   }
   // tek / çift ayrımı: çifte bir eylem atanmışsa tek, aralık dolana dek bekler
@@ -554,6 +556,7 @@
     const k = (TN.bek = { z: 0, f() { if (TN.bek === k) TN.bek = null; W.clearTimeout(k.z); tekCift('tus.hava', 'tus.havaCift', x, y, { x, y }, 80); } });
     k.z = W.setTimeout(k.f, 70);
   }
+  const yaziArasi = t => t - TN.yazT < (+al('tus.yazKilit') || 0); // yazının arasında: kalem ucu az önce ekrandan kalktı → tuşa değmek araç değiştirmez
   function havaBak(e) { // kalem değmeden: tuşa basıp bırakma + tarayıcının yuttuğu temasın izi
     // Chromium Android: S Pen yan tuşu havadayken `buttons: 1` (basınç 0) olarak görünür; tuş basılıyken temas sayfaya HİÇ gelmez (tarayıcı yazı seçer)
     const t = now(), et = evT(e), x = e.clientX, y = e.clientY, h = TN.hava;
@@ -567,8 +570,9 @@
       if (!h.kul && dt > 90 && dt < 6000 && Math.hypot(x - h.sx, y - h.sy) > 12 && !yetenek().temasTus) { h.kul = true; yutulduOgren(true); }
       h.son = et; h.sx = x; h.sy = y;
     }
-    if (b) { TN.tusT = t; TN.iz = true; if (!h) TN.hava = { t, x, y, son: et, sx: x, sy: y, kul: false }; }
-    else if (h) { TN.hava = null; if (!h.kul && t - h.t < 600 && Math.hypot(x - h.x, y - h.y) < 60) havaErtele(h.x, h.y); }
+    const yazdi = yaziArasi(t);
+    if (b) { if (!h && yazdi) return; TN.tusT = t; TN.iz = true; if (!h) TN.hava = { t, x, y, son: et, sx: x, sy: y, kul: false }; }
+    else if (h) { TN.hava = null; TN.havaSonT = t; if (!h.kul && t - h.t >= 35 && t - h.t < 600 && Math.hypot(x - h.x, y - h.y) < 60) havaErtele(h.x, h.y); }
   }
   function pBas(e) {
     // gerçek bir basış geldi: tarayıcının yuttuğu temas / tuşla seçim söz konusu değil. Tuşla seçim SÜRERKEN ekrana değen el (avuç) izlemeyi kapatmaz.
@@ -580,7 +584,7 @@
       const tusOlay = tusVar(e, true) || silgiUcu(e, true), hava = tusOlay && !((e.buttons || 0) & 1) && !(e.pressure > 0);
       const tus = tusOlay || (!!TN.hava && now() - TN.tusT < 250); // temasta tuş bilgisi gelmeyen tarayıcı: tuş havada HÂLÂ basılı görülüyorsa basılı say (bırakıldıysa sayma: sıradaki çizgi silgi olmasın)
       if (tusOlay) TN.tusT = now();
-      const p = (TN.pen = { id: e.pointerId, x: e.clientX, y: e.clientY, t: now(), tus, hava, oynadi: false, tuttu: false, z: 0, h: e.target });
+      const p = (TN.pen = { id: e.pointerId, x: e.clientX, y: e.clientY, t: now(), tus, hava, yazdi: hava && yaziArasi(now()), oynadi: false, tuttu: false, z: 0, h: e.target });
       TN.hava = null; penOgren(e, !hava);
       if (hava && !TN.dur) yutEkle(p.id); // değmeden tuş: motorlar bu dokunuşu çizgi saymaz
       else if (tus && al('tus.tut') !== 'yok') p.z = W.setTimeout(() => {
@@ -620,10 +624,12 @@
       if (p && p.id === e.pointerId) {
         TN.pen = null; W.clearTimeout(p.z);
         const sure = now() - p.t, A = hepsi(), tap = !iptal && !p.oynadi && !p.tuttu && sure < A['uc.dokunMs'];
-        if (p.hava) { if (!iptal && sure < 600) tekCift('tus.hava', 'tus.havaCift', p.x, p.y, { x: p.x, y: p.y }, 80); }
+        if (!p.hava) { TN.yazT = now(); if (!tap) TN.cizT = TN.yazT; }
+        if (p.hava) { if (!iptal && sure < 600 && !p.yazdi) tekCift('tus.hava', 'tus.havaCift', p.x, p.y, { x: p.x, y: p.y }, 80); }
         else if (tap && p.tus) { if (!TN.dur && (A['tus.dokun'] !== 'yok' || A['tus.cift'] !== 'yok')) { yutEkle(p.id); tekCift('tus.dokun', 'tus.cift', p.x, p.y, { x: p.x, y: p.y, hedef: p.h }); } }
         else if (tap && A['uc.cift'] !== 'yok') {
           const s = TN.tap.uc, t = now();
+          if (p.t - TN.cizT < (+A['tus.yazKilit'] || 0)) { TN.tap.uc = null; return izYay(e); } // yazının arasındaki nokta (i, ü, iki nokta): çift dokunuş sayılmaz
           if (s && t - s.t < A['uc.ciftMs'] && Math.hypot(p.x - s.x, p.y - s.y) < 24) { TN.tap.uc = null; if (TN.dur) return izYay(e); yutEkle(p.id); motorCagir('_noktaSil', { x: p.x, y: p.y }); cikar('uc.cift', { x: p.x, y: p.y, hedef: p.h }); }
           else TN.tap.uc = { t, x: p.x, y: p.y };
         }
@@ -652,7 +658,10 @@
   function secimAl() { try { const s = W.getSelection ? W.getSelection() : null; if (!s || s.isCollapsed || !s.rangeCount) return ''; return String(s.toString() || ''); } catch (_) { return ''; } }
   function secimSil() { try { const s = W.getSelection && W.getSelection(); if (s && s.removeAllRanges) s.removeAllRanges(); } catch (_) {} }
   function secKapat() { const s = TN.sec; if (s) { TN.sec = null; W.clearTimeout(s.z); } return s; }
+  // araç geçişinin (havada tuş) hemen çevresinde gelen tuşla seçim kazadır: vurguya çevrilmez, seçim silinir
+  const gecisYakin = tur => { const t = now(); return t - TN.gecisT < 1200 || !!TN.bek || !!TN.tap['tus.hava'] || (tur === 'dokun' && t - TN.havaSonT < 1200); };
   function secimYay(tur, x, y) {
+    if (gecisYakin(tur)) { secimSil(); izOzel({ tip: 'secim', tur, ust: false, gecis: true }); return true; }
     let ust = false;
     try { const ev = new W.CustomEvent('abkalemx-tussecim', { cancelable: true, detail: { tur, x, y } }); D.dispatchEvent(ev); ust = !!ev.defaultPrevented; } catch (_) {}
     izOzel({ tip: 'secim', tur, ust });
