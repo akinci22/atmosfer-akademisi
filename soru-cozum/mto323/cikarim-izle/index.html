@@ -1,5 +1,6 @@
 <!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="data:,">
 <meta name="color-scheme" content="light dark"><script>try{var H=document.documentElement;if(!H.getAttribute('data-theme')&&matchMedia('(prefers-color-scheme: dark)').matches)H.setAttribute('data-theme','dark')}catch(e){}</script>
+<script>/* ok tuşu köprüsü: ortak oynatıcıdan önce bağlanır; motor hazır olunca window.__ciOk işlevini verir */addEventListener('keydown',function(e){var f=window.__ciOk;if(f&&(e.key==='ArrowRight'||e.key==='ArrowLeft'))f(e)},true)</script>
 <title>MTO 323 · Neden-sonuç zincirleri adım adım · Atmosfer Akademisi</title>
 <link rel="stylesheet" href="../../../ortak/ferah.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
@@ -114,6 +115,10 @@ button{font:inherit;color:inherit}
 .ci-pbas{font-size:1.36em;line-height:1.28;margin:0;letter-spacing:-.005em}
 /* «bu adımda neye çalışıyorum»: düz, okunur tek cümle */
 .ci-lead{margin:0;font-size:1.04em;line-height:1.58;color:var(--yazi)}
+/* adım sorusu: başlığın altında tek satır; adımda yazılanlar bu soruya cevaptır */
+.ci-asoru{display:flex;gap:10px;align-items:flex-start;margin:0;font-size:1.06em;line-height:1.5;font-weight:600;color:var(--yazi)}
+.ci-asoru-i{flex:none;width:1.55em;height:1.55em;border-radius:50%;display:grid;place-items:center;background:var(--vz);color:var(--vurgu);font-weight:700;font-size:.92em}
+.ci-cek{background:transparent;box-shadow:inset 0 0 0 1.5px var(--vurgu);color:var(--vurgu);font-weight:600}
 .ci-k{border-left:4px solid var(--cizgi);background:var(--kart);border-radius:12px;padding:10px 14px;margin:0}
 .ci-k h3{font-size:16px;margin:0 0 4px;color:var(--yazi);font-weight:700;letter-spacing:.01em}
 .ci-k p{margin:0}
@@ -632,7 +637,7 @@ html.ci-giriste .ci-sahne:not(.h5a-tam) .h5a-tam-d{top:6px;bottom:auto}
  .od-cek,.od-pal-k,.od-blk>summary::before,.od-ygb i,.od-ygb i::after{transition:none;animation:none}
 }
 
-/* ---- 24.12 uyum: ANA-KURALLAR 36 / 41-43 (gövde >= 17 px, silik ikincil metin yok) + yanpen ile tek kenar ---- */
+/* ---- uyum: ANA-KURALLAR 36 / 41-43 (gövde >= 17 px, silik ikincil metin yok) + yanpen ile tek kenar ---- */
 .od-gor{font-size:17px;line-height:1.6}
 .od-isl p,.od-il li,.od-sen,.od-acil ol,.od-cek-i,.od-pr,.od-gl button{font-size:17px}
 .od-il small,.od-isl small{font-size:16px;color:var(--yazi);opacity:.85;margin-top:2px}
@@ -645,6 +650,30 @@ html.ci-giriste .ci-sahne:not(.h5a-tam) .h5a-tam-d{top:6px;bottom:auto}
 html.od-yan .od-cek{right:auto;left:8px;transform:translateX(calc(-100% - 16px))}
 html.od-yan .od-cek.acik{transform:none}
 @media (max-width:600px){html.od-yan .od-cek{left:0;right:0;transform:translateY(100%)}html.od-yan .od-cek.acik{transform:none}}
+
+/* ---- tek oynatıcı: AbMedya (ortak/medya-yerinde.js) varken odak kendi çalarını çizmez; çalan parça çekmecede vurgulanır ---- */
+html.od-am:not(.od-yedek) .od-cal{display:none!important}
+.od-pr{position:relative}
+.od-pr.calan{background:var(--kart);box-shadow:inset 3px 0 0 var(--vurgu)}
+.od-pr.calan .od-pa{font-weight:600}
+.od-pr.calan .od-pz{color:var(--yazi)}
+.od-pr.calan.say .od-pz::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--vurgu);margin-right:5px;vertical-align:middle;animation:od-nabiz 1.4s ease-in-out infinite}
+.od-pk.calan>summary span{color:var(--vurgu)}
+@keyframes od-nabiz{0%,100%{opacity:1}50%{opacity:.25}}
+/* AbMedya alt çubuğu varken çekmece onun üstünde biter (örtmez) */
+html.abmedya-acik .od-cek{bottom:calc(var(--alt-h,0px) + var(--abmedya-alt,0px) + 8px)}
+@media (max-width:600px){
+ html.abmedya-acik .od-cek{bottom:var(--abmedya-alt,0px);max-height:calc(100dvh - var(--abmedya-alt,0px) - 24px)}
+}
+@media (prefers-reduced-motion:reduce){ .od-pr.calan.say .od-pz::before{animation:none} }
+
+/* yedek çalar: hız yalnız iki tuş (− / +), ortada anlık değer (AbMedya ile aynı) */
+.od-cald .od-chz{min-width:3.1em;text-align:center;font:600 13px/1 "IBM Plex Sans",system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--yazi)}
+/* telefonda yüzen arama düğmesi çekmecenin alt köşesine biner: liste son satırı onun üstünde bitebilsin */
+@media (max-width:600px){
+ html.abmedya-acik .od-cek{--od-fab:68px}
+ html.abmedya-acik .od-cek-i{padding-bottom:calc(10px + var(--od-fab,0px))}
+}
 
 /* kart/yanpen.css — CIK_YAN yan pencere + tek «ilgili» sembolü ve iç içe listesi + anahtar kelimeler (iz K2; betik: kart/yanpen.js)
    Durum sınıfları html üstünde: yk-acik + (yk-sag | yk-sol | yk-alt | yk-yuzen). Ölçüler: --yk-w (yana yapışık genişlik), --yk-h (alttan yaprak yüksekliği).

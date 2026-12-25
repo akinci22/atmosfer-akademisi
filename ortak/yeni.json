@@ -2,6 +2,12 @@
 "v": 1,
 "o": [
 {
+"a": "Sinoptik (302E) + Bulut fiziği · 342E",
+"alt": "her konu üç adımlı girişle açılır, her adımda soru satırı ve çekirdek işareti (36 konu)",
+"u": "soru-cozum/mto302e/cikarim-izle/",
+"t": 1798212891000
+},
+{
 "a": "MTO 303E izle",
 "alt": "HW2 · 2B ısı adım adım podcast (26 dk, 16/16 adım eşli) + içkin medya dizini",
 "u": "soru-cozum/mto303e/cikarim-izle/",
@@ -18,12 +24,6 @@
 "alt": "harita okulunda sürgü / ilerleme sözcükleri, sınav atölyesinde sayaç yazısı",
 "u": "harita-okulu/",
 "t": 1798087520000
-},
-{
-"a": "Sabitler",
-"alt": "izle motoru yenilendi (tam genişlik, üç adımlı giriş, iç içe ilgililer), anlatı izle motorunda, kısım menüsü, kendiliğinden tam ekran, oynat…",
-"u": "soru-cozum/mto302e/cikarim-izle/",
-"t": 1798086981000
 },
 {
 "a": "Dinle",
