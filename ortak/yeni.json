@@ -2,16 +2,22 @@
 "v": 1,
 "o": [
 {
+"a": "Atmosfer kimyası · 323",
+"alt": "sıvı faz + troposfer · OH konularına üç adımlı giriş ve adım soruları",
+"u": "soru-cozum/mto323/cikarim-izle/",
+"t": 1798216503000
+},
+{
+"a": "Sinoptik · 302E",
+"alt": "proje çizimi adım adım (vaka analizi: üç an, yer + 500 hPa haritaları, jet, meteogram, SYNOP, rapor cümlesi)",
+"u": "soru-cozum/mto302e/cikarim-izle/",
+"t": 1798215031000
+},
+{
 "a": "Terim katmanındaki formül simgeleri artık tık yutmaz",
 "alt": "tik modülü yalnız kendi düğmelerini yakalar (Sıradaki düğmesindeki formüle dokununca adım ilerler)",
 "u": "soru-cozum/eko201e/kartlar/",
 "t": 1798213108000
-},
-{
-"a": "Sinoptik (302E) + Bulut fiziği · 342E",
-"alt": "her konu üç adımlı girişle açılır, her adımda soru satırı ve çekirdek işareti (36 konu)",
-"u": "soru-cozum/mto302e/cikarim-izle/",
-"t": 1798212891000
 },
 {
 "a": "MTO 303E izle",
@@ -90,12 +96,6 @@
 "alt": "her konunun sonunda ilgili soru tipine geçiş bağları",
 "u": "soru-cozum/mto302e/harita-izle/",
 "t": 1797686495000
-},
-{
-"a": "Eşitleme · uygulama",
-"alt": "silinen çizim hiçbir cihazdan geri gelmez, aynı kimlikli öğe çoğalmaz, geri alınan her yere döner; değişiklikten birkaç saniye sonra kendili…",
-"u": "soru-cozum/mto303e/kar-cfd/",
-"t": 1797668872000
 }
 ]
 }
