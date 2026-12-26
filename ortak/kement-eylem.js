@@ -195,7 +195,7 @@
 html[data-theme=dark] .abkm-buyuk-ip,html[data-theme=dark] .abkm-bildir{background:rgba(44,44,46,.86);color:#f5f5f7;box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 0 .5px rgba(255,255,255,.16)}
 html[data-theme=dark] .abkm-buyuk-ic{background:#1c1c1e;color:#f5f5f7;box-shadow:0 24px 60px rgba(0,0,0,.6),0 0 0 .5px rgba(255,255,255,.14)}
 html[data-theme=dark] .abkm-gz-tut{color:#aeaeb2}
-@media (prefers-color-scheme:dark){html:not([data-theme=light]) .abkm-buyuk-ip,html:not([data-theme=light]) .abkm-bildir{background:rgba(44,44,46,.86);color:#f5f5f7}}
+@media (prefers-color-scheme:dark){html[data-theme=dark] .abkm-buyuk-ip,html[data-theme=dark] .abkm-bildir{background:rgba(44,44,46,.86);color:#f5f5f7}}
 `;
     (d.head || H).appendChild(s);
   }

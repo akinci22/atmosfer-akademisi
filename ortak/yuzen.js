@@ -51,7 +51,7 @@
 .aby-kalkan[data-k=tl],.aby-kalkan[data-k=br]{cursor:nwse-resize}
 .aby-kalkan[data-k=tr],.aby-kalkan[data-k=bl]{cursor:nesw-resize}
 html[data-theme=dark] .aby-kalkan.gor,html[data-tema=koyu] .aby-kalkan.gor,html.koyu .aby-kalkan.gor{box-shadow:inset 0 0 0 2px rgba(138,180,255,.7)}
-@media (prefers-color-scheme:dark){html:not([data-theme=light]):not([data-tema=acik]) .aby-kalkan.gor{box-shadow:inset 0 0 0 2px rgba(138,180,255,.7)}}
+@media (prefers-color-scheme:dark){html[data-theme=dark]:not([data-tema=acik]) .aby-kalkan.gor{box-shadow:inset 0 0 0 2px rgba(138,180,255,.7)}}
 html.aby-surukle,html.aby-surukle *{-webkit-user-select:none!important;user-select:none!important}
 html.aby-surukle iframe{pointer-events:none}
 @media (prefers-reduced-motion:no-preference){.aby-kalkan{transition:box-shadow .12s}}

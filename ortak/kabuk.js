@@ -43,7 +43,7 @@
 .ab-ev svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .ab-ev-s{display:inline-block;width:1.05em;height:1.05em;margin:0 .34em 0 0;vertical-align:-.16em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 html[data-theme=dark] .ab-ev,html.dark .ab-ev{background:rgba(20,26,34,.9);color:#a5d0ff;border-color:rgba(255,255,255,.16)}
-@media (prefers-color-scheme:dark){html:not([data-theme=light]) .ab-ev{background:rgba(20,26,34,.9);color:#a5d0ff;border-color:rgba(255,255,255,.16)}}
+@media (prefers-color-scheme:dark){html[data-theme=dark] .ab-ev{background:rgba(20,26,34,.9);color:#a5d0ff;border-color:rgba(255,255,255,.16)}}
 iframe.ab-kabuk{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;border:0;margin:0;padding:0;z-index:2147483000;background:#fff;display:block}
 html.ab-kabuk-acik,html.ab-kabuk-acik body{overflow:hidden!important}
 html.ab-kabuk-acik body>:not(iframe.ab-kabuk){visibility:hidden!important}`;
