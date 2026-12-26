@@ -2,6 +2,18 @@
 "v": 1,
 "o": [
 {
+"a": "Atmosfer kimyası · 323",
+"alt": "sıvı faz + troposfer · OH adım adım sesli anlatım",
+"u": "soru-cozum/mto323/cikarim-izle/",
+"t": 1798285920000
+},
+{
+"a": "Bulut fiziği · 342E",
+"alt": "bütün konularda adım adım sesli anlatım (Köhler, Kelvin, CCN, Bergeron, kararlılık, sis, higrometri, föhn …)",
+"u": "soru-cozum/mto342e/cikarim-izle/",
+"t": 1798284160000
+},
+{
 "a": "Sinoptik · 302E",
 "alt": "bütün konularda adım adım sesli anlatım (proje çizimi, cephe, adveksiyon, SYNOP, hodograf, izobar, meteogram ve ödev konuları eklendi)",
 "u": "soru-cozum/mto302e/cikarim-izle/",
@@ -12,12 +24,6 @@
 "alt": "yeni konu adım adım — kuraklık ve SPI (izle + kartlar); 323 öne çıkan kutularında dil sadeleştirmesi",
 "u": "soru-cozum/mto316/cikarim-izle/",
 "t": 1798233856000
-},
-{
-"a": "Atmosfer kimyası · 323",
-"alt": "sıvı faz + troposfer · OH konularına üç adımlı giriş ve adım soruları",
-"u": "soru-cozum/mto323/cikarim-izle/",
-"t": 1798216503000
 },
 {
 "a": "Terim katmanındaki formül simgeleri artık tık yutmaz",
@@ -84,12 +90,6 @@
 "alt": "harita quizi desteleri (hızlı tur 42 · çizim ve okuma 37 · tuzaklar 22 · bütün 153), bağ #d=q-hizli",
 "u": "soru-cozum/mto302e/kartlar/",
 "t": 1797792069000
-},
-{
-"a": "Çıkarım izle · 342E",
-"alt": "her adıma Türkçe ↔ English cümle cümle açıklama + boş açı kutuları",
-"u": "soru-cozum/mto342e/cikarim-izle/",
-"t": 1797703777000
 },
 {
 "a": "Harita Okulu adım adım",
