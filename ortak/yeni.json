@@ -2,16 +2,22 @@
 "v": 1,
 "o": [
 {
+"a": "Hidrometeoroloji · 316",
+"alt": "yeni konu adım adım — kuraklık ve SPI (izle + kartlar); 323 öne çıkan kutularında dil sadeleştirmesi",
+"u": "soru-cozum/mto316/cikarim-izle/",
+"t": 1798233856000
+},
+{
+"a": "Sinoptik · 302E",
+"alt": "dokuz konuya adım adım sesli anlatım (kısa sınav biçimi, blokaj, sondaj, kararlılık, jet, termal rüzgâr, kalınlık, oklüzyon, trof)",
+"u": "soru-cozum/mto302e/cikarim-izle/",
+"t": 1798219421000
+},
+{
 "a": "Atmosfer kimyası · 323",
 "alt": "sıvı faz + troposfer · OH konularına üç adımlı giriş ve adım soruları",
 "u": "soru-cozum/mto323/cikarim-izle/",
 "t": 1798216503000
-},
-{
-"a": "Sinoptik · 302E",
-"alt": "proje çizimi adım adım (vaka analizi: üç an, yer + 500 hPa haritaları, jet, meteogram, SYNOP, rapor cümlesi)",
-"u": "soru-cozum/mto302e/cikarim-izle/",
-"t": 1798215031000
 },
 {
 "a": "Terim katmanındaki formül simgeleri artık tık yutmaz",
@@ -48,12 +54,6 @@
 "alt": "bölüm kartları ve terim sayfaları; tüm derslerde yüzen ‹ › düğmeleri ve tek renk düzeni (açık + koyu tema)",
 "u": "soru-cozum/mto323/kartlar/",
 "t": 1798063724000
-},
-{
-"a": "Hidrometeoroloji · 351E",
-"alt": "19 izle konusu (su bütçesi, Z–R, alan ortalaması, ölçer ağı, çift kütle, IDF, Horton, PMP, dönüş aralığı, buharlaşma, Thornthwaite, SCS-CN, …",
-"u": "soru-cozum/mto316/cikarim-izle/",
-"t": 1798049575000
 },
 {
 "a": "Hidrometeoroloji projesi",
