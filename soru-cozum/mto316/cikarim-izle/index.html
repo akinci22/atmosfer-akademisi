@@ -433,6 +433,16 @@ html.ci-gomulu .ci-ana{padding:8px}
 @media (min-width:700px){html[data-ab-kume=kenar] .ci-alt{padding-right:30px}}
 /* giriş şemasında sağ alt köşe doludur: büyütme düğmesi sağ üste alınır */
 html.ci-giriste .ci-sahne:not(.h5a-tam) .h5a-tam-d{top:6px;bottom:auto}
+/* bu adımı anlatan podcast anları (CIK_SESBAG): tek satır, öteki anlar «+n» ile açılır */
+.ci-anlar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:2px 0 12px}
+.ci-an{display:inline-flex;align-items:center;gap:9px;max-width:100%;min-height:44px;padding:6px 14px;border:0;border-radius:999px;background:var(--vz);color:var(--vurgu);font:inherit;font-size:16px;font-weight:600;cursor:pointer;text-align:left}
+.ci-an .ci-sv{width:20px;height:20px;flex:none}
+.ci-an-ad{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.ci-an-t{flex:none;font-variant-numeric:tabular-nums;font-weight:500}
+.ci-an-y{font-size:15px}
+.ci-anlar details{display:contents}
+.ci-anlar summary{list-style:none;cursor:pointer;min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;border-radius:999px;font-size:16px;font-weight:600;color:var(--vurgu)}
+.ci-anlar summary::-webkit-details-marker{display:none}
 
 /* Odak eki (odak.js): çözüm görünümü anahtarı, kip, komut paleti, materyal çekmecesi. Renkler motorun belirteçlerinden (stil.css). */
 .od-ik{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;vertical-align:-4px}
