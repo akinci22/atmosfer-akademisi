@@ -2,6 +2,18 @@
 "v": 1,
 "o": [
 {
+"a": "Hidrometeoroloji proje adım adım",
+"alt": "15 adıma daha canlı benzetim (betik zinciri, 3B oluk, hiyetograf, Lag, CN eğrisi) + podcastte ileri/geri alınınca duraklıyken de ilgili adım…",
+"u": "soru-cozum/mto316/anlati/",
+"t": 1798308641000
+},
+{
+"a": "Sinoptik · 302E",
+"alt": "ödev üst seviye haritaları (700 / 500 oluk-sırt + 300 jet) konusuna da adım adım sesli anlatım; 23 konunun tamamı sesli",
+"u": "soru-cozum/mto302e/cikarim-izle/",
+"t": 1798286403000
+},
+{
 "a": "Atmosfer kimyası · 323",
 "alt": "sıvı faz + troposfer · OH adım adım sesli anlatım",
 "u": "soru-cozum/mto323/cikarim-izle/",
@@ -12,12 +24,6 @@
 "alt": "bütün konularda adım adım sesli anlatım (Köhler, Kelvin, CCN, Bergeron, kararlılık, sis, higrometri, föhn …)",
 "u": "soru-cozum/mto342e/cikarim-izle/",
 "t": 1798284160000
-},
-{
-"a": "Sinoptik · 302E",
-"alt": "bütün konularda adım adım sesli anlatım (proje çizimi, cephe, adveksiyon, SYNOP, hodograf, izobar, meteogram ve ödev konuları eklendi)",
-"u": "soru-cozum/mto302e/cikarim-izle/",
-"t": 1798251489000
 },
 {
 "a": "Hidrometeoroloji · 316",
@@ -36,12 +42,6 @@
 "alt": "HW2 · 2B ısı adım adım podcast (26 dk, 16/16 adım eşli) + içkin medya dizini",
 "u": "soru-cozum/mto303e/cikarim-izle/",
 "t": 1798210843000
-},
-{
-"a": "MTO 316",
-"alt": "proje adım adım üç izle konusu (ne · nasıl · neden, benzetimli) + adımlarla eş zamanlı podcast; proje-durum güncel",
-"u": "soru-cozum/mto316/anlati/",
-"t": 1798195551000
 },
 {
 "a": "Metin düzeltmeleri",
@@ -90,12 +90,6 @@
 "alt": "harita quizi desteleri (hızlı tur 42 · çizim ve okuma 37 · tuzaklar 22 · bütün 153), bağ #d=q-hizli",
 "u": "soru-cozum/mto302e/kartlar/",
 "t": 1797792069000
-},
-{
-"a": "Harita Okulu adım adım",
-"alt": "her konunun sonunda ilgili soru tipine geçiş bağları",
-"u": "soru-cozum/mto302e/harita-izle/",
-"t": 1797686495000
 }
 ]
 }
