@@ -2,16 +2,16 @@
 "v": 1,
 "o": [
 {
+"a": "Sinoptik · 302E",
+"alt": "bütün konularda adım adım sesli anlatım (proje çizimi, cephe, adveksiyon, SYNOP, hodograf, izobar, meteogram ve ödev konuları eklendi)",
+"u": "soru-cozum/mto302e/cikarim-izle/",
+"t": 1798251489000
+},
+{
 "a": "Hidrometeoroloji · 316",
 "alt": "yeni konu adım adım — kuraklık ve SPI (izle + kartlar); 323 öne çıkan kutularında dil sadeleştirmesi",
 "u": "soru-cozum/mto316/cikarim-izle/",
 "t": 1798233856000
-},
-{
-"a": "Sinoptik · 302E",
-"alt": "dokuz konuya adım adım sesli anlatım (kısa sınav biçimi, blokaj, sondaj, kararlılık, jet, termal rüzgâr, kalınlık, oklüzyon, trof)",
-"u": "soru-cozum/mto302e/cikarim-izle/",
-"t": 1798219421000
 },
 {
 "a": "Atmosfer kimyası · 323",
