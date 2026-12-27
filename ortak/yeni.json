@@ -2,6 +2,12 @@
 "v": 1,
 "o": [
 {
+"a": "Sinoptik adım adım",
+"alt": "bloklar kapalı gelir, gizlenen üst çubuk, blok düzeni ayarı",
+"u": "soru-cozum/mto302e/cikarim-izle/",
+"t": 1798408121000
+},
+{
 "a": "Bulut projesi izle sayfası",
 "alt": "bloklar kapalı gelir, gizlenen üst çubuk, blok düzeni ayarı",
 "u": "soru-cozum/mto342e/proje-izle/",
@@ -18,12 +24,6 @@
 "alt": "soğuk cephe kutuları komşu konularda, B kısayolu, yeni işaret renkleri",
 "u": "soru-cozum/mto302e/harita-izle/",
 "t": 1798406592000
-},
-{
-"a": "Sinoptik ana kavramlar",
-"alt": "Termal rüzgâr, dönme ve hodograf · Adveksiyon, hava kütlesi ve cepheler (3B, cümle cümle, sesle eş)",
-"u": "soru-cozum/mto302e/cikarim-izle/",
-"t": 1798397123000
 },
 {
 "a": "Hidrometeoroloji",

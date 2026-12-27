@@ -535,6 +535,13 @@ html.ci-tahtasiz .ci-tahta{display:none!important}
 .kt-soru{border-radius:12px;background:#fffaf0;padding:12px 14px}.kt-soru summary{cursor:pointer;font-weight:600;font-size:16.5px;line-height:1.5;list-style:none}.kt-soru summary::-webkit-details-marker{display:none}.kt-soru p{margin:8px 0 0;font-size:16.5px;line-height:1.55}
 .kt-foto{margin:0}.kt-foto figcaption,.ci-kt .kt-not small{font-size:14px;line-height:1.5;color:#5b6470}.kt-foto figcaption{margin-top:6px}
 
+/* 28.12: oynatıcı açıkken sayfa onun ÜSTÜNDE biter; ‹ › düğmeleri ve panelin sonu örtülmez. Telefonda alt çubuk incelir. */
+html.abmedya-acik:not(.ci-gomulu) #ci-kok{height:calc(100vh - min(var(--abmedya-alt,0px),120px));height:calc(100dvh - min(var(--abmedya-alt,0px),120px))}
+@media (max-width:899px){html.abmedya-acik #ci-kok .ci-alt-ic{padding:3px 0}html.abmedya-acik #ci-kok .ci-alt .ci-d,html.abmedya-acik #ci-kok .ci-alt .ci-ik{height:42px}html.abmedya-acik #ci-kok .ci-alt{padding-bottom:0}}
+/* adım başlık satırı tek satır: kısım adı kısalır, kulaklık / 🤖 / not alta kaymaz */
+.ci-ph{flex-wrap:nowrap}.ci-ph .ci-pno{white-space:nowrap;flex:none}.ci-ph .ci-bol{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ci-ph .ci-cek{flex:none}
+@media print{html.abmedya-acik #ci-kok{height:auto}}
+
 /* Odak eki (odak.js): çözüm görünümü anahtarı, kip, komut paleti, materyal çekmecesi. Renkler motorun belirteçlerinden (stil.css). */
 .od-ik{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;vertical-align:-4px}
 .od-hazir #ci-acil{display:none}
