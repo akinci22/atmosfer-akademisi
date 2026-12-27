@@ -5,7 +5,13 @@
 "a": "Hidrometeoroloji",
 "alt": "yeni adım adım podcastler (her adım kendi saniyesinde)",
 "u": "soru-cozum/mto316/cikarim-izle/",
-"t": 1798390836000
+"t": 1798394521000
+},
+{
+"a": "MTO 302E",
+"alt": "Kısa Sınav 3 hızlı yolu (152 küçük adım, adımla eş ses, İngilizce terim kartları)",
+"u": "soru-cozum/mto302e/cikarim-izle/",
+"t": 1798391192000
 },
 {
 "a": "CFD",
@@ -36,12 +42,6 @@
 "alt": "cihazın koyu ayarı artık izlenmiyor (izle, anlatı, kart, proje durumu, sunum, dinle, Tıkla-Anlat, ortak düğmeler); koyu yalnız açıkça seçili…",
 "u": "soru-cozum/eko201e/kartlar/",
 "t": 1798317915000
-},
-{
-"a": "Sinoptik",
-"alt": "302E) + bulut fiziği (342E) izle: ses ileri ya da geri alınınca sayfa o adıma geçer (duraklatılmışken de",
-"u": "soru-cozum/mto302e/cikarim-izle/",
-"t": 1798309068000
 },
 {
 "a": "Atmosfer kimyası · 323",
