@@ -541,6 +541,8 @@ html.abmedya-acik:not(.ci-gomulu) #ci-kok{height:calc(100vh - min(var(--abmedya-
 /* adım başlık satırı tek satır: kısım adı kısalır, kulaklık / 🤖 / not alta kaymaz */
 .ci-ph{flex-wrap:nowrap}.ci-ph .ci-pno{white-space:nowrap;flex:none}.ci-ph .ci-bol{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ci-ph .ci-cek{flex:none}
 @media print{html.abmedya-acik #ci-kok{height:auto}}
+/* kendi eş sesi olan adımda (🎧) oynatıcının «Dinle… / +N ilgili» şeridi aynı sesi yineler: panelde yer kaplamaz (ilgili podcastler oynatıcının listesinde «Bu sayfayla ilgili» altında); kapalı kutunun içinde de görünmez */
+.ci-panel:has(.ci-sesle) [data-myr="serit"],.ci-panel details.ci-k:not([open])>[data-myr="serit"]{display:none!important}
 
 /* Odak eki (odak.js): çözüm görünümü anahtarı, kip, komut paleti, materyal çekmecesi. Renkler motorun belirteçlerinden (stil.css). */
 .od-ik{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;vertical-align:-4px}
