@@ -3,9 +3,9 @@
 "o": [
 {
 "a": "Harita izle",
-"alt": "bloklar kapalı gelir, tablolar büyük ve yatay; soğuk cephe adım 4-5'e rüzgâr adları, hava kütleleri, ön / arka ve gerçek radar kutuları",
+"alt": "soğuk cephe adım 7 ve 9 için sesli açıklama kutuları (kararlılık, bulut dizisi, Cb kulesi, sürtünme, thickness, eğim)",
 "u": "soru-cozum/mto302e/harita-izle/",
-"t": 1798403480000
+"t": 1798404930000
 },
 {
 "a": "Sinoptik ana kavramlar",
