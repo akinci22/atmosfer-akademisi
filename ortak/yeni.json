@@ -2,16 +2,16 @@
 "v": 1,
 "o": [
 {
-"a": "Sinoptik adım adım",
-"alt": "bloklar kapalı gelir, gizlenen üst çubuk, blok düzeni ayarı",
-"u": "soru-cozum/mto302e/cikarim-izle/",
-"t": 1798408121000
+"a": "Bulut projesi izle sayfası",
+"alt": "oynatıcı açıkken düğmeler örtülmez",
+"u": "soru-cozum/mto342e/proje-izle/",
+"t": 1798409268000
 },
 {
-"a": "Bulut projesi izle sayfası",
-"alt": "bloklar kapalı gelir, gizlenen üst çubuk, blok düzeni ayarı",
-"u": "soru-cozum/mto342e/proje-izle/",
-"t": 1798407678000
+"a": "Adım adım sayfaları",
+"alt": "oynatıcı açıkken ileri / geri düğmeleri örtülmez, tekrar eden soru satırı kalktı",
+"u": "soru-cozum/mto302e/cikarim-izle/",
+"t": 1798408983000
 },
 {
 "a": "Adım adım sayfaları",
