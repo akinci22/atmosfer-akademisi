@@ -581,6 +581,26 @@ html.ci-gezsur .ci-yuva{display:grid;grid-template-columns:repeat(3,minmax(0,1fr
 .ci-yuva[data-y=sol] i:nth-child(1),.ci-yuva[data-y=orta] i:nth-child(2),.ci-yuva[data-y=sag] i:nth-child(3){border-color:var(--vurgu);color:var(--vurgu);background:var(--vz)}
 .ci-dz-ip{margin:6px 0 0;font-size:16px;color:var(--soluk)}
 
+/* yazılar madde madde · buradaki İngilizce · D tuşunun bildirimi */
+.ci-mad>.ci-m{display:block;position:relative;padding-left:1.1em;margin:0 0 .46em;line-height:1.5}
+.ci-mad>.ci-m:last-child{margin-bottom:0}
+.ci-mad>.ci-m::before{content:"";position:absolute;left:.2em;top:.62em;width:.36em;height:.36em;border-radius:50%;background:var(--vurgu,#1f5fbf)}
+.ci-mad>.ci-m.g{padding-left:0;font-weight:600}.ci-mad>.ci-m.g::before{display:none}
+.ci-mad>.ci-m.b::first-letter{text-transform:uppercase}
+.ci-mad.kisa{display:flex;flex-wrap:wrap;gap:.3em 1.2em}.ci-mad.kisa>.ci-m{margin:0}.ci-mad.kisa>.ci-m.g{flex:1 0 100%}
+.ci-nv{display:none}
+.ci-soz{margin:10px 0 2px;border:1px solid var(--cizgi);border-radius:10px;background:var(--kart,#fff);overflow:hidden}
+.ci-soz>summary{cursor:pointer;list-style:none;padding:6px 12px;font-size:.86em;font-weight:600;color:var(--soluk,#5a6370)}
+.ci-soz>summary::-webkit-details-marker{display:none}.ci-soz>summary::after{content:"▸";float:right;opacity:.6}.ci-soz[open]>summary::after{content:"▾"}
+.ci-sozt{display:grid;grid-template-columns:fit-content(9.5em) minmax(0,1fr) minmax(0,1fr);padding:0 12px 6px;font-size:.88em;line-height:1.32}
+.ci-sozs{display:contents}.ci-sozs>*{padding:4px 10px 4px 0;border-top:1px solid var(--cizgi)}
+.ci-sozs>b{font-weight:700}.ci-sozs>.e{color:var(--soluk,#5a6370)}.ci-sozs>.t{padding-right:0}.ci-sozs>b+.t{grid-column:2/4}
+@media (max-width:560px){.ci-sozt{font-size:.82em;grid-template-columns:fit-content(7.2em) minmax(0,1fr) minmax(0,1fr)}.ci-sozs>*{padding-right:7px}}
+#ci-tikd{position:fixed;left:50%;bottom:74px;transform:translate(-50%,8px);display:flex;align-items:center;gap:9px;padding:8px 14px;border-radius:999px;background:#1b1f24;color:#fff;font-size:14px;z-index:60;opacity:0;pointer-events:none;transition:opacity .16s,transform .16s}
+#ci-tikd.on{opacity:1;transform:translate(-50%,0)}#ci-tikd .c{display:inline-flex;gap:4px}#ci-tikd i{width:18px;height:6px;border-radius:3px;background:#5a6370}
+#ci-tikd i.d1{background:#f08c00}#ci-tikd i.d2{background:#4c9aff}#ci-tikd i.d3{background:#2fbf71}
+@media (prefers-reduced-motion:reduce){#ci-tikd{transition:none}}
+
 /* Odak eki (odak.js): çözüm görünümü anahtarı, kip, komut paleti, materyal çekmecesi. Renkler motorun belirteçlerinden (stil.css). */
 .od-ik{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;vertical-align:-4px}
 .od-hazir #ci-acil{display:none}
@@ -1916,6 +1936,89 @@ window.CIK_DUZEN = (function () {
   var MBD = /^\(\(([a-z0-9]+(?:\/\d+)?)\|([^()|]{1,60})\)\)$/;
   function duz(s) { return String(s == null ? '' : s).replace(/\(\(([a-z0-9]+(?:\/\d+)?)\|([^()|]{1,60})\)\)/g, '$2').replace(/\$/g, ''); }
   function yalin(s) { return metin(String(Array.isArray(s) ? s[0] : (s == null ? '' : s)).replace(/\[\[(\d+)\]\]/g, 'Adım $1').replace(/\(\(([a-z0-9]+(?:\/\d+)?)\|([^()|]{1,60})\)\)/g, '$2').replace(/\$\$/g, '$')); }
+  // Yazılar madde madde: her cümle ayrı satır, her sayfada. Kaynak metin değişmez: cümle sonu, «; », (1) (2) sayımı,
+  // « · » dizisi ve «x = …, y = …» / «… → …, … → …» sıralaması ayrı satıra iner. Formül, parantez, tırnak ve kısaltma içinden bölünmez;
+  // kalın / eğik yazının içinden bölünürse iki yanda kapatılıp açılır. Kap <p> kalır ve yazısı aynı kalır ki bırakılmış işaretler yerinde dursun.
+  var KISALT = /(?:^|[^A-Za-zÇĞİÖŞÜçğıöşü])(?:vb|vs|vd|ör|örn|bkz|yak|yakl|yy|dk|sn|sa|dr|prof|no|şek|max|min|approx|e\.g|i\.e|fig|eq|ch|st|cf|ca|bl|böl|syf|s|ss|çev|haz|doç|sim|ort|std|temp|vol|pp|p)\.$/i;
+  function bol(s) {
+    if (typeof s !== 'string' || s.indexOf('\n') >= 0 || s.indexOf('$$') >= 0 || s.length < 44) return [s];
+    var o = [], b = '', i, c, c2, j, der = 0, mat = false, kal = false, egi = false, tir = false, say = /\((?:1|a|a1|i)\) /.test(s) && /\((?:2|b|a2|ii)\) /.test(s), say2 = /(?:^|\s)1\) /.test(s) && /\s2\) /.test(s);
+    function kes(son) {
+      var t = b.replace(/\s+$/, ''), ek = '';
+      if (egi) { if (/(^|[^*])\*$/.test(t)) t = t.slice(0, -1).replace(/\s+$/, ''); else ek = '*'; }   // yeni açılmış işaretin boş eşi yazılmaz
+      if (kal) { if (/\*\*$/.test(t)) t = t.slice(0, -2).replace(/\s+$/, ''); else ek += '**'; }
+      var boy = t.replace(/[*\s]/g, '').length;
+      if (boy) { if (boy < 6 && o.length) o[o.length - 1] += ' ' + t + ek; else o.push(t + ek + (son || '')); }   // «CN.» gibi kırıntı öncekine katılır
+      b = (kal ? '**' : '') + (egi ? '*' : '');
+    }
+    for (i = 0; i < s.length; i++) {
+      c = s[i]; c2 = s[i + 1];
+      if (c === '$') { mat = !mat; b += c; continue; }
+      if (mat) { b += c; continue; }
+      if (c === '*') { if (c2 === '*') { kal = !kal; b += '**'; i++; } else { if (egi ? /\S/.test(s[i - 1] || '') : /\S/.test(c2 || '') && !/[\wçğıöşüÇĞİÖŞÜ)\]$]/.test(s[i - 1] || ' ')) egi = !egi; b += c; } continue; }   // «R*» gibi yıldızlı simge eğik yazı değildir
+      if (say && !der && c === '(' && /^\((?:\d\d?|[a-e]\d?|i{1,3}|iv|v)\) /.test(s.slice(i, i + 6)) && b.replace(/[*\s]/g, '')) kes();
+      if (say2 && !der && /^\d\) /.test(s.slice(i, i + 3)) && /\s/.test(s[i - 1] || ' ') && b.replace(/[*\s]/g, '')) kes();
+      if ('([«“'.indexOf(c) >= 0) der++; else if (')]»”'.indexOf(c) >= 0) der = Math.max(0, der - 1); else if (c === '"') tir = !tir;
+      if (!der && !tir) {
+        if (c === ';' && c2 === ' ' && b.replace(/[*\s]/g, '').length > 4) { kes('\uE010;\uE011'); i++; continue; }
+        if ((c === '.' || c === '!' || c === '?') && /[\s*]/.test(c2 || '')) {
+          j = i + 1; while (j < s.length && /[\s*]/.test(s[j])) j++;
+          if (j < s.length && /\s/.test(s.slice(i + 1, j)) && !/[a-zçğıöşü,;:)\]→=]/.test(s[j]) && !KISALT.test(b + '.') && !/^\W*\d{1,2}$/.test(b) && !/(^|\s)[KGDB]$/.test(b.slice(-2) + (/^(Yarım|Atlantik|Kutup)/.test(s.slice(j)) ? '' : '_'))) {
+            b += c; while (s[i + 1] === '*') { if (s[i + 2] === '*') { kal = !kal; b += '**'; i += 2; } else { egi = !egi; b += '*'; i++; } }
+            kes(); i = j - 1; while (/[*]/.test(s[i]) && i > 0) i--; continue;
+          }
+        }
+      }
+      b += c;
+    }
+    if (der || mat || tir || kal || egi) return [s];
+    kes();
+    return [].concat.apply([], [].concat.apply([], o.map(noktali)).map(sirala));
+  }
+  // « · » ile ayrılmış cümlecikler: her parça en az bir sözcük taşıyorsa ayrı satır (sayı dizisi «−1 · −3 · 2» bölünmez)
+  function parcala(x, ay) {
+    var p = [], b = '', der = 0, mat = false, i, c;
+    for (i = 0; i < x.length; i++) {
+      c = x[i];
+      if (c === '$') mat = !mat;
+      if (!mat) { if ('([«“'.indexOf(c) >= 0) der++; else if (')]»”'.indexOf(c) >= 0) der = Math.max(0, der - 1); }
+      if (!mat && !der && x.substr(i, ay.length) === ay) { p.push(b); b = ''; i += ay.length - 1; continue; }
+      b += c;
+    }
+    p.push(b);
+    return p;
+  }
+  function noktali(x) {
+    if (x.indexOf(' · ') < 0) return [x];
+    var p = parcala(x, ' · ');
+    return p.length > 1 && p.every(function (y) { return (y.match(/\*\*/g) || []).length % 2 === 0 && (y.replace(/\*\*/g, '').match(/\*/g) || []).length % 2 === 0 && y.replace(/[*\s]/g, '').length > 5 && /[A-Za-zÇĞİÖŞÜçğıöşü]{3}/.test(y.replace(/\$[^$]*\$/g, '')); }) ?
+      p.map(function (y, k) { return y + (k < p.length - 1 ? '\uE010 ·\uE011' : ''); }) : [x];
+  }
+  // «Trof = …, sırt = …» · «sıcak → W, soğuk → C, paralel → 0»: her virgül parçası aynı işareti taşıyorsa parçalar ayrılır
+  function sirala(x) {
+    if (x.indexOf('*') >= 0 || !/ (=|→) .*, .* (=|→) /.test(x)) return [x];
+    var p = parcala(x, ', ');
+    return p.length > 1 && [' = ', ' → '].some(function (m) { return p.every(function (y) { return y.replace(/\$[^$]*\$/g, '').indexOf(m) > 0; }); }) ?
+      p.map(function (y, k) { return y + (k < p.length - 1 ? '\uE010,\uE011' : ''); }) : [x];
+  }
+  // yazı → kap (<p>): tek cümleyse düz, çoksa madde madde
+  function maddele(s, cls) {
+    var L = Array.isArray(s) ? [].concat.apply([], s.map(bol)) : bol(s), c = cls ? cls + ' ' : '';
+    if (!Array.isArray(s) && (s === undefined || s === null || s === '')) return '<p' + (cls ? ' class="' + cls + '"' : '') + '></p>';
+    if (L.length < 2) return '<p' + (cls ? ' class="' + cls + '"' : '') + '>' + metin(s) + '</p>';
+    var dz = L.map(function (x) { return yalin(String(x).replace(/\uE010.*?\uE011/g, '').replace(/\*/g, '')).replace(/<[^>]+>/g, ''); }), kisa = L.length > 3 && dz.every(function (x) { return x.length < 30; });
+    return '<p class="' + c + 'ci-mad' + (kisa ? ' kisa' : '') + '" role="list">' + L.map(function (x, k) {
+      var y = dz[k], ilk = (/^[a-zçğıöşü][^\s,.:;]*/.exec(y) || [''])[0];   // küçük harfle başlayan sözcük büyük görünür (yazı değişmez); değişken / birim (h, hPa, kt) öyle kalır
+      return '<span class="ci-m' + (/:$/.test(y) ? ' g' : '') + (ilk.length > 2 && !/[A-ZÇĞİÖŞÜ0-9]/.test(ilk) && !/^\s*\$/.test(x) ? ' b' : '') + '" role="listitem">' + metin(x).replace(/\uE010(.*?)\uE011/g, '<i class="ci-nv">$1</i>') + '</span>';
+    }).join(' ') + '</p>';
+  }
+  // Şekildeki / tahtadaki İngilizce: kısaltma · açılımı · Türkçesi (a.soz = [[kısa, tam, TR], …]); açık gelir, başlığından kapanır, seçim cihazda kalır
+  function sozCiz(v) {
+    if (!v || !v.length) return '';
+    var ac = true; try { ac = localStorage.getItem('ci-soz') !== '0'; } catch (x) { }
+    return '<details class="ci-soz" data-h7-acik' + (ac ? ' open' : '') + '><summary>🔤 Buradaki İngilizce</summary><div class="ci-sozt">' + v.map(function (x) {
+      return '<div class="ci-sozs"><b lang="en">' + metin(x[0]) + '</b>' + (x[1] ? '<span class="e" lang="en">' + metin(x[1]) + '</span>' : '') + '<span class="t">' + metin(x[2]) + '</span></div>'; }).join('') + '</div></details>';
+  }
   function metin(s) {
     if (!s) return '';
     if (Array.isArray(s)) return s.map(metin).join('<br>');
@@ -1972,7 +2075,7 @@ window.CIK_DUZEN = (function () {
     satir('ci-notlar', 'not', 'Notlarım<i class="ci-notn" id="ci-notn"></i>', '', 'ci-notlarb') +
     satir('ci-bas', 'bas', 'Konunun başına dön', 'Home') +
     satir('ci-tek', 'tekrar', 'Bu adımı baştan çiz', 'R') +
-    '<p class="ci-daha-ip">Klavye: ← → adım · boşluk sürdür / durdur · Esc kapat</p>' +
+    '<p class="ci-daha-ip">Klavye: ← → adım · boşluk sürdür / durdur · D adımın işareti (boş, turuncu, mavi, yeşil) · X emoji · Esc kapat</p>' +
     '</div></header>' +
     '<main class="ci-ana" id="ci-ana"><section class="ci-sol">' +
     '<div class="ci-sahne" id="ci-sahne"><div class="ci-sahne-ad" id="ci-sahne-ad"></div></div>' +
@@ -2238,7 +2341,7 @@ window.CIK_DUZEN = (function () {
     return '<details class="ci-k ' + cls + '" data-k="' + cls + '"' + (acik ? ' open' : '') + (!sabit && !acik ? ' hidden' : '') + '><summary><h3>' + bas + '</h3>' + (sabit && ek ? koz(ek.oz) : '') + '</summary>' + ic + '</details>';
   }
   function kutuUc(cls, bas, ic, oz) { return '<details class="ci-k uc ' + cls + '" data-k="' + cls + '"' + (acikMi(cls) ? ' open' : '') + '><summary><h3>' + bas + '</h3>' + koz(oz) + '</summary>' + ic + '</details>'; }
-  function kutu(cls, bas, ic, kat) { return kutuAc(cls, bas, '<p>' + metin(ic) + '</p>', kat, VACIK[cls] ? { oz: kozCumle(ic) } : null); }
+  function kutu(cls, bas, ic, kat) { return kutuAc(cls, bas, maddele(ic), kat, VACIK[cls] ? { oz: kozCumle(ic) } : null); }
   // kutu şeridi: en çok 5 küçük sembol (kutu 5'ten çoksa ilk 4'ü + «daha»); yanında tek «ilgili» giriş noktası (.ci-kit: yan pencere modülü doldurur).
   // «daha» → kategori (Açıkla · Bağla · Yaz, sına) → o kategorinin kutuları; «farklı açılar» kutusunun alt dalları açıların kendisidir.
   var KAT = [['acikla', 'Açıkla'], ['bagla', 'Bağla'], ['sina', 'Yaz · sına']];
@@ -2300,7 +2403,7 @@ window.CIK_DUZEN = (function () {
     var gez = var_.length > 1 ? '<span class="ci-acg" role="group" aria-label="Öteki açılar">' +
       '<button type="button" class="ci-ik" data-aci="-1" aria-label="Önceki açı" title="Önceki açı">' + ik('onc') + '</button><output>' + (j + 1) + ' / ' + var_.length + '</output>' +
       '<button type="button" class="ci-ik" data-aci="1" aria-label="Sonraki açı" title="Sonraki açı">' + ik('son') + '</button></span>' : '';
-    return kutuAc('acilar', x[2], '<div class="ci-bakislar">' + gez + '<p>' + metin(a[x[0]]) + '</p></div>', 'acikla',
+    return kutuAc('acilar', x[2], '<div class="ci-bakislar">' + gez + maddele(a[x[0]]) + '</div>', 'acikla',
       { sv: '🔭', ad: 'Farklı açılardan', alt: var_.map(function (y) { var b = basAyir(y[2]); return { b: y[0], sv: b[0], ad: b[1] }; }) });
   }
   // ---------- ara özet («buraya kadar ne yaptık») ----------
@@ -2398,7 +2501,7 @@ window.CIK_DUZEN = (function () {
     var T = V[D.t], a = T.adimlar[n], h = '';
     KUTU = [];
     var ozb = $('#ci-ozet'); if (ozb) ozb.classList.toggle('on', OZAC);
-    var mat = a.mat ? kutuAc('mat', D.acil ? '∑ Matematik / tepkime' : (AY.matAd || '∑ Matematik karşılığı'), (a.mat.tex ? '<div class="ci-mtex">' + texStr(a.mat.tex, true) + '</div>' : '') + (a.mat.not ? '<p>' + metin(a.mat.not) + '</p>' : ''), '', { oz: kozMat(a.mat) }) : '';
+    var mat = a.mat ? kutuAc('mat', D.acil ? '∑ Matematik / tepkime' : (AY.matAd || '∑ Matematik karşılığı'), (a.mat.tex ? '<div class="ci-mtex">' + texStr(a.mat.tex, true) + '</div>' : '') + (a.mat.not ? maddele(a.mat.not) : ''), '', { oz: kozMat(a.mat) }) : '';
     h += '<div class="ci-ph">' + (TK ? TK.dugme(tkA(D.t, n), 'ci-tk') : '') + '<span class="ci-pno">Adım ' + (n + 1) + ' / ' + T.adimlar.length + '</span>' + (a.bolum ? '<span class="ci-bol">' + esc(a.bolum) + '</span>' : '') + (cekirdekMi(D.t, n) ? '<span class="ci-bol ci-cek" title="Konunun çekirdek adımlarından biri: önce bunlar">çekirdek</span>' : '') + (a.denk ? '<span class="ci-bol">Denk. ' + esc(a.denk) + '</span>' : '') +
       gnavCiz(geriVar(n), !!sonraki(n, 1)) +
       sesDugme() + robotDugme() + '<button type="button" class="ci-ik ci-notekle" aria-label="Bu adıma not bırak" title="Bu adıma not bırak (Notlarım\'da konu ve adım adıyla görünür)">' + ik('not') + '</button></div>';
@@ -2415,7 +2518,8 @@ window.CIK_DUZEN = (function () {
       panel.innerHTML = h + (OZAC ? ozetAcik(n) : '') + komsu(n); panel.scrollTop = 0; sigdir(panel); icerik(); olayYay(n); return;
     }
     // «bu adımda neye çalışıyorum»: adımın tek cümlesi başlığın hemen altında, düz ve okunur
-    if (typeof a.acil === 'string' && a.acil && !a.nasil) h += '<p class="ci-lead">' + metin(a.acil) + '</p>';
+    if (typeof a.acil === 'string' && a.acil && !a.nasil) h += maddele(a.acil, 'ci-lead');
+    if (a.soz) h += sozCiz(a.soz);
     if (OZAC) h += ozetAcik(n);
     // konuya özgü kutu adları (T.etiket: {takilAd, …}) ve adıma özgü ana kutu adı (a.neAd / a.nedenAd): «proje adım adım»da
     // aynı proje adımı üç açıdan anlatılır (✏️ Ne yapıldı · 🛠 Nasıl yapıldı · ❓ Neden böyle), ana kutunun adı adımla değişir
@@ -2426,14 +2530,14 @@ window.CIK_DUZEN = (function () {
     // üç açı bir arada (a.nasil: sırayla yapılan işler): ✏️ ne yapıldı · 🛠 nasıl yapıldı · ❓ neden böyle; üçü de açık durur, şeride düşmez
     if (a.nasil) {
       h += kutuUc('nasil', a.nasilAd || LA.nasilAd || '🛠 Nasıl yapıldı', '<ol class="ci-isler">' + [].concat(a.nasil).map(function (x) { return '<li>' + metin(x) + '</li>'; }).join('') + '</ol>', kozCumle([].concat(a.nasil)[0]));
-      if (a.neden) h += kutuUc('neden', a.nedenAd || LA.nedenAd || '❓ Neden böyle', '<p>' + metin(a.neden) + '</p>', kozCumle(a.neden));
+      if (a.neden) h += kutuUc('neden', a.nedenAd || LA.nedenAd || '❓ Neden böyle', maddele(a.neden), kozCumle(a.neden));
     }
     h += mat;
     // gizlenebilir kutular, öncelik sırasıyla (ilk dördü şeritte, kalanı «daha»nın altında)
     var g = '';
     if (a.neden && !a.nasil) g += kutu('neden', a.nedenAd || LA.nedenAd || '❓ Neden', a.neden, 'acikla');
     if (a.takil) g += kutuAc('takil', LA.takilAd || '💬 Takıldığın yer', '<p class="ci-soru">' + metin(a.takil.s) + '</p>' + (AY.takilGizli   // cevap dokununca açılır (her adımda kapalı başlar)
-      ? '<details class="ci-cv"><summary><span class="ci-cvp" aria-hidden="true"></span></summary><p>' + metin(a.takil.c) + '</p></details>' : '<p>' + metin(a.takil.c) + '</p>'), 'sina');
+      ? '<details class="ci-cv"><summary><span class="ci-cvp" aria-hidden="true"></span></summary>' + maddele(a.takil.c) + '</details>' : maddele(a.takil.c)), 'sina');
     if (a.ders) g += kutu('ders', LA.dersAd || '🎯 Bu derste öne çıkan', a.ders, 'bagla');
     if (a.tuzak) g += kutu('tuzak', '⚠ Tuzak', a.tuzak, 'sina');
     if (a.bag && a.bag.length) g += kutuAc('bagk', AY.bagAd || '🔗 Öteki derslerle bağ', bagCiz(a.bag), 'bagla');
@@ -2464,7 +2568,7 @@ window.CIK_DUZEN = (function () {
   function cekirdekMi(t, n) { var s = AS[t]; return !!(s && Array.isArray(s.cekirdek) && s.cekirdek.indexOf(n + 1) >= 0); }
   function geriVar(n) { return !!sonraki(n, -1) || !!girisVar(D.t); }
   function gKutu(cls, bas, ic) { return ic ? '<div class="ci-k ' + cls + '"><h3>' + bas + '</h3>' + ic + '</div>' : ''; }
-  function gMat(m, bas) { return m && (m.tex || m.not) ? gKutu('mat', bas, (m.tex ? '<div class="ci-mtex">' + texStr(m.tex, true) + '</div>' : '') + (m.not ? '<p>' + metin(m.not) + '</p>' : '')) : ''; }
+  function gMat(m, bas) { return m && (m.tex || m.not) ? gKutu('mat', bas, (m.tex ? '<div class="ci-mtex">' + texStr(m.tex, true) + '</div>' : '') + (m.not ? maddele(m.not) : '')) : ''; }
   function girisCiz(p) {
     var G = girisVar(D.t), g = G[p] || {}, T = V[D.t], h = '', son = p >= G.length - 1, ilk = Math.max(0, konuIlk(D.t));
     h += '<div class="ci-ph ci-gh"><span class="ci-gnok" role="group" aria-label="Giriş: üç dokunuşta konuya iniş">' + G.map(function (x, j) {
@@ -2472,16 +2576,16 @@ window.CIK_DUZEN = (function () {
       '<span class="ci-pno">' + esc(GAD[p] || 'Giriş') + '</span>' + gnavCiz(p > 0, true) +
       sesDugme() + robotDugme() + '<button type="button" class="ci-ik ci-gatla" data-git="' + ilk + '" aria-label="Doğrudan adımlara" title="Doğrudan adımlara">' + ik('atla') + '</button></div>';
     h += '<h2 class="ci-pbas">' + metin(g.baslik || GAC[p] || T.ad) + '</h2>';
-    if (g.ne) h += '<p class="ci-lead">' + metin(g.ne) + '</p>';
+    if (g.ne) h += maddele(g.ne, 'ci-lead');
     if (g.once && g.once.length) h += gKutu('gonce', '🧩 Önce bunları biliyorduk', '<ul class="ci-gonce">' + g.once.map(function (x) {
       var ad = esc(x.ad || ''), hd = x.h && /^[a-z0-9]+(\/\d+)?$/.test(x.h) ? x.h : '';
       return '<li>' + (hd ? '<a class="ci-mb" href="#' + hd + '" data-mb="' + hd + '">' + ad + '</a>' : '<b>' + ad + '</b>') + (x.m ? '<span>' + metin(x.m) + '</span>' : '') + '</li>'; }).join('') + '</ul>');
     if (g.yol && g.yol.length) h += gKutu('gyol', '🧭 Yol haritası', '<ol class="ci-gyol">' + g.yol.map(function (x) { return '<li>' + metin(x) + '</li>'; }).join('') + '</ol>');
     if (g.formul && g.formul.length) h += gKutu('mat', '∑ Hangi formül ne işe yarar', '<ul class="ci-gfor">' + g.formul.map(function (x) {
       return '<li>' + (x.tex ? '<div class="ci-mtex">' + texStr(x.tex, true) + '</div>' : '') + (x.ne ? '<p>' + metin(x.ne) + '</p>' : '') + '</li>'; }).join('') + '</ul>');
-    var olay = g.olay ? gKutu('golay', '🌧 Gerçek havada', '<p>' + metin(g.olay) + '</p>') : '', mat = gMat(g.mat, p === 0 ? '∑ En basit hâliyle' : '∑ Basit matematikle');
+    var olay = g.olay ? gKutu('golay', '🌧 Gerçek havada', maddele(g.olay)) : '', mat = gMat(g.mat, p === 0 ? '∑ En basit hâliyle' : '∑ Basit matematikle');
     h += p === 0 ? olay + mat : mat;
-    if (g.sorulur) h += gKutu('gsor', '🧪 Nasıl sorulur', '<p>' + metin(g.sorulur) + '</p>');
+    if (g.sorulur) h += gKutu('gsor', '🧪 Nasıl sorulur', maddele(g.sorulur));
     if (p !== 0) h += olay;
     h += '<div class="ci-kr"><span class="ci-kit" data-konu="' + esc(D.t) + '" data-adim="0"></span></div>';   // tek «ilgili» giriş noktası (yan pencere modülü doldurur)
     h += '<nav class="ci-kom" aria-label="Girişte ilerle">' + (p > 0 ? '<button type="button" class="ci-azonce" data-gp="' + (p - 1) + '" aria-label="Önceki: ' + esc(GAD[p - 1] || '') + '">' + ik('onc') + '<span>' + esc(GAD[p - 1] || '') + '</span></button>' : '') +
@@ -3026,10 +3130,20 @@ window.CIK_DUZEN = (function () {
   // klavye: yazı alanında, not kutusu açıkken, ortak araçların (vurgu / not / kalem / menü / çark) arayüzündeyken ya da
   // değiştirici tuşla (Ctrl / Alt / Shift / Meta) motor kısayolları çalışmaz; başka bir katman tuşu üstlendiyse (defaultPrevented) dokunulmaz.
   // ← → (ve PageUp / PageDown): önceki / sonraki adım. Boşluk: çizim sürüyorsa durdur / sürdür, bittiyse sonraki adım (son adımda baştan çiz).
+  // D: bu adımın işareti bir ileri (boş → turuncu → mavi → yeşil); emojilerin x kısayolundan bağımsız. Alt ortada kısa süre düzeyi gösterir.
+  var tikZ;
+  function adimTik() {
+    var d = TK.dongu(tkA(D.t, D.i)), n = $('#ci-tikd'), h = ''; if (TK.tazele) TK.tazele();
+    if (!n) { n = document.createElement('div'); n.id = 'ci-tikd'; n.setAttribute('role', 'status'); document.body.appendChild(n); }
+    for (var i = 1; i <= 3; i++) h += '<i class="' + (i <= d ? 'd' + d : '') + '"></i>';
+    n.innerHTML = '<b>Adım ' + (D.i + 1) + '</b><span class="c" aria-hidden="true">' + h + '</span>' + esc(TK.AD[d]);
+    n.className = 'on'; clearTimeout(tikZ); tikZ = setTimeout(function () { n.className = ''; }, 1500);
+  }
   function klavyeOdagi() {   // klavyeyle odaklanılmış bir düğme / başlık varsa boşluk onun işini yapsın
     var a = document.activeElement;
     try { return !!(a && a !== document.body && a.matches('button, summary, a[href], [role=button], [role=option]') && a.matches(':focus-visible')); } catch (x) { return false; }
   }
+  document.addEventListener('toggle', function (e) { var d = e.target; if (d && d.classList && d.classList.contains('ci-soz')) { try { localStorage.setItem('ci-soz', d.open ? '1' : '0'); } catch (x) { } } }, true);   // «buradaki İngilizce» açık / kapalı seçimi cihazda kalır
   document.addEventListener('keydown', function (e) {
     if (KARO) { if (e.key === 'Escape') konuAc(false); return; }
     if (e.key === 'Escape') { var dp = $('#ci-daha'); if (dp && !dp.hidden) { dahaAc(false); return; } }
@@ -3039,6 +3153,7 @@ window.CIK_DUZEN = (function () {
     else if (k === 'ArrowLeft' || k === 'PageUp') { adimla(-1); e.preventDefault(); }
     else if ((k === 'a' || k === 'A') && tek) { acilKip(!D.acil); }
     else if ((k === 'o' || k === 'O') && tek) { $('#ci-ozet').click(); }
+    else if ((k === 'd' || k === 'D') && tek && TK && D.t && D.gr < 0) { adimTik(); }
     else if (k === ' ') {
       if (klavyeOdagi()) return;
       e.preventDefault(); if (!tek) return;
