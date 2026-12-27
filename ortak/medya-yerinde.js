@@ -12,7 +12,7 @@
 // (Media Session: ±10 sn, önceki / sonraki bölüm, konuma git, konum çubuğu). Kaldığı yer saklanır; sayfa açılınca son çalan duraklatılmış hazır.
 // ANA KURAL: yalnız parola girilmiş cihazda çalışır (ortak/gizli.js ya da Dinle sayfası yükler); anahtar yoksa hiçbir şey çizmez.
 // Dış arayüz: window.AbMedya = { cal(podcast, parca), durum(), git(saniye), oynat(), duraklat(), atla(sn), hiz(v), konu(i), kapat(),
-//   kuyruk(ogeler, i), dizin(ders), liste(sekme), pencere(oge), gorsel: { ekle(saglayici), ac(), kapat(), yenile() } }
+//   kuyruk(ogeler, i), sirayaEkle(podcast, parca, basa), dizin(ders), liste(sekme), pencere(oge), gorsel: { ekle(saglayici), ac(), kapat(), yenile() } }
 //   belge olayları: abmedya:hazir · abmedya:konu {podcast, ders, parca, ad, t, son, k, toplam} · abmedya:zaman {podcast, parca, t, sure, caliyor, hiz}
 //   (saniyede en çok 1) · abmedya:durum {acik, caliyor, …} · aksayfam:degisti. Yer ayırma: html.abmedya-acik + --abmedya-alt.
 // Depo: ak-medya-konum:<dosya> · ak-medya-son · ak-medya-hiz · ak-medya-gorsel · ak-medya-yogun · ak-medya-gecmis (Sayfam geçmişi) · ak-sayfam-v1.
@@ -361,7 +361,7 @@
       for (var i = 0; i < s.dolgu.length; i++) {
         var g = s.dolgu[i];
         if (g[1] <= t + 0.08) continue;
-        if (g[0] <= t + 0.08) { C.atlanan++; au.currentTime = Math.min(g[1], Math.max(0, C.sure() - 0.25)); return; }   // seeked olayı yeniden kurar
+        if (g[0] <= t + 0.08) { C.atlanan++; if (onT && onT.s === s) { onT.z = 1; yogunAt = true; } au.currentTime = Math.min(g[1], Math.max(0, C.sure() - 0.25)); return; }   // seeked olayı yeniden kurar
         atlaZ = setTimeout(atlaKur, Math.max(15, (g[0] - t) / r * 1000)); return;
       }
     }
@@ -388,6 +388,44 @@
     C.kuyrukCal = function (L, i) { C.kuyruk = { L: Array.isArray(L) ? L.slice() : [], i: Math.max(0, i | 0), s: null }; return kuyrukSur(0); };
     C.kuyrukSonraki = function () { return kuyrukSur(1); };
 
+    // SIRA (sıradakiler): [{ ders, podcast, parca|null, ad, alt, sn }]; cihazda kalır. Çalan BÖLÜM bitince (parca null ise podcast bitince) baştan alınıp çalar;
+    // sıra boşalınca kesilen podcast kaldığı bölümden sürer. Elle başka bir şey seçilirse dönüş yeri unutulur, sıra durur.
+    var SIRA = 'ak-medya-sira', icten = false, onT = null, yogunAt = false;
+    C.sonra = []; C.siradan = null; C.donus = null;
+    try { var sr0 = JSON.parse(al(SIRA, '[]')); if (Array.isArray(sr0)) C.sonra = sr0.filter(function (o) { return o && o.podcast; }).slice(0, 80); } catch (e) { C.sonra = []; }
+    C.sonraYaz = function () { koy(SIRA, JSON.stringify(C.sonra)); herkes(); };
+    C.sonraEkle = function (o, basa) { if (basa) C.sonra.unshift(o); else C.sonra.push(o); C.sonraYaz(); return C.sonra.length; };
+    function donusAl() {   // sıra araya girmeden önce nerede kalındı? (çalan bölümün sonrası)
+      var s = C.simdi; if (!s || C.siradan) return C.donus;
+      var i = C.bolumBul(s, Math.max(0, C.t() - 1)), b = s.bol[i + 1];
+      if (b) return { s: s, t: b.t, Q: C.kuyruk };
+      if (C.kuyruk) return { Q: C.kuyruk, bitti: true };
+      var j = C.sira.indexOf(s); return j >= 0 && C.sira[j + 1] ? { s: C.sira[j + 1], t: 0 } : null;
+    }
+    C.sonraCal = function (i, elle) {   // i. öğe sıradan çıkar ve çalar
+      var o = C.sonra[i | 0]; if (!o) return Promise.resolve(false);
+      var dn = !elle || !au.paused ? donusAl() : C.siradan ? C.donus : null;   // duraklatılmış podcaste kendiliğinden dönülmez
+      return kuyrukOge(o).then(function (s) {
+        var k = C.sonra.indexOf(o); if (k >= 0) C.sonra.splice(k, 1);
+        var p = o.parca != null && s.bol[o.parca | 0] ? s.bol[o.parca | 0] : null;
+        icten = true; C.kuyruk = null; C.cal(s, p ? p.t : 0); icten = false;
+        C.siradan = { tum: !p }; C.donus = dn; onT = null; C.sonraYaz(); return true;
+      }, function () { var k = C.sonra.indexOf(o); if (k >= 0) C.sonra.splice(k, 1); C.sonraYaz(); return C.sonra.length ? C.sonraCal(0) : false; });
+    };
+    function siraBitti() {   // sıradan çalan son öğe bitti: kesilen yere dön, yoksa dur
+      var x = C.donus; C.siradan = null; C.donus = null; onT = null;
+      if (x && x.bitti) { C.kuyruk = x.Q; kuyrukSur(1); return; }
+      if (x && x.s) { icten = true; C.kuyruk = x.Q || null; C.cal(x.s, x.t); icten = false; return; }
+      try { au.pause(); } catch (e) { /* yok */ } herkes();
+    }
+    function sinirGecti(s, t) {   // doğal akışta bölüm sınırı aşıldı mı? (elle atlama sayılmaz)
+      var o = onT; onT = { s: s, t: t };
+      if (!o || o.s !== s || au.paused || t <= o.t || (t - o.t > 4 && !o.z)) return false;
+      if (!(C.siradan ? !C.siradan.tum : C.sonra.length)) return false;
+      return s.bol.some(function (b, i) { return i > 0 && o.t < b.t && t >= b.t; });
+    }
+    au.addEventListener('seeking', function () { if (yogunAt) yogunAt = false; else onT = null; });   // «yalnız yoğun» atlaması doğal akış sayılır
+
     // yükleme hatası: üç kez kendiliğinden yeniden dener (2 · 5 · 12 sn), bağlantı gelince hemen; durum çizginin üstünde sade yazı
     var deneme = 0, denemeZ = 0;
     function yenidenDene() {
@@ -402,6 +440,7 @@
       if (!tekrar) deneme = 0;
       if (denemeZ) { clearTimeout(denemeZ); denemeZ = 0; }
       if (C.kuyruk && C.kuyruk.s && C.kuyruk.s !== s) C.kuyruk = null;   // listenin dışından başka podcast seçildi
+      if (!icten && !tekrar) { C.siradan = null; C.donus = null; onT = null; }   // elle seçim: sıranın dönüş yeri unutulur
       C.acik = true;
       if (C.simdi === s && C.yuklu()) {
         if (t != null) au.currentTime = t;
@@ -466,6 +505,7 @@
     C.atla = function (x) { if (C.simdi) C.git(C.t() + x); };
     C.konuKomsu = function (yon) {
       var s = C.simdi; if (!s) return;
+      if (yon > 0 && C.siradan && C.sonra.length) { C.sonraCal(0); return; }   // sıradan çalarken «sonraki» = sıradaki
       var t = C.t(), i = C.bolumBul(s, t), j = yon > 0 ? i + 1 : (t - s.bol[i].t > 4 ? i : i - 1);
       if (j < 0) j = 0;
       if (s.bol[j]) C.git(s.bol[j].t);
@@ -473,7 +513,7 @@
     C.kapat = function () {
       try { au.pause(); } catch (e) { /* yok */ }
       if (denemeZ) { clearTimeout(denemeZ); denemeZ = 0; }
-      yukleniyor = null; C.acik = false; C.kuyruk = null; C.durumM = ''; if (C.durumO < 1) C.durumO = 0; sonYaz2(); herkes();
+      yukleniyor = null; C.acik = false; C.kuyruk = null; C.siradan = null; C.donus = null; C.durumM = ''; if (C.durumO < 1) C.durumO = 0; sonYaz2(); herkes();
       if (MS) { try { MS.playbackState = 'none'; } catch (e) { /* yok */ } }
     };
     // zaman: konum 4 sn'de bir saklanır; arayüz görünür sekmede her olayda, gizli sekmede 5 sn'de bir güncellenir (ses sürer)
@@ -481,6 +521,7 @@
     function gizliMi() { try { return !!W.document.hidden; } catch (e) { return false; } }
     au.addEventListener('timeupdate', function () {
       var s = C.simdi; if (!s || !C.yuklu()) return;
+      if (sinirGecti(s, au.currentTime || 0)) { if (C.sonra.length) C.sonraCal(0); else siraBitti(); return; }
       var t2 = Date.now(), i = C.bolumBul(s, au.currentTime || 0);
       if (t2 - sonYaz > 4000) { sonYaz = t2; sonYaz2(); }
       if (bolSon.s !== s || bolSon.i !== i) { var ilk = bolSon.s !== s; bolSon = { s: s, i: i }; msMeta(); if (!ilk) gecmisYaz(); }
@@ -496,6 +537,8 @@
       var s = C.simdi; if (!s) return;
       koy(KONUM + s.d, '0'); gecmisYaz();
       var x0 = C.sonOku(); if (x0 && x0.p === s.kim) { x0.t = 0; x0.c = 0; koy(SON, JSON.stringify(x0)); }   // bitti: «devam» baştan (son 1 sn'yi çalıp durmasın)
+      if (C.sonra.length) { C.sonraCal(0); return; }
+      if (C.siradan) { siraBitti(); return; }
       if (C.kuyruk) { kuyrukSur(1); return; }
       var i = C.sira.indexOf(s);
       if (i >= 0 && C.sira[i + 1]) C.cal(C.sira[i + 1], 0); else herkes();
@@ -522,6 +565,7 @@
     ileri10: sv('<path d="M14.7 6H12a7 7 0 1 0 6.06 3.5"/><path d="M11.8 3.1 14.7 6l-2.9 2.9"/>' + YAZI10),
     eksi: sv('<path d="M6.5 12h11"/>'),
     arti: sv('<path d="M6.5 12h11M12 6.5v11"/>'),
+    tik: sv('<path d="M6 12.5l4 4 8-9"/>'),
     onceki: sv('<path d="M6.8 6v12"/><path d="M18 6.6v10.8L10 12z" fill="currentColor"/>'),
     sonraki: sv('<path d="M17.2 6v12"/><path d="M6 6.6v10.8l8-5.4z" fill="currentColor"/>'),
     liste: sv('<path d="M9 7h11M9 12h11M9 17h11"/><circle cx="4.6" cy="7" r="1.15" fill="currentColor"/><circle cx="4.6" cy="12" r="1.15" fill="currentColor"/><circle cx="4.6" cy="17" r="1.15" fill="currentColor"/>'),
@@ -570,6 +614,7 @@
     // satırlar (konu listesi, öğe listesi)
     '.kn,.sat{display:flex;gap:10px;align-items:flex-start;width:100%;border:0;background:transparent;border-radius:12px;padding:9px 8px;cursor:pointer;text-align:left;color:var(--y);font:inherit;line-height:1.3}',
     '.kn:hover,.sat:hover{background:var(--z2)}.kn.calan,.sat.calan{background:var(--v2)}',
+    '.kr{display:flex;align-items:center;gap:2px}.kr>.sat{flex:1;min-width:0}.kr>.ar{flex:0 0 44px;width:44px;height:44px;border-radius:12px;color:var(--s)}.kr>.ar:hover{background:var(--z2);color:var(--v)}.kr>.ar.ok{color:var(--v);background:var(--v2)}.kr>.ar svg{width:20px;height:20px}',
     '.no{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--z2);font-size:17px;font-weight:650;font-variant-numeric:tabular-nums}',
     '.calan .no{background:var(--v);color:var(--vy)}',
     '.m{flex:1;min-width:0}.m b{display:block;font-weight:600;font-size:17px}',
@@ -757,6 +802,53 @@
     b.title = o.ad + (o.son > o.t ? ' · ' + sn(o.son - o.t) : '');
     b.onclick = function () { C.cal(o.ses, o.t); };
     b._o = o; return b;
+  }
+  // SIRA: bölüm satırının yanında ＋; dokununca sıranın sonuna, basılı tutunca / sağ tıkla başına («sıradaki»)
+  function siraOge(s, bi) { var b = bi == null ? null : s.bol[bi], o = b && s.P[bi]; return { ders: s.ders, podcast: s.kim, parca: b ? bi : null, ad: b ? (b.ad || s.ad) : s.ad, alt: b && b.ad !== s.ad ? s.ad : '', sn: Math.round(b && o && o.son > o.t ? o.son - o.t : (s.sn || 0) - (b ? b.t : 0)) }; }
+  function siraToplam() { var n = C.sonra.length, t = C.sonra.reduce(function (a, o) { return a + (+o.sn || 0); }, 0); return n ? n + ' öğe · ' + sn(t) : ''; }
+  function artili(b, yap) {
+    if (!C.sonraEkle) return b;
+    var w = el('div', 'kr'), a = dug('b ar', IK.arti, ''), z = 0, uz = false;
+    function yer() { var o = yap(); for (var i = 0; i < C.sonra.length; i++) if (C.sonra[i].podcast === o.podcast && C.sonra[i].parca === o.parca) return i; return -1; }
+    function boya() { var v = yer() >= 0; a.classList.toggle('ok', v); a.innerHTML = v ? IK.tik : IK.arti; etiket(a, v ? 'Sırada · çıkarmak için dokun' : 'Sıraya ekle (basılı tut: sıradaki olsun)'); }
+    function sec(basa) {
+      var i = yer(); if (i >= 0) C.sonra.splice(i, 1);
+      if (i >= 0 && !basa) C.sonraYaz(); else C.sonraEkle(yap(), basa);
+      ipucu(i >= 0 && !basa ? 'Sıradan çıktı' : (basa ? 'Sıradaki oldu · ' : 'Sıraya eklendi · ') + C.sonra.length + ' öğe'); boya(); siraSatirTaze();
+    }
+    a.addEventListener('pointerdown', function (e) { uz = false; if (e.button) return; clearTimeout(z); z = setTimeout(function () { uz = true; sec(true); }, 550); });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (x) { a.addEventListener(x, function () { clearTimeout(z); }); });
+    a.addEventListener('contextmenu', function (e) { e.preventDefault(); if (uz) return; clearTimeout(z); uz = true; sec(true); });
+    a.onclick = function (e) { e.stopPropagation(); if (uz) { uz = false; return; } sec(false); };
+    boya(); w.appendChild(b); w.appendChild(a); return w;
+  }
+  function siraSatirTaze() { var r = pg && pg.querySelector('[data-sira] .m span'); if (r) r.textContent = siraAlt(); }
+  function siraAlt() { return C.sonra.length ? siraToplam() + ' · sırada: ' + C.sonra[0].ad : 'Boş · bölümün yanındaki ＋ ile ekle'; }
+  function siraSatiri() { var r = katSatir(IK.liste, 'Sıra', siraAlt(), function () { duzeyGit('sira'); }); r.setAttribute('data-sira', ''); return r; }
+  function siraCiz() {
+    pnB.textContent = 'Sıra'; pnZm = null; pnEk.appendChild(el('span', 'zm', siraToplam()));
+    if (!C.sonra.length) { pg.appendChild(el('p', 'bos', 'Sıra boş. Bölüm listesinde ＋ düğmesine dokun; çalan bölüm bitince sıradaki başlar.')); return; }
+    C.sonra.forEach(function (o, i) {
+      var b = el('button', 'kn sat'), m = el('span', 'm'), yn = el('span', 'yn'), w = el('div', 'kr'); b.type = 'button';
+      b.appendChild(el('span', 'no', String(i + 1))); m.appendChild(el('b', '', o.ad)); if (o.alt) m.appendChild(el('span', '', o.alt));
+      if (o.sn) yn.appendChild(el('span', '', sn(o.sn))); b.appendChild(m); b.appendChild(yn); b.title = 'Şimdi çal: ' + o.ad;
+      b.onclick = function () { C.sonraCal(C.sonra.indexOf(o), true).then(function () { panelCiz(); }); };
+      var u = dug('b ar', IK.yukari, 'Yukarı al'), k = dug('b ar', IK.kapat, 'Sıradan çıkar');
+      u.disabled = !i; u.style.visibility = i ? '' : 'hidden';
+      u.onclick = function () { var j = C.sonra.indexOf(o); if (j > 0) { C.sonra.splice(j, 1); C.sonra.splice(j - 1, 0, o); C.sonraYaz(); panelCiz(); } };
+      k.onclick = function () { var j = C.sonra.indexOf(o); if (j >= 0) { C.sonra.splice(j, 1); C.sonraYaz(); panelCiz(); } };
+      w.appendChild(b); w.appendChild(u); w.appendChild(k); pg.appendChild(w);
+    });
+    var f = el('form', 'le'), gi = el('input'), ok = dug('b mb', IK.ekle, 'Bu sırayı liste olarak sakla');
+    gi.type = 'text'; gi.placeholder = 'Liste adı yaz, sırayı sakla'; gi.maxLength = 60; gi.setAttribute('aria-label', 'Liste adı'); gi.autocomplete = 'off'; ok.type = 'submit';
+    f.appendChild(gi); f.appendChild(ok); pg.appendChild(f);
+    gi.addEventListener('keydown', function (e) { e.stopPropagation(); });
+    f.addEventListener('submit', function (e) {
+      e.preventDefault(); var ad = gi.value.replace(/\s+/g, ' ').trim(); if (!ad) { gi.focus(); return; }
+      var y = sayfamOku(), L = { id: kimlik('l'), ad: ad, z: Date.now(), ogeler: C.sonra.map(function (o) { return { id: kimlik('o'), tur: 'ses', ad: o.ad + (o.alt ? ' · ' + o.alt : ''), url: C.adres(), ders: o.ders, podcast: o.podcast, parca: o.parca == null ? 0 : o.parca }; }) };
+      y.listeler.push(L); sayfamYaz(y, { liste: L.id, eylem: 'yeni' }); gi.value = ''; ipucu('«' + ad + '» listesi saklandı · Sayfam');
+    });
+    pg.appendChild(katSatir(IK.kapat, 'Sırayı boşalt', '', function () { C.sonra.length = 0; C.sonraYaz(); panelCiz(); }, false));
   }
   function adimSatirlari(o) {   // dizinde izle adımları varsa bölümün içindeki adım başları (çapa)
     return konuAdimlari(o).filter(function (a) { return Math.abs(a.t - o.t) >= 3; }).map(function (a) {
@@ -1141,6 +1233,7 @@
   function dzAktif() { return (calanVar() && C.simdi.dz) || DZS; }
   function gorselOgeleri(dz) { return dz ? dz.OGE.filter(function (o) { return o.tur === 'gorsel' || (o.tur === 'slayt' && o.pi === 0); }) : []; }
   function duzeyVar(k) {
+    if (k === 'sira') return !!C.sonraEkle;
     if (k === 'konu' || k === 'gorsel' || k === 'liste') return calanVar();
     if (k === 'gorselHepsi') return gorselOgeleri(dzAktif()).length > 0;
     return !!dzAktif();
@@ -1200,6 +1293,7 @@
         pnB.textContent = s.ad; pnZm = el('span', 'zm', sn(C.t()) + ' / ' + sn(C.sure())); pnEk.appendChild(pnZm);
         pg.appendChild(katSatir(IK.gorsel, 'Görsel', gorselAcikMi() ? (G.sec ? G.sec.adT : 'Açık') : 'Kapalı', function () { duzeyGit('gorsel'); }));
         if (dz) pg.appendChild(katSatir(IK.kulak, 'Podcastler', (dz.ad || dz.ders) + ' · ' + dz.SES.length, function () { duzeyGit('podcast'); }));
+        if (C.sonraEkle) pg.appendChild(siraSatiri());
         pg.appendChild(katSatir(IK.ekle, 'Listeye ekle', (s.bol[i] ? s.bol[i].ad + ' · ' : '') + sn(C.t()), function () { duzeyGit('liste'); }));
         if (C.yogunVar(s)) {   // dizinde dolgu aralıkları varsa: «yalnız yoğun» anahtarı
           var yg = katSatir(IK.yogun, 'Yalnız yoğun kısımlar', 'Dolgu kısımları atlanır', function () { C.yogunKoy(!C.yogunMu()); panelCiz(); }, false);
@@ -1209,6 +1303,7 @@
       } else {
         pnB.textContent = dz.ad || dz.ders;
         pg.appendChild(katSatir(IK.kulak, 'Podcastler', String(dz.SES.length), function () { duzeyGit('podcast'); }));
+        if (C.sonra && C.sonra.length) pg.appendChild(siraSatiri());
         if (gN) pg.appendChild(katSatir(IK.gorsel, 'Görseller ve slaytlar', String(gN), function () { duzeyGit('gorselHepsi'); }));
       }
     } else if (pnDuzey === 'konu') {
@@ -1217,7 +1312,10 @@
       var pnDa = dug('b', IK.daha, 'Seçenekler: görsel, podcastler, listeye ekle, kapat');
       pnEk.appendChild(pnKo); pnEk.appendChild(pnKs); pnEk.appendChild(pnDa);
       pnKo.onclick = function () { C.konuKomsu(-1); }; pnKs.onclick = function () { C.konuKomsu(1); }; pnDa.onclick = function () { duzeyGit('kok'); };
-      s.P.forEach(function (o) { pg.appendChild(konuSatir(o)); adimSatirlari(o).forEach(function (x) { pg.appendChild(x); }); });
+      if (C.sonraEkle) pg.appendChild(siraSatiri());
+      s.P.forEach(function (o) { pg.appendChild(artili(konuSatir(o), function () { return siraOge(s, o.bi); })); adimSatirlari(o).forEach(function (x) { pg.appendChild(x); }); });
+    } else if (pnDuzey === 'sira') {
+      siraCiz();
     } else if (pnDuzey === 'liste') {
       listeCiz(s);
     } else if (pnDuzey === 'gorsel') {
@@ -1244,6 +1342,7 @@
       if (gorselOgeleri(dz).length) pg.appendChild(katSatir(IK.slayt, 'Dersin bütün görselleri', '', function () { duzeyGit('gorselHepsi'); }));
     } else if (pnDuzey === 'podcast') {
       pnB.textContent = (dz.ad || dz.ders) + ' · ' + dz.SES.length + ' podcast';
+      if (C.sonraEkle) pg.appendChild(siraSatiri());
       if (DZS && !KITAPLIK) {
         var k = konuSimdi(), n = 0;
         if (k) n += bolum('Bu konu · ' + konuAdi(k), konuOgeleri(k).sort(function (a2, b2) { return (a2.tur === 'parca' ? 0 : 1) - (b2.tur === 'parca' ? 0 : 1); }).slice(0, 8));
@@ -1258,7 +1357,8 @@
           if (!ds.open || ic.childNodes.length) return;
           var kal = C.konumAl(s2.d);
           if (kal > 5 && kal < (s2.sn || 1e9) - 10 && s2 !== s) ic.appendChild(katSatir(IK.oynat, 'Kaldığın yerden', sn(kal), function () { C.cal(s2, null); }, false));
-          s2.P.forEach(function (o2) { ic.appendChild(konuSatir(o2)); });
+          if (C.sonraEkle && s2.P.length > 1) ic.appendChild(katSatir(IK.arti, 'Tümünü sıraya ekle', s2.P.length + ' konu · ' + sn(s2.sn), function () { var n = C.sonraEkle(siraOge(s2, null)); this.classList.add('calan'); ipucu('Sıraya eklendi · ' + n + ' öğe'); }, false));
+          s2.P.forEach(function (o2) { ic.appendChild(artili(konuSatir(o2), function () { return siraOge(s2, o2.bi); })); });
           boyaCalan(pg);
         });
         if (s2 === s) { ds.open = true; ds.classList.add('calan'); }
@@ -1824,6 +1924,10 @@
     sira: function (L) { C.sira = Array.isArray(L) ? L.slice() : []; },
     // Sayfam: ogeler = [{ tur: 'ses'|'sayfa'|'izle'|'kart', podcast, ders?, parca?, t?, ad, url }]; 'ses' öğeleri i'den başlayarak sırayla çalar
     kuyruk: function (ogeler, i) { bizde = true; return C.kuyrukCal(ogeler, i); },
+    sirayaEkle: function (podcast, parca, basa) {   // başka betikler için (Dinle, odak, izle): söz → sıradaki öğe sayısı
+      if (!C.sonraEkle) return Promise.reject(new Error('sira'));
+      return C.dizin(String(podcast).split('/')[0]).then(function (dz) { var s = C.sesBul(dz, String(podcast)); if (!s) throw new Error('podcast'); return C.sonraEkle(siraOge(s, parca == null ? null : parca | 0), basa); });
+    },
     dizin: function (ders) { return C.dizin(ders || DERS); },
     konum: function (dosya) { return C.konumAl(String(dosya).split('/').pop()); },
     liste: function (dal) { panelAc(dal || 'konu', true); },   // dal: 'kok' | 'konu' | 'gorsel' | 'podcast' | 'gorselHepsi'
