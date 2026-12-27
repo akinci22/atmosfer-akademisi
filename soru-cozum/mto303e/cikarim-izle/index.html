@@ -343,6 +343,14 @@ html.ci-notvar #ci-kok .ci-notekle{display:inline-grid}
 .ci-tsec-i i{display:block;height:100%;background:var(--yesil);border-radius:4px}
 .ci-tsec-s{flex:none;font-size:16px;color:var(--soluk);font-variant-numeric:tabular-nums;white-space:nowrap}
 .ci-tsec-m{display:flex;gap:3px}
+.ci-tsec-o[hidden]{display:none}
+.ci-tsec-ses{flex:none;display:grid;place-items:center;color:var(--vurgu)}.ci-tsec-ses svg{width:18px;height:18px}
+#ci-kok .ci-kgr{grid-column:1 / -1;position:relative;display:flex;flex-wrap:wrap;align-items:baseline;align-self:end;gap:0 12px;width:100%;min-height:44px;margin-top:10px;padding:8px 34px 8px 2px;border:0;border-radius:10px;background:none;color:inherit;text-align:left}
+#ci-kok .ci-kgr:first-child{margin-top:0}
+.ci-karo-iz.gruplu{grid-auto-rows:auto}
+.ci-kgr b{font-size:19px;font-weight:700}.ci-kgr span{font-size:16px;color:var(--soluk)}
+.ci-kgr::after{content:"";position:absolute;right:12px;top:50%;width:9px;height:9px;margin-top:-7px;border:solid var(--soluk);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .15s}
+.ci-kgr[aria-expanded=false]::after{transform:rotate(-45deg)}
 .ci-tsec-m i{font-style:normal;font-size:13px;min-width:18px;text-align:center;border-radius:6px;padding:0 4px;line-height:18px}
 .ci-tsec-m .g{background:#eceef1;color:#6f7884}.ci-tsec-m .b{background:#fff;color:#39424f;box-shadow:0 0 0 1px #cfd5dc}.ci-tsec-m .y{background:#d6efdf;color:#2b8550}
 
@@ -433,6 +441,23 @@ html.ci-gomulu .ci-ana{padding:8px}
 @media (min-width:700px){html[data-ab-kume=kenar] .ci-alt{padding-right:30px}}
 /* giriş şemasında sağ alt köşe doludur: büyütme düğmesi sağ üste alınır */
 html.ci-giriste .ci-sahne:not(.h5a-tam) .h5a-tam-d{top:6px;bottom:auto}
+/* bu adımı anlatan podcast anları (CIK_SESBAG): tek satır, öteki anlar «+n» ile açılır */
+.ci-anlar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:2px 0 12px}
+.ci-an{display:inline-flex;align-items:center;gap:9px;max-width:100%;min-height:44px;padding:6px 14px;border:0;border-radius:999px;background:var(--vz);color:var(--vurgu);font:inherit;font-size:16px;font-weight:600;cursor:pointer;text-align:left}
+.ci-an .ci-sv{width:20px;height:20px;flex:none}
+.ci-an-ad{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.ci-an-t{flex:none;font-variant-numeric:tabular-nums;font-weight:500}
+.ci-an-y{font-size:15px}
+.ci-anlar details{display:contents}
+.ci-anlar summary{list-style:none;cursor:pointer;min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;border-radius:999px;font-size:16px;font-weight:600;color:var(--vurgu)}
+.ci-anlar summary::-webkit-details-marker{display:none}
+
+/* üç açı bir arada (a.nasil): ne yapıldı · nasıl yapıldı · neden böyle */
+.ci-k.nasil { border-left-color: #1d7a46; }
+.ci-k.uc.neden { border-left-color: #c26a00; }
+.ci-isler { list-style: none; counter-reset: is; margin: 2px 0 0; padding: 0; display: grid; gap: 7px; }
+.ci-isler li { counter-increment: is; position: relative; padding-left: 32px; line-height: 1.45; }
+.ci-isler li::before { content: counter(is); position: absolute; left: 0; top: 1px; width: 22px; height: 22px; border-radius: 50%; background: #1d7a46; color: #fff; font-size: 13px; font-weight: 700; display: grid; place-items: center; }
 
 /* Odak eki (odak.js): çözüm görünümü anahtarı, kip, komut paleti, materyal çekmecesi. Renkler motorun belirteçlerinden (stil.css). */
 .od-ik{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;vertical-align:-4px}
