@@ -393,6 +393,7 @@
     var SIRA = 'ak-medya-sira', icten = false, onT = null, yogunAt = false;
     C.sonra = []; C.siradan = null; C.donus = null;
     try { var sr0 = JSON.parse(al(SIRA, '[]')); if (Array.isArray(sr0)) C.sonra = sr0.filter(function (o) { return o && o.podcast; }).slice(0, 80); } catch (e) { C.sonra = []; }
+    C.ince = function (s) { return !!(s && s.bol && s.bol.length > 30 && (s.sn || 0) / s.bol.length < 30); };   // cümle cümle bölünmüş podcast: sıranın birimi bölüm değil bütün podcast
     C.sonraYaz = function () { koy(SIRA, JSON.stringify(C.sonra)); herkes(); };
     C.sonraEkle = function (o, basa) { if (basa) C.sonra.unshift(o); else C.sonra.push(o); C.sonraYaz(); return C.sonra.length; };
     function donusAl() {   // sıra araya girmeden önce nerede kalındı? (çalan bölümün sonrası)
@@ -421,7 +422,7 @@
     function sinirGecti(s, t) {   // doğal akışta bölüm sınırı aşıldı mı? (elle atlama sayılmaz)
       var o = onT; onT = { s: s, t: t };
       if (!o || o.s !== s || au.paused || t <= o.t || (t - o.t > 4 && !o.z)) return false;
-      if (!(C.siradan ? !C.siradan.tum : C.sonra.length)) return false;
+      if (!(C.siradan ? !C.siradan.tum : C.sonra.length && !C.ince(s))) return false;
       return s.bol.some(function (b, i) { return i > 0 && o.t < b.t && t >= b.t; });
     }
     au.addEventListener('seeking', function () { if (yogunAt) yogunAt = false; else onT = null; });   // «yalnız yoğun» atlaması doğal akış sayılır
@@ -1121,7 +1122,7 @@
     var s = C.simdi; if (ckSes === s) return; ckSes = s;
     Array.prototype.slice.call(cz.querySelectorAll('.ck')).forEach(function (x) { x.remove(); });
     var dur = s.sn || C.sure() || 1;
-    s.bol.forEach(function (b, i) { if (!i) return; var k = el('div', 'ck'); k.style.left = (100 * b.t / dur) + '%'; cz.insertBefore(k, bt); });
+    if (s.bol.length <= 40) s.bol.forEach(function (b, i) { if (!i) return; var k = el('div', 'ck'); k.style.left = (100 * b.t / dur) + '%'; cz.insertBefore(k, bt); });
     isaretCiz();
   }
   // ── işaretler (İŞARET SÖZLEŞMESİ v1, ortak/isaret.js → window.AbIsaret): çizgide renkli nokta; tek küçük düğme → sec() → koy()
@@ -1313,7 +1314,7 @@
       pnEk.appendChild(pnKo); pnEk.appendChild(pnKs); pnEk.appendChild(pnDa);
       pnKo.onclick = function () { C.konuKomsu(-1); }; pnKs.onclick = function () { C.konuKomsu(1); }; pnDa.onclick = function () { duzeyGit('kok'); };
       if (C.sonraEkle) pg.appendChild(siraSatiri());
-      s.P.forEach(function (o) { pg.appendChild(artili(konuSatir(o), function () { return siraOge(s, o.bi); })); adimSatirlari(o).forEach(function (x) { pg.appendChild(x); }); });
+      s.P.forEach(function (o) { pg.appendChild(C.ince && C.ince(s) ? konuSatir(o) : artili(konuSatir(o), function () { return siraOge(s, o.bi); })); adimSatirlari(o).forEach(function (x) { pg.appendChild(x); }); });
     } else if (pnDuzey === 'sira') {
       siraCiz();
     } else if (pnDuzey === 'liste') {
@@ -1358,7 +1359,7 @@
           var kal = C.konumAl(s2.d);
           if (kal > 5 && kal < (s2.sn || 1e9) - 10 && s2 !== s) ic.appendChild(katSatir(IK.oynat, 'Kaldığın yerden', sn(kal), function () { C.cal(s2, null); }, false));
           if (C.sonraEkle && s2.P.length > 1) ic.appendChild(katSatir(IK.arti, 'Tümünü sıraya ekle', s2.P.length + ' konu · ' + sn(s2.sn), function () { var n = C.sonraEkle(siraOge(s2, null)); this.classList.add('calan'); ipucu('Sıraya eklendi · ' + n + ' öğe'); }, false));
-          s2.P.forEach(function (o2) { ic.appendChild(artili(konuSatir(o2), function () { return siraOge(s2, o2.bi); })); });
+          s2.P.forEach(function (o2) { ic.appendChild(C.ince && C.ince(s2) ? konuSatir(o2) : artili(konuSatir(o2), function () { return siraOge(s2, o2.bi); })); });
           boyaCalan(pg);
         });
         if (s2 === s) { ds.open = true; ds.classList.add('calan'); }
