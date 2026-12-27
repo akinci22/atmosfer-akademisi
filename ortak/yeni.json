@@ -2,22 +2,22 @@
 "v": 1,
 "o": [
 {
+"a": "342p",
+"alt": "madde madde yazi, D adim isareti",
+"u": "soru-cozum/mto342e/proje-izle/",
+"t": 1798414344000
+},
+{
+"a": "izle",
+"alt": "yazilar madde madde, buradaki Ingilizce tablosu, D adim isareti, P ve Q tanimi, sahne sayilari duzeltildi",
+"u": "soru-cozum/mto302e/cikarim-izle/",
+"t": 1798414278000
+},
+{
 "a": "Hidrometeoroloji",
 "alt": "yeni adım adım podcastler (her adım kendi saniyesinde)",
 "u": "soru-cozum/mto316/cikarim-izle/",
 "t": 1798413020000
-},
-{
-"a": "İzle sayfaları",
-"alt": "tek ince alt sıra, çubuk içinde podcast, taşınabilir adım düğmeleri",
-"u": "soru-cozum/mto342e/proje-izle/",
-"t": 1798412730000
-},
-{
-"a": "İzle sayfaları",
-"alt": "tek ince alt sıra, çubuk içinde podcast, taşınabilir adım düğmeleri",
-"u": "soru-cozum/mto302e/cikarim-izle/",
-"t": 1798412565000
 },
 {
 "a": "Adım adım sayfaları",
