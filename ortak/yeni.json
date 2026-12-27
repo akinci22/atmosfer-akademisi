@@ -2,6 +2,18 @@
 "v": 1,
 "o": [
 {
+"a": "Bulut projesi izle sayfası",
+"alt": "bloklar kapalı gelir, gizlenen üst çubuk, blok düzeni ayarı",
+"u": "soru-cozum/mto342e/proje-izle/",
+"t": 1798407678000
+},
+{
+"a": "Adım adım sayfaları",
+"alt": "bloklar kapalı gelir, gizlenen üst çubuk, blok düzeni ayarı (CFD, atmosfer kimyası, bulut fiziği, hidrometeoroloji)",
+"u": "soru-cozum/mto303e/cikarim-izle/",
+"t": 1798406869000
+},
+{
 "a": "Harita izle",
 "alt": "soğuk cephe kutuları komşu konularda, B kısayolu, yeni işaret renkleri",
 "u": "soru-cozum/mto302e/harita-izle/",
@@ -18,18 +30,6 @@
 "alt": "yeni adım adım podcastler (her adım kendi saniyesinde)",
 "u": "soru-cozum/mto316/cikarim-izle/",
 "t": 1798394521000
-},
-{
-"a": "CFD",
-"alt": "OpenFOAM system dosyaları satır satır + HW3 adveksiyonda üç yöntem",
-"u": "soru-cozum/mto303e/cikarim-izle/",
-"t": 1798387710000
-},
-{
-"a": "Bulut projesi · 342E",
-"alt": "gözlem takviminden sondaja adım adım izle sayfası, birinci ve ikinci kısım (29 adım, canlı benzetim + kod satır satır)",
-"u": "soru-cozum/mto342e/proje-izle/",
-"t": 1798378574000
 },
 {
 "a": "MTO 316 projem",
