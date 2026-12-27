@@ -541,6 +541,45 @@ html.abmedya-acik:not(.ci-gomulu) #ci-kok{height:calc(100vh - min(var(--abmedya-
 /* adım başlık satırı tek satır: kısım adı kısalır, kulaklık / 🤖 / not alta kaymaz */
 .ci-ph{flex-wrap:nowrap}.ci-ph .ci-pno{white-space:nowrap;flex:none}.ci-ph .ci-bol{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ci-ph .ci-cek{flex:none}
 @media print{html.abmedya-acik #ci-kok{height:auto}}
+/* kendi eş sesi olan adımda (🎧) oynatıcının «Dinle… / +N ilgili» şeridi aynı sesi yineler: panelde yer kaplamaz (ilgili podcastler oynatıcının listesinde «Bu sayfayla ilgili» altında); kapalı kutunun içinde de görünmez */
+.ci-panel:has(.ci-sesle) [data-myr="serit"],.ci-panel details.ci-k:not([open])>[data-myr="serit"]{display:none!important}
+/* 28.12 · tek ince alt sıra (🤖 isteği): podcast çubuğun içinde ▶ + süre, adım düğmeleri taşınabilir */
+.ci-alt{touch-action:none}.ci-alt-ic{padding:3px 0}.ci-gez{cursor:grab}
+#ci-kok .ci-alt .ci-d{height:42px;border-radius:14px}#ci-kok .ci-alt #ci-oyn{width:42px;min-width:42px;border-radius:50%}
+#ci-kok .ci-alt .ci-hiz .ci-ik{border-color:transparent;background:transparent}#ci-kok .ci-alt .ci-hiz .ci-ik:hover{background:var(--vz)}
+.ci-alt-sag{justify-self:end;display:flex;align-items:center;gap:12px;min-width:0}
+.ci-pod{display:flex;align-items:center;border:1px solid var(--cizgi);border-radius:999px;background:var(--panel)}
+#ci-kok .ci-alt .ci-pod .ci-ik{width:42px;height:38px;border-radius:999px;color:var(--vurgu)}
+#ci-kok .ci-pod-t{position:relative;display:flex;align-items:center;gap:6px;height:38px;min-height:0;min-width:64px;padding:0 14px 0 2px;border:0;border-radius:0 999px 999px 0;background:transparent;color:var(--yazi);font-size:16px;cursor:pointer}
+.ci-pod-t b{font-weight:600;font-variant-numeric:tabular-nums}.ci-pod-t .ci-sv{width:19px;height:19px;color:var(--soluk)}
+#ci-kok .ci-pod-t[aria-expanded=true]{color:var(--vurgu)}
+.ci-pod-t i{position:absolute;left:2px;right:14px;bottom:4px;height:2px;border-radius:2px;background:linear-gradient(to right,var(--vurgu) var(--o,0%),var(--cizgi) var(--o,0%))}
+.ci-pod[data-c="1"] .ci-sv-oyna,.ci-pod:not([data-c="1"]) .ci-sv-dur{display:none}
+.ci-alt[data-gez=sol] .ci-alt-ic,.ci-alt[data-gez=sag] .ci-alt-ic{grid-template-columns:auto minmax(0,1fr) auto}
+.ci-alt[data-gez=sag] .ci-alt-sag{order:2}.ci-alt[data-gez=sag] .ci-gez{order:3}
+html.abmedya-acik.ci-podvar:not(.ci-gomulu) #ci-kok{height:100vh;height:100dvh}html.abmedya-acik.ci-podvar body{padding-bottom:0!important}
+@media (max-width:899px){
+ .ci-alt-ic{grid-template-columns:auto minmax(0,1fr) auto;padding:2px 0}.ci-alt-sag{order:2;justify-self:start}.ci-gez{order:3}
+ #ci-kok .ci-alt .ci-d{height:44px}#ci-kok .ci-alt #ci-oyn{width:44px;min-width:44px}#ci-kok .ci-alt .ci-pod .ci-ik,#ci-kok .ci-pod-t{height:42px}.ci-pod-t .ci-sv{display:none}
+ html.ci-podvar #ci-kok .ci-hiz [data-hy],html.ci-podvar .ci-hiz-d{display:none}html.ci-podvar .ci-gez{gap:6px}html.ci-podvar #ci-kok .ci-alt #ci-son{min-width:60px}
+ html.ci-podvar #ci-kok .ci-alt{padding-bottom:env(safe-area-inset-bottom,0px)}
+}
+@media (max-width:349px){html.ci-podvar .ci-hiz{display:none}}
+.ci-alt[data-gez=sol] .ci-gez{order:-1}
+html.ci-altser #ci-kok .ci-alt{position:fixed;z-index:45;width:max-content;max-width:calc(100vw - 12px);padding:0;border:1px solid var(--cizgi);border-radius:999px;background:var(--panel);box-shadow:var(--golge);-webkit-backdrop-filter:none;backdrop-filter:none;cursor:grab}
+html.ci-altser .ci-alt-ic{display:flex;gap:6px;padding:4px 6px;max-width:none}
+html.ci-altser .ci-hiz,html.ci-altser .ci-say{display:none}html.ci-altser .ci-gez{gap:4px;order:0}
+html.ci-altser #ci-kok .ci-alt .ci-d{min-width:50px;border-color:transparent;border-radius:999px}html.ci-altser #ci-kok .ci-alt #ci-oyn{min-width:44px;width:44px}html.ci-altser #ci-kok .ci-alt #ci-son{min-width:60px}
+html.ci-altser .ci-pod{border-color:transparent}html.ci-altser .ci-alt-sag:has(.ci-pod[hidden]){display:none}
+html.ci-altser .ci-ilerleme{display:none}html.ci-podes #ci-kok .ci-alt #ci-oyn{display:none}
+html.ci-altser #ci-kok .ci-alt.dik{border-radius:28px}html.ci-altser .ci-alt.dik :is(.ci-alt-ic,.ci-gez,.ci-pod,.ci-alt-sag){flex-direction:column}
+html.ci-altser #ci-kok .ci-alt.dik .ci-d,html.ci-altser #ci-kok .ci-alt.dik #ci-son{min-width:48px;width:48px;height:48px}html.ci-altser #ci-kok .ci-alt.dik #ci-oyn{height:44px}
+html.ci-altser #ci-kok .ci-alt.dik .ci-pod-t{justify-content:center;min-width:48px;padding:0 0 4px;border-radius:12px}html.ci-altser .ci-alt.dik .ci-pod-t .ci-sv{display:none}html.ci-altser .ci-alt.dik .ci-pod-t i{left:6px;right:6px}
+.ci-yuva{display:none}html.ci-gezsur #ci-kok{padding-bottom:56px}html.ci-gezsur #ci-kok *{cursor:grabbing!important}
+html.ci-gezsur .ci-yuva{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;position:fixed;left:12px;right:12px;bottom:6px;height:44px;z-index:44;pointer-events:none}
+.ci-yuva i{display:grid;place-items:center;border:1.5px dashed var(--cizgi);border-radius:14px;background:var(--panel);color:var(--soluk);font-style:normal;font-size:16px}
+.ci-yuva[data-y=sol] i:nth-child(1),.ci-yuva[data-y=orta] i:nth-child(2),.ci-yuva[data-y=sag] i:nth-child(3){border-color:var(--vurgu);color:var(--vurgu);background:var(--vz)}
+.ci-dz-ip{margin:6px 0 0;font-size:16px;color:var(--soluk)}
 
 /* Odak eki (odak.js): çözüm görünümü anahtarı, kip, komut paleti, materyal çekmecesi. Renkler motorun belirteçlerinden (stil.css). */
 .od-ik{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;vertical-align:-4px}
@@ -1651,7 +1690,7 @@ window.CIK_DUZEN = (function () {
       dgs(tahta, '--ci-tahta', t && genis ? '0 0 ' + t + 'px' : ''); dgs(tahta, '--ci-tahta-en', t && genis ? 'none' : '');
       H.style.setProperty('--sahne-h', h ? h + 'px' : ''); H.classList.toggle('ci-sahne-elle', !!h);
       H.classList.toggle('ci-tahtasiz', !N.acik('tahta'));
-      ustKip(); yerlesim();
+      ustKip(); gezYer(); yerlesim();
     }
 
     /* sürüklenen sınırlar: dikey (sahne | adım metni), yatay (sahne | tahta), telefonda yatay (sahne | adım metni) */
@@ -1693,6 +1732,79 @@ window.CIK_DUZEN = (function () {
     cen.addEventListener('click', function (e) { e.stopPropagation(); clearTimeout(z); z = 0; var g = H.classList.contains('ci-ustgiz'); giz(!g); if (g && !FARE) gizPlan(6000); });
     gizPlan(FARE ? 2600 : 2200);
 
+    /* ---------- tek ince alt sıra: podcast çubuğun içinde ▶ + süre; adım düğmeleri tutulup sürüklenir → çubukta solda / ortada / sağda ya da ekranda istenen yerde ---------- */
+    var ALT = $('#ci-alt'), IC = $('.ci-alt-ic'), GEZ = $('.ci-gez'), HIZ = $('#ci-hiz'), EVB = $('.ci-ev', HIZ), T = null, SONS = 0;
+    var SAG = document.createElement('div'), POD = document.createElement('div'), YUVA = document.createElement('div');
+    SAG.className = 'ci-alt-sag'; SAG.appendChild(POD); SAG.appendChild($('#ci-say')); IC.appendChild(SAG);
+    ALT.setAttribute('data-abkisim', 'yok'); ALT.setAttribute('data-abmenu', 'yok'); ALT.style.translate = '0px';   // translate dolu: ortak oynatıcı serbest çubuğu itmez
+    GEZ.title = 'Tut, sürükle: istediğin yere koy';
+    YUVA.className = 'ci-yuva'; YUVA.setAttribute('aria-hidden', 'true'); YUVA.innerHTML = '<i>Solda</i><i>Ortada</i><i>Sağda</i>'; $('#ci-kok').appendChild(YUVA);
+    function YK() { return DAR.matches ? 'gezm' : 'gez'; }
+    function gezYer(v) {   // değer: 'sol' | 'orta' | 'sag' | [x‰, y‰, dikey]
+      if (T && T.on && !v) return;
+      var y = v || al(YK()) || 'orta', s = Array.isArray(y), once = H.classList.contains('ci-altser'), U = $('.ci-ust-s1');
+      H.classList.toggle('ci-altser', s); ALT.setAttribute('data-gez', s ? 'ser' : y); ALT.classList.toggle('dik', !!(s && y[2]));
+      if (s) {
+        if (EVB && EVB.parentNode === HIZ) U.insertBefore(EVB, U.firstChild);   // serbestken alt sıra kalkar: ana sayfa düğmesi üst çubuğa geçer
+        var w = ALT.offsetWidth, h = ALT.offsetHeight;
+        ALT.style.left = Math.round(sik(y[0] / 1000 * innerWidth - w / 2, 6, innerWidth - w - 6)) + 'px';
+        ALT.style.top = Math.round(sik(y[1] / 1000 * innerHeight - h / 2, 6, innerHeight - h - 8)) + 'px';
+      } else { if (EVB && EVB.parentNode !== HIZ) HIZ.insertBefore(EVB, HIZ.firstChild); ALT.style.left = ALT.style.top = ''; }
+      if (once !== s) M.olc();
+    }
+    function dusYer(e) {
+      var x = e.clientX / innerWidth; if (e.clientY > innerHeight - 58) return x < 0.34 ? 'sol' : x > 0.66 ? 'sag' : 'orta';
+      return [Math.round(x * 1000), Math.round(e.clientY / innerHeight * 1000), e.clientX < 52 || e.clientX > innerWidth - 52 ? 1 : 0];
+    }
+    ALT.addEventListener('pointerdown', function (e) { if (e.button || !e.isPrimary || !(H.classList.contains('ci-altser') || e.target.closest('.ci-gez'))) return; T = { id: e.pointerId, x: e.clientX, y: e.clientY, on: 0 }; });
+    window.addEventListener('pointermove', function (e) {
+      if (!T || e.pointerId !== T.id) return;
+      if (!T.on) { if (Math.hypot(e.clientX - T.x, e.clientY - T.y) < (e.pointerType === 'mouse' ? 8 : 14)) return; T.on = 1; podAc(false); H.classList.add('ci-surukle', 'ci-gezsur'); try { ALT.setPointerCapture(e.pointerId); } catch (x) {} }
+      var y = T.v = dusYer(e), s = Array.isArray(y);
+      gezYer(s ? y : [e.clientX / innerWidth * 1000, e.clientY / innerHeight * 1000, 0]); YUVA.setAttribute('data-y', s ? '' : y);
+    });
+    function birak(e) { if (!T || e.pointerId !== T.id) return; var t = T; T = null; if (!t.on) return; SONS = Date.now(); H.classList.remove('ci-surukle', 'ci-gezsur'); if (e.type === 'pointerup') N.koy(YK(), t.v); uygula(); M.olc(); }
+    window.addEventListener('pointerup', birak); window.addEventListener('pointercancel', birak);
+    ALT.addEventListener('click', function (e) { if (Date.now() - SONS < 350) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);   // sürükleme adım değiştirmez
+
+    /* podcast: ortak oynatıcının şeridi gizli durur; süreye dokununca çubuğun üstünde açılır, dışarı dokununca kapanır */
+    var HOST = null, PAC = false, SK = '<svg class="ci-sv" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 14.5V12a7 7 0 0 1 14 0v2.5"/><rect x="3.6" y="13.6" width="4.2" height="6.2" rx="1.7"/><rect x="16.2" y="13.6" width="4.2" height="6.2" rx="1.7"/></svg>';
+    POD.className = 'ci-pod'; POD.hidden = true; POD.setAttribute('role', 'group'); POD.setAttribute('aria-label', 'Podcast');
+    POD.innerHTML = '<button type="button" class="ci-ik" data-p="o">' + M.ik('oyna', 'ci-sv-oyna') + M.ik('dur', 'ci-sv-dur') + '</button><button type="button" class="ci-pod-t" data-p="a" aria-expanded="false">' + SK + '<b>0:00</b><i></i></button>';
+    var PO = POD.firstChild, PT = POD.lastChild, PB = $('b', PT), PI = $('i', PT);
+    var PCSS = ':host([data-ince="1"]) .ca{visibility:hidden!important;pointer-events:none!important;bottom:-400px!important}:host([data-ince="1"]) .gv,:host([data-ince="1"]) .pn{bottom:calc(var(--alt-h,0px) + 8px)!important}' +
+      ':host([data-ince="2"]) .ca{bottom:calc(var(--alt-h,0px) + 10px)!important}:host([data-ince="2"]) .gv,:host([data-ince="2"]) .pn{bottom:calc(var(--alt-h,0px) + var(--cah,0px) + 18px)!important}' +
+      '@media (max-width:719px){:host([data-ince="2"]) .ca{bottom:var(--alt-h,0px)!important}:host([data-ince="2"]) .gv,:host([data-ince="2"]) .pn{bottom:calc(var(--alt-h,0px) + var(--cah,0px))!important}:host([data-ince="1"]) .gv,:host([data-ince="1"]) .pn{bottom:var(--alt-h,0px)!important}}';
+    function saat(t) { t = Math.max(0, Math.floor(+t || 0)); var d = Math.floor(t / 60); return (d > 59 ? Math.floor(d / 60) + ':' + ('0' + d % 60).slice(-2) : d) + ':' + ('0' + t % 60).slice(-2); }
+    function yaziP() { var b = HOST && HOST.shadowRoot.querySelector('.ba .bn'); return b ? b.textContent : ''; }
+    function podHost() {
+      if (HOST) return HOST;
+      var h = document.querySelector('[data-myr="ust"]'), r = h && h.shadowRoot; if (!r) return null;
+      try { var y = new CSSStyleSheet(); y.replaceSync(PCSS); r.adoptedStyleSheets = [].slice.call(r.adoptedStyleSheets || []).concat(y); } catch (e) { var st = document.createElement('style'); st.textContent = PCSS; r.appendChild(st); }
+      HOST = h; h.setAttribute('data-ince', '1'); return h;
+    }
+    function podAc(v) { v = !!v; if (v === PAC) return; PAC = v; if (podHost()) HOST.setAttribute('data-ince', v ? '2' : '1'); PT.setAttribute('aria-expanded', v); window.dispatchEvent(new Event('resize')); }
+    function podYaz() {
+      var A = window.AbMedya, du = null; try { du = A && A.durum && A.durum(); } catch (e) {}
+      var var_ = !!(du && du.acik && podHost());
+      if (POD.hidden === var_) { POD.hidden = !var_; H.classList.toggle('ci-podvar', var_); if (!var_) podAc(false); gezYer(); M.olc(); window.dispatchEvent(new Event('resize')); }
+      H.classList.toggle('ci-podes', var_ && !!M.ayni(du.podcast));   // adımla eş ses: tek ▶ yeter (çizim sesle birlikte yürür)
+      if (!var_) return;
+      var y = yaziP(), bek = /^(Açılıyor|İniyor|Yükleniyor)|%\s*\d|\d\s*%/.test(y), ad = du.caliyor ? 'Podcasti durdur' : 'Podcasti oynat';
+      POD.setAttribute('data-c', du.caliyor ? '1' : '0'); if (PO.title !== ad) { PO.title = ad; PO.setAttribute('aria-label', ad); }
+      PB.textContent = bek ? '…' : saat(du.t); PI.style.setProperty('--o', (du.sure ? Math.min(100, du.t / du.sure * 100) : 0).toFixed(1) + '%');
+      PT.title = (du.parcaAd || du.ad || 'Podcast') + ' · ' + saat(du.t) + ' / ' + saat(du.sure) + '\nDokun: bölümler, hız, 10 sn, yer işareti'; PT.setAttribute('aria-label', 'Podcast denetimleri · ' + saat(du.t) + ' / ' + saat(du.sure));
+      if (/Açılamadı|çalınamadı|Bağlantı yok/.test(y)) podAc(true);   // hata yazısı şeritte: görünür olsun
+    }
+    POD.addEventListener('click', function (e) {
+      var b = e.target.closest('button'), A = window.AbMedya; if (!b || !A) return; e.stopPropagation();
+      if (b === PT) podAc(!PAC); else { try { var du = A.durum(); if (du && du.caliyor) A.duraklat(); else A.oynat(); } catch (x) {} setTimeout(podYaz, 60); }
+    });
+    document.addEventListener('pointerdown', function (e) { if (!PAC) return; var L = e.composedPath ? e.composedPath() : []; if (L.indexOf(HOST) < 0 && L.indexOf(POD) < 0) podAc(false); }, true);
+    ['abmedya:hazir', 'abmedya:durum', 'abmedya:zaman', 'abmedya:konu'].forEach(function (o) { document.addEventListener(o, function () { podHost(); podYaz(); }); });
+    setInterval(function () { if (HOST && !document.hidden) podYaz(); }, 1500);   // «Açılıyor…» ve hata yazıları olay yaymaz
+    podHost(); setTimeout(podYaz, 0);
+
     /* «Blok düzeni» kutusu */
     var P = null;
     function kutular() { // bu konuda gerçekten geçen kutular
@@ -1714,7 +1826,8 @@ window.CIK_DUZEN = (function () {
         '<div class="ci-dz-h">' + dg('Boyutları sıfırla', false, ' data-bs') + '</div>' +
         '<h4>Hızlar</h4><div class="ci-dz-z"><span>Çizim</span>' + dg('−', false, ' data-h="c-" aria-label="Çizimi yavaşlat"') + '<b>' + String(M.D.hiz).replace('.', ',') + '×</b>' + dg('+', false, ' data-h="c+" aria-label="Çizimi hızlandır"') + '</div>' +
         (sesH ? '<div class="ci-dz-z"><span>Ses</span>' + dg('−', false, ' data-h="s-" aria-label="Sesi yavaşlat"') + '<b>' + String(sesH).replace('.', ',') + '×</b>' + dg('+', false, ' data-h="s+" aria-label="Sesi hızlandır"') + '</div>' : '') +
-        '<h4>Üst çubuk</h4><div class="ci-dz-s">' + dg('Kendiliğinden gizlensin', al('ust') !== 'acik', ' data-u="oto"') + dg('Hep açık', al('ust') === 'acik', ' data-u="acik"') + '</div>';
+        '<h4>Üst çubuk</h4><div class="ci-dz-s">' + dg('Kendiliğinden gizlensin', al('ust') !== 'acik', ' data-u="oto"') + dg('Hep açık', al('ust') === 'acik', ' data-u="acik"') + '</div>' +
+        '<h4>Adım düğmeleri</h4><div class="ci-dz-s">' + [['sol', 'Solda'], ['orta', 'Ortada'], ['sag', 'Sağda'], ['ser', 'Serbest']].map(function (g) { var y = al(YK()) || 'orta'; return dg(g[1], (Array.isArray(y) ? 'ser' : y) === g[0], ' data-gz="' + g[0] + '"'); }).join('') + '</div><p class="ci-dz-ip">Tutup sürükleyerek de taşırsın; kenara götürünce dikey durur.</p>';
     }
     N.ayar = function () {
       if (P) { kapat(); return; }
@@ -1728,6 +1841,7 @@ window.CIK_DUZEN = (function () {
         else if (d.hep) kutular().forEach(function (k) { if (k[0] !== 'tahta') N.ac(k[0], d.hep === '1', P.ks); });
         else if ('bs' in d) ['sol', 'tah', 'sah'].forEach(function (a) { N.koy(a, null, P.ks); });
         else if (d.u) { N.koy('ust', d.u === 'acik' ? 'acik' : null, P.ks); if (d.u === 'oto') gizPlan(1200); }
+        else if (d.gz) N.koy(YK(), d.gz === 'ser' ? [DAR.matches ? 500 : 780, 860, 0] : d.gz, P.ks);
         else if (d.h) { if (d.h.charAt(0) === 'c') M.hiz(d.h.charAt(1) === '+' ? 1 : -1); else M.sesHiz(d.h.charAt(1) === '+' ? 0.25 : -0.25); }
         M.D.kapali = {}; yenile(); ciz();
       });
@@ -1887,7 +2001,7 @@ window.CIK_DUZEN = (function () {
   var sahneKap = $('#ci-sahne'), panel = $('#ci-panel'), tahtaIc = $('#ci-tahta-ic');
 
   function olc() {
-    var u = H.classList.contains('ci-ustgiz') ? 0 : $('#ci-ust').getBoundingClientRect().height, a = $('#ci-alt').getBoundingClientRect().height;
+    var u = H.classList.contains('ci-ustgiz') ? 0 : $('#ci-ust').getBoundingClientRect().height, a = H.classList.contains('ci-altser') ? 0 : $('#ci-alt').getBoundingClientRect().height;
     document.documentElement.style.setProperty('--ust-h', Math.round(u) + 'px');
     document.documentElement.style.setProperty('--alt-h', Math.round(a) + 'px');
   }
@@ -3126,7 +3240,7 @@ window.CIK_DUZEN = (function () {
   window.CIK_ADIM = function () { var T = V[D.t]; if (!T) return null; var g = D.gr >= 0; return { hedef: g ? tkK(D.t) : tkA(D.t, D.i), konu: D.t, adim: g ? 0 : D.i + 1, baslik: T.ad + (g ? ' · Giriş' : ' · Adım ' + (D.i + 1) + ': ' + duz(T.adimlar[D.i].baslik)), rota: '#/' + D.t + '/' + (g ? 0 : D.i + 1), el: panel.querySelector('.ci-pbas') }; };
   // blok düzeni arayüzü: sürüklenen sınırlar, gizlenen üst çubuk, «Blok düzeni» kutusu (duzen.js)
   if (DZ.bagla) DZ.bagla({
-    gom: GOM, olc: olc, V: V, D: D, ik: ik, konu: function () { return D.t; },
+    gom: GOM, olc: olc, V: V, D: D, ik: ik, konu: function () { return D.t; }, ayni: function (p) { return sesAyni(D.t, p); },
     kutular: [['ne', AY.neAd || '✏️ Ne yaptık', function (a) { return a.ne; }], ['nasil', AY.nasilAd || '🛠 Nasıl yapıldı', function (a) { return a.nasil; }], ['mat', AY.matAd || '∑ Matematik karşılığı', function (a) { return a.mat; }],
       ['neden', AY.nedenAd || '❓ Neden', function (a) { return a.neden; }], ['takil', AY.takilAd || '💬 Takıldığın yer', function (a) { return a.takil; }], ['ders', AY.dersAd || '🎯 Bu derste öne çıkan', function (a) { return a.ders; }],
       ['tuzak', '⚠ Tuzak', function (a) { return a.tuzak; }], ['bagk', AY.bagAd || '🔗 Öteki derslerle bağ', function (a) { return a.bag && a.bag.length; }], ['nereden', AY.neredenAd || '🧷 Nereden geliyor', function (a) { return a.nereden; }],
