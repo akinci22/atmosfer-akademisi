@@ -2,16 +2,22 @@
 "v": 1,
 "o": [
 {
+"a": "Hidrometeoroloji",
+"alt": "yeni adım adım podcastler (her adım kendi saniyesinde)",
+"u": "soru-cozum/mto316/cikarim-izle/",
+"t": 1798390836000
+},
+{
+"a": "CFD",
+"alt": "OpenFOAM system dosyaları satır satır + HW3 adveksiyonda üç yöntem",
+"u": "soru-cozum/mto303e/cikarim-izle/",
+"t": 1798387710000
+},
+{
 "a": "Bulut projesi · 342E",
 "alt": "gözlem takviminden sondaja adım adım izle sayfası, birinci ve ikinci kısım (29 adım, canlı benzetim + kod satır satır)",
 "u": "soru-cozum/mto342e/proje-izle/",
 "t": 1798378574000
-},
-{
-"a": "Hidrometeoroloji",
-"alt": "yeni adım adım podcastler (her adım kendi saniyesinde)",
-"u": "soru-cozum/mto316/cikarim-izle/",
-"t": 1798377311000
 },
 {
 "a": "MTO 316 projem",
@@ -48,12 +54,6 @@
 "alt": "bütün konularda adım adım sesli anlatım (Köhler, Kelvin, CCN, Bergeron, kararlılık, sis, higrometri, föhn …)",
 "u": "soru-cozum/mto342e/cikarim-izle/",
 "t": 1798284160000
-},
-{
-"a": "MTO 303E izle",
-"alt": "HW2 · 2B ısı adım adım podcast (26 dk, 16/16 adım eşli) + içkin medya dizini",
-"u": "soru-cozum/mto303e/cikarim-izle/",
-"t": 1798210843000
 },
 {
 "a": "Metin düzeltmeleri",
