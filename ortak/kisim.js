@@ -593,7 +593,7 @@ html.abt-kapali [data-abks-d]{box-shadow:none!important}
     const bitti = (v) => { if (ISBEK === no) ISBEK = 0; if (v) kapat(); else if (ACIK) tazele('isaret'); };
     let p = null;
     try {
-      const G = L.map((s) => ({ tur: 'tik', hedef: hedefAl(s.kim), sayfa: SAYFA, baslik: baslikYap(s).slice(0, 80), rota: location.hash || undefined }));
+      const G = L.map((s) => ({ tur: 'tik', hedef: hedefAl(s.kim), sayfa: SAYFA, baslik: baslikYap(s).slice(0, 80), rota: location.hash || undefined, ic: I.anlik ? I.anlik(s.el) : undefined }));
       p = Promise.resolve(I.isaretle(capa, G.length === 1 ? G[0] : G)).then((r) => {
         L.forEach((s) => { if (s.el.isConnected) elUygula(s.el, s.kim, s.tur); });
         if (r) { const g = r.girdi; olay('isaret', { isaret: g ? g.isaret : '', eylem: r.eylem, n: L.length }); }
@@ -613,7 +613,7 @@ html.abt-kapali [data-abks-d]{box-shadow:none!important}
         const K = isaretler(s.kim);
         const S = !id ? K : hepsinde ? K.filter((k) => k.isaret === id) : t.grup === 'durum' ? K.filter((k) => k.isaret !== id && !bayrakMi(k)) : [];
         if (S.length) { I.kaldir(S.map((k) => k.kim)); sil.push.apply(sil, S); }
-        if (id && !hepsinde && !K.some((k) => k.isaret === id)) { const k = I.koy({ tur: 'tik', sayfa: SAYFA, hedef: hedefAl(s.kim), isaret: id, baslik: baslikYap(s).slice(0, 80), rota: location.hash || undefined }); if (k) kon.push(k); }
+        if (id && !hepsinde && !K.some((k) => k.isaret === id)) { const k = I.koy({ tur: 'tik', sayfa: SAYFA, hedef: hedefAl(s.kim), isaret: id, baslik: baslikYap(s).slice(0, 80), rota: location.hash || undefined, ic: I.anlik ? I.anlik(s.el) : undefined }); if (k) kon.push(k); }
         if (s.el.isConnected) elUygula(s.el, s.kim, s.tur);
       });
     } catch (e) { /* sözlük hatası hapı bozmaz */ }
@@ -1180,6 +1180,25 @@ html.abt-kapali [data-abks-d]{box-shadow:none!important}
   function basla() { stil(); isStil(); isSay(); gozKur(); if (isVar()) uygulaPlan(true); }
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', basla, { once: true }); else basla();
   W.addEventListener('load', () => { if (isVar()) uygulaPlan(); }, { once: true });
+
+  // İfadelerim (isaret.js): bu sayfadaki işaretli kısımların görüntüsünü tamamla · listeden «Yerine git» ile gelineni bulup göster
+  function ifadeIsle() {
+    const I = IS(); if (!I || !I.tamamla) return;
+    let G = null; try { G = JSON.parse(sessionStorage.getItem('ab.isaret.git') || 'null'); } catch (e) { G = null; }
+    const git = G && G.tur === 'tik' && String(G.hedef).indexOf(tikOn) === 0 && Date.now() - G.z < 30000 ? String(G.hedef).slice(tikOn.length) : '';
+    const eksik = (I.bul({ tur: 'tik', hedefOnEk: tikOn }) || []).filter((o) => !o.ic).map((o) => o.hedef.slice(tikOn.length));
+    if (!git && !eksik.length) return;
+    const M = bulHepsi(new Set(git ? eksik.concat(git) : eksik));
+    I.tamamla(eksik.filter((k) => M.has(k)).map((k) => { const el = M.get(k); return { hedef: hedefAl(k), sayfa: SAYFA, ic: I.anlik(el), baslik: baslikYap({ el, tur: turEl(el) }).slice(0, 80) }; }));
+    if (git && M.has(git)) {
+      try { sessionStorage.removeItem('ab.isaret.git'); } catch (e) { /* yok */ }
+      const el = M.get(git); for (let p = el.parentElement; p; p = p.parentElement) if (p.tagName === 'DETAILS') p.open = true;
+      el.scrollIntoView({ block: 'center' }); parlat(el);
+    }
+  }
+  let IFZ = [];
+  const ifadeSira = () => { IFZ.forEach(clearTimeout); IFZ = [350, 1400, 4000].map((ms) => setTimeout(() => { try { ifadeIsle(); } catch (e) { /* sayfa bozulmaz */ } }, ms)); };
+  ifadeSira(); W.addEventListener('hashchange', ifadeSira); d.addEventListener('abisaret:git', ifadeSira); d.addEventListener('abisaret:hazir', ifadeSira);
 
   W.AbKisim = {
     surum: SURUM, ekle,
