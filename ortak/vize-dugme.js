@@ -55,6 +55,7 @@
         ['soru-cozum/mto342e/cikarim-izle/', '▶ Çıkarım izle · soru tipleri', 'Kuru kaldırma örneği, kaldırma kuvveti, Kelvin, Köhler, CCN, Junge dağılımı, tohumlama, bulut türleri, kararlılık + LFC/CAPE, Bergeron, sis, higroskopiklik, kolon suyu (yağışa geçebilir su, gizli ısı, ısınma), föhn: tahtada çiziliyormuş gibi adım adım, canlı benzetimle'],
         ['soru-cozum/mto342e/kartlar/', '🃏 Soru kartları · parmakla geç', 'Telefonda kart kart: her kart bir soru ve kısa öz cevap. Yukarı it → öğrenci dili, akademik, sahadan, English; aşağı it → adım adım izle kartın içinde. Hazır desteler + kendi desten, üç renkli tik'],
         ['bulut-fizigi-rehberi/', '🧭 Proje rehberi adım adım', 'Gökyüzü fotoğrafından Skew-T’ye: dönem projesi adım adım'],
+        ['soru-cozum/mto342e/proje-izle/', '☁ Bulut projesi · adım adım izle', '30 günlük bulut takviminden beş günün sondajına: okta, METAR, e_s, eğim formülü, Euler / RK4, θ, LCL, CAPE; yanında kendi yazdığımız kod satır satır'],
         ['soru-cozum/mto342e/', '📘 Soru çözüm kitabı · 46 soru', 'Konu konu adım adım çözüm; çözümün yanında ▶ adım adım izle'],
         ['soru-cozum/mto342e/hazirlik/', '✎ Toparlama soruları', 'Konu konu sorular ve çözümler; çözümün yanında ▶ adım adım izle'],
         ['soru-cozum/mto342e/calis/', '🎯 Sınav atölyesi', 'Soru bankası ve hızlı tur'],
