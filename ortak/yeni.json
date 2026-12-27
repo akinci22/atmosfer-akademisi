@@ -2,16 +2,22 @@
 "v": 1,
 "o": [
 {
-"a": "Sinoptik ana kavramlar",
-"alt": "Bütün: bir Akdeniz alçağının 24 saati (3B, cümle cümle, sesle eş)",
-"u": "soru-cozum/mto302e/cikarim-izle/",
-"t": 1798412202000
+"a": "Hidrometeoroloji",
+"alt": "yeni adım adım podcastler (her adım kendi saniyesinde)",
+"u": "soru-cozum/mto316/cikarim-izle/",
+"t": 1798413020000
 },
 {
-"a": "Bulut projesi izle sayfası",
-"alt": "oynatıcı açıkken düğmeler örtülmez",
+"a": "İzle sayfaları",
+"alt": "tek ince alt sıra, çubuk içinde podcast, taşınabilir adım düğmeleri",
 "u": "soru-cozum/mto342e/proje-izle/",
-"t": 1798409268000
+"t": 1798412730000
+},
+{
+"a": "İzle sayfaları",
+"alt": "tek ince alt sıra, çubuk içinde podcast, taşınabilir adım düğmeleri",
+"u": "soru-cozum/mto302e/cikarim-izle/",
+"t": 1798412565000
 },
 {
 "a": "Adım adım sayfaları",
@@ -24,12 +30,6 @@
 "alt": "soğuk cephe kutuları komşu konularda, B kısayolu, yeni işaret renkleri",
 "u": "soru-cozum/mto302e/harita-izle/",
 "t": 1798406592000
-},
-{
-"a": "Hidrometeoroloji",
-"alt": "yeni adım adım podcastler (her adım kendi saniyesinde)",
-"u": "soru-cozum/mto316/cikarim-izle/",
-"t": 1798394521000
 },
 {
 "a": "MTO 316 projem",

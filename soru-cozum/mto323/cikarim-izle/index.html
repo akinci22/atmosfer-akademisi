@@ -581,6 +581,26 @@ html.ci-gezsur .ci-yuva{display:grid;grid-template-columns:repeat(3,minmax(0,1fr
 .ci-yuva[data-y=sol] i:nth-child(1),.ci-yuva[data-y=orta] i:nth-child(2),.ci-yuva[data-y=sag] i:nth-child(3){border-color:var(--vurgu);color:var(--vurgu);background:var(--vz)}
 .ci-dz-ip{margin:6px 0 0;font-size:16px;color:var(--soluk)}
 
+/* yazılar madde madde · buradaki İngilizce · D tuşunun bildirimi */
+.ci-mad>.ci-m{display:block;position:relative;padding-left:1.1em;margin:0 0 .46em;line-height:1.5}
+.ci-mad>.ci-m:last-child{margin-bottom:0}
+.ci-mad>.ci-m::before{content:"";position:absolute;left:.2em;top:.62em;width:.36em;height:.36em;border-radius:50%;background:var(--vurgu,#1f5fbf)}
+.ci-mad>.ci-m.g{padding-left:0;font-weight:600}.ci-mad>.ci-m.g::before{display:none}
+.ci-mad>.ci-m.b::first-letter{text-transform:uppercase}
+.ci-mad.kisa{display:flex;flex-wrap:wrap;gap:.3em 1.2em}.ci-mad.kisa>.ci-m{margin:0}.ci-mad.kisa>.ci-m.g{flex:1 0 100%}
+.ci-nv{display:none}
+.ci-soz{margin:10px 0 2px;border:1px solid var(--cizgi);border-radius:10px;background:var(--kart,#fff);overflow:hidden}
+.ci-soz>summary{cursor:pointer;list-style:none;padding:6px 12px;font-size:.86em;font-weight:600;color:var(--soluk,#5a6370)}
+.ci-soz>summary::-webkit-details-marker{display:none}.ci-soz>summary::after{content:"▸";float:right;opacity:.6}.ci-soz[open]>summary::after{content:"▾"}
+.ci-sozt{display:grid;grid-template-columns:fit-content(9.5em) minmax(0,1fr) minmax(0,1fr);padding:0 12px 6px;font-size:.88em;line-height:1.32}
+.ci-sozs{display:contents}.ci-sozs>*{padding:4px 10px 4px 0;border-top:1px solid var(--cizgi)}
+.ci-sozs>b{font-weight:700}.ci-sozs>.e{color:var(--soluk,#5a6370)}.ci-sozs>.t{padding-right:0}.ci-sozs>b+.t{grid-column:2/4}
+@media (max-width:560px){.ci-sozt{font-size:.82em;grid-template-columns:fit-content(7.2em) minmax(0,1fr) minmax(0,1fr)}.ci-sozs>*{padding-right:7px}}
+#ci-tikd{position:fixed;left:50%;bottom:74px;transform:translate(-50%,8px);display:flex;align-items:center;gap:9px;padding:8px 14px;border-radius:999px;background:#1b1f24;color:#fff;font-size:14px;z-index:60;opacity:0;pointer-events:none;transition:opacity .16s,transform .16s}
+#ci-tikd.on{opacity:1;transform:translate(-50%,0)}#ci-tikd .c{display:inline-flex;gap:4px}#ci-tikd i{width:18px;height:6px;border-radius:3px;background:#5a6370}
+#ci-tikd i.d1{background:#f08c00}#ci-tikd i.d2{background:#4c9aff}#ci-tikd i.d3{background:#2fbf71}
+@media (prefers-reduced-motion:reduce){#ci-tikd{transition:none}}
+
 /* Odak eki (odak.js): çözüm görünümü anahtarı, kip, komut paleti, materyal çekmecesi. Renkler motorun belirteçlerinden (stil.css). */
 .od-ik{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;vertical-align:-4px}
 .od-hazir #ci-acil{display:none}
