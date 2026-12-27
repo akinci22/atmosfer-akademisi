@@ -535,6 +535,13 @@ html.ci-tahtasiz .ci-tahta{display:none!important}
 .kt-soru{border-radius:12px;background:#fffaf0;padding:12px 14px}.kt-soru summary{cursor:pointer;font-weight:600;font-size:16.5px;line-height:1.5;list-style:none}.kt-soru summary::-webkit-details-marker{display:none}.kt-soru p{margin:8px 0 0;font-size:16.5px;line-height:1.55}
 .kt-foto{margin:0}.kt-foto figcaption,.ci-kt .kt-not small{font-size:14px;line-height:1.5;color:#5b6470}.kt-foto figcaption{margin-top:6px}
 
+/* 28.12: oynatıcı açıkken sayfa onun ÜSTÜNDE biter; ‹ › düğmeleri ve panelin sonu örtülmez. Telefonda alt çubuk incelir. */
+html.abmedya-acik:not(.ci-gomulu) #ci-kok{height:calc(100vh - min(var(--abmedya-alt,0px),120px));height:calc(100dvh - min(var(--abmedya-alt,0px),120px))}
+@media (max-width:899px){html.abmedya-acik #ci-kok .ci-alt-ic{padding:3px 0}html.abmedya-acik #ci-kok .ci-alt .ci-d,html.abmedya-acik #ci-kok .ci-alt .ci-ik{height:42px}html.abmedya-acik #ci-kok .ci-alt{padding-bottom:0}}
+/* adım başlık satırı tek satır: kısım adı kısalır, kulaklık / 🤖 / not alta kaymaz */
+.ci-ph{flex-wrap:nowrap}.ci-ph .ci-pno{white-space:nowrap;flex:none}.ci-ph .ci-bol{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ci-ph .ci-cek{flex:none}
+@media print{html.abmedya-acik #ci-kok{height:auto}}
+
 /* Odak eki (odak.js): çözüm görünümü anahtarı, kip, komut paleti, materyal çekmecesi. Renkler motorun belirteçlerinden (stil.css). */
 .od-ik{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;vertical-align:-4px}
 .od-hazir #ci-acil{display:none}
@@ -2283,7 +2290,7 @@ window.CIK_DUZEN = (function () {
       sesDugme() + robotDugme() + '<button type="button" class="ci-ik ci-notekle" aria-label="Bu adıma not bırak" title="Bu adıma not bırak (Notlarım\'da konu ve adım adıyla görünür)">' + ik('not') + '</button></div>';
     h += '<h2 class="ci-pbas">' + metin(a.baslik) + '</h2>';
     var sr = adimSoru(D.t, n);
-    if (sr) h += '<p class="ci-asoru"><span class="ci-asoru-i" aria-hidden="true">?</span><span>' + metin(sr) + '</span></p>';
+    if (sr && duzEs(sr) !== duzEs(a.baslik)) h += '<p class="ci-asoru"><span class="ci-asoru-i" aria-hidden="true">?</span><span>' + metin(sr) + '</span></p>';
     h += anlarCiz(D.t, n + 1);
     if (D.acil) {
       h += '<div class="ci-acil-bant">⚡ ACİL kipi · yalnız sınavda gerekenler <button class="ci-acil-kapa">tam anlatıma dön</button></div>';
@@ -2338,6 +2345,7 @@ window.CIK_DUZEN = (function () {
   var AS = window.CIK_ADIMSORU || {};
   var SB = window.CIK_SESBAG || { s: {}, a: {}, y: {} };   // bütün podcastler ↔ adımlar (ickin/adim_esle.py)
   var SA = window.CIK_SESADIM || {}, ES_SES = false, ES_SON = null;   // sesle eş zaman verisi (ilk çizimden önce hazır olmalı); ES_SES: bu adım değişimini ses yaptı
+  function duzEs(x) { return duz(x || '').replace(/[^0-9a-zçğıöşü]+/gi, '').toLowerCase(); }   // başlık soruyla aynıysa soru ikinci kez yazılmaz
   function adimSoru(t, n) { var s = AS[t]; return s && Array.isArray(s.soru) && typeof s.soru[n] === 'string' ? s.soru[n] : ''; }
   function cekirdekMi(t, n) { var s = AS[t]; return !!(s && Array.isArray(s.cekirdek) && s.cekirdek.indexOf(n + 1) >= 0); }
   function geriVar(n) { return !!sonraki(n, -1) || !!girisVar(D.t); }
@@ -3051,6 +3059,8 @@ window.CIK_DUZEN = (function () {
   // ANA KURAL (26.12.2026, Akın): podcastte ileri / geri alınınca sayfa o kısmı anlatan animasyonlu adıma kendiliğinden gider — ses duraklatılmışken de.
   // Duraklatılmışken yalnız gerçek bir atlama (≥ 2 sn konum değişimi) adımı değiştirir; elle adım değişimi zaten sesi o adıma götürür (sesIzle) → iki yönlü.
   var ES_ZT = null;
+  var OYN = null;   // oynatıcı açılıp kapanınca sayfanın boyu değişir (stil.css: html.abmedya-acik #ci-kok) → sahne yeniden sığar
+  document.addEventListener('abmedya:durum', function () { var v = document.documentElement.classList.contains('abmedya-acik'); if (v === OYN) return; OYN = v; setTimeout(function () { try { window.dispatchEvent(new Event('resize')); } catch (x) { /* yok */ } }, 80); });
   document.addEventListener('abmedya:zaman', function (e) {
     var d = e.detail || {}; if (!d.podcast) return;
     var zt = +d.t || 0, atla = ES_ZT != null && Math.abs(zt - ES_ZT) >= 2; ES_ZT = zt;
