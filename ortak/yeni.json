@@ -2,6 +2,12 @@
 "v": 1,
 "o": [
 {
+"a": "Harita izle",
+"alt": "bloklar kapalı gelir, tablolar büyük ve yatay; soğuk cephe adım 4-5'e rüzgâr adları, hava kütleleri, ön / arka ve gerçek radar kutuları",
+"u": "soru-cozum/mto302e/harita-izle/",
+"t": 1798403480000
+},
+{
 "a": "Sinoptik ana kavramlar",
 "alt": "Termal rüzgâr, dönme ve hodograf · Adveksiyon, hava kütlesi ve cepheler (3B, cümle cümle, sesle eş)",
 "u": "soru-cozum/mto302e/cikarim-izle/",
@@ -90,12 +96,6 @@
 "alt": "16 soru tipi adım adım + bölüm kartları (176 kart, 121 dokunulabilir terim, bölüme göre tanım), büyük yazı, sahnede tam ekran; soru sayfasın…",
 "u": "soru-cozum/mto303e/kartlar/",
 "t": 1798019988000
-},
-{
-"a": "Takıldığın yerler",
-"alt": "160 kart",
-"u": "soru-cozum/mto302e/takildiklarim/",
-"t": 1797915989000
 }
 ]
 }
