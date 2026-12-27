@@ -2,16 +2,40 @@
 "v": 1,
 "o": [
 {
-"a": "Hidrometeoroloji proje adım adım",
-"alt": "15 adıma daha canlı benzetim (betik zinciri, 3B oluk, hiyetograf, Lag, CN eğrisi) + podcastte ileri/geri alınınca duraklıyken de ilgili adım…",
-"u": "soru-cozum/mto316/anlati/",
-"t": 1798308641000
+"a": "Bulut projesi · 342E",
+"alt": "gözlem takviminden sondaja adım adım izle sayfası, birinci ve ikinci kısım (29 adım, canlı benzetim + kod satır satır)",
+"u": "soru-cozum/mto342e/proje-izle/",
+"t": 1798378574000
 },
 {
-"a": "Sinoptik · 302E",
-"alt": "ödev üst seviye haritaları (700 / 500 oluk-sırt + 300 jet) konusuna da adım adım sesli anlatım; 23 konunun tamamı sesli",
+"a": "Hidrometeoroloji",
+"alt": "yeni adım adım podcastler (her adım kendi saniyesinde)",
+"u": "soru-cozum/mto316/cikarim-izle/",
+"t": 1798377311000
+},
+{
+"a": "MTO 316 projem",
+"alt": "«hangi komut, ne yazdı» konusu (betiklerin gerçek çıktıları, 16 adım) + proje durumu",
+"u": "soru-cozum/mto316/anlati/",
+"t": 1798371780000
+},
+{
+"a": "Hidrometeoroloji",
+"alt": "ders konularının proje adımları, kartlar ve üç giriş Alibeyköy 2016 projesine göre güncellendi",
+"u": "soru-cozum/mto316/kartlar/",
+"t": 1798349566000
+},
+{
+"a": "Varsayılan tema her yerde açık",
+"alt": "cihazın koyu ayarı artık izlenmiyor (izle, anlatı, kart, proje durumu, sunum, dinle, Tıkla-Anlat, ortak düğmeler); koyu yalnız açıkça seçili…",
+"u": "soru-cozum/eko201e/kartlar/",
+"t": 1798317915000
+},
+{
+"a": "Sinoptik",
+"alt": "302E) + bulut fiziği (342E) izle: ses ileri ya da geri alınınca sayfa o adıma geçer (duraklatılmışken de",
 "u": "soru-cozum/mto302e/cikarim-izle/",
-"t": 1798286403000
+"t": 1798309068000
 },
 {
 "a": "Atmosfer kimyası · 323",
@@ -24,18 +48,6 @@
 "alt": "bütün konularda adım adım sesli anlatım (Köhler, Kelvin, CCN, Bergeron, kararlılık, sis, higrometri, föhn …)",
 "u": "soru-cozum/mto342e/cikarim-izle/",
 "t": 1798284160000
-},
-{
-"a": "Hidrometeoroloji · 316",
-"alt": "yeni konu adım adım — kuraklık ve SPI (izle + kartlar); 323 öne çıkan kutularında dil sadeleştirmesi",
-"u": "soru-cozum/mto316/cikarim-izle/",
-"t": 1798233856000
-},
-{
-"a": "Terim katmanındaki formül simgeleri artık tık yutmaz",
-"alt": "tik modülü yalnız kendi düğmelerini yakalar (Sıradaki düğmesindeki formüle dokununca adım ilerler)",
-"u": "soru-cozum/eko201e/kartlar/",
-"t": 1798213108000
 },
 {
 "a": "MTO 303E izle",
@@ -84,12 +96,6 @@
 "alt": "160 kart",
 "u": "soru-cozum/mto302e/takildiklarim/",
 "t": 1797915989000
-},
-{
-"a": "Soru kartları 302E",
-"alt": "harita quizi desteleri (hızlı tur 42 · çizim ve okuma 37 · tuzaklar 22 · bütün 153), bağ #d=q-hizli",
-"u": "soru-cozum/mto302e/kartlar/",
-"t": 1797792069000
 }
 ]
 }
