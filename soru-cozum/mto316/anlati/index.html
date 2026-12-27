@@ -444,6 +444,13 @@ html.ci-giriste .ci-sahne:not(.h5a-tam) .h5a-tam-d{top:6px;bottom:auto}
 .ci-anlar summary{list-style:none;cursor:pointer;min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;border-radius:999px;font-size:16px;font-weight:600;color:var(--vurgu)}
 .ci-anlar summary::-webkit-details-marker{display:none}
 
+/* üç açı bir arada (a.nasil): ne yapıldı · nasıl yapıldı · neden böyle */
+.ci-k.nasil { border-left-color: #1d7a46; }
+.ci-k.uc.neden { border-left-color: #c26a00; }
+.ci-isler { list-style: none; counter-reset: is; margin: 2px 0 0; padding: 0; display: grid; gap: 7px; }
+.ci-isler li { counter-increment: is; position: relative; padding-left: 32px; line-height: 1.45; }
+.ci-isler li::before { content: counter(is); position: absolute; left: 0; top: 1px; width: 22px; height: 22px; border-radius: 50%; background: #1d7a46; color: #fff; font-size: 13px; font-weight: 700; display: grid; place-items: center; }
+
 /* Odak eki (odak.js): çözüm görünümü anahtarı, kip, komut paleti, materyal çekmecesi. Renkler motorun belirteçlerinden (stil.css). */
 .od-ik{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;vertical-align:-4px}
 .od-hazir #ci-acil{display:none}
