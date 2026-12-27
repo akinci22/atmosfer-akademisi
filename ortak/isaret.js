@@ -25,6 +25,7 @@
     { id: 'onemli', emoji: '⭐', renk: '#ffcc00', ad: 'Önemli', grup: 'bayrak' },
     { id: 'tuzak', emoji: '⚠️', renk: '#ff453a', ad: 'Tuzak', grup: 'bayrak' },
     { id: 'fikir', emoji: '💡', renk: '#30b0c7', ad: 'Fikir', grup: 'bayrak' },
+    { id: 'robot', emoji: '🤖', renk: '#5856d6', ad: 'Claude’a bırak', uzun: 'Anlamadım · Claude’a bırak', grup: 'bayrak', genis: true },   // 27 Ara 2026: form + görüntü + gönderim ortak/robot.js; yalnız parola girilmiş cihazda görünür
   ];
   const D2I = ['', 'goz', 'bakti', 'anladi'], I2D = { goz: 1, bakti: 2, anladi: 3 };
   const TUR_AD = { tik: 'Kısım', vurgu: 'Vurgu', not: 'Not', cizim: 'Çizim', ses: 'Ses' };
@@ -73,11 +74,12 @@
   function olay(ad, detail) { try { d.dispatchEvent(new CustomEvent(ad, { detail: detail || {} })); } catch (e) { /* yok */ } }
 
   /* ---------- sözlük ---------- */
+  const ROBOT = () => !!hamOku('ak-defter-anahtar');
   function liste() {
     const O = veri().ozel, ek = [];
     for (const id in O) { const t = O[id]; if (t && !t.sil && t.emoji) ek.push({ id, emoji: t.emoji, renk: t.renk || '#8e8e93', ad: t.ad || '', grup: 'bayrak', ozel: true }); }
     ek.sort((a, b) => (O[a.id].z || 0) - (O[b.id].z || 0));
-    return TEMEL.map((x) => Object.assign({}, x)).concat(ek);
+    return TEMEL.filter((x) => !x.genis || ROBOT()).map((x) => Object.assign({}, x)).concat(ek);
   }
   function al(id) { if (!id) return null; const L = liste(); for (let i = 0; i < L.length; i++) if (L[i].id === id) return L[i]; return null; }
   function ekle(t) {
@@ -206,6 +208,8 @@
 .abis-sec .abis-d b{font-weight:500;font-size:16px;line-height:1.1;color:#6e6e73;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .abis-sec .abis-d[aria-pressed=true]{background:color-mix(in srgb,var(--abis-r,#0a84ff) 16%,transparent);box-shadow:inset 0 0 0 1.5px var(--abis-r,#0a84ff)}
 .abis-sec .abis-d[aria-pressed=true] b{color:#1d1d1f}
+.abis-sec .abis-genis{display:flex;max-width:none;min-height:50px;justify-content:center;align-items:center;gap:10px;background:rgba(88,86,214,.1)}
+.abis-sec .abis-genis b{color:#3f3dae;font-weight:600}
 .abis-alt{display:flex;justify-content:center}
 .abis-alt button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;font-size:16px;color:#6e6e73;border-radius:12px}
 .abis-alt button:hover{background:rgba(120,120,128,.14);color:#1d1d1f}
@@ -256,7 +260,7 @@
     const kutu = d.createElement('div');
     kutu.className = 'abis-sec abi-ui'; kutu.setAttribute('role', 'menu'); kutu.setAttribute('aria-label', secenek.baslik || 'İşaret');
     kutu.setAttribute('data-abkisim', 'yok'); kutu.setAttribute('data-abmenu', 'yok');
-    const siralar = [L.filter((t) => t.grup === 'durum'), L.filter((t) => t.grup === 'bayrak' && !t.ozel)];
+    const siralar = [L.filter((t) => t.grup === 'durum'), L.filter((t) => t.grup === 'bayrak' && !t.ozel && !t.genis), L.filter((t) => t.genis)];
     const oz = L.filter((t) => t.ozel); for (let i = 0; i < oz.length; i += 5) siralar.push(oz.slice(i, i + 5));
     const dugmeler = [];
     siralar.forEach((S) => {
@@ -266,7 +270,7 @@
         const b = d.createElement('button'); b.type = 'button'; b.className = 'abis-d'; b.setAttribute('role', 'menuitemcheckbox');
         b.setAttribute('aria-pressed', seciliK[t.id] ? 'true' : 'false'); b.setAttribute('aria-checked', seciliK[t.id] ? 'true' : 'false');
         b.setAttribute('data-isaret', t.id); b.title = seciliK[t.id] ? t.ad + ' · kaldır' : t.ad; b.style.setProperty('--abis-r', t.renk);
-        const i = d.createElement('i'); i.textContent = t.emoji; const a = d.createElement('b'); a.textContent = t.ad;
+        const i = d.createElement('i'); i.textContent = t.emoji; const a = d.createElement('b'); a.textContent = t.uzun || t.ad; if (t.genis) b.classList.add('abis-genis');
         b.appendChild(i); b.appendChild(a); sira.appendChild(b); dugmeler.push(b);
       });
       kutu.appendChild(sira);
@@ -479,7 +483,7 @@
     return n;
   }
 
-  const SIRA = ['soru', 'tekrar', 'onemli', 'tuzak', 'fikir', '', 'anladi', 'bakti', 'goz'];
+  const SIRA = ['robot', 'soru', 'tekrar', 'onemli', 'tuzak', 'fikir', '', 'anladi', 'bakti', 'goz'];
   const sira = (id) => { const i = SIRA.indexOf(id); return i < 0 ? 5 : i; };   // kullanıcının ekledikleri «fikir»den sonra
   function vurguListe() {   // emojisi olan vurgu ve notlar (ortak/vurgu.js deposu)
     let L = []; try { const V = W.__abVurgu; L = V && V.liste ? V.liste() : (JSON.parse(hamOku('ab:vg') || '{}').o || []); } catch (e) { L = []; }
@@ -646,6 +650,7 @@
         const k = el('div', 'abif-blok'), t0 = al(x.im[0]); if (t0) k.style.setProperty('--r', t0.renk);
         if (x.ic) k.appendChild(guvenli(x.ic)); else if (x.alinti) k.appendChild(el('p', '', x.alinti)); else k.appendChild(el('p', 'abif-soluk', 'Blok, «Yerine git» ile sayfasına bir kez gidince burada görünür.'));
         O.appendChild(k);
+        if (x.im.indexOf('robot') >= 0 && W.AbRobot) { const rb = x.vg ? { kim: 'vg:' + x.vg } : bul({ hedef: x.hedef, sayfa: x.sayfa }).filter((o) => o.isaret === 'robot')[0], oz = rb && W.AbRobot.ozet(rb.kim); if (oz) O.appendChild(oz); }   // yazdıkların + görüntüler + durum
         const a = el('div', 'abif-eylem');
         if (x.sayfa || x.vg) a.appendChild(dugme('abif-ana', 'Yerine git ›', () => { panelKapat(); gitOge(x); }));
         if (sirayla.length > 1) a.appendChild(dugme('', 'Sırayla gez ‹ ›', () => { panelKapat(); gezBaslat(sirayla, sirayla.indexOf(x), (g.ik ? g.ik + ' ' : '') + g.ad); }));
@@ -741,5 +746,13 @@
     sayfa: () => SAYFA,
     kapat: () => { secKapat(null); panelKapat(); },
   };
+  /* 🤖: ortak/robot.js parola girilmiş cihazda boşta yüklenir; daha önce işaret konursa hemen yüklenip o işarete açılır */
+  if (ROBOT() && !W.AbRobot) {
+    let istendi = false; const bek = [];
+    const yukle = () => { if (istendi) return; istendi = true; const s = d.createElement('script'); s.src = KOK + 'ortak/robot.js?v=r1'; s.async = true; s.onload = () => { d.removeEventListener('abisaret:degisti', once); const g = bek.pop(); if (g && W.AbRobot) W.AbRobot._kur(g, null); }; s.onerror = () => { istendi = false; }; (d.head || d.documentElement).appendChild(s); };
+    const once = (e) => { const D = e.detail || {}, g = Array.isArray(D.girdi) ? D.girdi[0] : D.girdi; if (g && g.isaret === 'robot' && D.eylem !== 'kaldir') { bek.push(g); yukle(); } };
+    d.addEventListener('abisaret:degisti', once);
+    (W.requestIdleCallback || ((f) => setTimeout(f, 900)))(yukle, { timeout: 3500 });
+  }
   olay('abisaret:hazir', { surum: 1 });
 })();
