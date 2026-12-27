@@ -164,6 +164,7 @@
     stil(); d.querySelectorAll('.abr-bil').forEach((x) => x.remove()); clearTimeout(bilZ);
     const b = el('div', 'abr-bil abi-ui'); b.setAttribute('role', 'status'); b.setAttribute('data-abkisim', 'yok'); b.appendChild(el('span', '', y));
     if (ad) b.appendChild(dug('', ad, () => { b.remove(); fn(); }));
+    const cb = d.querySelector('.ci-alt'), cq = cb && cb.getBoundingClientRect(); if (cq && cq.height && cq.top > innerHeight / 2) b.style.bottom = Math.round(innerHeight - cq.top + 12) + 'px';   // oynatma düğmelerini örtmesin
     (d.body || d.documentElement).appendChild(b); bilZ = setTimeout(() => b.remove(), ad ? 9000 : 3200);
   }
 
@@ -176,18 +177,48 @@
     for (const e of d.querySelectorAll('[data-abks-e],[data-abks-d]')) { const k = e.__abksKim; if (k && h.slice(-k.length) === k) return e; }
     return null;
   }
-  const YER = new Map(); let rozZ = 0, rozBekci = 0;
+  const YER = new Map(); let rozZ = 0, rozBekci = 0, SURU = '';
+  /* rozetin yeri: düğme ve yazı örtmeyen ilk boş köşe; sürüklenirse bırakılan yer (kısma göre, bu cihazda) kalır */
+  const YK = 'ab.robot.yer', YON = new Map(), DENE = 'a,button,input,select,textarea,summary,label,[role=button],[role=slider],[role=tab],[role=link],.ci-ust,.ci-alt,#ci-centik';
+  const yerOku = () => { try { const x = JSON.parse(localStorage.getItem(YK) || '{}'); return x && typeof x === 'object' ? x : {}; } catch (e) { return {}; } };
+  function yerKoy(kim, dx, dy) { const Y = yerOku(); Y[kim] = [Math.round(dx), Math.round(dy)]; const L = Object.keys(Y); if (L.length > 200) delete Y[L[0]]; try { localStorage.setItem(YK, JSON.stringify(Y)); } catch (e) { /* yok */ } }
+  function puan(x, y) { // 30 × 30 karenin altında: düğme 9, yazı 1, ekran dışı 20
+    let p = 0; if (x < 2 || y < 2 || x + 32 > innerWidth || y + 32 > innerHeight) return 20;
+    for (const [a, b] of [[3, 3], [27, 3], [15, 15], [3, 27], [27, 27]]) {
+      const e = d.elementsFromPoint(x + a, y + b).find((q) => !q.closest('.abr-roz')); const D1 = e && e.closest(DENE); if (D1) { p += D1.offsetWidth > 220 ? 2 : 9; continue; }
+      const c = d.caretRangeFromPoint && d.caretRangeFromPoint(x + a, y + b), n = c && c.startContainer; if (!n || n.nodeType !== 3 || !n.length) continue;
+      const g = d.createRange(), i = Math.min(c.startOffset, n.length - 1); g.setStart(n, i); g.setEnd(n, i + 1); const q = g.getBoundingClientRect(); if (x + a >= q.left - 4 && x + a <= q.right + 4 && y + b >= q.top && y + b <= q.bottom) p += 1;
+    }
+    return p;
+  }
+  function yonSec(kim, q) { // [dx, dy]: kısmın sağ üst köşesine göre
+    const iz = Math.round(q.width) + '|' + Math.round(q.height) + '|' + innerWidth, o = YON.get(kim); if (o && o.iz === iz && Date.now() - o.z < 8000) return o.y;
+    if (q.top < 0 || q.top > innerHeight - 40) return (o && o.y) || [-34, 4];
+    let iyi = null; for (const y of [[-34, 4], [-34, q.height - 32], [-34, -17], [-78, 4], [-122, 4], [-166, 4], [-210, 4], [-q.width - 32, 2], [-34, q.height + 3]]) { const p = puan(q.right + y[0], q.top + y[1]); if (!iyi || p < iyi.p) iyi = { p, y }; if (!p) break; }
+    YON.set(kim, { iz, y: iyi.y, z: Date.now() }); return iyi.y;
+  }
+  function tasi(b, kim) {
+    b.style.touchAction = 'none';
+    b.addEventListener('pointerdown', (e) => {
+      if (e.button) return; const x0 = e.clientX, y0 = e.clientY, L = parseFloat(b.style.left) || 0, T = parseFloat(b.style.top) || 0; let s = false;
+      try { b.setPointerCapture(e.pointerId); } catch (h) { /* yok */ }
+      const git = (v) => { const dx = v.clientX - x0, dy = v.clientY - y0; if (!s && Math.hypot(dx, dy) < 6) return; if (!s) { s = true; SURU = kim; b.style.cursor = 'grabbing'; b.style.transform = 'scale(1.18)'; } b.style.left = Math.max(2, Math.min(innerWidth - 34, L + dx)) + 'px'; b.style.top = Math.max(2, Math.min(innerHeight - 34, T + dy)) + 'px'; };
+      const bit = () => { b.removeEventListener('pointermove', git); b.removeEventListener('pointerup', bit); b.removeEventListener('pointercancel', bit); if (!s) return; b.style.cursor = b.style.transform = ''; b.__tas = Date.now(); const q = b.__q; if (q) yerKoy(kim, parseFloat(b.style.left) - q.right, parseFloat(b.style.top) - q.top); SURU = ''; rozetPlan(); };
+      b.addEventListener('pointermove', git); b.addEventListener('pointerup', bit); b.addEventListener('pointercancel', bit);
+    });
+  }
   function rozetPlan() { if (!rozZ) rozZ = requestAnimationFrame(() => { rozZ = 0; rozetler(); }); }
   function rozetler() {
-    const L = Object.values(hepsi().k).filter((r) => r && !r.sil && r.d !== 'bitti' && r.sayfa === SAYFA), var_ = new Set(), sayac = {};
+    const L = Object.values(hepsi().k).filter((r) => r && !r.sil && r.d !== 'bitti' && r.sayfa === SAYFA), var_ = new Set(), sayac = {}, EL = yerOku();
     L.forEach((r) => {
       const e = ogeBul(r); let q = e && e.getBoundingClientRect(), adim = false;
       if (!e && r.rota && r.rota === location.hash) { const u = d.getElementById('ci-ust'); if (u) { const a = u.getBoundingClientRect(); q = { right: innerWidth - 4, top: Math.max(0, a.bottom), width: 60, height: 60, bottom: a.bottom + 60, left: innerWidth - 64 }; adim = true; } }
       if (!q || q.width < 8 || q.height < 8 || q.bottom < 34 || q.top > innerHeight - 6 || q.right < 20 || q.left > innerWidth) return;
       let b = YER.get(r.kim);
-      if (!b) { stil(); b = dug('abr-roz abi-ui', '🤖', (ev) => { ev.preventDefault(); ev.stopPropagation(); ac(r.kim); }, 'Claude’a bıraktığın istek'); b.setAttribute('data-abkisim', 'yok'); b.setAttribute('data-abmenu', 'yok'); (d.body || d.documentElement).appendChild(b); YER.set(r.kim, b); }
-      const s = r.sd || 2, x = Math.max(4, Math.min(innerWidth - 34, q.right - 34)), y0 = Math.max(4, Math.min(q.bottom - 32, q.top + 4)), an = Math.round(x / 20) + ':' + Math.round(y0 / 20) + (adim ? 'a' : ''); sayac[an] = (sayac[an] || 0) + 1;
-      b.style.setProperty('--r', ONEM[s].r); b.dataset.d = r.d || ''; b.title = '🤖 ' + (DURUM[r.d] || '') + (r.neden ? ': ' + kirp(r.neden, 90) : '');
+      if (!b) { stil(); b = dug('abr-roz abi-ui', '🤖', (ev) => { ev.preventDefault(); ev.stopPropagation(); if (Date.now() - (b.__tas || 0) < 350) return; ac(r.kim); }, 'Claude’a bıraktığın istek'); tasi(b, r.kim); b.setAttribute('data-abkisim', 'yok'); b.setAttribute('data-abmenu', 'yok'); (d.body || d.documentElement).appendChild(b); YER.set(r.kim, b); }
+      b.__q = { right: q.right, top: q.top }; if (SURU === r.kim) { var_.add(r.kim); return; }
+      const el = EL[r.kim], yn = el || (adim ? [-34, 4] : yonSec(r.kim, q)), s = r.sd || 2, x = Math.max(4, Math.min(innerWidth - 34, q.right + yn[0])), y0 = Math.max(4, Math.min(el ? innerHeight - 34 : Math.max(q.bottom - 32, q.top + yn[1]), q.top + yn[1])), an = Math.round(x / 20) + ':' + Math.round(y0 / 20) + (adim ? 'a' : ''); sayac[an] = (sayac[an] || 0) + 1;
+      b.style.setProperty('--r', ONEM[s].r); b.dataset.d = r.d || ''; b.title = '🤖 ' + (DURUM[r.d] || '') + (r.neden ? ': ' + kirp(r.neden, 90) : '') + ' · sürükle: yerini değiştir';
       b.style.left = Math.round(x) + 'px'; b.style.top = Math.round(y0 + (sayac[an] - 1) * 34) + 'px'; b.hidden = false; var_.add(r.kim);
     });
     YER.forEach((b, k) => { if (!var_.has(k)) { b.remove(); YER.delete(k); } });
@@ -485,6 +516,18 @@
     const r = kur({ kim: 'vg:' + o.id, tur: 'vurgu', sayfa: o.s, hedef: o.id, baslik: kirp(m, 80), alinti: [kirp(q[0] || '', 200), m, kirp(q[2] || '', 200)].join(' ‹› ') }, [], FARE); if (r && P && P.r === r) { r.vg = 1; r.bl = [{ k: 'vg:' + o.id, ad: 'Seçili yazı', m }]; r.yer = r.bl[0].k; Object.assign(r, { yol: baglam(e).yol }); degis(); ciz(); }
   }
   d.addEventListener('abvurgu', () => { clearTimeout(vgZ); vgZ = setTimeout(vurguBak, 120); });
+  /* işaretlenen ŞEKLİN görüntüsü: Notlarım › İfadelerim'de şekil şekil olarak dursun (yazı bloklarının kopyası zaten var) */
+  const RESB = new Set();
+  function sekilResmi(g) {
+    if (!g || g.tur !== 'tik' || g.isaret === 'robot' || (g.g || []).length || RESB.has(g.kim) || String(g.hedef).indexOf('ks:') !== 0) return; RESB.add(g.kim);
+    const son = () => { const I = IS(); return I && I.ek ? I.bul({ tur: g.tur, hedef: g.hedef, sayfa: g.sayfa }).find((o) => o.kim === g.kim) : null; };
+    setTimeout(() => (W.requestIdleCallback || setTimeout)(() => {
+      RESB.delete(g.kim); const o = son(), e = o && !(o.g || []).length && ogeBul(o), B = e && blokAl(e); if (!B || !B.b.sekil || P) return;
+      const q = e.getBoundingClientRect(), l = Math.max(0, q.left), u = Math.max(0, q.top), k = { left: l, top: u, width: Math.min(innerWidth, q.right) - l, height: Math.min(innerHeight, q.bottom) - u }; if (k.width < 60 || k.height < 40) return;
+      beyaz().then((Z2) => Z2._yakala(k)).then((x) => kucult(x, 1400, 0.84)).then((b) => kucult(b, 300, 0.62).then((m) => { const id = yeniId(); return FDB.koy(id, b).catch(() => {}).then(() => { const s = son(); if (s && !(s.g || []).length) IS().ek(s.kim, { g: [{ id, k: m }] }); }); })).catch(() => {});
+    }, { timeout: 2500 }), 1100);
+  }
+  d.addEventListener('abisaret:degisti', (ev) => { const D = ev.detail || {}; if (D.eylem === 'koy' && !KENDI) (Array.isArray(D.girdi) ? D.girdi : [D.girdi]).forEach(sekilResmi); });
   /* bir kısma, noktaya ya da o anki adıma doğrudan bırak */
   function yeni(o) {
     o = o || {}; if (!IS()) return; if (P) { if (o.el) blokKoy(blokAl(o.el)); return; }   // form açıkken Shift + R: altındaki kısmı da ekle
@@ -520,6 +563,6 @@
   addEventListener('storage', (e) => { if (e.key === DEPO) rozetPlan(); });
   addEventListener('online', () => simdi()); d.addEventListener('visibilitychange', () => { if (!d.hidden) durumCek(); });
   setInterval(() => { durumCek(); }, 120000); setTimeout(simdi, 1200);
-  W.AbRobot = { surum: 2, yeni, ac, al, ozet, simdi, kapat, not, liste: () => Object.values(hepsi().k).filter((r) => r && !r.sil), _anahtar: anahtar, _kur: tekKur };
+  W.AbRobot = { surum: 3, yeni, ac, al, ozet, simdi, kapat, not, resim: (id) => (id ? FDB.al(id) : Promise.resolve(null)), liste: () => Object.values(hepsi().k).filter((r) => r && !r.sil), _anahtar: anahtar, _kur: tekKur };
   try { d.dispatchEvent(new CustomEvent('abrobot:hazir')); } catch (e) { /* yok */ }
 })();

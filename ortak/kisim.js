@@ -279,10 +279,11 @@
   }
   function elUygula(el, kim, tur) {
     const s = durumAl(kim) || {}, dz = isaretAl(kim);
-    const by = IS() ? isaretler(kim).filter(bayrakMi)[0] : null, br = by ? (IS().al(by.isaret) || {}).renk || '' : '';   // bayrak işareti (soru, tuzak…): sağ kenarda ince renk çizgisi
+    const HEP = IS() ? isaretler(kim) : [], by = HEP.filter(bayrakMi)[0] || null, du = HEP.filter((k) => !bayrakMi(k))[0] || null, sdK = (k) => Math.max(1, Math.min(3, (k && k.sd) || 2)), br = by ? (IS().al(by.isaret) || {}).renk || '' : '';   // bayrak işareti (soru, tuzak…): sağ kenarda ince renk çizgisi
     if (tur) el.__abksTur = tur; el.__abksKim = kim;
     kendi(() => {
-      if (br) { el.setAttribute('data-abks-e', by.isaret); el.style.setProperty('--abks-e', br); } else if (el.hasAttribute('data-abks-e')) { el.removeAttribute('data-abks-e'); el.style.removeProperty('--abks-e'); }
+      if (br) { el.setAttribute('data-abks-e', by.isaret); el.style.setProperty('--abks-e', br); el.style.setProperty('--abks-ew', [0, 2, 4, 8][sdK(by)] + 'px'); } else if (el.hasAttribute('data-abks-e')) { el.removeAttribute('data-abks-e'); el.style.removeProperty('--abks-e'); el.style.removeProperty('--abks-ew'); }
+      if (dz) el.style.setProperty('--abks-w', [0, 2, 5, 9][sdK(du)] + 'px'); else el.style.removeProperty('--abks-w');
       if (dz) { el.setAttribute('data-abks-d', dz); if (icMi(el)) el.setAttribute('data-abks-ic', ''); else el.removeAttribute('data-abks-ic'); } else { el.removeAttribute('data-abks-d'); el.removeAttribute('data-abks-ic'); }
       if ((s.b | 0) !== (+el.getAttribute('data-abks-b') || 0) || (s.b && turEl(el) === 'sekil')) boyUygula(el, s.b | 0, turEl(el));
       if (s.g) { tutamacKoy(el); el.setAttribute('data-abks-g', ''); } else if (el.hasAttribute('data-abks-g')) { el.removeAttribute('data-abks-g'); tutamacSil(el); }
@@ -476,11 +477,11 @@ html.abt-kapali [data-abks-d]{box-shadow:none!important}
     const I = IS(); if (!I || d.getElementById('abks-stil-is')) return;
     stil();
     const rk = (n, y) => { let t = null; try { t = I.al(DZ_IS[n]); } catch (e) { t = null; } return String(t && t.renk ? t.renk : y).replace(/[^#\w(),.%\s-]/g, ''); };
-    const C = ['', rk(1, '#8e8e93'), rk(2, '#0a84ff'), rk(3, '#34c759')], E = 'inset -2px 0 0 0 var(--abks-e)';
+    const C = ['', rk(1, '#8e8e93'), rk(2, '#0a84ff'), rk(3, '#34c759')], E = 'inset calc(-1*var(--abks-ew,4px)) 0 0 0 var(--abks-e)', SL = 'calc(-1*var(--abks-w,5px)) 0 0 0 ', SI = 'inset var(--abks-w,5px) 0 0 0 ';   // kalınlık = şiddet (1–3)
     let c = `[data-abks-e]{box-shadow:${E}!important}`;
     for (let n = 1; n < 4; n++) {
-      c += `[data-abks-d="${n}"]{box-shadow:-3px 0 0 0 ${C[n]}!important}[data-abks-ic][data-abks-d="${n}"]{box-shadow:inset 3px 0 0 0 ${C[n]}!important}`
-        + `[data-abks-e][data-abks-d="${n}"]{box-shadow:-3px 0 0 0 ${C[n]},${E}!important}[data-abks-e][data-abks-ic][data-abks-d="${n}"]{box-shadow:inset 3px 0 0 0 ${C[n]},${E}!important}`
+      c += `[data-abks-d="${n}"]{box-shadow:${SL}${C[n]}!important}[data-abks-ic][data-abks-d="${n}"]{box-shadow:${SI}${C[n]}!important}`
+        + `[data-abks-e][data-abks-d="${n}"]{box-shadow:${SL}${C[n]},${E}!important}[data-abks-e][data-abks-ic][data-abks-d="${n}"]{box-shadow:${SI}${C[n]},${E}!important}`
         + `.abks button[data-d="${n}"],.abks button[data-e=d${n}][aria-pressed=true]{background:${C[n]}}`;
     }
     c += 'html.abt-kapali [data-abks-e],html.abt-kapali [data-abks-e][data-abks-d],html.abt-kapali [data-abks-e][data-abks-ic][data-abks-d]{box-shadow:none!important}'
@@ -1209,6 +1210,7 @@ html.abt-kapali [data-abks-d]{box-shadow:none!important}
     get acik() { return ACIK; },
     secili: () => SEC.map((s) => s.el),
     goster: () => hepsiniGoster(),
+    isaretBilgi: (el) => { if (kapali() || reactKok()) return null; const k = kisimBul(el); if (!k) return null; const s = secYap(k), I = IS(); return { el: s.el, tur: s.tur, g: { tur: 'tik', hedef: hedefAl(s.kim), sayfa: SAYFA, baslik: baslikYap(s).slice(0, 80), rota: location.hash || undefined, ic: I && I.anlik ? I.anlik(s.el) : undefined } }; },   // «x» hızlı işaret (isaret.js)
     bak: (el) => { const k = kisimBul(el); return k ? secYap(k) : null; },
     durum: () => ({ acik: ACIK, kapali: kapali(), react: reactKok(), sayfa: SAYFA, sec: SEC.map((s) => ({ tur: s.tur, kim: s.kim })), cok: COK, yer: YER, dal: DAL, liste: LISTE ? { yol: LYOL.map((x) => x.ad), kat: Array.from(LISTE.querySelectorAll('.abks-kat')).map((x) => x.textContent), satir: Array.from(LISTE.querySelectorAll('button')).map((x) => x.textContent) } : null, gizli: gizliler().length, odak: !!ODAK, islenen: ISLI.size, saglayici: SAG.map((s) => s.ad), hap: HAP && !HAP.hidden ? (() => { const r = HAP.getBoundingClientRect(); return { x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height), dugme: Array.from(HAP.querySelectorAll('button')).map((b) => b.getAttribute('data-e')) }; })() : null }),
   };
