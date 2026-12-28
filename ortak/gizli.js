@@ -116,6 +116,9 @@
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', hashBak); else hashBak();
   addEventListener('hashchange', hashBak);
 
+  // Podcast ve adım tuşları (ortak/kisa-tus.js): her sayfada; atamalar Ayarlar'dan değişir
+  if (!window.AbKisayol) { const t = d.createElement('script'); t.src = KOK + 'ortak/kisa-tus.js'; t.async = true; (d.head || html).appendChild(t); }
+
   // İçkin medya: anahtarlı cihazda ders sayfalarının içinde ilgili podcast parçası, infografik, slayt (ortak/medya-yerinde.js)
   if (acik && window.top === window && !/\/soru-cozum\/dinle\//.test(location.pathname)) {
     const m = d.createElement('script');

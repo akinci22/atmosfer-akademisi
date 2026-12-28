@@ -1861,45 +1861,38 @@
     zamanOlay();
   }
 
-  // ── klavye: ← → 10 sn · boşluk · [ ] (ve < >) hız · 1 oynat / durdur, 2 yavaşlat, 3 hızlandır · 1 basılıyken 2 / 3 = 10 sn geri / ileri, R = bu saniyeye emoji. Oynatıcı açıkken; yazı alanında ve yüzen pencere odaktayken dokunmaz.
+  // ── klavye: ← → 10 sn · boşluk · [ ] (ve < >) hız (rakam tuşları: kisa-tus.js). Oynatıcı açıkken; yazı alanında ve yüzen pencere odaktayken dokunmaz.
   var bizde = false;   // son etkileşim oynatıcıdaysa duraklatılmışken de oklar / boşluk oynatıcınındır
   function yaziAlani(t) { return !!(t && t.nodeType === 1 && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable)); }
   function kalemde() { try { var A = W.AbKalem; return !!(A && (typeof A.acik === 'function' ? A.acik() : A.acik)); } catch (e) { return false; } }
-  // rakam tuşları: 1 bırakılınca oynatır / durdurur (basılıyken başka tuş kullanıldıysa bırakınca bir şey yapmaz)
-  var bir = null, EMO = ['onemli', 'soru', 'tekrar', 'anladi', 'tuzak', 'fikir', 'goz', 'bakti'];   // bir: { kul, is } = 1 basılı
-  function rakamNo(e) { var m = /^(?:Digit|Numpad)([123])$/.exec(e.code || ''); return /^[123]$/.test(e.key) ? e.key : (m && e.shiftKey ? m[1] : ''); }
-  function emojiBirak() {   // ilk R son kullanılan emojiyi koyar; 1 bırakılmadan yeniden R = sıradaki emoji (aynı saniyede)
+  // rakam tuşları ortak/kisa-tus.js'te (Ayarlar'dan değişir); oynatıcı yalnız işleri verir
+  var emoIs = null, EMO = ['onemli', 'soru', 'tekrar', 'anladi', 'tuzak', 'fikir', 'goz', 'bakti'];
+  function emojiBirak() {   // ilk basış son kullanılan emojiyi koyar; tuş bırakılmadan yeniden basış = sıradaki emoji (aynı saniyede)
     var A = abIsaret(), s = C.simdi; if (!A || !s) return;
-    var o = bir.is, id;
+    var o = emoIs, id;
     if (!o) {
       var t = Math.round(C.t()), i = C.bolumBul(s, t), ad = String((s.bol[i] && s.bol[i].ad) || s.ad || '').slice(0, 80);
       id = al('ak-medya-emoji', EMO[0]); if (EMO.indexOf(id) < 0) id = EMO[0];
-      o = bir.is = { t: t, g: { tur: 'ses', hedef: s.kim + '@' + t, t: t, baslik: ad, alinti: ad.slice(0, 120) } };
+      o = emoIs = { t: t, g: { tur: 'ses', hedef: s.kim + '@' + t, t: t, baslik: ad, alinti: ad.slice(0, 120) } };
     } else { id = EMO[(EMO.indexOf(o.id) + 1) % EMO.length]; if (o.kim) A.kaldir(o.kim); }
     var k = A.koy(Object.assign({ isaret: id }, o.g)); o.id = id; o.kim = k && k.kim; koy('ak-medya-emoji', id);
-    var x = A.al(id); isaretCiz(); ipucu(((x && x.emoji) || '') + ' ' + sn(o.t) + ' · R: sıradaki');
+    var x = A.al(id); isaretCiz(); ipucu(((x && x.emoji) || '') + ' ' + sn(o.t) + ' · yeniden bas: sıradaki');
   }
-  function rakam(e) {
-    if (e.ctrlKey || e.altKey || !C.acik || !C.simdi || kalemde()) { bir = null; return false; }
-    var yol0 = e.composedPath ? e.composedPath() : [e.target], a = d.activeElement;
-    if (yaziAlani(yol0[0]) || yaziAlani(a) || (a && a.closest && a.closest('.abp,.ab-pencere,.abm'))) return false;
-    var n = rakamNo(e), R = bir && /^r$/i.test(e.key);
-    if (!n && !R) return false;
+  function tusUygun(e) {
+    if (!C.acik || !C.simdi) return false;
     // soru sayfasında rakam şık seçer: orada yalnız podcast çalarken ya da son dokunulan oynatıcıyken
-    if (!bir && !C.caliyor() && !bizde && yol0.indexOf(ana) < 0 && d.querySelector('script[src*="ortak/sinav.js"]')) return false;
-    if (n === '1') { if (!e.repeat && !bir) bir = { kul: false, is: null }; }
-    else if (!e.repeat) {
-      if (R) { bir.kul = true; emojiBirak(); }
-      else if (bir) { bir.kul = true; C.atla(n === '2' ? -10 : 10); }
-      else C.hizAdim(n === '2' ? -1 : 1);
-    }
-    bizde = true; e.preventDefault(); e.stopImmediatePropagation(); return true;
+    return C.caliyor() || bizde || (e && e.composedPath && e.composedPath().indexOf(ana) >= 0) || !d.querySelector('script[src*="ortak/sinav.js"]');
   }
-  W.addEventListener('keyup', function (e) { if (!bir || rakamNo(e) !== '1') return; var b = bir; bir = null; if (!b.kul && C.acik && C.simdi) C.oynatDur(); }, true);
-  W.addEventListener('blur', function () { bir = null; });
+  function tusKur() {
+    var K = W.AbKisayol; if (!K || tusKur.ok) return; tusKur.ok = true;
+    function ver(id, f, bitti) { K.kur(id, { uygun: tusUygun, yap: function () { bizde = true; f(); }, bitti: bitti }); }
+    ver('p.oynat', function () { C.oynatDur(); }); ver('p.yavas', function () { C.hizAdim(-1); }); ver('p.hizli', function () { C.hizAdim(1); });
+    ver('p.geri', function () { C.atla(-10); }); ver('p.ileri', function () { C.atla(10); }); ver('p.emoji', emojiBirak, function () { emoIs = null; });
+  }
+  tusKur(); d.addEventListener('abkisayol:hazir', tusKur);
   function tus(e) {
     if (e.defaultPrevented || e.isComposing || e.metaKey) return;
-    if (rakam(e)) return;
+    if (W.AbKisayol && W.AbKisayol.isle(e)) return;
     if (TV && TV.acik()) { TV.tus(e); return; }   // tam ekran görüntüleyici açıkken tuşlar onundur
     if (e.key === 'Escape' && pn && !pn.hidden) {   // Esc: bir üst dal; kökte (ya da çalan yokken) kapatır
       var ud = ustDuzey(pnDuzey); if (ud) duzeyGit(ud); else panelKapat();
