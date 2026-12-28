@@ -675,7 +675,6 @@
     '.gs .gk2{position:absolute;inset:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;display:flex;flex-direction:column;padding:4px 6px 6px}',
     '.gs .gk2 img{display:block;flex:none;width:100%;height:auto;margin:auto 0;cursor:zoom-in;background:#fff;border-radius:6px}',
     '.gs .gk2.sig{overflow:hidden;justify-content:center;align-items:center}.gs .gk2.sig img{width:auto;max-width:100%;max-height:100%;margin:auto}',
-    '.gv.kuc .gs,.gv.kuc .gt,.gv.kuc .gk,.gv.kuc .gb .sy,.gv.kuc .gb .gz{display:none}.gv.kuc .gb{padding-top:0;cursor:pointer}.gv.kuc .gb b{color:var(--s)}',
     '.kt ol{margin:14px 0 0;padding:0 0 0 1.4em;display:grid;gap:6px;font-size:17px;line-height:1.35}.kt ol li::marker{color:var(--v);font-weight:650}.kt .ks{font-size:17px;color:var(--s);margin:0 0 6px}',
     '.tv{position:fixed;inset:0;z-index:2147483200;background:#0b0f17;color:#f3f6fb;touch-action:none;user-select:none;-webkit-user-select:none}',
     '.tvs{position:absolute;inset:0;overflow:hidden;cursor:grab}.tvs:active{cursor:grabbing}',
@@ -711,7 +710,7 @@
     '.tvk{top:auto;bottom:calc(10px + env(safe-area-inset-bottom,0px));transform:none;width:44px;height:46px}.tvk:active{transform:scale(.93)}.tvk.sl{left:8px}.tvk.sg{right:auto;left:56px}',
     '}',
     '@media (min-width:720px){',
-    '.ca{left:50%;right:auto;transform:translateX(-50%);width:min(680px,calc(100vw - 32px));bottom:calc(var(--alt,0px) + 12px);border:1px solid var(--c);border-radius:999px;box-shadow:var(--g);padding:4px 10px;display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;column-gap:10px}',
+    '.ca{z-index:803;left:50%;right:auto;transform:translateX(-50%);width:min(680px,calc(100vw - 32px));bottom:calc(var(--alt,0px) + 12px);border:1px solid var(--c);border-radius:999px;box-shadow:var(--g);padding:4px 10px;display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;column-gap:10px}',
     '.ci{display:contents}.sol{grid-column:1;grid-row:1}.or{grid-column:2;grid-row:1}.or .ba{order:-1;padding:0 4px;min-height:24px}.cz{margin:0 4px}.hz{grid-column:3;grid-row:1}.ci>.b{grid-column:4;grid-row:1}',
     '.cz .yol,.cz .dol{border-radius:4px}',
     '.b{flex:0 0 44px;width:44px;height:44px}.hz .b{flex:0 0 44px;width:44px;height:44px}',
@@ -1336,7 +1335,7 @@
     } else if (pnDuzey === 'gorsel') {
       pnB.textContent = 'Görsel';
       var acik = gorselAcikMi(), o = s.P[C.bolumBul(s, C.t())], A = adaylar(o).slice(0, 7);
-      var tg = katSatir(IK.gorsel, 'Oynatıcıyla birlikte göster', '', function () { GA.acik = !gorselAcikMi(); TEK = null; ELLE = C.simdi ? C.simdi.kim : ELLE; ayarYaz(); gorselCiz(); panelCiz(); }, false);
+      var tg = katSatir(IK.gorsel, 'Oynatıcıyla birlikte göster', '', function () { if (gorselAcikMi()) gorselKapat(); else { gorselAcAyar(); gorselCiz(); panelCiz(); } }, false);
       tg.setAttribute('aria-pressed', String(acik)); tg.appendChild(el('span', 'an')); pg.appendChild(tg);
       var by = el('div', 'sat kat dz'), bik = el('span', 'ik'), bm = el('span', 'm'), be = dug('b mb', IK.eksi, 'Görseli küçült'), ba = dug('b mb', IK.arti, 'Görseli büyüt');
       bik.innerHTML = IK.boyut; bm.appendChild(el('b', '', 'Boyut')); bm.appendChild(el('span', '', 'Kenarından sürükle'));
@@ -1348,7 +1347,7 @@
         pg.appendChild(el('div', 'bb', 'Bu konu için'));
         A.forEach(function (x) {
           var r = katSatir(x.simge || TUR_IK[x.tur] || IK.sahne, x.adT, x.tur === 'kart' ? '' : x.ad + (x.dizi && x.dizi.length > 1 ? ' · s. ' + ((x.i | 0) + 1) : ''), function () {
-            GA.tur = x.tur; GA.acik = true; TEK = null; ELLE = C.simdi ? C.simdi.kim : ELLE; ayarYaz(); G.zorla = { tur: x.tur, ad: x.ad, i: x.i | 0 }; gorselCiz(); panelCiz();
+            GA.tur = x.tur; gorselAcAyar(); G.zorla = { tur: x.tur, ad: x.ad, i: x.i | 0 }; gorselCiz(); panelCiz();
           }, false);
           if (acik && G.sec && G.sec.tur === x.tur && G.sec.ad === x.ad && (G.sec.i | 0) === (x.i | 0)) { r.classList.add('calan'); r.setAttribute('aria-current', 'true'); }
           pg.appendChild(r);
@@ -1458,7 +1457,9 @@
   function ayarYaz() { koy(AYAR_G, JSON.stringify(GA)); }
   // TEK: AbMedya.cal(p, {gorsel:false}) ile o podcast için bu sefer kapalı (kullanıcı ayarı YAZILMAZ; elle açınca kalkar)
   var TEK = null, ELLE = null;   // ELLE: bu sayfada görseli elle açtığı podcast → sayfa yeniden gorsel:false dese de açık kalır
-  function gorselAcikMi() { if (TEK && C.simdi && C.simdi.kim === TEK) return false; return GA.acik !== false; }
+  function gorselAcikMi() { if (TEK && C.simdi && C.simdi.kim === TEK) return false; return GA.acik !== false && !kucukMu(); }
+  function gorselAcAyar() { GA.acik = true; GA.kuc = false; if (yatayTel()) GA.kucY = false; TEK = null; ELLE = C.simdi ? C.simdi.kim : ELLE; ayarYaz(); }
+  function gorselKapat() { if (yatayTel()) GA.kucY = true; else GA.acik = false; ayarYaz(); gorselCiz(); if (pn && !pn.hidden) panelCiz(); }   // 28 Ara: küçülünce çubuk KALMAZ, görsel bütünüyle kapanır (geri: ⋯ › Görsel)
   var SAGLAYICI = [];
   function baglam(o) { return { podcast: o.ses.kim, ders: o.ses.ders, parca: o.bi, ad: o.ad, oz: o.oz, t: o.t, son: o.son, k: o.k.slice(), an: o.an.slice(), podcastAd: o.ses.ad, toplam: o.ses.bol.length }; }
   function adaylar(o) {
@@ -1481,11 +1482,10 @@
     return L;
   }
   var gv = el('div', 'gv'); gv.hidden = true; gv.setAttribute('role', 'region'); gv.setAttribute('aria-label', 'Konunun görseli');
-  var gt = el('div', 'gt'), gk = el('div', 'gk'), gb = el('div', 'gb'), gbB = el('b'), gGeri = dug('b gz', IK.sol, 'Önceki sayfa'), gSy = el('span', 'sy'), gIleri = dug('b gz', IK.sag, 'Sonraki sayfa'), gPen = dug('b', IK.boyut, 'Büyük aç (tam ekran)'), gKuc = dug('b', IK.asagi, 'Görseli küçült'), gs = el('div', 'gs');
+  var gt = el('div', 'gt'), gk = el('div', 'gk'), gb = el('div', 'gb'), gbB = el('b'), gGeri = dug('b gz', IK.sol, 'Önceki sayfa'), gSy = el('span', 'sy'), gIleri = dug('b gz', IK.sag, 'Sonraki sayfa'), gPen = dug('b', IK.boyut, 'Büyük aç (tam ekran)'), gKuc = dug('b', IK.kapat, 'Görseli kapat'), gs = el('div', 'gs');
   gt.tabIndex = 0; gt.setAttribute('role', 'separator'); gt.setAttribute('aria-orientation', 'horizontal'); etiket(gt, 'Görsel alanının boyu: sürükle ya da ↑ ↓');
   gk.tabIndex = 0; gk.setAttribute('role', 'separator'); etiket(gk, 'Görsel alanının eni ve boyu: sürükle');
   [gbB, gGeri, gSy, gIleri, gPen, gKuc].forEach(function (x) { gb.appendChild(x); });
-  gbB.onclick = function () { if (gv.classList.contains('kuc')) kucKoy(false); };   // küçükken başlığa dokunmak açar
   gv.appendChild(gt); gv.appendChild(gk); gv.appendChild(gb); gv.appendChild(gs); AR.appendChild(gv);
   var G = { aday: [], sec: null, i: 0, tutucu: null, o: null, kap: null, zorla: null, ar: {} };   // ar: görsel adresi → en/boy oranı (alan görsele göre boylanır)
   function gorselBirak() {
@@ -1497,30 +1497,20 @@
   // ── okunur varsayılan boy (onarım): YATAY görsel alanın içine BÜTÜNÜYLE sığar (kesik yok, iç sürme yok) ve alan görselin
   // boyuna göre küçülür (üstte / altta boş bant yok, sayfanın daha azı örtülür). Masada alan yüksekliği ekranın %50'si, telefonda %45'i;
   // eni masada en çok 1100 px. DİKEY görsel genişliğe sığar, alan içinde aşağı sürülür (masada eni en çok 720 px). Kart / çizim: masada
-  // en çok 760 px, telefonda ekranın %34'ü. Yatay telefonda (kısa ekran) alan KÜÇÜK gelir: yalnız başlık satırı; dokununca açılır,
-  // ⤢ tam ekran görüntüleyici yatay infografiği bütün ekranla gösterir. Elle verilen boy (tutamak) saklanır; küçük / açık da saklanır.
+  // en çok 760 px, telefonda ekranın %34'ü. Yatay telefonda (kısa ekran) alan KAPALI gelir (⋯ › Görsel açar),
+  // ⤢ tam ekran görüntüleyici yatay infografiği bütün ekranla gösterir. Elle verilen boy (tutamak) saklanır; kapalı / açık da saklanır.
   function yatayTel() { return innerHeight < 520 && innerWidth > innerHeight; }
   function kucukMu() { return yatayTel() ? GA.kucY !== false : GA.kuc === true; }
-  function kucKoy(v) {
-    if (yatayTel()) GA.kucY = !!v; else GA.kuc = !!v;
-    ayarYaz(); gorselBoyKoy(); yerlesim();
-  }
-  gKuc.onclick = function () { kucKoy(!gv.classList.contains('kuc')); };
+  gKuc.onclick = gorselKapat;
   function gorselBoyKoy() {
     var H = innerHeight, G2 = d.documentElement.clientWidth, cah = ca.hidden ? 0 : ca.offsetHeight, hdr = gb.offsetHeight || 48;
-    var kuc = kucukMu();
-    if (gv.classList.contains('kuc') !== kuc) {
-      gv.classList.toggle('kuc', kuc);
-      gKuc.innerHTML = kuc ? IK.yukari : IK.asagi; etiket(gKuc, kuc ? 'Görseli aç' : 'Görseli küçült');
-    }
     var enCok = Math.max(150, H - S.alt - cah - (dar() ? 96 : 110)), pb = dar() ? 14 : 0;   // pb: telefonda gv'nin alt boş payı (çizginin dokunma bandı)
     // telefonda görsel + çubuk birlikte ekranın yarısını geçmesin (320×640 gibi kısa ekranda alan biraz küçülür; 390×844'te değişmez)
     var hVars = dar() ? Math.min(Math.round(H * 0.45), Math.round(H * 0.5) - cah - 14) : Math.round(H * 0.5);
     var hMax = Math.round(sinir(GA.h || hVars, 130, enCok));
     var wMax = Math.round(sinir(GA.w || Math.min(1100, G2 - 32), 280, Math.max(280, G2 - 32)));
     var a = G.sec, ar = a && a.dizi && a.dizi[G.i] ? (G.ar[a.dizi[G.i].url] || 0) : 0, h = hMax, w = wMax, sig = false;
-    if (kuc) { h = hdr + 2 + pb; w = Math.min(wMax, 560); }
-    else if (ar >= 1.05) {   // yatay: bütünü görünür
+    if (ar >= 1.05) {   // yatay: bütünü görünür
       var iw = Math.max(120, Math.min(wMax - 12, (hMax - hdr - 10 - pb) * ar));
       if (dar()) iw = Math.min(G2 - 12, (hMax - hdr - 10 - pb) * ar);
       h = Math.round(iw / ar + hdr + 10 + pb); w = Math.round(iw + 12); sig = true;
@@ -1577,7 +1567,7 @@
     return k;
   }
   function gorselBoyAdim(yon) {
-    if (gv.hidden) { GA.acik = true; TEK = null; ELLE = C.simdi ? C.simdi.kim : ELLE; ayarYaz(); gorselCiz(); }
+    if (gv.hidden) { gorselAcAyar(); gorselCiz(); }
     GA.h = gv.offsetHeight + yon * 70; if (!dar()) GA.w = gv.offsetWidth + yon * 110;
     gorselBoyKoy(); GA.h = gv.offsetHeight; if (!dar()) GA.w = gv.offsetWidth; ayarYaz(); yerlesim();
   }
@@ -1810,7 +1800,6 @@
       else if (kk === '-' || kk === '_') zum(s / 1.25);
       else if (kk === '0') sigdir();
       else if (kk === '1') zum(s1());
-      else if ((kk === '2' || kk === '3') && !e.ctrlKey && !e.altKey && !e.shiftKey && C.simdi) C.hizAdim(kk === '2' ? 1 : -1);
       else if (kk === ' ' || kk === 'Spacebar') { if (!e.repeat && C.simdi) C.oynatDur(); }
       else yut = false;
       if (yut) { e.preventDefault(); e.stopPropagation(); }
@@ -1872,12 +1861,45 @@
     zamanOlay();
   }
 
-  // ── klavye: ← → 10 sn · boşluk · [ ] (ve < >) hız · 2 hızlandır, 3 yavaşlat. Oynatıcı açıkken; yazı alanında ve yüzen pencere odaktayken dokunmaz.
+  // ── klavye: ← → 10 sn · boşluk · [ ] (ve < >) hız · 1 oynat / durdur, 2 yavaşlat, 3 hızlandır · 1 basılıyken 2 / 3 = 10 sn geri / ileri, R = bu saniyeye emoji. Oynatıcı açıkken; yazı alanında ve yüzen pencere odaktayken dokunmaz.
   var bizde = false;   // son etkileşim oynatıcıdaysa duraklatılmışken de oklar / boşluk oynatıcınındır
   function yaziAlani(t) { return !!(t && t.nodeType === 1 && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable)); }
   function kalemde() { try { var A = W.AbKalem; return !!(A && (typeof A.acik === 'function' ? A.acik() : A.acik)); } catch (e) { return false; } }
+  // rakam tuşları: 1 bırakılınca oynatır / durdurur (basılıyken başka tuş kullanıldıysa bırakınca bir şey yapmaz)
+  var bir = null, EMO = ['onemli', 'soru', 'tekrar', 'anladi', 'tuzak', 'fikir', 'goz', 'bakti'];   // bir: { kul, is } = 1 basılı
+  function rakamNo(e) { var m = /^(?:Digit|Numpad)([123])$/.exec(e.code || ''); return /^[123]$/.test(e.key) ? e.key : (m && e.shiftKey ? m[1] : ''); }
+  function emojiBirak() {   // ilk R son kullanılan emojiyi koyar; 1 bırakılmadan yeniden R = sıradaki emoji (aynı saniyede)
+    var A = abIsaret(), s = C.simdi; if (!A || !s) return;
+    var o = bir.is, id;
+    if (!o) {
+      var t = Math.round(C.t()), i = C.bolumBul(s, t), ad = String((s.bol[i] && s.bol[i].ad) || s.ad || '').slice(0, 80);
+      id = al('ak-medya-emoji', EMO[0]); if (EMO.indexOf(id) < 0) id = EMO[0];
+      o = bir.is = { t: t, g: { tur: 'ses', hedef: s.kim + '@' + t, t: t, baslik: ad, alinti: ad.slice(0, 120) } };
+    } else { id = EMO[(EMO.indexOf(o.id) + 1) % EMO.length]; if (o.kim) A.kaldir(o.kim); }
+    var k = A.koy(Object.assign({ isaret: id }, o.g)); o.id = id; o.kim = k && k.kim; koy('ak-medya-emoji', id);
+    var x = A.al(id); isaretCiz(); ipucu(((x && x.emoji) || '') + ' ' + sn(o.t) + ' · R: sıradaki');
+  }
+  function rakam(e) {
+    if (e.ctrlKey || e.altKey || !C.acik || !C.simdi || kalemde()) { bir = null; return false; }
+    var yol0 = e.composedPath ? e.composedPath() : [e.target], a = d.activeElement;
+    if (yaziAlani(yol0[0]) || yaziAlani(a) || (a && a.closest && a.closest('.abp,.ab-pencere,.abm'))) return false;
+    var n = rakamNo(e), R = bir && /^r$/i.test(e.key);
+    if (!n && !R) return false;
+    // soru sayfasında rakam şık seçer: orada yalnız podcast çalarken ya da son dokunulan oynatıcıyken
+    if (!bir && !C.caliyor() && !bizde && yol0.indexOf(ana) < 0 && d.querySelector('script[src*="ortak/sinav.js"]')) return false;
+    if (n === '1') { if (!e.repeat && !bir) bir = { kul: false, is: null }; }
+    else if (!e.repeat) {
+      if (R) { bir.kul = true; emojiBirak(); }
+      else if (bir) { bir.kul = true; C.atla(n === '2' ? -10 : 10); }
+      else C.hizAdim(n === '2' ? -1 : 1);
+    }
+    bizde = true; e.preventDefault(); e.stopImmediatePropagation(); return true;
+  }
+  W.addEventListener('keyup', function (e) { if (!bir || rakamNo(e) !== '1') return; var b = bir; bir = null; if (!b.kul && C.acik && C.simdi) C.oynatDur(); }, true);
+  W.addEventListener('blur', function () { bir = null; });
   function tus(e) {
     if (e.defaultPrevented || e.isComposing || e.metaKey) return;
+    if (rakam(e)) return;
     if (TV && TV.acik()) { TV.tus(e); return; }   // tam ekran görüntüleyici açıkken tuşlar onundur
     if (e.key === 'Escape' && pn && !pn.hidden) {   // Esc: bir üst dal; kökte (ya da çalan yokken) kapatır
       var ud = ustDuzey(pnDuzey); if (ud) duzeyGit(ud); else panelKapat();
@@ -1894,7 +1916,6 @@
     var icte = yol0.indexOf(ana) >= 0, k = e.key, yut = false;
     if (k === '[' || k === '<') { C.hizAdim(-1); yut = true; }
     else if (k === ']' || k === '>') { C.hizAdim(1); yut = true; }
-    else if ((k === '2' || k === '3') && !e.shiftKey && !kalemde() && (C.caliyor() || bizde || icte)) { C.hizAdim(k === '2' ? 1 : -1); yut = true; }   // 2 hızlandır · 3 yavaşlat (kalem açıkken rakamlar renktir)
     else if (e.shiftKey && (k === 'ArrowLeft' || k === 'ArrowRight') && (C.caliyor() || bizde || icte)) { C.konuKomsu(k === 'ArrowLeft' ? -1 : 1); yut = true; }
     else if (e.shiftKey && !icte) return;
     else if (C.caliyor() || bizde || icte) {
@@ -1965,7 +1986,7 @@
       // saglayici(baglam) → [{ tur, ad, simge? (24×24 SVG iç çizimi), oncelik? (varsayılan 50; slayt ≈ 20–39), url | ciz(kap, baglam) → { dur() }? }]
       // baglam: { podcast, ders, parca, ad, oz, t, son, k: [konu kimlikleri], an: [anahtar sözcükler], podcastAd, toplam }
       ekle: function (f) { if (typeof f === 'function' && SAGLAYICI.indexOf(f) < 0) { SAGLAYICI.push(f); API.gorsel.yenile(); } },
-      ac: function () { GA.acik = true; TEK = null; ELLE = C.simdi ? C.simdi.kim : ELLE; ayarYaz(); gorselCiz(); },
+      ac: function () { gorselAcAyar(); gorselCiz(); },
       kapat: function () { GA.acik = false; ayarYaz(); gorselCiz(); },
       yenile: function () { if (pn && !pn.hidden) panelCiz(); gorselCiz(); }   // aday listesi her çizimde yeniden kurulur
     }
@@ -2003,7 +2024,7 @@
     C.abone(guncelle, W);
     W.addEventListener('pagehide', function () { try { C.sonYaz(); } catch (e) { /* yok */ } C.birak(guncelle); itmeGeri(); });
     W.addEventListener('pageshow', function (e) { if (e.persisted) { C.birak(guncelle); C.abone(guncelle, W); guncelle(); yerlesim(); } });
-    W.addEventListener('resize', function () { setTimeout(yerlesim, 150); });
+    W.addEventListener('resize', function () { setTimeout(function () { if (gv.hidden === gorselAcikMi()) gorselCiz(); else yerlesim(); }, 150); });
     if (W.ResizeObserver) { try { new ResizeObserver(function () { yerlesim(); }).observe(ca); } catch (e) { /* yok */ } }
     try { new MutationObserver(function () { setTimeout(temaKoy, 30); }).observe(d.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class', 'style'] }); } catch (e) { /* yok */ }
     if (W.matchMedia) { try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', temaKoy); matchMedia('(min-width: 720px)').addEventListener('change', yerlesim); } catch (e) { /* eski tarayıcı */ } }
