@@ -9,6 +9,7 @@ window.ADIMLAR = [
       '<b>28–29 Kasım 2016:</b> 75 mm yağış, tepe debi yalnız 11 m³/s.',
       'HEC-HMS modelini Şubat’ta kalibre ettim, Kasım’da sınadım. Farkın nedenini aradım.',
     ],
+    kunye: { veri: 'Saatlik yağış ve debi: Dikici, Bakırcı ve Gülbaz’ın yayınları', yontem: 'Şubat olayıyla kalibrasyon, Kasım olayıyla doğrulama (HEC-HMS 4.14)', makale: ['dikici', 'bakirci', 'gulbaz'] },
     soru: 'Soruyu bu iki olay üzerinden kurmam uygun mu?',
     onerim: 'İkisinin de saatlik yağışı ve ölçülmüş debisi yayımlandığı için bu olayları seçtim.',
   },
@@ -21,6 +22,7 @@ window.ADIMLAR = [
       'Arazi haritası 2021’e ait. İstanbul Havalimanı 2018’de açıldı, 2016’da orası şantiyeydi.',
       'Bu yüzden o alanı (üst havzanın %15’i) yapılaşmış yerine <b>çıplak toprak</b> saydım.',
     ],
+    kunye: { veri: 'Copernicus GLO-30 yükseklik (30 m), ESA WorldCover 2021 arazi örtüsü (10 m)', yontem: 'Çukur doldurma, D8 akış yönü, akış birikimi; çıkış noktası Pirinççi köprüsü', makale: ['dem', 'worldcover', 'dikici'] },
     soru: 'Havalimanı alanını elle değiştirmem kabul edilebilir mi, yoksa 2016’ya yakın başka bir arazi haritası mı kullanmalıyım?',
     onerim: 'Değişikliği raporda gerekçesiyle yazdım ve böyle bırakmayı düşünüyorum.',
   },
@@ -33,6 +35,7 @@ window.ADIMLAR = [
       'Şubat debisini iki kaynakta karşılaştırdım: aynı saatlerde fark en çok 0,1 m³/s.',
       'Grafiklerde tarih yok, yalnız saat numarası var. Saati Sarıyer istasyonunun 6 saatlik yağışıyla eşleştirdim.',
     ],
+    kunye: { veri: 'Şubat debisi: Bakırcı ve Gülbaz vd. · yağış ve Kasım debisi: Dikici · Sarıyer SYNOP raporları (OGIMET)', yontem: 'PDF’teki vektör çizimden nokta okuma; saat için 6 saatlik toplamların karşılaştırılması', makale: ['dikici', 'bakirci', 'gulbaz'] },
     kaynak: [
       { ozet: 'Şubat debisi iki ayrı yayında aynı: Bakırcı (2022) ve Gülbaz vd. (2017)', gor: ['b45', 'g4'], alt: 'Bakırcı (2022), Şekil 4.5, s. 75 · Gülbaz vd. (2017), Şekil 4, s. 6116' },
       { ozet: 'Aynı olayın 47 m³/s’lik bir sürümü de var: Dikici (2016)', gor: ['d312'], alt: 'Dikici (2016), Şekil 3.12, s. 81. Üç kaynak 42–43 m³/s’de birleştiği için bunu kullanmadım, raporda belirsizlik olarak gösterdim.' },
@@ -50,6 +53,7 @@ window.ADIMLAR = [
       '<b>Kasım:</b> DSİ 6,2, tezdeki grafik 11,2 m³/s. Neredeyse iki kat.',
       'Toplam akış da DSİ’de daha düşük: Şubat’ta %20, Kasım’da %34.',
     ],
+    kunye: { veri: 'DSİ akım gözlem yıllığı, istasyon D02A047 (Molova D. Pirinççiköy)', yontem: 'Tepe debi ve olay boyunca toplam akışın karşılaştırılması', makale: ['dsi', 'dikici'] },
     kaynak: [
       { ozet: 'Tezdeki debi, o dönemde istasyonda yapılan ölçümlere dayanıyor (su yüksekliği + anahtar eğri)', alinti: '“…akım gözlem istasyonunda, son 6 aydır özellikle meteorolojiyi de takip ederek sürekli akım ölçümleri alındı.”', gor: ['d315'], alt: 'Dikici (2016), s. 106 ve Şekil 3.15, s. 82' },
     ],
@@ -65,6 +69,7 @@ window.ADIMLAR = [
       'Kayıp için ikisinde de SCS eğri numarası (CN) kullandım.',
       'Birim hidrograf, akarsu ötelemesi ve başlangıç kaybı (Ia) deneyler arasında farklı.',
     ],
+    kunye: { veri: 'Aynı havza, aynı ölçülen yağış, 10 dakikalık adım', yontem: 'Deney 1: SCS birim hidrograf + gecikme · Deney 2: Clark + Muskingum–Cunge', makale: ['tr55', 'hawkins', 'cunge', 'hms'] },
     takildim: 'Deney 2’de üç şeyi birden değiştirdim. Sonuçtaki farkın hangisinden geldiğini tam ayıramıyorum.',
     soru: 'İki deney arasında yalnız bir yöntemi değiştirdiğim ek bir koşu gerekir mi, yoksa bu düzen ödev için yeterli mi?',
     onerim: 'İki deneyin farkı, yağış ve toprak neminin etkisinden küçük çıktı. Bu yüzden böyle bırakmayı düşünüyorum.',
@@ -74,10 +79,11 @@ window.ADIMLAR = [
     gorsel: 'kalibrasyon',
     yaptim: [
       'Yalnız harita değerleriyle hacim doğru çıktı ama tepe 2–3 saat erken geldi.',
-      '214 HEC-HMS koşusuyla kalibre ettim. Tepe saati ölçümle aynı oldu.',
+      'Her deneyi 214 HEC-HMS koşusuyla kalibre ettim. Tepe saati ölçümle aynı oldu.',
       'NSE: Deney 1’de 0,66 → <b>0,99</b>, Deney 2’de 0,90 → <b>0,96</b>.',
       'CN neredeyse hiç değişmedi. Toplanma süresi (Tc) Kirpich değerinin 1,8 ve 1,5 katına çıktı.',
     ],
+    kunye: { veri: 'Şubat 2016 saatlik debisi', yontem: 'Deney başına 214 koşu: önce geniş tarama, sonra en iyilerin çevresi. Ölçüt: NSE, hacim ve tepe hatası', makale: ['kirpich', 'nash', 'moriasi', 'bakirci'] },
     kaynak: [
       { ozet: 'Aynı olayda Bakırcı’nın HEC-HMS kalibrasyonu: NSE 0,97', gor: ['b45'], alt: 'Bakırcı (2022), Şekil 4.5, s. 75; NSE değeri s. 74’te.' },
     ],
@@ -93,6 +99,7 @@ window.ADIMLAR = [
       'Toplam CN’ye çevirince ikisi de 76,6 oluyor. Yani Şubat olayı ikisini ayıramıyor.',
       'Kasım ayırıyor: %23 geçirimsiz alan tek başına en az 17 mm akış verirdi, ölçülen toplam 8,8 mm.',
     ],
+    kunye: { veri: 'WorldCover’daki yapılaşmış alan (2016’ya göre düzeltilmiş)', yontem: 'Sutherland bağıntısı, EIA = 0,1 · TIA¹·⁵', makale: ['sutherland', 'bakirci'] },
     kaynak: [
       { ozet: 'Bakırcı’nın kalibrasyon sonrası değerleri: 2016 için CN 70,15 ve %23,16', gor: ['b410'], alt: 'Bakırcı (2022), Tablo 4.10, s. 75' },
     ],
@@ -108,6 +115,7 @@ window.ADIMLAR = [
       'CN yöntemindeki S’yi (toprağın tutabileceği su) bu oranla büyüttüm.',
       'Tepe 20 ve 21 m³/s’ye indi. Tepe hatasının %69–76’sı gitti ama NSE hâlâ 0,03 ve −0,71.',
     ],
+    kunye: { veri: 'ERA5-Land toprak nemi, üst 1 metre', yontem: 'S değerinin boş hacim oranıyla (2,37) çarpılması; öteki katsayılar aynı', makale: ['brocca', 'era5land'] },
     takildim: 'Ölçümü tutturmak için S’nin 2,4 değil, 3–4 kat büyümesi gerekiyor. Kalan farkı açıklayamıyorum.',
     soru: 'S’yi toprak neminin oranıyla böyle ölçeklemek uygun mu?',
     onerim: 'Sonucu “toprak nemi farkın çoğunu açıklıyor, tamamını değil” diye yazdım. Dayanağım Brocca vd. (2009): toprak ıslandıkça S doğrusal azalıyor.',
@@ -121,6 +129,7 @@ window.ADIMLAR = [
       'Şubat’ta bu katmandaki boş hacim (102 mm) kalibre edilen S ile aynı büyüklükte.',
       'Olaydan önceki 5 günlük yağış iki olayda da azdı, farkı açıklamıyor.',
     ],
+    kunye: { veri: 'ERA5-Land toprak katmanları (0–28, 0–100, 0–289 cm)', yontem: 'Her derinlik için Kasım / Şubat boş hacim oranı', makale: ['era5land', 'brocca'] },
     takildim: 'Üç oranın en büyüğü 1 metrede çıkıyor. Sonuca göre seçmişim gibi görünmesinden çekiniyorum.',
     soru: '1 metre seçimini bu iki gerekçeyle savunabilir miyim, yoksa üç derinliğin sonucunu da mı vermeliyim?',
     onerim: 'Raporda üç oranı da yazdım, modeli yalnız 1 metre için koşturdum.',
@@ -133,6 +142,7 @@ window.ADIMLAR = [
       'Ölçülen saatlik debide tek tepe var. İkinci parça (yaklaşık 22 mm) neredeyse hiç görünmüyor.',
       'DSİ’nin günlük debisi 30 Kasım’da daha yüksek: 2,7’ye karşı 1,3 m³/s. Farkın bir kısmı ölçüm serisinden gelebilir.',
     ],
+    kunye: { veri: 'Dikici’nin saatlik debisi, DSİ’nin günlük debisi', yontem: 'Model ile ölçümün tepe tepe karşılaştırılması', makale: ['dikici', 'dsi', 'hms'] },
     kaynak: [
       { ozet: 'Dikici aynı olayı MIKE 11 NAM ile tek tepeli buldu ve doğrulandığını yazdı', alinti: '“…bulunan hidrograf büyük oranda örtüştü ve doğrulama sağlanmış oldu.”', gor: ['d416'], alt: 'Dikici (2016), Şekil 4.16, s. 111. NAM, toprak nemini zaman içinde izleyen bir model.' },
     ],
@@ -149,6 +159,7 @@ window.ADIMLAR = [
       'Tepe debi Deney 1’de 40’tan 8’e, Deney 2’de 38’den 11 m³/s’ye düşüyor.',
       'Kasım’da toplamlar yakın (71 ve 75 mm), ama ERA5 yağışı daha uzun süreye yayıyor.',
     ],
+    kunye: { veri: 'ERA5 saatlik yağışı, alt havza ortalaması', yontem: 'Kalibre edilmiş modeli ERA5 yağışıyla yeniden koşma', makale: ['era5'] },
     soru: 'Ana koşularda ölçülen yağışı, karşılaştırmada ERA5’i kullanmam ödevin istediği düzene uyuyor mu?',
     onerim: 'Kalibrasyonu ölçülen yağışla yaptım, ERA5’i ayrı bir deney olarak raporladım.',
   },
@@ -162,3 +173,20 @@ window.ADIMLAR = [
     soru: 'Teslimden önce mutlaka düzeltmemi istediğiniz bir yer var mı? Yapay zekâ notunu başka türlü yazmamı ister misiniz?',
   },
 ];
+
+// Kaynaklar (her adımda bağ olarak görünür; tam liste raporun sonunda)
+window.MAKALE = {
+  dikici: ['Dikici (2016), doktora tezi', 'https://avesis.istanbul.edu.tr/file?id=dc0212f8-1d67-43a0-8798-c62b14589770'],
+  bakirci: ['Bakırcı (2022), yüksek lisans tezi', 'https://avesis.iuc.edu.tr/file?id=a6e8ba26-3c1c-4b41-8bf4-ec229c2e5dc9'],
+  gulbaz: ['Gülbaz vd. (2017)', 'https://avesis.iuc.edu.tr/publication/details/39fe1166-d90c-4968-a77f-b18009b1ce4e/oai/document.pdf'],
+  dsi: ['DSİ akım gözlem yıllıkları', 'https://dsi.gov.tr/Sayfa/Detay/744'],
+  dem: ['Copernicus GLO-30', 'https://doi.org/10.5270/ESA-c5d3d65'],
+  worldcover: ['Zanaga vd. (2022), WorldCover', 'https://doi.org/10.5281/zenodo.7254221'],
+  tr55: ['USDA-SCS (1986), TR-55'], hawkins: ['Hawkins vd. (2002)'], kirpich: ['Kirpich (1940)'], sutherland: ['Sutherland (1995)'], brocca: ['Brocca vd. (2009)'],
+  cunge: ['Cunge (1969)', 'https://doi.org/10.1080/00221686909500264'],
+  hms: ['HEC-HMS kılavuzu', 'https://www.hec.usace.army.mil/confluence/hmsdocs'],
+  nash: ['Nash ve Sutcliffe (1970)', 'https://doi.org/10.1016/0022-1694(70)90255-6'],
+  moriasi: ['Moriasi vd. (2007)', 'https://doi.org/10.13031/2013.23153'],
+  era5: ['Hersbach vd. (2020), ERA5', 'https://doi.org/10.1002/qj.3803'],
+  era5land: ['Muñoz-Sabater vd. (2021), ERA5-Land', 'https://doi.org/10.5194/essd-13-4349-2021'],
+};

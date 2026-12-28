@@ -71,3 +71,4 @@ td.f{background:var(--acikturuncu)}
 @media (max-width:560px){main{padding:18px 16px 26px}.kutu{padding:13px}.buyuk b{font-size:20px}.ust{gap:8px}.ince{display:none}.mesaj.yanit{margin-left:12px}.soru{padding:14px}}
 .dis #tam,.dis .ab-ev{display:none}
 .dis .ust{padding-left:max(18px,calc((100vw - 1500px)/2))}
+.kunye{display:grid;grid-template-columns:auto 1fr;gap:7px 14px;margin:12px 0 0;padding:12px 14px;border:1px solid var(--cizgi);border-radius:12px;background:var(--kart);font-size:16px}.kunye dt{color:var(--ikinci);font-weight:600}.kunye dd{margin:0;min-width:0;overflow-wrap:anywhere}.kunye a{color:var(--mavi)}

@@ -2,7 +2,6 @@
   'use strict';
   const A = window.ADIMLAR, V = window.VERI, $ = (s, k = document) => k.querySelector(s);
   const API = (/[?&]api=test\b/.test(location.search) ? 'https://atmosfer-geri.yolhava-fb1907.workers.dev/g/test' : 'https://atmosfer-geri.yolhava-fb1907.workers.dev/g/hidro-316-gorus');
-  const IZLE = '../proje-izle/#/';
   const R = { olcum: '#111827', d1: '#1d5fd6', d2: '#e0701a', gri: '#8a94a6', su: '#2f9e8f' };
   const sakla = { al(k) { try { return localStorage.getItem('g316:' + k) || ''; } catch (e) { return ''; } }, koy(k, v) { try { v ? localStorage.setItem('g316:' + k, v) : localStorage.removeItem('g316:' + k); } catch (e) { /* özel pencere */ } } };
   let anahtar = sakla.al('anahtar');
@@ -139,7 +138,8 @@
   function ciz() {
     const a = A[no], sol = el('div', { class: 'kutu gorsel' }), solk = el('div', {}, sol), sag = el('div');
     sol.append(...[].concat(GORSEL[a.gorsel]()));
-    sag.append(el('div', { class: 'kutu' }, el('p', { class: 'etiket' }, a.id === 'son' ? 'Not' : 'Ne yaptım'), el('ul', { class: 'yap' }, ...a.yaptim.map((m) => el('li', { html: m }))), a.izle ? el('a', { class: 'izle', href: IZLE + a.izle[0], target: '_blank', rel: 'noopener' }, 'Hareketli anlatım: ' + a.izle[1] + ' ↗') : null));
+    sag.append(el('div', { class: 'kutu' }, el('p', { class: 'etiket' }, a.id === 'son' ? 'Not' : 'Ne yaptım'), el('ul', { class: 'yap' }, ...a.yaptim.map((m) => el('li', { html: m })))));
+    if (a.kunye) solk.append(el('dl', { class: 'kunye' }, el('dt', {}, 'Veri'), el('dd', {}, a.kunye.veri), el('dt', {}, 'Yöntem'), el('dd', {}, a.kunye.yontem), el('dt', {}, 'Kaynak'), el('dd', {}, ...a.kunye.makale.flatMap((m, i) => { const [ad, u] = MAKALE[m]; return [i ? ' · ' : '', u ? el('a', { href: u, target: '_blank', rel: 'noopener' }, ad) : ad]; }))));
     for (const k of a.kaynak || []) solk.append(el('details', { class: 'kaynak' }, el('summary', {}, k.ozet), el('div', { class: 'ic' }, k.alinti ? el('blockquote', {}, k.alinti) : null, ...k.gor.map((g) => resim(g, k.ozet)), el('span', { class: 'not', style: 'margin:0' }, k.alt))));
     if (a.takildim) sag.append(el('div', { class: 'takil' }, el('p', { class: 'etiket' }, 'Takıldığım yer'), el('div', {}, a.takildim)));
     sag.append(el('section', { class: 'soru' }, el('p', { class: 'etiket' }, a.oncelik ? 'Sorum (öncelikli)' : 'Sorum'), el('h2', {}, a.soru), a.onerim ? el('p', { class: 'oner' }, a.onerim) : null, cevapKutusu(a), el('div', { class: 'mesajlar', id: 'mesajlar' })));
