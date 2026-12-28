@@ -23,7 +23,6 @@ window.ADIMLAR = [
     ],
     soru: 'Havalimanı alanını elle değiştirmem kabul edilebilir mi, yoksa 2016’ya yakın başka bir arazi haritası mı kullanmalıyım?',
     onerim: 'Değişikliği raporda gerekçesiyle yazdım ve böyle bırakmayı düşünüyorum.',
-    izle: ['a11phavza/6', '2021’den 2016’ya dönüş'],
   },
   {
     id: 'veri', ad: 'Yağış ve debi nereden geldi', kisa: 'Değerleri tezlerdeki grafiklerden okudum',
@@ -41,7 +40,6 @@ window.ADIMLAR = [
     ],
     soru: 'Ham tablo bulamadığım için değerleri grafikten okudum. Bunu sınırlılık olarak yazmam yeterli mi?',
     onerim: 'Yöntemi ve hata payını raporda açıkça yazdım. Şubat değerlerini ayrıca resmî kayıtla karşılaştırdım (sonraki adım).',
-    izle: ['a11pveri/5', 'grafikten sayı okuma'],
   },
   {
     id: 'dsi', ad: 'Resmî kayıtla karşılaştırma', kisa: 'Şubat tutuyor, Kasım tutmuyor', oncelik: 1,
@@ -70,7 +68,6 @@ window.ADIMLAR = [
     takildim: 'Deney 2’de üç şeyi birden değiştirdim. Sonuçtaki farkın hangisinden geldiğini tam ayıramıyorum.',
     soru: 'İki deney arasında yalnız bir yöntemi değiştirdiğim ek bir koşu gerekir mi, yoksa bu düzen ödev için yeterli mi?',
     onerim: 'İki deneyin farkı, yağış ve toprak neminin etkisinden küçük çıktı. Bu yüzden böyle bırakmayı düşünüyorum.',
-    izle: ['a11phavza/13', 'Clark yöntemi'],
   },
   {
     id: 'kalibrasyon', ad: 'Şubat: kalibrasyon', kisa: 'NSE 0,99 ve 0,96, ama Tc 1,5–1,8 kat uzadı',
@@ -86,7 +83,6 @@ window.ADIMLAR = [
     ],
     soru: 'Tc’nin Kirpich’e göre 1,8 kat uzun çıkması sizce makul mü?',
     onerim: 'Kirpich küçük ve dik havzalar için türetilmiş. Alibeyköy büyük, yatık (eğim 0,003) ve ormanlık. Raporda uzamayı böyle açıkladım.',
-    izle: ['a11pmodel/6', 'Tc neden uzadı'],
   },
   {
     id: 'gecirimsiz', ad: 'Geçirimsiz alan', kisa: 'Bakırcı %23, ben %2,5 kullandım',
@@ -102,7 +98,6 @@ window.ADIMLAR = [
     ],
     soru: 'Bağlı geçirimsiz alanı Sutherland (1995) bağıntısıyla (EIA = 0,1 · TIA¹·⁵) hesaplamam uygun mu?',
     onerim: 'Kasım ölçümü küçük değeri desteklediği için böyle bırakmayı düşünüyorum.',
-    izle: ['a11phavza/9', 'bağlı geçirimsiz alan'],
   },
   {
     id: 'toprak', ad: 'Kasım: toprak nemi düzeltmesi', kisa: 'S’yi 2,4 kat artırınca hata azalıyor, bitmiyor', oncelik: 1,
@@ -116,7 +111,6 @@ window.ADIMLAR = [
     takildim: 'Ölçümü tutturmak için S’nin 2,4 değil, 3–4 kat büyümesi gerekiyor. Kalan farkı açıklayamıyorum.',
     soru: 'S’yi toprak neminin oranıyla böyle ölçeklemek uygun mu?',
     onerim: 'Sonucu “toprak nemi farkın çoğunu açıklıyor, tamamını değil” diye yazdım. Dayanağım Brocca vd. (2009): toprak ıslandıkça S doğrusal azalıyor.',
-    izle: ['a11pmodel/12', 'toprak nemini modele ekleme'],
   },
   {
     id: 'derinlik', ad: 'Hangi toprak derinliği?', kisa: 'Oran, seçtiğim derinliğe göre değişiyor',
@@ -130,7 +124,6 @@ window.ADIMLAR = [
     takildim: 'Üç oranın en büyüğü 1 metrede çıkıyor. Sonuca göre seçmişim gibi görünmesinden çekiniyorum.',
     soru: '1 metre seçimini bu iki gerekçeyle savunabilir miyim, yoksa üç derinliğin sonucunu da mı vermeliyim?',
     onerim: 'Raporda üç oranı da yazdım, modeli yalnız 1 metre için koşturdum.',
-    izle: ['a11pveri/14', 'neden 1 metre'],
   },
   {
     id: 'ikitepe', ad: 'Modelde iki tepe, ölçümde tek', kisa: 'Kasım yağışının ikinci kısmı ölçümde görünmüyor', oncelik: 1,
@@ -146,7 +139,6 @@ window.ADIMLAR = [
     takildim: 'CN yöntemi yağışı baştan topluyor ve arada toprağı kurutmuyor. İkinci tepenin bundan mı, yoksa ölçümden mi geldiğini ayıramadım.',
     soru: 'Kasım için toprak nemini izleyen bir kayıp yöntemi (Deficit and Constant ya da SMA) denemeli miyim, yoksa bunu sınırlılık olarak mı bırakayım?',
     onerim: 'Bu teslim için sınırlılık olarak bıraktım. Önerirseniz sunuma kadar deneyebilirim.',
-    izle: ['a11pmodel/13', 'düzeltme yetti mi'],
   },
   {
     id: 'era5', ad: 'ERA5 yağışı ile sonuç', kisa: 'Yağış yarıya iniyor, tepe debi 40’tan 8’e', oncelik: 1,
@@ -159,7 +151,6 @@ window.ADIMLAR = [
     ],
     soru: 'Ana koşularda ölçülen yağışı, karşılaştırmada ERA5’i kullanmam ödevin istediği düzene uyuyor mu?',
     onerim: 'Kalibrasyonu ölçülen yağışla yaptım, ERA5’i ayrı bir deney olarak raporladım.',
-    izle: ['a11pmodel/14', 'yağış ERA5’ten gelseydi'],
   },
   {
     id: 'son', ad: 'Bütün sorular ve genel görüş', kisa: 'Soruların listesi, cevaplar ve son notlar',
