@@ -21,7 +21,9 @@
 var AbEsitleCekirdek = (function () {
   'use strict';
   var NOT_ANAHTAR = /^(ak-not:|abk:|ab:vg$|ab:vg-kat$|ab:beyaz:|ab:cop$|ab:not-kat$)/;
-  var DISLA = /anahtar|kilit|parola|sifre|şifre|oturum|token|^ab:esitle|^ab:son-yedek|^ab:foto:|^ab:kalem-|^ak-kalem-/i;
+  var DISLA = /anahtar|kilit|parola|sifre|şifre|oturum|token|^ab:esitle|^ab:son-yedek|^ab:foto:|^ab:kalem-|^ak-kalem-|^ak-om:|^yh_grid_|^CapacitorStorage\.itu-menu/i;
+  /* yeniden indirilebilen önbellek (hava haritası, menü): eşitlenmez (cihazdan cihaza birikip depoyu dolduruyordu), yer gerekince ilk bu silinir */
+  var ONBELLEK = /^(ak-om:|yh_grid_|CapacitorStorage\.itu-menu)/, ESIK = 3500000;
   var SILINEN = 'ab:silinen', TABAN = 'ab:esitle-taban', KUSAK = 2, IZ_SINIR = 6000;
   var ZAMAN = ['t', 'ts', 'zaman', 'guncel', 'updated', 'updatedAt', 'at', 'tarih'];
 
@@ -143,7 +145,26 @@ var AbEsitleCekirdek = (function () {
     if (ss !== undefined && ss !== yerel[SILINEN]) deg[SILINEN] = ss;
     return { deg: deg };
   }
-  return { NOT_ANAHTAR: NOT_ANAHTAR, DISLA: DISLA, SILINEN: SILINEN, TABAN: TABAN, KUSAK: KUSAK, birlestir: birlestir, izler: izler, ozet: ozet, tabanKur: tabanKur, tabanAyr: tabanAyr, birlesim: birlesim };
+  /* önbelleği boşaltır; dolmadan: yalnız depo eşiği aşınca · dönüş: silinen anahtar sayısı */
+  function yerAc(depo, dolmadan) {
+    var L = [], boy = 0, n = 0;
+    for (var i = 0; i < depo.length; i++) { var k = depo.key(i); if (!k) continue; if (ONBELLEK.test(k)) L.push(k); if (dolmadan) boy += k.length + (depo.getItem(k) || '').length; }
+    if (dolmadan && boy < ESIK) return 0;
+    L.forEach(function (k) { try { depo.removeItem(k); n++; } catch (e) { /* yok */ } });
+    return n;
+  }
+  /* değişiklikleri yazar: önce silinenler ve küçülenler (yer açılsın), sonra ötekiler; sığmayan olursa önbellek boşaltılıp bir kez daha denenir */
+  function yaz(depo, deg) {
+    var fark = function (k) { return deg[k] === null ? -1e9 : deg[k].length - (depo.getItem(k) || '').length; };
+    var L = Object.keys(deg).map(function (k) { return [fark(k), k]; }).sort(function (a, b) { return a[0] - b[0]; }).map(function (x) { return x[1]; });
+    var yazilan = [], tur = function (A) {
+      return A.filter(function (k) { try { if (deg[k] === null) depo.removeItem(k); else depo.setItem(k, deg[k]); yazilan.push(k); return false; } catch (e) { return true; } });
+    };
+    var kalan = tur(L);
+    if (kalan.length && yerAc(depo)) kalan = tur(kalan);
+    return { yazilan: yazilan, hata: kalan.length };
+  }
+  return { yerAc: yerAc, yaz: yaz, NOT_ANAHTAR: NOT_ANAHTAR, DISLA: DISLA, SILINEN: SILINEN, TABAN: TABAN, KUSAK: KUSAK, birlestir: birlestir, izler: izler, ozet: ozet, tabanKur: tabanKur, tabanAyr: tabanAyr, birlesim: birlesim };
 })();
 /* === ÇEKİRDEK SONU === */
   var EC = AbEsitleCekirdek;
@@ -181,9 +202,8 @@ var AbEsitleCekirdek = (function () {
     var n = 0, hata = 0, yazilan = [];
     kendim = true;
     try {
-      Object.keys(deg).forEach(function (k) {
-        try { if (deg[k] === null) localStorage.removeItem(k); else localStorage.setItem(k, deg[k]); yazilan.push(k); if (k !== EC.SILINEN) n++; } catch (e) { hata++; }
-      });
+      var r = EC.yaz(localStorage, deg); yazilan = r.yazilan; hata = r.hata;
+      n = yazilan.filter(function (k) { return k !== EC.SILINEN; }).length;
     } finally { kendim = false; }
     yazilan.forEach(function (k) { try { w.dispatchEvent(new StorageEvent('storage', { key: k, newValue: localStorage.getItem(k), storageArea: localStorage, url: location.href })); } catch (e) { /* yok */ } });
     return { n: n, hata: hata };
@@ -217,6 +237,7 @@ var AbEsitleCekirdek = (function () {
     if (calisan) return calisan;
     calisan = (async function () {
       var gelen = 0;
+      try { EC.yerAc(localStorage, true); } catch (e) { /* yok */ }
       try {
         var bitti = false;
         for (var i = 0; i < 3 && !bitti; i++) {

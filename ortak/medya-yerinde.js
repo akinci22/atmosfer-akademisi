@@ -423,6 +423,7 @@
       var o = onT; onT = { s: s, t: t };
       if (!o || o.s !== s || au.paused || t <= o.t || (t - o.t > 4 && !o.z)) return false;
       if (!(C.siradan ? !C.siradan.tum : C.sonra.length && !C.ince(s))) return false;
+      if (!C.siradan && C.sonra[0].parca == null) return false;   // sırada BÜTÜN podcast var: çalan podcast yarıda kesilmez, bitince geçilir
       return s.bol.some(function (b, i) { return i > 0 && o.t < b.t && t >= b.t; });
     }
     au.addEventListener('seeking', function () { if (yogunAt) yogunAt = false; else onT = null; });   // «yalnız yoğun» atlaması doğal akış sayılır
@@ -823,12 +824,24 @@
     a.onclick = function (e) { e.stopPropagation(); if (uz) { uz = false; return; } sec(false); };
     boya(); w.appendChild(b); w.appendChild(a); return w;
   }
+  var IK_INDIR = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0 4.5-4.5M12 15l-4.5-4.5M5 20h14"/></svg>';
+  function indirSatiri(s) {   // çözülmüş sesi podcastin kendi adıyla cihaza indirir
+    var suru = false, b = katSatir(IK_INDIR, 'İndir', sn(s.sn) + ' · ses dosyası (m4a)', function () {
+      if (suru) return; suru = true; var y = b.querySelector('.m span'); y.textContent = 'Hazırlanıyor…';
+      C.cozUrl(s.url, 'audio/mp4').then(function (u) {
+        var a = document.createElement('a'); a.href = u; a.download = ((s.dz && s.dz.ad ? s.dz.ad + ' - ' : '') + s.ad).replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 110) + '.m4a';
+        a.style.display = 'none'; document.body.appendChild(a); a.click(); setTimeout(function () { a.remove(); }, 1500);
+        y.textContent = 'İndirildi · İndirilenler klasöründe'; suru = false;
+      }).catch(function () { y.textContent = 'İndirilemedi, yeniden dokun'; suru = false; });
+    }, false);
+    b.setAttribute('data-indir', ''); return b;
+  }
   function siraSatirTaze() { var r = pg && pg.querySelector('[data-sira] .m span'); if (r) r.textContent = siraAlt(); }
-  function siraAlt() { return C.sonra.length ? siraToplam() + ' · sırada: ' + C.sonra[0].ad : 'Boş · bölümün yanındaki ＋ ile ekle'; }
+  function siraAlt() { return C.sonra.length ? siraToplam() + ' · sırada: ' + C.sonra[0].ad : 'Boş · podcastin ya da bölümün yanındaki ＋ ile ekle'; }
   function siraSatiri() { var r = katSatir(IK.liste, 'Sıra', siraAlt(), function () { duzeyGit('sira'); }); r.setAttribute('data-sira', ''); return r; }
   function siraCiz() {
     pnB.textContent = 'Sıra'; pnZm = null; pnEk.appendChild(el('span', 'zm', siraToplam()));
-    if (!C.sonra.length) { pg.appendChild(el('p', 'bos', 'Sıra boş. Bölüm listesinde ＋ düğmesine dokun; çalan bölüm bitince sıradaki başlar.')); return; }
+    if (!C.sonra.length) { pg.appendChild(el('p', 'bos', 'Sıra boş. Podcastin ya da bölümün yanındaki ＋ düğmesine dokun. Podcast eklersen çalan podcast bitince, bölüm eklersen çalan bölüm bitince başlar.')); return; }
     C.sonra.forEach(function (o, i) {
       var b = el('button', 'kn sat'), m = el('span', 'm'), yn = el('span', 'yn'), w = el('div', 'kr'); b.type = 'button';
       b.appendChild(el('span', 'no', String(i + 1))); m.appendChild(el('b', '', o.ad)); if (o.alt) m.appendChild(el('span', '', o.alt));
@@ -1294,7 +1307,8 @@
         pnB.textContent = s.ad; pnZm = el('span', 'zm', sn(C.t()) + ' / ' + sn(C.sure())); pnEk.appendChild(pnZm);
         pg.appendChild(katSatir(IK.gorsel, 'Görsel', gorselAcikMi() ? (G.sec ? G.sec.adT : 'Açık') : 'Kapalı', function () { duzeyGit('gorsel'); }));
         if (dz) pg.appendChild(katSatir(IK.kulak, 'Podcastler', (dz.ad || dz.ders) + ' · ' + dz.SES.length, function () { duzeyGit('podcast'); }));
-        if (C.sonraEkle) pg.appendChild(siraSatiri());
+        if (C.sonraEkle) { pg.appendChild(siraSatiri()); pg.appendChild(artili(katSatir(IK.kulak, 'Bütün podcasti sıraya al', s.ad + ' · ' + sn(s.sn), function () { this.parentNode.querySelector('.ar').click(); }, false), function () { return siraOge(s, null); })); }
+        pg.appendChild(indirSatiri(s));
         pg.appendChild(katSatir(IK.ekle, 'Listeye ekle', (s.bol[i] ? s.bol[i].ad + ' · ' : '') + sn(C.t()), function () { duzeyGit('liste'); }));
         if (C.yogunVar(s)) {   // dizinde dolgu aralıkları varsa: «yalnız yoğun» anahtarı
           var yg = katSatir(IK.yogun, 'Yalnız yoğun kısımlar', 'Dolgu kısımları atlanır', function () { C.yogunKoy(!C.yogunMu()); panelCiz(); }, false);
@@ -1350,6 +1364,11 @@
         n += bolum('Bu sayfayla ilgili', C.eslestir(DZS, sayfaMetni(), 1.0, 8, false, k).map(function (x2) { return x2.o; }));
         if (n) pg.appendChild(el('div', 'bb', 'Bütün podcastler'));
       }
+      if (C.sonraEkle && dz.SES.length > 1) pg.appendChild(katSatir(IK.arti, 'Hepsini sıraya ekle', dz.SES.length + ' podcast · ' + sn(dz.SES.reduce(function (a, x) { return a + (+x.sn || 0); }, 0)), function () {
+        var var0 = {}, n0 = 0; C.sonra.forEach(function (o) { if (o.parca == null) var0[o.podcast] = 1; });
+        dz.SES.forEach(function (x) { if (!var0[x.kim]) { C.sonraEkle(siraOge(x, null)); n0++; } });
+        ipucu(n0 ? n0 + ' podcast sıraya eklendi' : 'Hepsi zaten sırada'); panelCiz();
+      }, false));
       dz.SES.forEach(function (s2) {
         var ds = el('details', 'ds'), su = el('summary'), ic = el('div', 'ic');
         su.appendChild(el('b', '', s2.ad)); su.appendChild(el('span', '', sn(s2.sn) + (s2.bol.length > 1 ? ' · ' + s2.bol.length + ' konu' : '')));
@@ -1358,12 +1377,12 @@
           if (!ds.open || ic.childNodes.length) return;
           var kal = C.konumAl(s2.d);
           if (kal > 5 && kal < (s2.sn || 1e9) - 10 && s2 !== s) ic.appendChild(katSatir(IK.oynat, 'Kaldığın yerden', sn(kal), function () { C.cal(s2, null); }, false));
-          if (C.sonraEkle && s2.P.length > 1) ic.appendChild(katSatir(IK.arti, 'Tümünü sıraya ekle', s2.P.length + ' konu · ' + sn(s2.sn), function () { var n = C.sonraEkle(siraOge(s2, null)); this.classList.add('calan'); ipucu('Sıraya eklendi · ' + n + ' öğe'); }, false));
+          ic.appendChild(indirSatiri(s2));
           s2.P.forEach(function (o2) { ic.appendChild(C.ince && C.ince(s2) ? konuSatir(o2) : artili(konuSatir(o2), function () { return siraOge(s2, o2.bi); })); });
           boyaCalan(pg);
         });
         if (s2 === s) { ds.open = true; ds.classList.add('calan'); }
-        pg.appendChild(ds);
+        if (C.sonraEkle) { var kr = artili(ds, function () { return siraOge(s2, null); }); kr.classList.add('tum'); kr.style.alignItems = 'flex-start'; ds.style.flex = '1 1 0'; ds.style.minWidth = '0'; pg.appendChild(kr); } else pg.appendChild(ds);
       });
       if (!dz.SES.length) pg.appendChild(el('div', 'bos', 'Bu ders için henüz podcast yok.'));
     } else {
