@@ -1810,6 +1810,7 @@
       else if (kk === '-' || kk === '_') zum(s / 1.25);
       else if (kk === '0') sigdir();
       else if (kk === '1') zum(s1());
+      else if ((kk === '2' || kk === '3') && !e.ctrlKey && !e.altKey && !e.shiftKey && C.simdi) C.hizAdim(kk === '2' ? 1 : -1);
       else if (kk === ' ' || kk === 'Spacebar') { if (!e.repeat && C.simdi) C.oynatDur(); }
       else yut = false;
       if (yut) { e.preventDefault(); e.stopPropagation(); }
@@ -1871,9 +1872,10 @@
     zamanOlay();
   }
 
-  // ── klavye: ← → 10 sn · boşluk · [ ] (ve < >) hız. Oynatıcı açıkken; yazı alanında ve yüzen pencere odaktayken dokunmaz.
+  // ── klavye: ← → 10 sn · boşluk · [ ] (ve < >) hız · 2 hızlandır, 3 yavaşlat. Oynatıcı açıkken; yazı alanında ve yüzen pencere odaktayken dokunmaz.
   var bizde = false;   // son etkileşim oynatıcıdaysa duraklatılmışken de oklar / boşluk oynatıcınındır
   function yaziAlani(t) { return !!(t && t.nodeType === 1 && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable)); }
+  function kalemde() { try { var A = W.AbKalem; return !!(A && (typeof A.acik === 'function' ? A.acik() : A.acik)); } catch (e) { return false; } }
   function tus(e) {
     if (e.defaultPrevented || e.isComposing || e.metaKey) return;
     if (TV && TV.acik()) { TV.tus(e); return; }   // tam ekran görüntüleyici açıkken tuşlar onundur
@@ -1892,6 +1894,7 @@
     var icte = yol0.indexOf(ana) >= 0, k = e.key, yut = false;
     if (k === '[' || k === '<') { C.hizAdim(-1); yut = true; }
     else if (k === ']' || k === '>') { C.hizAdim(1); yut = true; }
+    else if ((k === '2' || k === '3') && !e.shiftKey && !kalemde() && (C.caliyor() || bizde || icte)) { C.hizAdim(k === '2' ? 1 : -1); yut = true; }   // 2 hızlandır · 3 yavaşlat (kalem açıkken rakamlar renktir)
     else if (e.shiftKey && (k === 'ArrowLeft' || k === 'ArrowRight') && (C.caliyor() || bizde || icte)) { C.konuKomsu(k === 'ArrowLeft' ? -1 : 1); yut = true; }
     else if (e.shiftKey && !icte) return;
     else if (C.caliyor() || bizde || icte) {
