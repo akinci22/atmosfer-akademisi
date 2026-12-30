@@ -10,7 +10,8 @@
     ['p.oynat', '1', 'Podcast', 'Oynat / durdur'], ['p.yavas', '2', 'Podcast', 'Yavaşlat'], ['p.hizli', '3', 'Podcast', 'Hızlandır'],
     ['p.geri', '1+2', 'Podcast', '10 saniye geri'], ['p.ileri', '1+3', 'Podcast', '10 saniye ileri'], ['p.emoji', '1+r', 'Podcast', 'Bu saniyeye emoji'],
     ['a.buyut', '4', 'Adım adım', 'Sıradaki kısmı büyük göster'], ['a.bastan', '4~', 'Adım adım', 'Adımı baştan oynat'],
-    ['a.geri', '4+2', 'Adım adım', 'Bir adım geri'], ['a.ileri', '4+3', 'Adım adım', 'Bir adım ileri'], ['a.emoji', '4+r', 'Adım adım', 'Büyük görünen kısma emoji']
+    ['a.geri', '4+2', 'Adım adım', 'Bir adım geri'], ['a.ileri', '4+3', 'Adım adım', 'Bir adım ileri'], ['a.emoji', '4+r', 'Adım adım', 'Büyük görünen kısma emoji'],
+    ['a.odak', '5', 'Adım adım', 'Odakta gez (tam ekran, dokunarak)']
   ];
   var IS = {}, X = null, HAM = 0, bas = null, dinle = null, gorulen = typeof WeakSet === 'function' ? new WeakSet() : null;
   function el(t, c, m) { var e = d.createElement(t); if (c) e.className = c; if (m != null) e.textContent = m; return e; }
@@ -59,7 +60,9 @@
       id = bul(bas.k + '+' + k, e);
       if (id) { bas.kul = true; clearTimeout(bas.z); if (!e.repeat) yap(id, e); return yut(); }
     }
+    if (k === 'Escape' && O.acik) { odakKapat(); return yut(); }
     if (k === 'Escape' && B.acik) { kapatBuyuk(); return yut(); }
+    if (O.acik && !bas && O.tus[k]) { if (!e.repeat || /Arrow/.test(k)) O.tus[k](); return yut(); }
     if (!bas && basi(k, e)) {
       if (e.repeat) return yut();
       var b = bas = { k: k, kul: false, e: e };
@@ -131,9 +134,10 @@
     stil(); P.classList.add('abkt-b'); x.classList.add('abkt-on'); x.hidden = false;
     if (x.tagName === 'DETAILS' && !x.open) { B.sus.push(x); x.__abktAc = 1; x.open = true; }
     P.scrollTop = 0;
-    for (var z = 2.6; z > 1.001; z -= 0.1) { x.style.zoom = z.toFixed(2); if (sigar(x, P)) return; }
+    for (var z = O.acik ? 3.4 : 2.6; z > 1.001; z -= 0.1) { x.style.zoom = z.toFixed(2); if (sigar(x, P)) return; }
     x.style.zoom = '';
   }
+  function gosterOdak() { goster(); odakCiz(); }
   function kapatBuyuk() {
     B.L.forEach(geriAl); var P = panelEl(); if (P) P.classList.remove('abkt-b');
     if (B.ek) { B.ek.remove(); B.ek = null; }
@@ -142,16 +146,21 @@
   // büyütürken açılan kutu «açık kalsın» tercihi olarak yazılmaz
   W.addEventListener('toggle', function (e) { var t = e.target; if (t && (t.__abktAc || t.__abktSus || B.sus.indexOf(t) >= 0)) { t.__abktSus = 1; e.stopImmediatePropagation(); } }, true);
   function buyut() {
-    if (!B.acik) { B.L = kisimlar(); if (!B.L.length) return; B.acik = true; B.i = 0; goster(); return; }
+    if (!B.acik) { B.L = kisimlar(); if (!B.L.length) return; B.acik = true; B.i = 0; gosterOdak(); return; }
+    if (O.acik && B.i >= B.L.length - 1) { odakAdim(1); return; }   // odakta son kısımdan sonra sıradaki adım
     geriAl(B.L[B.i]); B.i++;
-    if (B.i >= B.L.length) kapatBuyuk(); else goster();
+    if (B.i >= B.L.length) kapatBuyuk(); else gosterOdak();
   }
   var yenZ = 0;
   d.addEventListener('ci:adim', function () {   // adım değişti: büyük görünüm yeni adımın ilk kısmıyla sürer
-    if (!B.acik) return; B.L = []; B.ek = null; B.sus = []; B.acik = false; var P = panelEl(); if (P) P.classList.remove('abkt-b');
-    clearTimeout(yenZ); yenZ = setTimeout(function () { if (!B.acik && izle()) buyut(); }, 60);
+    if (!B.acik && !O.acik) return; B.L.forEach(geriAl); B.L = []; B.ek = null; B.sus = []; B.acik = false; var P = panelEl(); if (P) P.classList.remove('abkt-b');
+    clearTimeout(yenZ); yenZ = setTimeout(function () {
+      if (B.acik || !izle()) return; buyut();
+      if (O.acik && O.sona && B.L.length > 1) { geriAl(B.L[B.i]); B.i = B.L.length - 1; gosterOdak(); }
+      O.sona = false; odakBaslik();
+    }, 60);
   });
-  W.addEventListener('resize', function () { if (B.acik) goster(); });
+  W.addEventListener('resize', function () { if (B.acik) gosterOdak(); });
 
   // ── emoji: «x» ile aynı dizi ve aynı işaretler; hedef büyük görünen kısım (büyük görünüm kapalıysa adımın kendisi)
   var DIZI = ['goz', 'bakti', 'anladi', 'soru', 'tekrar', 'onemli', 'tuzak', 'fikir'], hudZ = 0;
@@ -175,6 +184,134 @@
   kur('a.buyut', { uygun: adimda, yap: buyut }); kur('a.bastan', { uygun: adimda, yap: bastan });
   kur('a.geri', { uygun: adimda, yap: function () { W.CIK_API.geri(); } }); kur('a.ileri', { uygun: adimda, yap: function () { W.CIK_API.ileri(); } });
   kur('a.emoji', { uygun: adimda, yap: emoji });
+
+  // ── odakta gez: «4 = sıradaki kısım büyük, 4+2 / 4+3 = adım» işinin dokunmatik hâli. Panel tam ekran olur; ekranda yalnız büyük kısım + ince sayaç.
+  //    sağa dokun = sıradaki kısım · sola dokun (ekranın üçte biri) = önceki kısım · yana kaydır ya da alttaki ‹ › = adım · basılı tut = emoji · ✕ / Esc = çık
+  var O = { acik: false, sona: false, kok: null, tus: {} }, SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+  O.tus = { ArrowRight: function () { odakKisim(1); }, ' ': function () { odakKisim(1); }, ArrowLeft: function () { odakKisim(-1); },
+    ArrowDown: function () { odakAdim(1); }, PageDown: function () { odakAdim(1); }, ArrowUp: function () { odakAdim(-1); }, PageUp: function () { odakAdim(-1); } };
+  function odakStil() {
+    if (d.getElementById('abkt-odak-stil')) return;
+    var s = el('style'); s.id = 'abkt-odak-stil';
+    s.textContent = 'html.abkt-odak,html.abkt-odak body{overflow:hidden!important}' +
+      'html.abkt-odak #ci-panel{position:fixed!important;inset:0!important;z-index:2147482050!important;width:auto!important;height:auto!important;max-width:none!important;max-height:none!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;transform:none!important;background:var(--panel,#fff)!important;padding:60px 22px 88px!important}' +
+      'html.abkt-odak #ci-panel.abkt-b>.ci-ph{display:none!important}' +
+      'html.abkt-odak .abc-kolon,html.abkt-odak .abc-kulak,html.abkt-odak .ab-balon{visibility:hidden!important;pointer-events:none!important}' +
+      '.abkt-o{position:fixed;inset:0;z-index:2147482100;pointer-events:none;font:500 15px/1.3 "IBM Plex Sans",system-ui,sans-serif;color:#7a828e}' +
+      '.abkt-o-dok{position:absolute;inset:0;pointer-events:auto;touch-action:none;-webkit-tap-highlight-color:transparent;cursor:pointer;-webkit-user-select:none;user-select:none}' +
+      '.abkt-o button{pointer-events:auto;border:0;background:none;color:inherit;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;padding:0}' +
+      '.abkt-o-ust{position:absolute;left:0;right:0;top:0;height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 8px 0 14px}' +
+      '.abkt-o-no{padding:10px 8px;font-variant-numeric:tabular-nums}.abkt-o-x{width:44px;height:44px;border-radius:22px;display:grid;place-items:center}.abkt-o-x svg{width:20px;height:20px}' +
+      '.abkt-o-alt{position:absolute;left:0;right:0;bottom:0;height:76px;padding-bottom:env(safe-area-inset-bottom);display:flex;align-items:center;justify-content:center;gap:4px}' +
+      '.abkt-o-ok{width:52px;height:52px;border-radius:26px;display:grid;place-items:center;color:#4a525e}.abkt-o-ok svg{width:24px;height:24px}.abkt-o-ok:disabled{opacity:.22;cursor:default}' +
+      '.abkt-o-nok{display:flex;flex-wrap:wrap;justify-content:center;max-width:64vw}.abkt-o-nok button{width:22px;height:32px;display:grid;place-items:center}' +
+      '.abkt-o-nok button::before{content:"";width:7px;height:7px;border-radius:50%;background:#cdd2d9;transition:transform .15s,background-color .15s}.abkt-o-nok button.on::before{background:#3b4350;transform:scale(1.4)}' +
+      '.abkt-o-liste{position:absolute;inset:56px 0 76px;pointer-events:auto;background:rgba(255,255,255,.97);overflow:auto;padding:14px 18px;display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:10px;align-content:start}.abkt-o-liste[hidden]{display:none}' +
+      '.abkt-o-liste button{height:56px;border-radius:14px;background:#f1f3f6;font-size:20px;color:#1c2028;font-variant-numeric:tabular-nums}.abkt-o-liste button.on{background:#1c2028;color:#fff}' +
+      '.abkt-gir{margin-left:auto;flex:none;width:32px;height:32px;border:0;background:none;color:var(--soluk,#8a929e);display:inline-grid;place-items:center;border-radius:8px;cursor:pointer;padding:0}.abkt-gir svg{width:18px;height:18px}.abkt-gir:hover{background:rgba(127,127,127,.12)}' +
+      'html[data-theme=dark] .abkt-o{color:#9aa3b0}html[data-theme=dark] .abkt-o-ok{color:#d5dae2}html[data-theme=dark] .abkt-o-nok button::before{background:#4a515c}html[data-theme=dark] .abkt-o-nok button.on::before{background:#e6e9ee}' +
+      'html[data-theme=dark] .abkt-o-liste{background:rgba(20,22,27,.97)}html[data-theme=dark] .abkt-o-liste button{background:#2a2f38;color:#eef0f3}html[data-theme=dark] .abkt-o-liste button.on{background:#eef0f3;color:#1c2028}';
+    (d.head || d.documentElement).appendChild(s);
+  }
+  function odakBaslik() {
+    if (!O.acik || !O.kok) return;
+    var A = W.CIK_API, n = 0, T = 0, g = 0; try { n = A.adim(); g = A.giris(); T = (A.bilgi() || {}).toplam || 0; } catch (e) { /* yok */ }
+    O.no.textContent = g ? 'Giriş ' + g + ' / 3' : 'Adım ' + n + ' / ' + T;
+    O.ileri.disabled = !g && n >= T;
+  }
+  function odakCiz() {
+    if (!O.acik || !O.kok) return;
+    var N = O.nok; N.textContent = '';
+    if (B.L.length > 1) B.L.forEach(function (x, j) { var b = el('button', j === B.i ? 'on' : ''); b.type = 'button'; b.setAttribute('aria-label', 'Kısım ' + (j + 1) + ' / ' + B.L.length); b.onclick = function () { odakGit(j); }; N.appendChild(b); });
+    odakBaslik();
+  }
+  function odakGit(j) { if (!B.acik || j === B.i || !B.L[j]) return; geriAl(B.L[B.i]); B.i = j; gosterOdak(); }
+  function odakKisim(y) {
+    O.liste.hidden = true;
+    if (!B.acik) { buyut(); return; }
+    if (y > 0) { buyut(); return; }
+    if (B.i > 0) odakGit(B.i - 1); else odakAdim(-1, true);
+  }
+  function odakAdim(y, sona) {
+    O.liste.hidden = true;
+    var A = W.CIK_API, ok = false; try { ok = y > 0 ? A.ileri() : A.geri(); } catch (e) { ok = false; }
+    if (!ok) { hud(y > 0 ? 'Konunun sonu' : 'Konunun başı'); return; }
+    O.sona = !!sona;
+  }
+  function listeAc() {
+    var L = O.liste; if (!L.hidden) { L.hidden = true; return; }
+    var A = W.CIK_API, n = 0, T = 0; try { n = A.adim(); T = (A.bilgi() || {}).toplam || 0; } catch (e) { return; }
+    L.textContent = '';
+    for (var i = 1; i <= T; i++) (function (i) { var b = el('button', i === n ? 'on' : '', String(i)); b.type = 'button'; b.setAttribute('aria-label', 'Adım ' + i); b.onclick = function () { L.hidden = true; if (i !== n) A.git(null, i); }; L.appendChild(b); })(i);
+    L.hidden = false;
+  }
+  function dokunus(z) {   // dokun / kaydır / basılı tut
+    var s = null;
+    z.addEventListener('pointerdown', function (e) {
+      if (e.button) return; var P = panelEl();
+      s = { x: e.clientX, y: e.clientY, st: P ? P.scrollTop : 0, kay: false, bitti: false };
+      var b = s; b.z = setTimeout(function () { if (s === b && !b.kay) { b.bitti = true; emoji(); } }, UZUN);
+      try { z.setPointerCapture(e.pointerId); } catch (x) { /* yok */ }
+    });
+    z.addEventListener('pointermove', function (e) {
+      if (!s) return; var dx = e.clientX - s.x, dy = e.clientY - s.y;
+      if (!s.kay && Math.abs(dx) + Math.abs(dy) > 12) { s.kay = true; clearTimeout(s.z); }
+      if (s.kay && Math.abs(dy) > Math.abs(dx)) { var P = panelEl(); if (P) P.scrollTop = s.st - dy; }   // sığmayan uzun kısım: dikey sürükleme gezdirir
+    });
+    function son(e, iptal) {
+      if (!s) return; var b = s; s = null; clearTimeout(b.z); if (b.bitti || iptal) return;
+      var dx = e.clientX - b.x, dy = e.clientY - b.y;
+      if (Math.abs(dx) > 50 && Math.abs(dx) > 1.3 * Math.abs(dy)) odakAdim(dx < 0 ? 1 : -1);
+      else if (!b.kay) odakKisim(e.clientX < innerWidth / 3 ? -1 : 1);
+    }
+    z.addEventListener('pointerup', function (e) { son(e); });
+    z.addEventListener('pointercancel', function (e) { son(e, true); });
+  }
+  function odakAc(bas0) {
+    if (O.acik || !izle()) return;
+    stil(); odakStil(); O.acik = true; d.documentElement.classList.add('abkt-odak');
+    var k = O.kok = el('div', 'abkt-o'); k.setAttribute('data-abkisim', 'yok'); k.setAttribute('role', 'dialog'); k.setAttribute('aria-label', 'Odakta gez');
+    var z = el('div', 'abkt-o-dok'); z.setAttribute('aria-hidden', 'true'); k.appendChild(z); dokunus(z);
+    var u = el('div', 'abkt-o-ust'); O.no = el('button', 'abkt-o-no'); O.no.type = 'button'; O.no.setAttribute('aria-label', 'Adımlar: birine atla'); O.no.onclick = listeAc;
+    var x = el('button', 'abkt-o-x'); x.type = 'button'; x.setAttribute('aria-label', 'Odaktan çık'); x.innerHTML = SVG + '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>'; x.onclick = odakKapat;
+    u.appendChild(O.no); u.appendChild(x); k.appendChild(u);
+    var a = el('div', 'abkt-o-alt');
+    O.geri = el('button', 'abkt-o-ok'); O.geri.type = 'button'; O.geri.setAttribute('aria-label', 'Önceki adım'); O.geri.innerHTML = SVG + '<path d="M14.5 6l-6 6 6 6"/></svg>'; O.geri.onclick = function () { odakAdim(-1); };
+    O.nok = el('div', 'abkt-o-nok');
+    O.ileri = el('button', 'abkt-o-ok'); O.ileri.type = 'button'; O.ileri.setAttribute('aria-label', 'Sıradaki adım'); O.ileri.innerHTML = SVG + '<path d="M9.5 6l6 6-6 6"/></svg>'; O.ileri.onclick = function () { odakAdim(1); };
+    a.appendChild(O.geri); a.appendChild(O.nok); a.appendChild(O.ileri); k.appendChild(a);
+    O.liste = el('div', 'abkt-o-liste'); O.liste.hidden = true; k.appendChild(O.liste);
+    d.body.appendChild(k);
+    if (B.acik) { gosterOdak(); }
+    else {
+      B.L = kisimlar(); if (!B.L.length) { odakKapat(); return; }
+      B.acik = true; B.i = 0;
+      if (bas0) for (var j = 0; j < B.L.length; j++) if (B.L[j] === bas0 || B.L[j].contains(bas0) || bas0.contains(B.L[j])) { B.i = j; break; }
+      gosterOdak();
+    }
+    try { if (!d.fullscreenElement && d.documentElement.requestFullscreen) d.documentElement.requestFullscreen().catch(function () { /* izin yok */ }); } catch (e) { /* yok */ }
+    try { if (!localStorage.getItem('abkt-odak-ipucu')) { localStorage.setItem('abkt-odak-ipucu', '1'); hud('Sağa dokun: sıradaki · sola: önceki · kaydır: adım'); } } catch (e) { /* yok */ }
+  }
+  function odakKapat() {
+    if (!O.acik) return; O.acik = false; O.sona = false;
+    d.documentElement.classList.remove('abkt-odak'); if (O.kok) O.kok.remove(); O.kok = null;
+    kapatBuyuk(); girisKoy();
+  }
+  function girisKoy() {   // adım başlığının sağında minik giriş simgesi
+    var P = panelEl(); if (!P || !izle()) return;
+    if (!P.__abktMo) { P.__abktMo = new MutationObserver(function () { if (!P.querySelector('.abkt-gir')) girisKoy(); }); P.__abktMo.observe(P, { childList: true }); }
+    var h = P.querySelector(':scope > .ci-ph'); if (!h || h.querySelector('.abkt-gir')) return;
+    odakStil(); var b = el('button', 'abkt-gir'); b.type = 'button'; b.setAttribute('data-abkisim', 'yok');
+    b.setAttribute('aria-label', 'Odakta gez: tam ekran, büyük, dokunarak'); b.title = 'Odakta gez (' + yazi(al('a.odak')) + ')';
+    b.innerHTML = SVG + '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
+    b.onclick = function (e) { e.preventDefault(); e.stopPropagation(); odakAc(); };
+    h.appendChild(b);
+  }
+  d.addEventListener('ci:adim', function () { setTimeout(girisKoy, 0); });
+  girisKoy(); setTimeout(girisKoy, 800);
+  function kisimSaglayici() { try { W.AbKisim.ekle('odak-gez', function (h) { if (O.acik || !izle() || !h.el || !h.el.closest || !h.el.closest('#ci-panel')) return null; return [{ id: 'odakgez', ad: 'Odakta gez', simge: '⤢', yap: function () { odakAc(h.el); } }]; }); } catch (e) { /* yok */ } }
+  if (W.AbKisim && W.AbKisim.ekle) kisimSaglayici(); else d.addEventListener('abkisim-hazir', kisimSaglayici, { once: true });
+  kur('a.odak', { uygun: adimda, yap: function () { if (O.acik) odakKapat(); else odakAc(); } });
 
   // ── Ayarlar: uygulamanın ayar sayfasının sonuna bir bölüm (#/ayarlar)
   var AY = null, UYARI = '';
