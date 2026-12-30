@@ -745,6 +745,7 @@
         goster(det.b || guvenli(() => fn('secim')(), null), { gez: !!det.gez, odak: !!(det.menu && det.klavye) });   // gez: ok tuşuyla aday gezme (odak sayfada kalır) · Enter isteği: odak hapa
         break;
       }
+      case 'yer': if (S.kap && !S.kap.hidden) yerlesSonra(false); break;   // sayfa gezinmeden yerleşim değişti (üst çubuk gizlendi, kutu açıldı)
       case 'bos': gizleHap(); bosIpucu(); break;
       case 'temiz': gizleHap(); break;
       case 'eylem': if (det.geriVar) geriIpucu(det); break;

@@ -859,7 +859,7 @@
   /* 🤖: ortak/robot.js parola girilmiş cihazda boşta yüklenir; daha önce işaret konursa hemen yüklenip o işarete açılır */
   if (ROBOT() && !W.AbRobot) {
     let istendi = false; const bek = [];
-    const yukle = () => { if (istendi) return; istendi = true; const s = d.createElement('script'); s.src = KOK + 'ortak/robot.js?v=r3'; s.async = true; s.onload = () => { d.removeEventListener('abisaret:degisti', once); const g = bek.pop(); if (g && W.AbRobot) W.AbRobot._kur(g, null); }; s.onerror = () => { istendi = false; }; (d.head || d.documentElement).appendChild(s); };
+    const yukle = () => { if (istendi) return; istendi = true; const s = d.createElement('script'); s.src = KOK + 'ortak/robot.js?v=r4'; s.async = true; s.onload = () => { d.removeEventListener('abisaret:degisti', once); const g = bek.pop(); if (g && W.AbRobot) W.AbRobot._kur(g, null); }; s.onerror = () => { istendi = false; }; (d.head || d.documentElement).appendChild(s); };
     const once = (e) => { const D = e.detail || {}, g = Array.isArray(D.girdi) ? D.girdi[0] : D.girdi; if (g && g.isaret === 'robot' && D.eylem !== 'kaldir') { bek.push(g); yukle(); } };
     d.addEventListener('abisaret:degisti', once);
     (W.requestIdleCallback || ((f) => setTimeout(f, 900)))(yukle, { timeout: 3500 });

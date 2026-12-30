@@ -458,11 +458,12 @@ div.abks-cip button{font-size:14px;font-weight:600}
 [data-abks-ic][data-abks-d="2"]{box-shadow:inset 3px 0 0 0 #ff9f0a!important}
 [data-abks-ic][data-abks-d="3"]{box-shadow:inset 3px 0 0 0 #30b455!important}
 html.abt-kapali [data-abks-d]{box-shadow:none!important}
-[data-abks-sec]{outline:2px solid rgba(10,132,255,.5)!important;outline-offset:3px!important}
+[data-abks-sec]{outline:5px solid rgba(10,132,255,.2)!important;outline-offset:2px!important}
+[data-abks-sec=y]{border-radius:9px!important}
 [data-abks-tas]{max-width:100%;overflow-x:auto}
 [data-abks-k]::after{content:"";display:inline-block;width:.42em;height:.42em;margin-left:.55em;border-right:.12em solid currentColor;border-bottom:.12em solid currentColor;transform:rotate(-45deg);opacity:.45;vertical-align:.12em}
 [data-abks-yeni]{animation:abksYeni 1s ease-out}
-@keyframes abksYeni{0%{outline:2px solid rgba(10,132,255,.75);outline-offset:3px}100%{outline:2px solid rgba(10,132,255,0);outline-offset:3px}}
+@keyframes abksYeni{0%{outline:6px solid rgba(10,132,255,.34);outline-offset:1px}100%{outline:6px solid rgba(10,132,255,0);outline-offset:6px}}
 .abp-ic.abks-pn{padding:14px 18px}.abks-pn>*{max-width:100%;margin-top:0!important;margin-bottom:0!important}
 .abks-pn img,.abks-pn canvas,.abks-pn video{max-width:100%;height:auto}
 .abks-pn-sekil{display:grid;place-items:center}.abks-pn-sekil svg,.abks-pn-sekil img{width:100%;height:auto;max-height:100%}
@@ -732,7 +733,9 @@ html.abt-kapali [data-abks-d]{box-shadow:none!important}
   }
   let yerR = 0, ITME = null;
   const yerPlan = () => { if (!ACIK || yerR) return; yerR = requestAnimationFrame(() => { yerR = 0; if (ACIK) yerlestir(false); }); };
-  function secIsaret() { kendi(() => { for (const x of d.querySelectorAll('[data-abks-sec]')) x.removeAttribute('data-abks-sec'); if (ACIK) SEC.forEach((s) => s.el.setAttribute('data-abks-sec', '')); }); }
+  function secIsaret() { kendi(() => { for (const x of d.querySelectorAll('[data-abks-sec]')) x.removeAttribute('data-abks-sec'); if (ACIK) SEC.forEach((s) => s.el.setAttribute('data-abks-sec', kosesiz(s.el) ? 'y' : '')); }); }
+  // çerçevesi / zemini olmayan düz kısmın halkası da yuvarlak dönsün (kendi köşesi, çizgisi ya da zemini olan kısma dokunulmaz)
+  function kosesiz(e) { try { const c = getComputedStyle(e); return parseFloat(c.borderTopLeftRadius) === 0 && !parseFloat(c.borderLeftWidth) && !parseFloat(c.borderTopWidth) && /^(transparent|rgba\(0, 0, 0, 0\))$/.test(c.backgroundColor) && c.backgroundImage === 'none' && c.overflow === 'visible'; } catch (x) { return false; } }
   function goster(o) {
     o = o || {};
     clearTimeout(kapZ); listeKapat();

@@ -95,8 +95,10 @@
   let KAT = null, CER = null, ROZ = null, kare = 0;
   const STIL = `
 .abc-sec-kat{position:fixed;inset:0;z-index:2147483000;pointer-events:none;contain:strict}
-.abc-sec-kutu{position:absolute;box-sizing:border-box;border:2px dashed var(--acc,#2563eb);border-radius:6px;background:rgba(37,99,235,.06);pointer-events:none}
-.abc-sec-cerceve{position:absolute;box-sizing:border-box;border:1.5px dashed var(--acc,#2563eb);background:rgba(37,99,235,.08);border-radius:4px;pointer-events:none}
+.abc-sec-kutu{position:absolute;box-sizing:border-box;border:1.25px solid rgba(37,99,235,.42);border-radius:12px;background:rgba(37,99,235,.07);box-shadow:0 0 0 3px rgba(37,99,235,.06),0 0 18px rgba(37,99,235,.26);pointer-events:none;animation:abcBelir .24s ease-out}
+@keyframes abcBelir{from{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.abc-sec-kutu{animation:none}}
+.abc-sec-cerceve{position:absolute;box-sizing:border-box;border:1.25px solid rgba(37,99,235,.5);background:rgba(37,99,235,.07);border-radius:12px;box-shadow:0 0 18px rgba(37,99,235,.28);pointer-events:none}
 .abc-sec-rozet{position:absolute;pointer-events:auto;display:flex;align-items:center;gap:4px;min-width:34px;height:30px;padding:0 10px;border:0;border-radius:15px;background:var(--acc,#2563eb);color:#fff;font:600 13px/1 "IBM Plex Sans",system-ui,sans-serif;box-shadow:0 4px 14px rgba(15,23,42,.28);cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent}
 .abc-sec-rozet:focus-visible{outline:2px solid #fff;outline-offset:2px}
 @media (pointer:coarse){.abc-sec-rozet{height:38px;min-width:44px;border-radius:19px}}
