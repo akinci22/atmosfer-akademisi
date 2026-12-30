@@ -64,7 +64,9 @@
   function esc(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
   function tipBul(d0) { return /\.webp\./.test(d0) ? 'image/webp' : /\.png\./.test(d0) ? 'image/png' : /\.jpe?g\./.test(d0) ? 'image/jpeg' : /\.m4a\./.test(d0) ? 'audio/mp4' : 'application/octet-stream'; }
   var DUR = ' nedir neden nasil icin olan veya gibi daha kadar soru cozum ornek adim konu ozet ozeti giris bolum ders temel genel hizli tekrar kisa ikinci birinci ucuncu sonuc uzerine hakkinda ';
-  function kokler(t) { return nrm(t).split(' ').filter(function (w) { return w.length >= 4 && DUR.indexOf(' ' + w + ' ') < 0; }).map(function (w) { return w.slice(0, 5); }); }
+  // soru sözcükleri ve boş fiiller (5 harflik kök): «hangisine bakılır», «nereye gider» gibi başlıklar ilgisiz podcast parçasına bağlanmasın
+  var DURK = ' hangi nerey nered gider gelir kadar bulun bakil yapil kalir girer cikar veril nasil neden ';
+  function kokler(t) { return nrm(t).split(' ').filter(function (w) { return w.length >= 4 && DUR.indexOf(' ' + w + ' ') < 0; }).map(function (w) { return w.slice(0, 5); }).filter(function (k) { return DURK.indexOf(' ' + k + ' ') < 0; }); }
 
   // ════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
   // ÇEKİRDEK: ses öğesi, dizinler, şifre çözme, çalma durumu. Belgeye bağlı değildir; tam ekran kabuğunda üst belgedeki

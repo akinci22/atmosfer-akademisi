@@ -175,6 +175,9 @@ h3{font-size:clamp(20px,1.7vw,24px);line-height:1.25;margin:3px 0 0}
 .geri.ab-s svg{width:21px;height:21px}
 .uyg-sec a.ab-s{display:inline-flex;align-items:center;gap:6px;min-height:34px}
 .uyg-sec a .ab-ik{width:18px;height:18px}
+/* «Hepsi adım adım» bağı: öbür sekmelerle aynı hizada; telefonda kısa ad (üst çubuk ekrandan taşmasın) */
+.uyg-sec a.uyg-hep{display:inline-flex;align-items:center;gap:.3em;min-height:34px}
+.uyg-kisa{display:none}@media (max-width:560px){.uyg-uz{display:none}.uyg-kisa{display:inline}}@media (max-width:350px){.ust-ic{gap:3px}}
 .cip.ab-s{gap:6px}
 .cip .ab-ik{width:19px;height:19px;color:var(--soluk)}
 .cip.etkin .ab-ik{color:var(--odak)}
