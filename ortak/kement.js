@@ -857,10 +857,10 @@
     for (const t of ['mousedown', 'click', 'dblclick', 'auxclick', 'selectstart', 'dragstart']) YZ.addEventListener(t, (e) => { e.preventDefault(); });
   }
   const cizIste = () => { if (!cizIst) cizIst = requestAnimationFrame(ciz); };
-  const RENK = '#0a84ff';
-  // ---- görünüm (km3, 30.12.2026): keskin mavi dikdörtgen yok. Yazı satırları tek yumuşak lekede birleşir, köşeler sürekli eğridir,
+  const RENK = '#98989f'; // Apple sistem grisi: keskin mavi yerine hafif aydınlatılmış, flu gri seçim
+  // ---- görünüm (km3): keskin mavi dikdörtgen yok. Yazı satırları tek yumuşak lekede birleşir, köşeler sürekli eğridir,
   //      çerçeve ince ve saydamdır, parlama yalnız dışa taşar; seçim kısa bir belirmeyle gelir (hareket azaltılmışsa belirme yok).
-  const MV = (a) => 'rgba(10,132,255,' + a + ')';
+  const MV = (a) => 'rgba(152,152,159,' + a + ')';
   const PAY = 5, YAR = 10, YAR_OGE = 14, BELIR = 240, NEFES = 620, SOLMA = 190;
   let ONCEKI = new Set(), ILK = new Map(), IZ = null;                      // önce çizilenler · belirme başlangıcı · sönen halka
   const durgun = () => { try { return H.dataset.hareket === 'az' || matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
@@ -1286,4 +1286,41 @@
   olcuAl();
   { const K = Array.isArray(W.AbKementKuyruk) ? W.AbKementKuyruk.splice(0) : []; W.AbKementKuyruk = { push: (fn) => { API.hazir(fn); return 0; }, length: 0 }; for (const fn of K) API.hazir(fn); }
   try { d.dispatchEvent(new CustomEvent('abkement-hazir')); } catch (e) { /* yok */ }
+})();
+
+// ---------- dokunmatikte ileri geri: seçili aday varken ekranda ‹ › (klavye oku tuşunun dokunmatik karşılığı; yalnız dinler, kement.js'in içine dokunmaz) ----------
+(function () {
+  'use strict';
+  var d = document, W = window;
+  var dokun = function () { try { return !!(W.matchMedia && matchMedia('(pointer: coarse)').matches); } catch (e) { return false; } };
+  var kutu = null;
+  function sil() { if (kutu) { kutu.remove(); kutu = null; } }
+  function tusGonder(yon) { try { W.dispatchEvent(new KeyboardEvent('keydown', { key: yon > 0 ? 'ArrowRight' : 'ArrowLeft', bubbles: true, cancelable: true })); } catch (e) { /* yok */ } }
+  function stilKur() {
+    if (d.getElementById('abkm-gez-stil')) return;
+    var st = d.createElement('style'); st.id = 'abkm-gez-stil';
+    st.textContent = '.abkm-gez{position:fixed;z-index:2147482004;display:flex;gap:6px;transform:translate(-50%,0)}' +
+      '.abkm-gez button{width:34px;height:34px;border-radius:50%;border:1px solid rgba(120,120,128,.28);background:rgba(246,246,248,.92);backdrop-filter:blur(6px);font-size:17px;line-height:1;color:#3a3a3c;box-shadow:0 1px 3px rgba(0,0,0,.14);cursor:pointer;padding:0}' +
+      '@media (prefers-color-scheme:dark){.abkm-gez button{background:rgba(44,44,46,.86);color:#f2f2f7;border-color:rgba(84,84,88,.5)}}';
+    (d.head || d.documentElement).appendChild(st);
+  }
+  function goster(b) {
+    if (!dokun() || !b || !b.kutu) { sil(); return; }
+    if (!kutu) {
+      stilKur();
+      kutu = d.createElement('div'); kutu.className = 'abkm-gez abi-ui'; kutu.setAttribute('data-abkisim', 'yok'); kutu.setAttribute('data-abmenu', 'yok');
+      kutu.innerHTML = '<button type="button" data-y="-1" aria-label="Önceki aday">‹</button><button type="button" data-y="1" aria-label="Sonraki aday">›</button>';
+      kutu.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+      kutu.addEventListener('click', function (e) { var b2 = e.target.closest && e.target.closest('button'); if (b2) { e.preventDefault(); e.stopPropagation(); tusGonder(+b2.getAttribute('data-y')); } });
+      (d.body || d.documentElement).appendChild(kutu);
+    }
+    var k = b.kutu, x = k.x + k.w / 2, y = k.y + k.h + 10;
+    y = Math.min(Math.max(y, 44), (W.innerHeight || 800) - 44);
+    kutu.style.left = Math.round(x) + 'px'; kutu.style.top = Math.round(y) + 'px';
+  }
+  d.addEventListener('abkement', function (e) {
+    var det = e.detail || {};
+    if (det.tip === 'secim' && det.b) goster(det.b);
+    else if (det.tip === 'temiz' || det.tip === 'kapat') sil();
+  });
 })();
