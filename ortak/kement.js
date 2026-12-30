@@ -512,22 +512,52 @@
     const a = d.createRange(); a.setStart(L[ilk].n, L[ilk].s); a.setEnd(L[son].n, L[son].e);
     return yaziOge(el, a, say);
   }
-  // aralıktaki yazının satır kutuları: öğe kutusu değil, yazının kendisi (madde / paragraf boyunca uzayan boş şerit gelmez)
+  // aralıktaki yazının satır kutuları: öğe kutusu değil, yazının ekranda GÖRÜNEN yeri (km4: kapalı kutunun içi, «…» ile kesilen satır sonu gelmez;
+  // tarayıcı seçiminde düğme yazısı da boyanmaz)
+  const TUM_ALAN = { x1: -1e6, y1: -1e6, x2: 1e6, y2: 1e6 }, GOR = { checkOpacity: true, checkVisibilityCSS: true, opacityProperty: true, visibilityProperty: true };
+  function kirpan(e, kok, M, dogal) {           // e'yi köke kadar kırpan kutuların kesişimi · false = leke buraya binmez
+    if (!e || !kok.contains(e)) return TUM_ALAN;
+    let K = M.get(e); if (K !== undefined) return K;
+    K = e === kok ? TUM_ALAN : kirpan(e.parentElement, kok, M, dogal);
+    if (K && dogal && e !== kok && (/^(button|select)$/i.test(e.localName) || e.getAttribute('role') === 'button')) K = false;
+    if (K) { const c = getComputedStyle(e); if (c.overflowX !== 'visible' || c.overflowY !== 'visible') { const r = e.getBoundingClientRect(); K = { x1: Math.max(K.x1, r.left), y1: Math.max(K.y1, r.top), x2: Math.min(K.x2, r.right), y2: Math.min(K.y2, r.bottom) }; } }
+    M.set(e, K); return K;
+  }
   function satirKutu(a, sinir) {                // sinir: bundan çok yazı düğümü varsa null (dev seçim: çağıran kendi yoluna döner)
     const kok = a.commonAncestorContainer; if (!kok || kok.nodeType === 3) return a.getClientRects();
-    const Q = [], w = d.createTreeWalker(kok, 5, { acceptNode: (n) => {
+    const Q = [], M = new Map(), V = new Map(), kap = kok.nodeType === 1 ? kok : H; let gizli = false;
+    const ekle = (q, K) => { const x1 = Math.max(q.left, K.x1), y1 = Math.max(q.top, K.y1), x2 = Math.min(q.right, K.x2), y2 = Math.min(q.bottom, K.y2); if (x2 - x1 >= 1 && y2 - y1 >= 1) Q.push({ left: x1, top: y1, right: x2, bottom: y2, width: x2 - x1, height: y2 - y1 }); };
+    const yer = (e) => {                        // öğedeki yazının görünen alanı ya da false
+      let K = V.get(e); if (K !== undefined) return K;
+      try { K = (!e.checkVisibility || e.checkVisibility(GOR)) && !(sinir && getComputedStyle(e).userSelect === 'none') && kirpan(e, kap, M, !!sinir); } catch (x) { K = TUM_ALAN; }
+      V.set(e, K); if (!K) gizli = true; return K;
+    };
+    const formul = (n, K) => {                  // formül: üs / payda ayrı ayrı değil, parça başına tek kutu (yarısı seçiliyse seçilen genişlik)
+      const f = d.createRange(); f.selectNode(n); const tam = a.compareBoundaryPoints(0, f) <= 0 && a.compareBoundaryPoints(2, f) >= 0;
+      for (const b of n.children) {
+        if (!b.classList.contains('base') || !a.intersectsNode(b)) continue; const k = b.getBoundingClientRect(); if (tam) { ekle(k, K); continue; }
+        let x1 = 1e6, x2 = -1e6, t; const g = d.createTreeWalker(b, 4);
+        while ((t = g.nextNode())) { if (!a.intersectsNode(t)) continue; f.setStart(t, t === a.startContainer ? a.startOffset : 0); f.setEnd(t, t === a.endContainer ? a.endOffset : t.length); const q = f.getBoundingClientRect(); if (q.width) { x1 = Math.min(x1, q.left); x2 = Math.max(x2, q.right); } }
+        if (x2 > x1) ekle({ left: x1, right: x2, top: k.top, bottom: k.bottom }, K);
+      }
+    };
+    const w = d.createTreeWalker(kok, 5, { acceptNode: (n) => {
       if (!a.intersectsNode(n)) return 2;
       if (n.nodeType === 3) return n.data.trim() ? 1 : 2;
-      return /^(script|style|template|noscript)$/i.test(n.localName) || (n.classList && n.classList.contains('katex-mathml')) ? 2 : /^(img|svg|canvas|video)$/i.test(n.localName) ? 1 : 3;
+      if (/^(script|style|template|noscript)$/i.test(n.localName) || (n.classList && n.classList.contains('katex-mathml'))) return 2;
+      if (n.classList && n.classList.contains('katex-html')) { const K = yer(n); if (K) formul(n, K); return 2; }
+      if (!/^(img|svg|canvas|video)$/i.test(n.localName)) return 3;
+      return sinir && n.localName !== 'img' && n.getBoundingClientRect().height > 48 ? 3 : 1;     // tarayıcı seçiminde büyük şekil boyanmaz (yalnız içindeki yazı)
     } });
     const r = d.createRange(); let n, say = 0;
     while ((n = w.nextNode())) {
       if (++say > (sinir || 700)) return sinir ? null : a.getClientRects();
-      if (n.nodeType === 1) { Q.push(n.getBoundingClientRect()); continue; }
+      const K = yer(n.nodeType === 1 ? n : n.parentElement); if (!K) continue;
+      if (n.nodeType === 1) { ekle(n.getBoundingClientRect(), K); continue; }
       r.setStart(n, n === a.startContainer ? a.startOffset : 0); r.setEnd(n, n === a.endContainer ? a.endOffset : n.length);
-      for (const q of r.getClientRects()) Q.push(q);
+      for (const q of r.getClientRects()) ekle(q, K);
     }
-    return Q.length ? Q : a.getClientRects();
+    return Q.length || gizli ? Q : a.getClientRects();
   }
   function satirlar(a, sinir) {
     const S = []; let Q = []; try { Q = satirKutu(a, sinir) || []; } catch (e) { Q = []; }
@@ -847,9 +877,35 @@
     P.closePath();
   }
   function kutuYol(x, y, w, h, r) { const P = new Path2D(), y1 = Math.max(y, -60), y2 = Math.min(y + h, VH + 60), x1 = Math.max(x, -60), x2 = Math.min(x + w, VW + 60); if (y2 > y1 && x2 > x1) kose(P, [[x1, y1], [x2, y1], [x2, y2], [x1, y2]], r); return P; }
+  // düz kutuların birleşimi → dış çizgiler (km4): üst üste binen satır / formül kutusu tek leke olur, içeride çizgi ya da çift boya kalmaz
+  function birlesim(Z) {
+    const kume = (V, u, y) => { const m = new Map(); let t = null; for (const v of [...new Set(V)].sort((a, b) => y * (a - b))) { if (t === null || Math.abs(v - t) > u) t = v; m.set(v, t); } return m; };   // birbirine çok yakın kenarlar hizalanır (hep dışa)
+    const kl = kume(Z.map((q) => q.l), 6, 1), kr = kume(Z.map((q) => q.r), 6, -1), kt = kume(Z.map((q) => q.t), 3, 1), kb = kume(Z.map((q) => q.b), 3, -1);
+    const R = Z.map((q) => ({ l: kl.get(q.l), r: kr.get(q.r), t: kt.get(q.t), b: kb.get(q.b) })), dizi = (f) => [...new Set(R.flatMap(f))].sort((a, b) => a - b);
+    const X = dizi((q) => [q.l, q.r]), Y = dizi((q) => [q.t, q.b]), w = X.length - 1, h = Y.length - 1, D = new Uint8Array(w * h), xi = new Map(X.map((v, i) => [v, i])), yi = new Map(Y.map((v, i) => [v, i]));
+    for (const q of R) for (let j = yi.get(q.t); j < yi.get(q.b); j++) D.fill(1, j * w + xi.get(q.l), j * w + xi.get(q.r));
+    const dolu = (i, j) => i >= 0 && j >= 0 && i < w && j < h && D[j * w + i], K = new Map(), kenar = (i, j, y) => { const k = j * (w + 1) + i; if (!K.has(k)) K.set(k, []); K.get(k).push(y); };
+    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (D[j * w + i]) {
+      if (!dolu(i, j - 1)) kenar(i, j, 0); if (!dolu(i + 1, j)) kenar(i + 1, j, 1); if (!dolu(i, j + 1)) kenar(i + 1, j + 1, 2); if (!dolu(i - 1, j)) kenar(i, j + 1, 3);     // → ↓ ← ↑ (içi hep sağda)
+    }
+    const DX = [1, 0, -1, 0], DY = [0, 1, 0, -1], C = [];
+    for (const [k0, E0] of K) while (E0.length) {
+      const ilk = E0.pop(), N = []; let i = k0 % (w + 1), j = (k0 / (w + 1)) | 0, y = ilk, once = -1;
+      for (let s = 0; s < 1e5; s++) {
+        if (y !== once) N.push([X[i], Y[j]]);
+        i += DX[y]; j += DY[y]; once = y;
+        const k = j * (w + 1) + i, E = K.get(k) || [], sec = [(y + 1) % 4, y, (y + 3) % 4].find((z) => E.includes(z) || (k === k0 && z === ilk));     // köşe köşeye değen iki kutu ayrı kalır
+        if (sec === undefined || (k === k0 && sec === ilk && !E.includes(sec))) break;
+        E.splice(E.indexOf(sec), 1); y = sec;
+      }
+      if (once === ilk && N.length > 4) N.shift();
+      if (N.length > 3) C.push(N);
+    }
+    return C;
+  }
   // yazı satırları → leke: satır arası ortadan kapanır, küçük basamaklar hizalanır, ayrı sütunlar ayrı kalır
   function lekeYol(S) {
-    const P = new Path2D(), B = [], R = S.map((s) => ({ l: s.x - PAY, t: s.y - 2, r: s.x + s.w + PAY, b: s.y + s.h + 2 })).filter((q) => q.b > -80 && q.t < VH + 80).sort((a, b) => a.t - b.t || a.l - b.l);
+    const P = new Path2D(), B = [], Z = [], R = S.map((s) => ({ l: s.x - PAY, t: s.y - 2, r: s.x + s.w + PAY, b: s.y + s.h + 2 })).filter((q) => q.b > -80 && q.t < VH + 80).sort((a, b) => a.t - b.t || a.l - b.l);
     for (const q of R) {
       let L = null;
       for (let i = B.length - 1; i >= 0 && !L; i--) { const z = B[i][B[i].length - 1]; if (q.t > z.t + 3 && q.t - z.b < Math.min(q.b - q.t, z.b - z.t) * 0.9 && Math.min(q.r, z.r) - Math.max(q.l, z.l) > YAR * 2) L = B[i]; }
@@ -859,12 +915,11 @@
       const n = L.length, sag = Math.max(...L.map((q) => q.r)), sol = Math.min(...L.map((q) => q.l)), g = sag - sol;
       L.forEach((q, i) => { if (i < n - 1 && sag - q.r < g * 0.12) q.r = sag; if (i && q.l - sol < g * 0.08) q.l = sol; });     // satır sonu ufak farkları düz kenar olur
       for (let k = 0; k < 2; k++) for (let i = 1; i < n; i++) { const a = L[i - 1], b = L[i]; if (Math.abs(a.l - b.l) < YAR) a.l = b.l = Math.min(a.l, b.l); if (Math.abs(a.r - b.r) < YAR) a.r = b.r = Math.max(a.r, b.r); }
-      const N = [[L[0].l, L[0].t], [L[0].r, L[0].t]], or = (i) => (L[i - 1].b + L[i].t) / 2;
-      for (let i = 1; i < n; i++) if (L[i].r !== L[i - 1].r) N.push([L[i - 1].r, or(i)], [L[i].r, or(i)]);
-      N.push([L[n - 1].r, L[n - 1].b], [L[n - 1].l, L[n - 1].b]);
-      for (let i = n - 1; i > 0; i--) if (L[i].l !== L[i - 1].l) N.push([L[i].l, or(i)], [L[i - 1].l, or(i)]);
-      kose(P, N, YAR);
+      const T = L.map((q) => ({ l: q.l, r: q.r, t: q.t, b: q.b }));
+      for (let i = 1; i < n; i++) { const a = L[i - 1], b = L[i], o = (a.b + b.t) / 2; if (b.b >= a.b && o > a.t && o < b.b) T[i - 1].b = T[i].t = o; }        // iç içe giren (uzun formül + kısa satır) kutular kendi boyunda kalır
+      Z.push(...T);
     }
+    if (Z.length) for (const N of birlesim(Z)) kose(P, N, YAR);
     return P;
   }
   // tek boya: dışa parlama (içi boyamaz) + saydam dolgu + ince halka
