@@ -2,10 +2,34 @@
 "v": 1,
 "o": [
 {
+"a": "Kuraklık ölçütleri · 351E",
+"alt": "22 küçük adım, kart ve terimler: desil, SPI, su açığı, düşük akım, SPEI, PDSI",
+"u": "soru-cozum/mto316/cikarim-izle/#/h22kurakolcut/0",
+"t": 1798661633759
+},
+{
 "a": "DANA sunumu + harita çizimi",
 "alt": "sinoptik proje sunumu (TR / EN söz), beş haritanın elle çizimi, sorular ve kaynaklar",
 "u": "soru-cozum/mto302e/sunum/",
 "t": 1798659327067
+},
+{
+"a": "CBS finali · QGIS adım adım",
+"alt": "12 konu, 140 küçük adım, gerçek ekranlar, sekiz uygulama, saatli prova (388)",
+"u": "soru-cozum/mto388/cikarim-izle/",
+"t": 1798649062000
+},
+{
+"a": "316 projem · rapordaki sorular",
+"alt": "20 soruya küçük adımlı kutu, çizim ve ses",
+"u": "soru-cozum/mto316/anlati/",
+"t": 1798638030000
+},
+{
+"a": "323 sunumu",
+"alt": "temiz ekran, rapordaki sayılar, söylenecek cümleler",
+"u": "soru-cozum/mto323/sunum/",
+"t": 1798634431000
 },
 {
 "a": "342p",
@@ -36,12 +60,6 @@
 "alt": "soğuk cephe kutuları komşu konularda, B kısayolu, yeni işaret renkleri",
 "u": "soru-cozum/mto302e/harita-izle/",
 "t": 1798406592000
-},
-{
-"a": "MTO 316 projem",
-"alt": "«hangi komut, ne yazdı» konusu (betiklerin gerçek çıktıları, 16 adım) + proje durumu",
-"u": "soru-cozum/mto316/anlati/",
-"t": 1798371780000
 },
 {
 "a": "Hidrometeoroloji",
@@ -90,12 +108,6 @@
 "alt": "durum ve anlatı sayfası (parolalı, gizli) + ders sayfasında gizli bağ",
 "u": "soru-cozum/mto316/proje-durum/",
 "t": 1798037573000
-},
-{
-"a": "Gizli kısımlar · ana kural",
-"alt": "parolasız cihazda kilitli bağ/kutu hiç görünmez, parola bir kez girilir; MTO 323 sunum anlatısı (parolalı)",
-"u": "soru-cozum/mto323/sunum/",
-"t": 1798037003000
 },
 {
 "a": "CFD · 303E",
