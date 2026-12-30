@@ -36,6 +36,7 @@
       bag: [
         ['soru-cozum/mto302e/cikarim-izle/', '▶ Çıkarım izle · soru tipleri', 'SYNOP çözme, istasyon modeli, hodograf, izobar, cephe, boş harita (izobar + L + cephe), adveksiyon, trof, blokaj (Omega, Rex), kalınlık, yer rüzgârı, okluzyon, jet, termal rüzgâr, kararlılık, sondaj ve indisler (LCL, LFC, TT, K), meteogram, harita ödevi: tahtada çiziliyormuş gibi adım adım, canlı benzetimle'],
         ['soru-cozum/mto302e/kartlar/', '🃏 Soru kartları · parmakla geç', 'Telefonda kart kart: her kart bir soru ve kısa öz cevap. Yukarı it → öğrenci dili, akademik, sahadan, English; aşağı it → adım adım izle kartın içinde. Hazır desteler + kendi desten, üç renkli tik'],
+        ['soru-cozum/mto302e/kartlar/#d=kv-hizli', '🧭 Ana kavramlar · hızlı tur', 'Basınçtan fırtınaya 10 kavram: her birinden en önemli 3 soru. Kart aşağı itilince sesli 3B adım açılır; sınavda böyle sorulur satırı İngilizce soru ve cevabı verir'],
         ['soru-cozum/mto302e/cikarim-izle/#/s17odevyer/1', '🗺 Harita ödevi · adım adım izle', 'Yer haritasından başlar; 850 hPa ve 700 / 500 / 300 hPa ayrı konular: her adımda haritanın neresine bakılacağı, tahtada çiziliyormuş gibi'],
         ['soru-cozum/mto302e/harita-izle/', '🌐 Harita ↔ 3B adım adım', 'Harita, üç boyut ve kesit aynı sahnede: cepheler, oklüzyon, siklon, trof, kalınlık, jet, termal rüzgâr, analiz zinciri, indeksler (11 konu)'],
         ['hava-analizi-proje-rehberi/', '🧭 Proje rehberi adım adım', 'Brifing sunumu, proje raporu ve sunumu adım adım'],

@@ -259,6 +259,14 @@ html.kt-sade .kt-k-meta{visibility:hidden}html.kt-sade .kt-k-alt{visibility:hidd
 .kt-iz-buyuk[open] .kt-iz-oz{visibility:hidden}
 .kt-iz-ac{margin:6px 0 2px;color:var(--yazi);font-size:calc(16px*var(--yz,1));line-height:var(--kt-sa,1.55)}
 .kt-m-seg.kt-m-tk{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.kt-m-tk button{display:flex;align-items:center;justify-content:flex-start;gap:8px;white-space:nowrap}
+/* bölüm grupları (K.bolumGrup): açılır kapanır başlık */
+.kt-grup{margin:0 0 10px;border:1px solid var(--cizgi);border-radius:16px;padding:0 12px}
+.kt-grup[open]{padding-bottom:12px}
+.kt-grup>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:13px 2px;font-weight:600;font-size:calc(16px*var(--yz,1))}
+.kt-grup>summary::-webkit-details-marker{display:none}
+.kt-grup>summary span{font-weight:400;font-size:calc(13.5px*var(--yz,1));color:var(--soluk)}
+.kt-grup>summary::after{content:"";flex:none;width:8px;height:8px;margin:-4px 4px 0 auto;border-right:2px solid var(--soluk);border-bottom:2px solid var(--soluk);transform:rotate(45deg);transition:transform .2s}
+.kt-grup[open]>summary::after{transform:rotate(-135deg);margin-top:4px}
 
 </style>
 <script src="../../../ortak/gizli.js"></script></head><body>
