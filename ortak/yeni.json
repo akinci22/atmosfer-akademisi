@@ -2,46 +2,70 @@
 "v": 1,
 "o": [
 {
-"a": "Kuraklık ölçütleri · 351E",
-"alt": "22 küçük adım, kart ve terimler: desil, SPI, su açığı, düşük akım, SPEI, PDSI",
-"u": "soru-cozum/mto316/cikarim-izle/#/h22kurakolcut/0",
-"t": 1798661633759
+"a": "351E",
+"alt": "Kuraklık ölçütleri konusu (22 küçük adım, 14 kart, 12 terim), alt / üst simge ve eğik yazı gerçek biçimiyle, su bütçesi çiziminde büyük etik…",
+"u": "soru-cozum/mto316/kartlar/",
+"t": 1798661642000
 },
 {
-"a": "DANA sunumu + harita çizimi",
-"alt": "sinoptik proje sunumu (TR / EN söz), beş haritanın elle çizimi, sorular ve kaynaklar",
+"a": "Sinoptik · 302E",
+"alt": "Valencia DANA sunumu ve elle harita çizimi adım adım, sorular ve kaynaklarla (parolalı)",
 "u": "soru-cozum/mto302e/sunum/",
-"t": 1798659327067
+"t": 1798659327000
 },
 {
-"a": "CBS finali · QGIS adım adım",
-"alt": "12 konu, 140 küçük adım, gerçek ekranlar, sekiz uygulama, saatli prova (388)",
+"a": "izle + kartlar",
+"alt": "yazıdaki alt / üst simge ve eğik yazı gerçek biçimiyle, kart renkleri izle sayfasıyla aynı (323, 342E, 303E, 302E, harita okulu)",
+"u": "soru-cozum/mto323/cikarim-izle/",
+"t": 1798655891000
+},
+{
+"a": "CBS · 388",
+"alt": "prova eşlemesinde cevap sorunun altında görünmüyor, iki kısa satır düzeltildi",
 "u": "soru-cozum/mto388/cikarim-izle/",
-"t": 1798649062000
+"t": 1798650461000
 },
 {
-"a": "316 projem · rapordaki sorular",
-"alt": "20 soruya küçük adımlı kutu, çizim ve ses",
+"a": "302e",
+"alt": "kuvvet üçgeninde yer çekimi neden yok, kutu (küçük adımlar, eş ses)",
+"u": "soru-cozum/mto302e/cikarim-izle/",
+"t": 1798638056000
+},
+{
+"a": "316 projem",
+"alt": "rapordaki 20 soruya kutu (küçük adımlar, çizim, eş ses), noktalı kelimelerde İngilizcesi",
 "u": "soru-cozum/mto316/anlati/",
 "t": 1798638030000
 },
 {
-"a": "323 sunumu",
-"alt": "temiz ekran, rapordaki sayılar, söylenecek cümleler",
+"a": "323 sunum",
+"alt": "yeni temiz arayüz, rapordaki sayılarla yeniden kuruldu",
 "u": "soru-cozum/mto323/sunum/",
 "t": 1798634431000
+},
+{
+"a": "316 sunum",
+"alt": "ince okuma satiri, sahne dolgusu, kendiliginden tam ekran",
+"u": "soru-cozum/mto316/sunum/",
+"t": 1798628640000
+},
+{
+"a": "MTO 316 görüş sayfası",
+"alt": "her adımda veri, yöntem ve kaynak satırları",
+"u": "soru-cozum/mto316/proje-izle/",
+"t": 1798458358000
+},
+{
+"a": "MTO 316 projesi",
+"alt": "adım adım görüş sayfası (soru + cevap kutusu)",
+"u": "soru-cozum/mto316/proje-gorus/",
+"t": 1798451709000
 },
 {
 "a": "342p",
 "alt": "madde madde yazi, D adim isareti",
 "u": "soru-cozum/mto342e/proje-izle/",
 "t": 1798414344000
-},
-{
-"a": "izle",
-"alt": "yazilar madde madde, buradaki Ingilizce tablosu, D adim isareti, P ve Q tanimi, sahne sayilari duzeltildi",
-"u": "soru-cozum/mto302e/cikarim-izle/",
-"t": 1798414278000
 },
 {
 "a": "Hidrometeoroloji",
@@ -62,58 +86,16 @@
 "t": 1798406592000
 },
 {
-"a": "Hidrometeoroloji",
-"alt": "ders konularının proje adımları, kartlar ve üç giriş Alibeyköy 2016 projesine göre güncellendi",
-"u": "soru-cozum/mto316/kartlar/",
-"t": 1798349566000
-},
-{
 "a": "Varsayılan tema her yerde açık",
 "alt": "cihazın koyu ayarı artık izlenmiyor (izle, anlatı, kart, proje durumu, sunum, dinle, Tıkla-Anlat, ortak düğmeler); koyu yalnız açıkça seçili…",
 "u": "soru-cozum/eko201e/kartlar/",
 "t": 1798317915000
 },
 {
-"a": "Atmosfer kimyası · 323",
-"alt": "sıvı faz + troposfer · OH adım adım sesli anlatım",
-"u": "soru-cozum/mto323/cikarim-izle/",
-"t": 1798285920000
-},
-{
 "a": "Bulut fiziği · 342E",
 "alt": "bütün konularda adım adım sesli anlatım (Köhler, Kelvin, CCN, Bergeron, kararlılık, sis, higrometri, föhn …)",
 "u": "soru-cozum/mto342e/cikarim-izle/",
 "t": 1798284160000
-},
-{
-"a": "Metin düzeltmeleri",
-"alt": "harita okulunda sürgü / ilerleme sözcükleri, sınav atölyesinde sayaç yazısı",
-"u": "harita-okulu/",
-"t": 1798087520000
-},
-{
-"a": "Dinle",
-"alt": "süzgeçten geçmeyen 3 eski slayt destesi listeden çıkarıldı",
-"u": "soru-cozum/dinle/",
-"t": 1798064068000
-},
-{
-"a": "MTO 323 / 388 / EKO 201E",
-"alt": "bölüm kartları ve terim sayfaları; tüm derslerde yüzen ‹ › düğmeleri ve tek renk düzeni (açık + koyu tema)",
-"u": "soru-cozum/mto323/kartlar/",
-"t": 1798063724000
-},
-{
-"a": "Hidrometeoroloji projesi",
-"alt": "durum ve anlatı sayfası (parolalı, gizli) + ders sayfasında gizli bağ",
-"u": "soru-cozum/mto316/proje-durum/",
-"t": 1798037573000
-},
-{
-"a": "CFD · 303E",
-"alt": "16 soru tipi adım adım + bölüm kartları (176 kart, 121 dokunulabilir terim, bölüme göre tanım), büyük yazı, sahnede tam ekran; soru sayfasın…",
-"u": "soru-cozum/mto303e/kartlar/",
-"t": 1798019988000
 }
 ]
 }
