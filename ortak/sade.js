@@ -455,7 +455,7 @@ html.${AD}-var .ak-ic-serit{display:none!important}`;
   function bildirAc(v) { try { d.dispatchEvent(new CustomEvent('abic', { detail: { acik: v } })); } catch (e) { /* yok */ } }
   // açılma kuralı: imleç sağ kenar şeridinde VE altındaki öğe etkileşimli değil
   const serit = (x, y, kaba) => { if (!(kok && !kok.hidden && yer) || sagDar) return false; const k = (CW0 || cw()) - sag; return x >= k - (kaba ? 22 : 16) && (!sag || x <= k + 2) && y >= yer.y - 12 && y <= yer.y + yer.boy + 12; };
-  const altEtk = (x, y) => { const st = d.elementsFromPoint(x, y).filter((el) => !kok.contains(el)); return !!(st[0] && st[0].closest && st[0].closest(ETK)); };
+  const altEtk = (x, y) => { const st = d.elementsFromPoint(x, y).filter((el) => !(kok && kok.contains(el))); return !!(st[0] && st[0].closest && st[0].closest(ETK)); };
   let bekle = 0;
   addEventListener('pointermove', (e) => {
     if (e.pointerType !== 'mouse' || acik) return;

@@ -1301,7 +1301,7 @@
     var st = d.createElement('style'); st.id = 'abkm-gez-stil';
     st.textContent = '.abkm-gez{position:fixed;z-index:2147482004;display:flex;gap:6px;transform:translate(-50%,0)}' +
       '.abkm-gez button{width:34px;height:34px;border-radius:50%;border:1px solid rgba(120,120,128,.28);background:rgba(246,246,248,.92);backdrop-filter:blur(6px);font-size:17px;line-height:1;color:#3a3a3c;box-shadow:0 1px 3px rgba(0,0,0,.14);cursor:pointer;padding:0}' +
-      '@media (prefers-color-scheme:dark){.abkm-gez button{background:rgba(44,44,46,.86);color:#f2f2f7;border-color:rgba(84,84,88,.5)}}';
+      ':root[data-theme=dark] .abkm-gez button,:root.dark .abkm-gez button,:root[data-tema=koyu] .abkm-gez button{background:rgba(44,44,46,.86);color:#f2f2f7;border-color:rgba(84,84,88,.5)}';
     (d.head || d.documentElement).appendChild(st);
   }
   function goster(b) {

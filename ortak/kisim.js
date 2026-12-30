@@ -8,13 +8,17 @@
      Daha → kategorili küçük liste: kısma özgü eylemler (sağlayıcılar; satırın alt dalı olabilir: ör. Terimler ›) · Seçim: çoklu seç
             (masada ayrıca Shift + tık) · Sayfa: gizlenenleri göster, sitenin tam menüsü (AbMenu)
      Alt dalda ilk düğme «‹» köke döner; Esc bir katman geri gider.
+   İLERİ / GERİ (k7, görünen düğme yok): hap açıkken masada ↑ ↓, telefonda hapın üstünde yana kaydırma → seçim önceki / sonraki kısma geçer, hap
+   yerinde kalır. Kutunun kendi ‹ › düğmesi varsa (izle: açılar «1 / 7») kutunun kenarında o çevrilir; adımın sonunda sayfanın adımı değişir.
+   Seçili kısım mavi çerçeveyle değil, hafif gri, içi aydınlık, kenarı flu bir zeminle gösterilir (k7).
    Hepsi kalıcıdır: «ab:kisim-veri» = { <sayfa yolu>: { <kısım kimliği>: { g: gizli, b: boy adımı, k: bölüm katlı, t } } }.
    Kısım kimliği içerikten türetilir (etiket + ilk yazının özeti + sıra) → sayfa yeniden çizilse de (adım adım sayfalar, kitaplık) aynı kısım bulunur.
 
    Karışmadığı yerler: yazı seçimi varken ya da sürükleme / basılı tutma olduysa açılmaz (seçim → arama çipi önceliklidir); çift tık sözcük
    seçimini bozmaz (masada hap ~190 ms sonra görünür, ikinci basış iptal eder); bağlantı, düğme, girdi, summary, oynatıcı, tuval benzetimi,
    imleci «el» olan her şey, sabit / yapışkan çubuklar, yüzen pencereler, formül terimleri (AbTerim), kalem kipi, React Akademi kökü ve
-   [data-abkisim="yok"] altı. Hap içeriği örtmez: önce kısmın üst-sağ dışı, doluysa en az örten yer (yazı / şekil / düğme yoklanır).
+   [data-abkisim="yok"] altı. Hap içeriği örtmez: önce kısmın üst-sağ dışı, doluysa en az örten yer (yazı / şekil yoklanır); küçük
+   düğmelerin üstüne oturmaz («‹ 1 / 7 ›» gibi düğmeler hap açıkken de basılabilir kalır).
    Esc, boş yere tık, aynı kısma ikinci tık → kapanır. Depo «ab:kisim» = '0' → modül kapalı.
 
    API:  AbKisim.ekle(ad, (h) => [{ id, ad, simge, kategori?, yap(h), alt?, basili?, acik? }] | null) → sökme işlevi
@@ -22,7 +26,7 @@
            simge: yol «d» dizgisi | svg içi | <svg…> · kategori: «Daha» listesindeki başlık (yoksa kısmın türü) ·
            alt: (h) => [{ ad, simge?, yap() }] → satırın alt dalı (yap yerine) · acik: true → eylemden sonra hap açık kalır
          AbKisim.ac(el) → bool · AbKisim.kapat() · AbKisim.acik · AbKisim.secili() → [el] · AbKisim.goster() (gizlenenlerin hepsi geri)
-         AbKisim.bak(el) → { el, tur, kim } | null (sınama) · AbKisim.durum() · document olayı «abkisim» { tur: ac | kapat | isaret | gizle | goster | boy }
+         AbKisim.gez(1 | -1) → bool (seçim sonraki / önceki kısma geçer) · AbKisim.bak(el) → { el, tur, kim } | null (sınama) · AbKisim.durum() · document olayı «abkisim» { tur: ac | kapat | isaret | gizle | goster | boy }
          AbKisim.eylemler(el) → [{ id, ad, simge, grup: ana | isaret | duzen | diger, etkin (basılı görünüm), kapali?, kategori?, alt?: [{ id, ad, simge, etkin, kapali? }] }]
            (hapın o kısım için gösterdikleri; yan etkisiz, hap açılmaz) · AbKisim.uygula(el, id, deger?) → { ad, geri() } | undefined
            (isaret + sözlük kimliği | null · d0–d3 · gizle · pencere · yazi + kucult | buyut | sifirla · özgü eylem kimliği [+ alt sırası])
@@ -34,7 +38,7 @@
 (function () {
   'use strict';
   if (window.AbKisim) return;
-  const d = document, H = d.documentElement, W = window, SURUM = '2';
+  const d = document, H = d.documentElement, W = window, SURUM = '3';
   const BETIK = d.currentScript;
   const SRC = BETIK && BETIK.src ? BETIK.src : location.href;
   const KOK = new URL('..', SRC).href;
@@ -95,7 +99,7 @@
   }
   const tikOn = 'ks:' + SAYFA + '|';
   function tikHepsi() { try { const x = JSON.parse(oku(TIK) || '{}'); return x && typeof x === 'object' && !Array.isArray(x) ? x : {}; } catch (e) { return {}; } }
-  function isaretAl(kim) { const T = W.AbTik; if (T && T.al) return T.al(tikOn + kim); const x = tikHepsi()[tikOn + kim]; return x && x.d > 0 && x.d < 4 ? x.d : 0; }
+  function isaretAl(kim) { const T = W.AbTik; if (T && T.al) { const v = T.al(tikOn + kim); return v > 0 && v < 4 ? v : 0; } const x = tikHepsi()[tikOn + kim]; return x && x.d > 0 && x.d < 4 ? x.d : 0; }
   function isaretKoy(kim, dz) { const T = W.AbTik; if (T && T.koy) { T.koy(tikOn + kim, dz); return; } const B = tikHepsi(); B[tikOn + kim] = { d: dz, t: Date.now() }; yaz(TIK, JSON.stringify(B)); }
   // TEK İŞARET SÖZLÜĞÜ (ortak/isaret.js → AbIsaret) varsa kısım işaretleri oradan gelir (sekiz işaret); yoksa eski üç kademe (ab:tik)
   const IS = () => { const I = W.AbIsaret; return I && typeof I.isaretle === 'function' && typeof I.hedefte === 'function' && typeof I.al === 'function' ? I : null; };
@@ -390,6 +394,7 @@
   };
   const AD = ['', 'Göz attım', 'Sonra bakacağım', 'Tamam'];
   const Z = 2147482400;
+  const HV = 'var(--abks-h,0 0 #0000)';   // seçili kısmın ışığı: işaret çizgisi olan kısımda çizginin yanına eklenir (miras kalmaz)
   function stil() {
     if (d.getElementById('abks-stil')) return;
     const s = d.createElement('style'); s.id = 'abks-stil';
@@ -451,26 +456,37 @@ div.abks-cip button{font-size:14px;font-weight:600}
 .abks-tut.abks-sat{display:inline-block;width:32px;vertical-align:middle}
 @media (pointer:coarse){.abks-tut{height:24px}}
 [data-abks-g],[data-abks-kat],[data-abks-odak]{display:none!important}
-[data-abks-d="1"]{box-shadow:-3px 0 0 0 rgba(142,142,147,.75)!important}
-[data-abks-d="2"]{box-shadow:-3px 0 0 0 #ff9f0a!important}
-[data-abks-d="3"]{box-shadow:-3px 0 0 0 #30b455!important}
-[data-abks-ic][data-abks-d="1"]{box-shadow:inset 3px 0 0 0 rgba(142,142,147,.75)!important}
-[data-abks-ic][data-abks-d="2"]{box-shadow:inset 3px 0 0 0 #ff9f0a!important}
-[data-abks-ic][data-abks-d="3"]{box-shadow:inset 3px 0 0 0 #30b455!important}
-html.abt-kapali [data-abks-d]{box-shadow:none!important}
-[data-abks-sec]{outline:5px solid rgba(10,132,255,.2)!important;outline-offset:2px!important}
-[data-abks-sec=y]{border-radius:9px!important}
+@property --abks-h{syntax:"*";inherits:false}
+@property --abks-a{syntax:"<number>";inherits:false;initial-value:1}
+[data-abks-sec],.abks-kay{--abks-h:0 0 13px 7px rgba(120,120,128,calc(.16*var(--abks-a,1)));box-shadow:var(--abks-h)!important}
+[data-abks-sec]:not([data-abks-sec~=dolu]),.abks-kay{background-image:radial-gradient(70% 120% at 50% 42%,rgba(255,255,255,calc(.5*var(--abks-a,1))),rgba(255,255,255,0)),linear-gradient(rgba(120,120,128,calc(.16*var(--abks-a,1))),rgba(120,120,128,calc(.16*var(--abks-a,1))))!important}
+[data-abks-sec~=buyuk]:not([data-abks-sec~=dolu]){background-image:linear-gradient(rgba(120,120,128,calc(.07*var(--abks-a,1))),rgba(120,120,128,calc(.07*var(--abks-a,1))))!important}
+[data-abks-sec~=dolu]{--abks-h:0 0 15px 7px rgba(120,120,128,calc(.3*var(--abks-a,1)))}
+[data-abks-sec~=koyu],.abks-kay.abks-koyu{--abks-h:0 0 14px 7px rgba(235,235,245,calc(.11*var(--abks-a,1)))}
+[data-abks-sec~=koyu]:not([data-abks-sec~=dolu]),.abks-kay.abks-koyu{background-image:radial-gradient(70% 120% at 50% 42%,rgba(255,255,255,calc(.07*var(--abks-a,1))),rgba(255,255,255,0)),linear-gradient(rgba(235,235,245,calc(.13*var(--abks-a,1))),rgba(235,235,245,calc(.13*var(--abks-a,1))))!important}
+[data-abks-sec~=koyu][data-abks-sec~=dolu]{--abks-h:0 0 15px 7px rgba(235,235,245,calc(.22*var(--abks-a,1)))}
+[data-abks-sec~=y]{border-radius:12px!important}
+.ci-bakislar .ci-acg{position:relative;z-index:1}
+.abks-kay{position:fixed;left:0;top:0;z-index:${Z - 2};box-sizing:border-box;margin:0;pointer-events:none;border-radius:12px}
+@media (forced-colors:active){[data-abks-sec]{outline:2px solid Highlight!important;outline-offset:2px!important}}
+[data-abks-d="1"]{box-shadow:-3px 0 0 0 rgba(142,142,147,.75),${HV}!important}
+[data-abks-d="2"]{box-shadow:-3px 0 0 0 #ff9f0a,${HV}!important}
+[data-abks-d="3"]{box-shadow:-3px 0 0 0 #30b455,${HV}!important}
+[data-abks-ic][data-abks-d="1"]{box-shadow:inset 3px 0 0 0 rgba(142,142,147,.75),${HV}!important}
+[data-abks-ic][data-abks-d="2"]{box-shadow:inset 3px 0 0 0 #ff9f0a,${HV}!important}
+[data-abks-ic][data-abks-d="3"]{box-shadow:inset 3px 0 0 0 #30b455,${HV}!important}
+html.abt-kapali [data-abks-d]{box-shadow:var(--abks-h,none)!important}
 [data-abks-tas]{max-width:100%;overflow-x:auto}
 [data-abks-k]::after{content:"";display:inline-block;width:.42em;height:.42em;margin-left:.55em;border-right:.12em solid currentColor;border-bottom:.12em solid currentColor;transform:rotate(-45deg);opacity:.45;vertical-align:.12em}
 [data-abks-yeni]{animation:abksYeni 1s ease-out}
-@keyframes abksYeni{0%{outline:6px solid rgba(10,132,255,.34);outline-offset:1px}100%{outline:6px solid rgba(10,132,255,0);outline-offset:6px}}
+@keyframes abksYeni{0%{outline:7px solid rgba(120,120,128,.34);outline-offset:0}100%{outline:7px solid rgba(120,120,128,0);outline-offset:7px}}
 .abp-ic.abks-pn{padding:14px 18px}.abks-pn>*{max-width:100%;margin-top:0!important;margin-bottom:0!important}
 .abks-pn img,.abks-pn canvas,.abks-pn video{max-width:100%;height:auto}
 .abks-pn-sekil{display:grid;place-items:center}.abks-pn-sekil svg,.abks-pn-sekil img{width:100%;height:auto;max-height:100%}
 .abks-pn-formul{display:grid;place-items:center;font-size:1.45em;overflow:auto}.abks-pn-formul>*{max-width:none}
 .abks-pn-tablo{overflow:auto}
 @media (prefers-reduced-motion:reduce){.abks,.abks button,.abks-cip,.abks-tut::after{transition:none}}
-@media print{.abks,.abks-cip,.abks-liste,.abks-tut{display:none!important}[data-abks-sec]{outline:0!important}}`;
+@media print{.abks,.abks-cip,.abks-liste,.abks-tut,.abks-kay{display:none!important}[data-abks-sec]{--abks-a:0;outline:0!important}}`;
     (d.head || H).appendChild(s);
   }
   // AbIsaret varken renkler sözlükten (göz attım · baktım · anladım her yerde aynı renk); bayrak işareti sağ kenarda ince çizgi
@@ -479,13 +495,13 @@ html.abt-kapali [data-abks-d]{box-shadow:none!important}
     stil();
     const rk = (n, y) => { let t = null; try { t = I.al(DZ_IS[n]); } catch (e) { t = null; } return String(t && t.renk ? t.renk : y).replace(/[^#\w(),.%\s-]/g, ''); };
     const C = ['', rk(1, '#8e8e93'), rk(2, '#0a84ff'), rk(3, '#34c759')], E = 'inset calc(-1*var(--abks-ew,4px)) 0 0 0 var(--abks-e)', SL = 'calc(-1*var(--abks-w,5px)) 0 0 0 ', SI = 'inset var(--abks-w,5px) 0 0 0 ';   // kalınlık = şiddet (1–3)
-    let c = `[data-abks-e]{box-shadow:${E}!important}`;
+    let c = `[data-abks-e]{box-shadow:${E},${HV}!important}`;
     for (let n = 1; n < 4; n++) {
-      c += `[data-abks-d="${n}"]{box-shadow:${SL}${C[n]}!important}[data-abks-ic][data-abks-d="${n}"]{box-shadow:${SI}${C[n]}!important}`
-        + `[data-abks-e][data-abks-d="${n}"]{box-shadow:${SL}${C[n]},${E}!important}[data-abks-e][data-abks-ic][data-abks-d="${n}"]{box-shadow:${SI}${C[n]},${E}!important}`
+      c += `[data-abks-d="${n}"]{box-shadow:${SL}${C[n]},${HV}!important}[data-abks-ic][data-abks-d="${n}"]{box-shadow:${SI}${C[n]},${HV}!important}`
+        + `[data-abks-e][data-abks-d="${n}"]{box-shadow:${SL}${C[n]},${E},${HV}!important}[data-abks-e][data-abks-ic][data-abks-d="${n}"]{box-shadow:${SI}${C[n]},${E},${HV}!important}`
         + `.abks button[data-d="${n}"],.abks button[data-e=d${n}][aria-pressed=true]{background:${C[n]}}`;
     }
-    c += 'html.abt-kapali [data-abks-e],html.abt-kapali [data-abks-e][data-abks-d],html.abt-kapali [data-abks-e][data-abks-ic][data-abks-d]{box-shadow:none!important}'
+    c += 'html.abt-kapali [data-abks-e],html.abt-kapali [data-abks-e][data-abks-d],html.abt-kapali [data-abks-e][data-abks-ic][data-abks-d]{box-shadow:var(--abks-h,none)!important}'
       + '.abks button .abks-rz{pointer-events:none}@media print{[data-abks-e]{box-shadow:none!important}}';
     const s = d.createElement('style'); s.id = 'abks-stil-is'; s.textContent = c; (d.head || H).appendChild(s);
   }
@@ -493,6 +509,7 @@ html.abt-kapali [data-abks-d]{box-shadow:none!important}
   // ---- hap ----
   const SAG = [];
   let HAP = null, LISTE = null, SEC = [], ACIK = false, COK = false, YER = '', NOKTA = null, OZGU = [], kapZ = 0, acZ = 0;
+  let SABIT = null, GEZ_T = 0, GEZ_Y = 0, gezZ = 0;   // kısımdan kısma gezerken: hapın sabit yeri · süren kaydırmanın bitişi · yön · son yerleşim saati
   let DAL = '', LKOK = null, LYOL = [], LSAT = [];   // DAL: hapın açık alt dalı ('' kök | 'isaret' | 'yazi') · «Daha» listesi: kök bölümler, alt dal yığını, çizili satırlar
   const kat = () => { const f = d.fullscreenElement || d.webkitFullscreenElement; return f && f !== H && f !== d.body && f.tagName !== 'IFRAME' && f.tagName !== 'VIDEO' ? f : (d.body || H); };
   function hapEl() {
@@ -511,6 +528,10 @@ html.abt-kapali [data-abks-d]{box-shadow:none!important}
       calis(b, e.detail === 0);
     });
     dokunBagla(HAP, 'button[data-e]', calis);
+    let kx = null;   // hapın üstünde yana kaydırma: sola = sonraki, sağa = önceki kısım (hap sığmayıp kendi içinde kayıyorsa yok)
+    HAP.addEventListener('touchstart', (e) => { const p = e.touches.length === 1 ? e.touches[0] : null; kx = p && HAP.scrollWidth <= HAP.clientWidth + 1 ? { x: p.clientX, y: p.clientY } : null; }, { passive: true });
+    HAP.addEventListener('touchcancel', () => { kx = null; }, { passive: true });
+    HAP.addEventListener('touchend', (e) => { const k = kx, p = e.changedTouches[0]; kx = null; if (!k || !p || e.touches.length) return; const dx = p.clientX - k.x; if (Math.abs(dx) > 32 && Math.abs(dx) > 1.4 * Math.abs(p.clientY - k.y)) gez(dx < 0 ? 1 : -1, { parmak: true }); }, { passive: true });
     HAP.addEventListener('keydown', (e) => {
       const B = Array.from(HAP.querySelectorAll('button:not([aria-disabled=true])')), i = B.indexOf(d.activeElement);
       let j = -1;
@@ -659,8 +680,9 @@ html.abt-kapali [data-abks-d]{box-shadow:none!important}
   function noktaDolu(x, y) {
     const el = d.elementFromPoint(x, y); if (!el || el === H || el === d.body) return 0;
     if (el.closest('.abks, .abks-liste')) return 0;
-    if (el.shadowRoot) return 3;
-    if (el.closest('button, a[href], input, select, textarea, summary, label, [role=button], [role=tab], video, audio, iframe, canvas, .abks-cip, .abks-tut')) return 3;
+    if (el.shadowRoot) return 4;
+    const b = el.closest('button, a[href], input, select, textarea, summary, label, [role=button], [role=tab], video, audio, iframe, canvas, .abks-cip, .abks-tut');
+    if (b) { const q = b.getBoundingClientRect(); return q.width * q.height < 8000 ? 40 : 4; }   // küçük düğme örtülürse basılamaz: yazıdan çok daha pahalı
     const tag = el.tagName.toLowerCase();
     if (tag === 'img' || tag === 'picture' || (el.closest('svg') && tag !== 'svg')) return 2;
     return yaziVar(x, y) ? 2 : 0;
@@ -692,7 +714,10 @@ html.abt-kapali [data-abks-d]{box-shadow:none!important}
     return L.map((a) => {
       const x = sinir(a[1], 8, Math.max(8, vw - w - 8)), y = sinir(a[2], 8, Math.max(8, vh - h - 8));
       const dx = Math.max(x - n.x, 0, n.x - (x + w)), dy = Math.max(y - n.y, 0, n.y - (y + h));
-      return { ad: a[0], x, y, o: a[4], taban: a[3] + Math.hypot(dx, dy) / 60 + (Math.abs(x - a[1]) + Math.abs(y - a[2]) > 2 ? 3 : 0) };
+      // gezerken hap gidilen yönün tersinde durur: aşağı inerken okunmuş satırın üstünde, sıradaki satır açık kalır
+      const ters = GEZ_Y && (GEZ_Y > 0 ? /^(alt|n-alt|ic-alt)/ : /^(ust|n-ust|ic$|ic-sol)/).test(a[0]) ? 600 : 0;
+      const ust = !/^ic/.test(a[0]) && x < r.right && x + w > r.left && y < r.bottom && y + h > r.top ? 700 : 0;   // seçilen kısmın kendisi okunur kalsın
+      return { ad: a[0], x, y, o: a[4], taban: a[3] + ters + ust + Math.hypot(dx, dy) / 60 + (Math.abs(x - a[1]) + Math.abs(y - a[2]) > 2 ? 3 : 0) };
     });
   }
   function yerBul(w, h, r, vw, vh, r0) { // en az örten aday; eşitlikte tercih sırası + imlece yakınlık
@@ -721,26 +746,48 @@ html.abt-kapali [data-abks-d]{box-shadow:none!important}
     const s = SEC[SEC.length - 1]; if (!s || !HAP || HAP.hidden) return;
     if (!s.el.isConnected) { kapat(); return; }
     const C = capa(), r = C.r, r0 = C.r0, vw = H.clientWidth || innerWidth, vh = W.visualViewport ? Math.round(visualViewport.height) : innerHeight;
-    const disarda = r.bottom < 6 || r.top > vh - 6 || r.right < 6 || r.left > vw - 6;
+    const disarda = simdi() > GEZ_T && (r.bottom < 6 || r.top > vh - 6 || r.right < 6 || r.left > vw - 6);   // GEZ_T: yeni kısma kayarken kapanmaz
     if ((!r.width && !r.height) || (disarda && !COK && SEC.length < 2)) { kapat(); return; }   // çoklu seçimde hap ekran kenarında bekler (öbür kısımlara gezinilirken kapanmaz)
     let w = HAP.offsetWidth; const h = HAP.offsetHeight;
     if (HAP.scrollWidth > HAP.clientWidth + 1 && !HAP.classList.contains('abks-sik')) { HAP.classList.add('abks-sik'); w = HAP.offsetWidth; }
+    if (SABIT) {   // yana kaydırarak gezilirken hap parmağın altında kalır; yalnız seçilen kısmın üstüne düşerse yer değiştirir
+      const X = sinir(SABIT.x, 8, Math.max(8, vw - w - 8)), Y = sinir(SABIT.y, 8, Math.max(8, vh - h - 8));
+      if (!yeniden && (simdi() < GEZ_T || X > r.right + 3 || X + w < r.left - 3 || Y > r.bottom + 3 || Y + h < r.top - 3)) { HAP.style.left = Math.round(X) + 'px'; HAP.style.top = Math.round(Y) + 'px'; if (LISTE) listeYer(); return; }
+      YER = '';
+    }
     let a = null;
     if (!yeniden && YER) { a = adaylar(w, h, r, vw, vh, r0).find((x) => x.ad === YER) || null; if (a && ITME) { a.x = sinir(a.x + ITME[0], 8, Math.max(8, vw - w - 8)); a.y = sinir(a.y + ITME[1], 8, Math.max(8, vh - h - 8)); } }
     if (!a) { HAP.style.left = '-9999px'; a = yerBul(w, h, r, vw, vh, r0); YER = a.ad; ITME = a.it || null; }
     HAP.style.left = Math.round(a.x) + 'px'; HAP.style.top = Math.round(a.y) + 'px'; HAP.style.setProperty('--abks-o', a.o);
+    if (SABIT) SABIT = { x: a.x, y: a.y };
     if (LISTE) listeYer();
   }
   let yerR = 0, ITME = null;
   const yerPlan = () => { if (!ACIK || yerR) return; yerR = requestAnimationFrame(() => { yerR = 0; if (ACIK) yerlestir(false); }); };
-  function secIsaret() { kendi(() => { for (const x of d.querySelectorAll('[data-abks-sec]')) x.removeAttribute('data-abks-sec'); if (ACIK) SEC.forEach((s) => s.el.setAttribute('data-abks-sec', kosesiz(s.el) ? 'y' : '')); }); }
+  // seçim zemini: y = köşesiz düz kısım yuvarlak dönsün · dolu = kendi desenli zemini var (yalnız dış ışık) · koyu · buyuk = büyük şekil (zemini daha açık)
+  function secTon(el) {
+    const L = []; if (kosesiz(el)) L.push('y'); if (koyuMu()) L.push('koyu');
+    try { if (getComputedStyle(el).backgroundImage !== 'none') L.push('dolu'); const r = el.getBoundingClientRect(); if (r.width * r.height > innerWidth * innerHeight * 0.2) L.push('buyuk'); } catch (e) { /* yok */ }
+    return L.join(' ');
+  }
+  function secIsaret(gec) {
+    const S = new Set(ACIK ? SEC.map((s) => s.el) : []), Y = [];
+    kendi(() => {
+      for (const x of d.querySelectorAll('[data-abks-sec]')) if (!S.has(x)) x.removeAttribute('data-abks-sec');
+      S.forEach((el) => { if (!el.hasAttribute('data-abks-sec')) { el.setAttribute('data-abks-sec', secTon(el)); Y.push(el); } });
+    });
+    if (azHareket()) return;
+    for (const el of Y) { try { el.animate(gec ? [{ '--abks-a': 0 }, { '--abks-a': 0, offset: 0.5 }, { '--abks-a': 1 }] : [{ '--abks-a': 0 }, { '--abks-a': 1 }], { duration: gec ? 260 : 200, easing: 'ease-out' }); } catch (e) { /* belirme olmadan da görünür */ } }
+  }
   // çerçevesi / zemini olmayan düz kısmın halkası da yuvarlak dönsün (kendi köşesi, çizgisi ya da zemini olan kısma dokunulmaz)
   function kosesiz(e) { try { const c = getComputedStyle(e); return parseFloat(c.borderTopLeftRadius) === 0 && !parseFloat(c.borderLeftWidth) && !parseFloat(c.borderTopWidth) && /^(transparent|rgba\(0, 0, 0, 0\))$/.test(c.backgroundColor) && c.backgroundImage === 'none' && c.overflow === 'visible'; } catch (x) { return false; } }
   function goster(o) {
     o = o || {};
     clearTimeout(kapZ); listeKapat();
     const el = hapEl(), k = kat(); if (el.parentNode !== k) k.appendChild(el);
-    ACIK = true; hapCiz(); el.hidden = false; secIsaret();
+    ACIK = true; hapCiz(); el.hidden = false;
+    if (!el.offsetWidth) { ACIK = false; COK = false; SEC = []; NOKTA = null; el.hidden = true; return; }   // sayfa hapı gizliyorsa (sunum) seçim de gösterilmez
+    secIsaret();
     if (!o.ayniYer) YER = '';
     yerlestir(!o.ayniYer);
     if (!ACIK) return;
@@ -748,7 +795,7 @@ html.abt-kapali [data-abks-d]{box-shadow:none!important}
     if (o.klavye) { const b = el.querySelector('button'); if (b) b.focus({ preventScroll: true }); }
   }
   function acKisim(k, o) {
-    o = o || {};
+    o = o || {}; gezBirak();
     const s = k.kim ? k : secYap(k);
     if (o.ekle && ACIK) { const i = SEC.findIndex((x) => x.el === s.el); if (i >= 0) SEC.splice(i, 1); else SEC.push(s); if (!SEC.length) { kapat(); return true; } }
     else { SEC = [s]; DAL = ''; }
@@ -761,7 +808,7 @@ html.abt-kapali [data-abks-d]{box-shadow:none!important}
   function kapat() {
     clearTimeout(acZ); acZ = 0; listeKapat();
     if (!ACIK) return false;
-    ACIK = false; COK = false; SEC = []; YER = ''; NOKTA = null; DAL = ''; secIsaret();
+    ACIK = false; COK = false; SEC = []; YER = ''; NOKTA = null; DAL = ''; gezBirak(); secIsaret();
     if (HAP) { const odakta = HAP.contains(d.activeElement); HAP.classList.remove('abks-acik'); if (odakta) { try { d.activeElement.blur(); } catch (e) { /* yok */ } } clearTimeout(kapZ); kapZ = setTimeout(() => { if (!ACIK && HAP) HAP.hidden = true; }, azHareket() ? 0 : 150); }
     olay('kapat');
     return true;
@@ -786,6 +833,96 @@ html.abt-kapali [data-abks-d]{box-shadow:none!important}
     const kesisir = q.left < r.right && q.right > r.left && q.top < r.bottom && q.bottom > r.top;
     yerlestir(kesisir && !/^ic/.test(YER));
     if (odakta) { const b = HAP.querySelector('button[data-e="' + odakId + '"]:not([aria-disabled=true])') || HAP.querySelector('button:not([data-e=geri]):not([aria-disabled=true])') || HAP.querySelector('button'); if (b) b.focus({ preventScroll: true }); }
+  }
+  // =====================================================================================================================
+  // İLERİ / GERİ (k7): seçim belge sırasındaki önceki / sonraki kısma geçer. Aranan yer, oraya dokunulsa hangi kısım seçilirdi ise odur (kisimBul).
+  // =====================================================================================================================
+  const GEC_TAG = /^(SCRIPT|STYLE|LINK|TEMPLATE|NOSCRIPT|META|IFRAME|OBJECT)$/i;
+  function gecilir(n) { // içine girilmeyen öğe: görünmeyen, arayüz, etkileşimli
+    if (GEC_TAG.test(n.tagName) || n.matches(YUZEY) || n.matches(ETK)) return true;
+    if (n.checkVisibility ? n.checkVisibility({ visibilityProperty: true }) : n.getClientRects().length) return false;
+    try { return getComputedStyle(n).display !== 'contents'; } catch (e) { return true; }
+  }
+  const resimMi = (n) => /^(svg|img|picture|table)$/i.test(n.tagName);
+  function yaprakMi(n) { if (!resimMi(n) && !ciplak(n)) return false; const r = n.getBoundingClientRect(); return r.width >= 8 && r.height >= 8; }
+  const sonDerin = (n) => { while (n.lastElementChild && !/^svg$/i.test(n.tagName) && !gecilir(n)) n = n.lastElementChild; return n; };
+  function yuru(n, kok, yon, icine) { // belge sırasında bir sonraki / önceki öğe
+    if (yon > 0) {
+      if (icine && n.firstElementChild) return n.firstElementChild;
+      for (; n && n !== kok; n = n.parentElement) if (n.nextElementSibling) return n.nextElementSibling;
+      return null;
+    }
+    if (n === kok) return null;
+    if (n.previousElementSibling) return sonDerin(n.previousElementSibling);
+    return n.parentElement && n.parentElement !== kok ? n.parentElement : null;
+  }
+  // içinde başka kısımlar olan kutu (panel, kart) durak değildir; yalnız kendi düz yazısı varsa durulur
+  function kapMi(k) {
+    if (k.tur !== 'kutu') return false;
+    let n = 0; for (const x of k.el.childNodes) if (x.nodeType === 3) n += x.data.trim().length;
+    return n < 25 && !!tara(yuru(k.el, k.el, 1, true), k.el, 1);
+  }
+  function tara(bas, kok, yon, haric) {
+    for (let n = bas, i = 0; n && i < 9000; i++) {
+      const g = gecilir(n);
+      if (!g && yaprakMi(n)) { const k = kisimBul(n); if (k && k.el !== kok && kok.contains(k.el) && !(haric && haric(k)) && !kapMi(k)) return k; }
+      n = yuru(n, kok, yon, !g && !/^svg$/i.test(n.tagName));
+    }
+    return null;
+  }
+  const komsu = (el, yon) => tara(yuru(el, d.body, yon, true), d.body, yon, yon > 0 ? (k) => k.el === el || !(el.compareDocumentPosition(k.el) & 4) : (k) => k.el === el);
+  const ucKisim = (kap, yon) => (yon > 0 ? tara(yuru(kap, kap, 1, true), kap, 1) : kap.lastElementChild ? tara(sonDerin(kap.lastElementChild), kap, -1) : null);
+  function kutuCevir(el, yon) { // kutunun kendi ‹ › düğmesi (izle: farklı açılar «1 / 7»): kenarda o çevrilir, yeni yazının ilk / son kısmı seçilir
+    const kap = el.closest('.ci-bakislar'); if (!kap) return null;
+    const b = kap.querySelector('[data-aci="' + (yon > 0 ? 1 : -1) + '"]'), m = /(\d+)\s*\/\s*(\d+)/.exec((kap.querySelector('output') || {}).textContent || '');
+    if (!b || !m || (yon > 0 ? +m[1] >= +m[2] : +m[1] <= 1)) return null;
+    b.click();
+    const y = d.querySelector('.ci-bakislar'); return y ? ucKisim(y, yon) : null;
+  }
+  function adimCevir(el, yon) { // izle sayfaları: adımın son kısmından sonra sıradaki adım, ilk kısmından önce önceki adım (başlığı seçilir)
+    const A = W.CIK_API; if (!A || !A.ileri || !A.geri || !el.closest('#ci-kok')) return null;
+    let o = false; try { o = yon > 0 ? A.ileri() : A.geri(); } catch (e) { o = false; }
+    const P = o && d.getElementById('ci-panel'), h = P && P.querySelector('.ci-pbas'); return P ? (h && kisimBul(h)) || ucKisim(P, 1) : null;
+  }
+  function gorunurYap(el) { // kısım kaydırılan kutusunda ve ekranda görünecek kadar (en az) kaydırılır → kaydırma başladıysa true
+    const vh = W.visualViewport ? visualViewport.height : innerHeight, D = azHareket() ? 'auto' : 'smooth'; let r = el.getBoundingClientRect(), ust = r.top, alt = r.bottom, oldu = false;
+    const kay = (k, a, b) => { const boy = alt - ust, dy = boy > b - a || ust < a ? ust - a : alt > b ? alt - b : 0; if (Math.abs(dy) < 2) return; const e = k.scrollTop, en = k.scrollHeight - k.clientHeight, g = sinir(e + dy, 0, en) - e; if (Math.abs(g) < 1) return; k.scrollBy({ top: g, behavior: D }); ust -= g; alt -= g; oldu = true; };
+    for (let x = el.parentElement; x && x !== d.body && x !== H; x = x.parentElement) {
+      if (x.scrollHeight <= x.clientHeight + 4 || !/auto|scroll|overlay/.test(getComputedStyle(x).overflowY)) continue;
+      const q = x.getBoundingClientRect(); kay(x, Math.max(q.top, 0) + 14, Math.min(q.bottom, vh) - 14);
+    }
+    const s = d.scrollingElement || H; if (s.scrollHeight > s.clientHeight + 4) kay(s, 76, vh - 92);
+    return oldu;
+  }
+  function izKaydir(r0, el) { // zemin eski kısımdan yeniye kayar (kaydırma yoksa); hareket azaltılmışsa yok
+    const r = el.getBoundingClientRect(); if (azHareket() || !r0.width || !r.width || Math.abs(r.top - r0.top) > 420) return;
+    const e = d.createElement('div'); e.className = 'abks-kay' + (koyuMu() ? ' abks-koyu' : ''); e.setAttribute('aria-hidden', 'true'); kat().appendChild(e);
+    const k = (q) => ({ transform: 'translate(' + q.left + 'px,' + q.top + 'px)', width: q.width + 'px', height: q.height + 'px' });
+    try { const a = e.animate([Object.assign({ opacity: 1 }, k(r0)), Object.assign({ opacity: 1, offset: 0.72 }, k(r)), Object.assign({ opacity: 0 }, k(r))], { duration: 250, easing: 'cubic-bezier(.3,.7,.2,1)', fill: 'forwards' }); a.onfinish = a.oncancel = () => e.remove(); } catch (x) { e.remove(); }
+    setTimeout(() => e.remove(), 700);
+  }
+  function gezBirak() { SABIT = null; GEZ_T = 0; GEZ_Y = 0; clearTimeout(gezZ); if (HAP) HAP.style.minWidth = ''; }
+  function gez(yon, o) {
+    o = o || {}; const s = SEC[SEC.length - 1];
+    if (!ACIK || !s || SEC.length > 1 || COK || !s.el.isConnected) return false;
+    listeKapat(); DAL = '';
+    const el = s.el, kutu = el.closest('.ci-bakislar'), r0 = el.getBoundingClientRect(), q = HAP.getBoundingClientRect();
+    let k = yon < 0 && el.matches('#ci-panel .ci-pbas') ? adimCevir(el, -1) : null;   // adımın başlığından geri = önceki adım (tahtaya, başlık çiplerine girmez)
+    if (!k) k = komsu(el, yon);
+    if (kutu && (!k || !kutu.contains(k.el))) k = kutuCevir(el, yon) || (el.isConnected ? k : null);
+    if (!k) k = adimCevir(el, yon);
+    if (!k) return false;   // sayfanın ucu
+    SEC = [secYap(k)]; NOKTA = null; GEZ_Y = yon; YER = '';
+    SABIT = o.parmak ? { x: q.left, y: q.top } : null;
+    HAP.style.minWidth = o.parmak ? Math.round(q.width) + 'px' : '';   // eylem sayısı değişse de hap parmağın altında aynı boyda kalır
+    hapCiz();
+    const kaydi = gorunurYap(k.el); clearTimeout(gezZ);
+    GEZ_T = kaydi ? simdi() + 420 : 0;
+    if (kaydi) gezZ = setTimeout(() => { GEZ_T = 0; if (ACIK) yerlestir(!SABIT); }, 440); else izKaydir(r0, k.el);
+    secIsaret(!kaydi); yerlestir(!SABIT);
+    if (o.parmak) titret();
+    olay('gez', { el: k.el, kisim: k.tur, yon });
+    return true;
   }
   // ---- «Daha» listesi: kategori → satır → alt dal (iç içe; her katmanda «‹ ad» geri satırı) ----
   function listeKapat() {
@@ -1050,6 +1187,12 @@ html.abt-kapali [data-abks-d]{box-shadow:none!important}
       return;
     }
     const t = e.target;
+    if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && ACIK && !LISTE && !DAL && !ISBEK && !COK && SEC.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey && !e.defaultPrevented) {
+      const o = d.activeElement;   // yazı alanı, sürgü, oynatıcı ve hapın kendisi okları kendi kullanır; açık hızlı işaret bildiriminde ↑ ↓ şiddettir
+      if (!(HAP && HAP.contains(o)) && !(o && o !== d.body && o.matches && o.matches('input, textarea, select, [contenteditable=""], [contenteditable=true], canvas, video, audio, [role=slider], [role=application], [role=spinbutton]')) && !d.querySelector('.abis-hud')) {
+        e.preventDefault(); e.stopImmediatePropagation(); gez(e.key === 'ArrowDown' ? 1 : -1); return;
+      }
+    }
     if ((e.key === 'Enter' || e.key === ' ') && t instanceof Element && t.classList.contains('abks-tut')) { e.preventDefault(); e.stopPropagation(); const el = t.__abksEl; if (el) { gosterBir(el); try { el.scrollIntoView({ block: 'nearest' }); } catch (x) { /* yok */ } } }
   }, true);
   W.addEventListener('scroll', yerPlan, { capture: true, passive: true });
@@ -1210,6 +1353,7 @@ html.abt-kapali [data-abks-d]{box-shadow:none!important}
     uygula: (el, id, deger) => { try { return uygulaBir(el, id, deger); } catch (e) { return undefined; } },
     ac: (el) => { if (!el || el.nodeType !== 1 || kapali() || reactKok()) return false; const k = kisimBul(el) || (el.closest(YUZEY) ? null : { el, tur: turBul(el) || 'kutu' }); return k ? !!acKisim(k, { klavye: false }) : false; },
     kapat: () => kapat(),
+    gez: (yon) => { try { return gez(yon < 0 ? -1 : 1); } catch (e) { return false; } },
     get acik() { return ACIK; },
     secili: () => SEC.map((s) => s.el),
     goster: () => hepsiniGoster(),
