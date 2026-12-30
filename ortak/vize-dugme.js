@@ -78,6 +78,17 @@
         ['soru-cozum/mto316/calis/#deneme', '⏱ Deneme sınavı', 'Süreli deneme, sonunda çözümlerle inceleme'],
       ],
     },
+    'mto-388': {
+      baslik: 'Buraya kadarki konular · toparlama',
+      alt: 'Coğrafi Bilgi Sistemleri için hazırlanan her şey burada.',
+      bag: [
+        ['soru-cozum/mto388/cikarim-izle/', '▶ QGIS adım adım · gerçek ekranlarla', '12 konu, 140 küçük adım: pencereyi tanımaktan harita teslimine; sekiz uygulamanın hepsi, «hangi iş hangi araçla» tabloları ve saat tutulan bir prova'],
+        ['cbs/', '🗺 CBS rehberi', 'İlk iki uygulama ayrıntılı: harita hazırlama ve stil'],
+        ['soru-cozum/mto388/', '📘 Soru çözümleri', '19 soru: ölçek, koordinat sistemi, vektör, raster, alansal yağış'],
+        ['soru-cozum/mto388/kartlar/', '🃏 Bölüm kartları · büyük yazı', '13 bölüm, telefonda kart kart'],
+        ['soru-cozum/mto388/calis/', '🎯 Sınav atölyesi', 'Soru bankası ve hızlı tur'],
+      ],
+    },
   };
   VIZE['mto-342'] = VIZE['mto-229']; VIZE['mto-316'] = VIZE['mto-351'];   // 19 Ara (B1): eş ders kimlikleri
   const CSS = `.vz-kutu{margin:14px 0 16px;border:2px solid #b42318;border-radius:14px;padding:12px 14px;background:#fff5f4}
