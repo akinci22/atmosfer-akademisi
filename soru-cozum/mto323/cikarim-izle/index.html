@@ -584,9 +584,15 @@ html.ci-gezsur .ci-yuva{display:grid;grid-template-columns:repeat(3,minmax(0,1fr
 /* yazılar madde madde · buradaki İngilizce · D tuşunun bildirimi */
 .ci-mad>.ci-m{display:block;position:relative;padding-left:1.1em;margin:0 0 .46em;line-height:1.5}
 .ci-mad>.ci-m:last-child{margin-bottom:0}
-.ci-mad>.ci-m::before{content:"";position:absolute;left:.2em;top:.62em;width:.36em;height:.36em;border-radius:50%;background:var(--vurgu,#1f5fbf)}
+.ci-mad>.ci-m::before{content:"";position:absolute;left:.2em;top:.62em;width:.36em;height:.36em;border-radius:50%;background:#aeb4bd;box-shadow:0 0 3px 1px rgba(174,180,189,.55);filter:brightness(1.18)}
 .ci-mad>.ci-m.g{padding-left:0;font-weight:600}.ci-mad>.ci-m.g::before{display:none}
 .ci-mad>.ci-m.b::first-letter{text-transform:uppercase}
+.ci-mad>.ci-m{cursor:pointer;border-radius:5px;transition:background-color .15s}
+.ci-mad>.ci-m.ak{background:rgba(174,180,189,.24);box-shadow:0 0 0 1px rgba(174,180,189,.4)}
+.ci-mgez{display:inline-flex;align-items:center;gap:6px;margin-left:8px;font-size:12px;color:var(--soluk);white-space:nowrap;vertical-align:middle}
+.ci-mgez button{border:1px solid var(--cizgi);background:var(--panel);border-radius:7px;width:22px;height:22px;line-height:1;cursor:pointer;color:var(--yazi);font-size:13px;padding:0}
+.ci-mgez button:disabled{opacity:.32;cursor:default}
+.ci-mgez i{font-style:normal;min-width:2.4em;text-align:center}
 .ci-mad.kisa{display:flex;flex-wrap:wrap;gap:.3em 1.2em}.ci-mad.kisa>.ci-m{margin:0}.ci-mad.kisa>.ci-m.g{flex:1 0 100%}
 .ci-nv{display:none}
 .ci-soz{margin:10px 0 2px;border:1px solid var(--cizgi);border-radius:10px;background:var(--kart,#fff);overflow:hidden}
@@ -600,6 +606,9 @@ html.ci-gezsur .ci-yuva{display:grid;grid-template-columns:repeat(3,minmax(0,1fr
 #ci-tikd.on{opacity:1;transform:translate(-50%,0)}#ci-tikd .c{display:inline-flex;gap:4px}#ci-tikd i{width:18px;height:6px;border-radius:3px;background:#5a6370}
 #ci-tikd i.d1{background:#f08c00}#ci-tikd i.d2{background:#4c9aff}#ci-tikd i.d3{background:#2fbf71}
 @media (prefers-reduced-motion:reduce){#ci-tikd{transition:none}}
+
+/* düz yazıdaki alt / üst indis (motor.js indis) */
+#ci-kok sub,#ci-kok sup{font-size:.74em;line-height:0}
 
 /* Odak eki (odak.js): çözüm görünümü anahtarı, kip, komut paleti, materyal çekmecesi. Renkler motorun belirteçlerinden (stil.css). */
 .od-ik{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;vertical-align:-4px}
