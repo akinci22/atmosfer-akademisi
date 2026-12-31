@@ -35,7 +35,8 @@ html body { font-family: var(--ab-yazi); }
 :where(html:not(.t9tek-kok)) :where(p, li:not(nav li, [role=menu] li, [role=listbox] li, [role=tablist] li, [role=toolbar] li), dd, blockquote, figcaption):not(.katex *, svg *, [data-ferah="yok"] *) { line-height: 1.65; }
 
 /* 2 · Sınıfsız (düz içerik) listeler ve paragraflar: art arda öğeler dip dibe durmaz */
-ul:not([class]) > li + li, ol:not([class]) > li + li { margin-top: 0.45em; }
+/* (uygulama kabuğunun gezinme satırları hariç: yan yana duran öğelerde ilki yukarıda kalıyordu) */
+ul:not([class]) > li + li:where(:not(html.t9tek-kok nav *)), ol:not([class]) > li + li:where(:not(html.t9tek-kok nav *)) { margin-top: 0.45em; }
 ul:not([class]) > li > ul:not([class]), ol:not([class]) > li > ul:not([class]), ul:not([class]) > li > ol:not([class]) { margin-top: 0.4em; }
 
 /* 3 · Satır sonu düzeni: başlıkta dengeli kırılma; uzun sözcük taşmaz */
