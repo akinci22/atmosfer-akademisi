@@ -2,14 +2,26 @@
 "v": 1,
 "o": [
 {
-"a": "MTO 323 · slayt 1–3 adım adım",
-"alt": "Havanın bileşimi, ppm, ölçek yüksekliği, tabakalar, Chapman, ozon deliği, döngüler, karbon ayak izi: sekiz yeni konu, hareketli şekil, 88 kart ve her adımı anlatan ses. Formüldeki harfe dokununca anlamı ve birimi açılır",
-"u": "soru-cozum/mto323/cikarim-izle/#/k16bilesim/0",
-"t": 1798704062434
+"a": "323 sunumu",
+"alt": "giriş düzeni (neden, ne, nasıl) başa alındı",
+"u": "soru-cozum/mto323/sunum/",
+"t": 1798709841000
 },
 {
-"a": "302E · adım adım",
-"alt": "Kutular kapalı gelir, panel daha sakin, yazı biraz daha büyük; aynı görünüm bütün derslerde",
+"a": "MTO 323",
+"alt": "slayt 1–3 için sekiz yeni adım adım konu, 88 kart ve her adıma eş ses",
+"u": "soru-cozum/mto323/cikarim-izle/",
+"t": 1798704499000
+},
+{
+"a": "Harita Okulu",
+"alt": "11 konuya üç adımlı giriş + her adımda soru satırı; 302E proje konusuna 11 soru kartı; üç küçük düzeltme (trof ekseni yönü, zirvede derinleş…",
+"u": "soru-cozum/mto302e/harita-izle/",
+"t": 1798701263000
+},
+{
+"a": "MTO302E cikarim-izle",
+"alt": "kutular otomatik kapali gelsin, panel daha sakin + yazi biraz buyuk",
 "u": "soru-cozum/mto302e/cikarim-izle/",
 "t": 1798696042000
 },
@@ -32,8 +44,8 @@
 "t": 1798670719000
 },
 {
-"a": "351E · adım adım",
-"alt": "«Farklı açılardan» kutusunun ‹ › düğmeleri yeniden basılıyor",
+"a": "351E",
+"alt": "izle sayfası ve kartlar güncel motorla yeniden üretildi («Farklı açılardan» ‹ › düzeltmesi kaynakta)",
 "u": "soru-cozum/mto316/cikarim-izle/",
 "t": 1798667002000
 },
@@ -56,12 +68,6 @@
 "t": 1798659327000
 },
 {
-"a": "izle + kartlar",
-"alt": "yazıdaki alt / üst simge ve eğik yazı gerçek biçimiyle, kart renkleri izle sayfasıyla aynı (323, 342E, 303E, 302E, harita okulu)",
-"u": "soru-cozum/mto323/cikarim-izle/",
-"t": 1798655891000
-},
-{
 "a": "CBS · 388",
 "alt": "prova eşlemesinde cevap sorunun altında görünmüyor, iki kısa satır düzeltildi",
 "u": "soru-cozum/mto388/cikarim-izle/",
@@ -72,12 +78,6 @@
 "alt": "rapordaki 20 soruya kutu (küçük adımlar, çizim, eş ses), noktalı kelimelerde İngilizcesi",
 "u": "soru-cozum/mto316/anlati/",
 "t": 1798638030000
-},
-{
-"a": "323 sunum",
-"alt": "yeni temiz arayüz, rapordaki sayılarla yeniden kuruldu",
-"u": "soru-cozum/mto323/sunum/",
-"t": 1798634431000
 },
 {
 "a": "316 sunum",
@@ -96,12 +96,6 @@
 "alt": "adım adım görüş sayfası (soru + cevap kutusu)",
 "u": "soru-cozum/mto316/proje-gorus/",
 "t": 1798451709000
-},
-{
-"a": "342p",
-"alt": "madde madde yazi, D adim isareti",
-"u": "soru-cozum/mto342e/proje-izle/",
-"t": 1798414344000
 }
 ]
 }
