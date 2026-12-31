@@ -176,10 +176,19 @@ ${acil ? `<h3>Kendini dene</h3><p class="hz-tur-soru">${acil.soru}</p>` : ''}
       if (z) { if (z.dataset.emin) { D = { s: {}, b: {}, g: {} }; yaz(); kok.querySelectorAll('input[data-bil]').forEach((c) => { c.checked = false; }); z.textContent = 'Sıfırlandı'; delete z.dataset.emin; ozetCiz(); } else { z.dataset.emin = '1'; z.textContent = 'Emin misin? Bir daha bas'; } }
     });
     const qs = V.sorular.map((s) => Object.assign({}, s, { yer: `#k-${CSS.escape(s.konu)} .hz-sorular` }));
-    const bas = () => { window.AbSoruAnlat.kur({ v: 1, sorular: qs }, kok); soruEk(); izle(); ozetCiz(); mat(kok); if (location.hash) { const h = d.getElementById(decodeURIComponent(location.hash.slice(1))); if (h) h.scrollIntoView(); } };
+    const bas = () => { window.AbSoruAnlat.kur({ v: 1, sorular: qs }, kok); soruEk(); izle(); ozetCiz(); mat(kok); yereGit(); };
     if (window.AbSoruAnlat) bas(); else { let n = 0; const t = setInterval(() => { if (window.AbSoruAnlat || ++n > 60) { clearInterval(t); if (window.AbSoruAnlat) bas(); } }, 100); }
   }
 
+  // «#k-…» bağı: formüller, biçem dosyası ve yazı ailesi sonradan yerleşir, konu aşağı kayar. Yer oturana dek (en çok 5 sn) yeniden gidilir; kullanıcı dokununca bırakılır (31 Ara 2026).
+  function yereGit() {
+    let id = ''; try { id = decodeURIComponent(location.hash.slice(1)); } catch (e) { return; }
+    const h = id && d.getElementById(id); if (!h) return;
+    let son = NaN, ayni = 0, n = 0, birak = false; const OL_ = ['wheel', 'touchstart', 'pointerdown', 'keydown'], bitir = () => { birak = true; OL_.forEach((t) => removeEventListener(t, bitir)); };
+    OL_.forEach((t) => addEventListener(t, bitir, { passive: true }));
+    const git = () => { if (birak) return; const y = Math.round(h.getBoundingClientRect().top + scrollY); if (y !== son) { son = y; ayni = 0; h.scrollIntoView(); } else ayni++; if (++n < 40 && ayni < 16) setTimeout(git, 125); else bitir(); };
+    git();
+  }
   function basla() {
     kok = d.getElementById('hz-kok'); if (!kok) return;
     // veri.json.kilit (yayıncı metni olan dersler): soru-cozum/ortak/kilit-ortak.js parola formu, anahtar atölyelerle ortak

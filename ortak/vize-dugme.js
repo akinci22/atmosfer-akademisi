@@ -26,6 +26,8 @@
       baslik: 'Buraya kadarki konular · toparlama',
       alt: 'Atmosfer Kimyası’nda şimdiye kadarki konuların hepsi tek yerde.',
       bag: [
+        ['soru-cozum/mto323/cikarim-izle/', '▶ Adım adım izle · 23 konu', 'Sekiz slayt setinin hepsi: hava bileşimi, yoğunluk, ölçek yüksekliği, katmanlar, Chapman, ozon deliği, döngüler, karbon ayak izi; ışınım, aerosol, emisyon, organikler, smog ve asit yağışı. Hareketli tepkimeler, «kâğıda ne yazılır» ve «önce sen dene» kutuları'],
+        ['soru-cozum/mto323/kartlar/', '🃏 Soru kartları · parmakla geç', 'Konu konu soru ve kısa cevap; aşağı it → o adımın animasyonu, kulaklık → o adımı anlatan ses'],
         ['soru-cozum/mto323/hazirlik/', '✎ Toparlama soruları · 102 soru', '15 konu, çıkma olasılığı, hızlı tur, adım adım çözüm: Chapman, klor katalizi ve ozon deliği, Henry yasası ve asit yağışı, aerosol, sera etkisi, Pinatubo'],
         ['soru-cozum/mto323/vize/', '🎯 Çekirdek ve deneme', 'Konuların çekirdeği ve deneme soruları'],
       ],

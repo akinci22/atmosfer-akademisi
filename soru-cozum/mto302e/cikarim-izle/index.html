@@ -449,6 +449,7 @@ html.ci-giriste .ci-sahne:not(.h5a-tam) .h5a-tam-d{top:6px;bottom:auto}
 /* bu adımı anlatan podcast anları (CIK_SESBAG): tek satır, öteki anlar «+n» ile açılır */
 .ci-anlar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:2px 0 12px}
 .ci-an{display:inline-flex;align-items:center;gap:9px;max-width:100%;min-height:44px;padding:6px 14px;border:0;border-radius:999px;background:var(--vz);color:var(--vurgu);font:inherit;font-size:16px;font-weight:600;cursor:pointer;text-align:left}
+.ci-anlar:has(>details)>.ci-an{max-width:calc(100% - 52px)}   /* «+n» aynı satırda kalsın, dar ekranda boş satır açılmasın */
 .ci-an .ci-sv{width:20px;height:20px;flex:none}
 .ci-an-ad{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .ci-an-t{flex:none;font-variant-numeric:tabular-nums;font-weight:500}
@@ -538,6 +539,7 @@ html.abmedya-acik:not(.ci-gomulu) #ci-kok{height:calc(100vh - min(var(--abmedya-
 @media (max-width:899px){html.abmedya-acik #ci-kok .ci-alt-ic{padding:3px 0}html.abmedya-acik #ci-kok .ci-alt .ci-d,html.abmedya-acik #ci-kok .ci-alt .ci-ik{height:42px}html.abmedya-acik #ci-kok .ci-alt{padding-bottom:0}}
 /* adım başlık satırı tek satır: kısım adı kısalır, kulaklık / 🤖 / not alta kaymaz */
 .ci-ph{flex-wrap:nowrap}.ci-ph .ci-pno{white-space:nowrap;flex:none}.ci-ph .ci-bol{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ci-ph .ci-cek{flex:none}
+@media (max-width:480px){.ci-ph .ci-pno+.ci-bol:not(.ci-cek){display:none}}   /* telefonda bölüm etiketi «T.» / «Ka…» diye kesiliyordu: yer yoksa hiç görünmesin */
 @media print{html.abmedya-acik #ci-kok{height:auto}}
 /* kendi eş sesi olan adımda (🎧) oynatıcının «Dinle… / +N ilgili» şeridi aynı sesi yineler: panelde yer kaplamaz (ilgili podcastler oynatıcının listesinde «Bu sayfayla ilgili» altında); kapalı kutunun içinde de görünmez */
 .ci-panel:has(.ci-sesle) [data-myr="serit"],.ci-panel details.ci-k:not([open])>[data-myr="serit"]{display:none!important}

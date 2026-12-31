@@ -150,7 +150,7 @@
     YUK[ders] = yukle.then((v) => {
       const V = v && v.terim ? v : BOS();
       V.ders = ders; V.sembol = V.sembol || {}; V.kv = V.kv || {}; V.kavram = V.kavram || {}; V.soru = V.soru || {};
-      VERI[ders] = sayfaKat(V, SAYFA[ders]);
+      VERI[ders] = birimKat(sayfaKat(V, SAYFA[ders]));
       return VERI[ders];
     });
     return YUK[ders];
@@ -192,9 +192,9 @@
     return '';
   }
   const basitScript = (t, alt) => {
-    t = String(t || '').normalize('NFKC').replace(/\s+/g, '').replace(/[−–]/g, '-');
+    t = String(t || '').normalize('NFKC').replace(/\s+/g, '').replace(/[−–]/g, '-').replace(/∗/g, '*');
     if (!t) return true;
-    if (alt) return /^[A-Za-z0-9Ͱ-Ͽ,′']{1,5}([+-]\d{1,2})?$/.test(t);
+    if (alt) return /^[A-Za-z0-9Ͱ-Ͽ,′']{1,5}([+-]\d{1,2})?$/.test(t) || /^[A-Za-zÇĞİÖŞÜçğıöşü]{2,16}\d?$/.test(t);
     return /^(-?\d{1,2}|[A-Za-zͰ-Ͽ]{1,5}|\*|′|''?|-?\d\/\d)$/.test(t); // üst simgede kısa sözcük etiket (T^{yeni}, T^{GS}) → tabanın parçası
   };
   const aksanMi = (a) => /^[¯ˉ‾̄̅\-−_^ˆ̂˙̇.~˜̃→⃗]$/.test(String(a || '').trim());
@@ -208,12 +208,17 @@
     return tab;
   }
   // --- KaTeX
-  const kMetin = (e) => (e ? (e.textContent || '').replace(/[​⁡-⁣]/g, '').trim() : '');
+  const kMetin = (e) => {
+    if (!e) return '';
+    let t = e.textContent || '';
+    if (e.querySelector && e.querySelector('.rlap')) { const k = e.cloneNode(true); for (const x of k.querySelectorAll('.rlap')) x.remove(); t = k.textContent || ''; } // mhchem'in görünmez «X» harfi
+    return t.replace(/[\u200b\u2061-\u2063]/g, '').trim();
+  };
   function kScriptler(ms) {
     const v = ms.querySelector(':scope > .vlist-t > .vlist-r > .vlist'); if (!v) return [];
     return [...v.children].filter((c) => c.tagName === 'SPAN' && kMetin(c)).map((c) => {
       const ps = c.querySelector('.pstrut'), h = ps ? parseFloat(ps.style.height) || 2.7 : 2.7, top = parseFloat(c.style.top) || 0;
-      const alt = -top - h < 0, metin = kMetin(c);
+      const alt = -top - h < 0; let metin = kMetin(c); if (/[\u00a8\u02d8\u00b8\u02d9]/.test(metin)) metin = metin.normalize('NFKC').replace(/\s+/g, '').normalize('NFC');
       return { el: c, alt, metin, basit: basitScript(metin, alt) };
     });
   }
@@ -248,7 +253,7 @@
       const tab = [...R.querySelectorAll('.mord, .mop')].filter((x) => !x.closest('.accent-body') && !x.querySelector('.mord')).map(kMetin).join('');
       return aksan(body ? kMetin(body) : '', tab);
     }
-    if (R.classList.contains('overline')) return `\\bar{${kMetin(R.querySelector('.overline-line') ? [...R.querySelectorAll('.mord')].filter((x) => !x.querySelector('.mord')).map(kMetin).join('') : R)}}`;
+    if (R.classList.contains('overline')) return `\\bar{${R.querySelector('.overline-line') ? [...R.querySelectorAll('.mord')].filter((x) => !x.querySelector('.mord')).map((x) => kMetin(x)).join('') : kMetin(R)}}`;
     if (kids.length === 1 && kids[0].classList && kids[0].classList.contains('mord')) return kKey(kids[0]);
     return kMetin(R);
   }
@@ -265,11 +270,97 @@
       for (const c of ch) { const x = d.createElement('span'); x.className = HARF_TEK.test(c) ? 'mord abt-h' : 'abt-hx'; x.textContent = c; e.appendChild(x); }
     }
   }
+  // --- kimyasal tür: \ce{H2SO4} ve \mathrm{H_2SO_4} parça parça çizilir (H · 2 · SO · 4) → tek terim. Dik yazılmış büyük harfli kardeş parçalar + alt / üst simgeler
+  // bir formül dilbilgisine uyarsa öbek olur; anahtar H_{2}SO_{4} · SO_{4}^{2-} · O(^{1}D) · (NH_{4})_{2}SO_{4} · h\nu. Kökün noktası (OH•) anahtara girmez.
+  const KEL = '(?:He|Ne|Na|Mg|Al|Si|Cl|Ar|Ca|Ti|Mn|Fe|Cu|Zn|Br|Kr|Ag|Sn|Xe|Ba|Hg|Pb|Rn|H|C|N|O|F|P|S|K|I|V|R′|R\'|R|X|M)';
+  const KALT = '(?:_\\{(?:\\d{1,2}|[nxym]|\\d?n(?:[+-]\\d)?)\\})';
+  const KFORM = new RegExp('^(?:' + KEL + KALT + '?|\\((?:' + KEL + KALT + '?)+\\)' + KALT + '?)+(?:\\(\\^\\{[123]\\}[SPDF]\\)|\\((?:II|III|IV|V|VI)\\))?(?:\\^\\{\\d?[+-]\\})?$');
+  const KTEK = new RegExp('^' + KEL + '+$');
+  const dikMi = (e) => { while (e && e.children.length === 1 && e.children[0].tagName === 'SPAN') e = e.children[0]; return !!e && !e.children.length && !!e.closest('.mathrm, .text') && /^[A-Z][A-Za-z′']*$/.test(kMetin(e)); };
+  function kParca(c) {
+    const cl = c.classList; if (!cl || c.tagName !== 'SPAN') return null;
+    if (cl.contains('mopen') || cl.contains('mclose')) {
+      const t = kMetin(c); if (t === '(' || t === ')') return { t: 'p', k: t };
+      const us = [...c.children].find((x) => x.classList && x.classList.contains('msupsub')), m = us && kMetin(c.children[0]) === '(' ? kScriptler(us) : [];
+      return m.length === 1 && /^[123]$/.test(m[0].metin) ? { t: 'p', k: `(^{${m[0].metin}}` } : null; // \mathrm{O(^1D)}
+    }
+    if (!cl.contains('mord')) return null;
+    const ms = [...c.children].find((x) => x.classList && x.classList.contains('msupsub'));
+    if (ms) {
+      const tb = c.children[0], bos = tb !== ms && (tb.classList.contains('rlap') || !!tb.querySelector('.rlap'));
+      if (!bos && !dikMi(tb)) return null;
+      let k = bos ? '' : kMetin(tb), nk = 0; // nk: kök noktası ya da üssü işareti görüldü (alt simge olmasa da öbek)
+      for (const s of kScriptler(ms)) { const m = s.metin.replace(/[−–]/g, '-').replace(/\s+/g, ''); if (/^[∙•·⋅.]$/.test(m) && !s.alt) { nk = 1; continue; } if (/^[′']$/.test(m)) { k += '′'; nk = 1; continue; } k += (s.alt ? '_{' : '^{') + m + '}'; }
+      return { t: bos ? 's' : 'u', k, nk };
+    }
+    if (!kMetin(c)) return { t: 'b', k: '' };
+    return dikMi(c) ? { t: 'u', k: kMetin(c) } : null;
+  }
+  function kKimya(html) {
+    const G = [];
+    for (const P of [html, ...html.querySelectorAll('.base, .mord')]) {
+      const K = [...P.children]; if (K.length < 2) continue;
+      if (K.length === 2 && kMetin(K[0]) === 'h' && kMetin(K[1]) === 'ν' && K[0].closest('.mathrm')) { G.push({ el: [K[0], K[1]], key: 'h\\nu' }); continue; } // \ce{h\nu}
+      let i = 0;
+      while (i < K.length) {
+        const r = []; let j = i;
+        for (; j < K.length; j++) { const q = kParca(K[j]); if (!q || (q.t === 'b' && !r.length)) break; r.push(Object.assign({ el: K[j] }, q)); }
+        // en uzun geçerli parça (baştaki / sondaki ayraç formüle ait olmayabilir)
+        let bul = null;
+        for (let n = r.length; n >= 1 && !bul; n--) for (let a = 0; a + n <= r.length && !bul; a++) {
+          const D = r.slice(a, a + n); if (D[0].t === 'b' || D[0].t === 's' || D[n - 1].t === 'b') continue;
+          const key = D.map((x) => x.k).join('').replace(/\((?:[_^]\{[123]?\})+([SPDF])\)$/, (t, h) => `(^{${(/[123]/.exec(t) || [''])[0]}}${h})`); // ¹D gösterimi iki parça çizilir
+          if (n === 1 && D[0].t !== 'u') continue;
+          if (D.some((x) => x.t === 's' || x.nk || /_\{|\^\{/.test(x.k) || x.t === 'p') && KFORM.test(key) && !(key[0] === '(' && key[key.length - 1] === ')')) bul = { a, D, key };
+        }
+        if (bul) { G.push({ el: bul.D.filter((x) => x.t !== 'b').map((x) => x.el), key: bul.key }); i += bul.a + bul.D.length; } else i = Math.max(j, i + 1);
+      }
+    }
+    return G;
+  }
+  const BIRIMLER = {
+    K: ['kelvin (K)', 'kelvin', 'Mutlak sıcaklık birimi: K = °C + 273,15. 1 K’lik fark 1 °C’lik farka eşittir.'],
+    J: ['joule (J)', 'joule', 'Enerji birimi: 1 J = 1 N·m.'], kJ: ['kilojoule (kJ)', 'kilojoule', '1000 joule.'], MJ: ['megajoule (MJ)', 'megajoule', '1 milyon joule.'],
+    W: ['watt (W)', 'watt', 'Güç birimi: saniyede 1 joule. W/m², 1 m²’ye her saniye düşen enerjidir.'], kW: ['kilowatt (kW)', 'kilowatt', '1000 watt.'], MW: ['megawatt (MW)', 'megawatt', '1 milyon watt.'],
+    kWh: ['kilowatt saat (kWh)', 'kilowatt-hour', 'Enerji birimi: 1000 watt’lık bir aletin 1 saatte harcadığı enerji = 3,6 MJ.'],
+    N: ['newton (N)', 'newton', 'Kuvvet birimi: 1 N = 1 kg·m/s². 1 kg’lık bir cismin ağırlığı ≈ 9,8 N.'], kN: ['kilonewton (kN)', 'kilonewton', '1000 newton.'],
+    Pa: ['pascal (Pa)', 'pascal', 'Basınç birimi: 1 m²’ye 1 newton. 100 Pa = 1 hPa.'], hPa: ['hektopascal (hPa)', 'hectopascal', '100 pascal; 1 hPa = 1 mb. Deniz seviyesinde ortalama 1013 hPa.'],
+    kPa: ['kilopascal (kPa)', 'kilopascal', '1000 pascal = 10 hPa.'], MPa: ['megapascal (MPa)', 'megapascal', '1 milyon pascal.'],
+    M: ['molar (M)', 'molar', 'Derişim birimi: 1 litre çözeltideki mol sayısı (mol/L).'], L: ['litre (L)', 'litre', 'Hacim birimi: 1 L = 1 dm³ = 10⁻³ m³.'], Hz: ['hertz (Hz)', 'hertz', 'Saniyedeki tekrar sayısı: 1 Hz = 1/s.'],
+    'µ': ['mikro (µ)', 'micro', 'Milyonda bir: 10⁻⁶. 1 µm = 10⁻⁶ m, 1 µg = 10⁻⁶ g.'],
+  };
+  const birimKat = (V) => { for (const k of Object.keys(BIRIMLER)) if (!V.terim['birim/' + k]) { const b = BIRIMLER[k]; V.terim['birim/' + k] = { s: [k], tr: b[0], en: b[1], tanim: { tr: b[2] }, bir: 1 }; } return V; };
+  function kKomsu(R, html, yon) { // R'nin solundaki / sağındaki ilk görünür parça
+    for (let n = R, i = 0; i < 5 && n && n !== html; i++) {
+      for (let p = yon < 0 ? n.previousElementSibling : n.nextElementSibling; p; p = yon < 0 ? p.previousElementSibling : p.nextElementSibling) if (!p.classList.contains('strut') && !p.classList.contains('mspace') && kMetin(p)) return p;
+      n = n.parentElement; if (!n || !n.classList || !(n.classList.contains('mord') || n.classList.contains('text'))) return null;
+    }
+    return null;
+  }
+  const kDik = (e, html) => { const x = e.closest('.text, .mathrm, .textrm'); return !!x && html.contains(x); };
+  // '' = birim değil · 'x' = harf sayma · 'K' … = birim kartının anahtarı
+  function kBirim(y, e, t, html, kimVar) { // y: harfin kendisi (yazı biçimi), e: alt / üst simgesiyle kökü (komşular)
+    if (t === 'μ' || t === 'µ') { const s = kKomsu(e, html, 1); return s && kDik(s.querySelector('.mord') || s, html) && /^(?:[mgsLMWJPV](?![a-z])|mol|atm|bar|Pa)/.test(kMetin(s)) ? 'µ' : ''; }
+    if (!kDik(y, html)) { if (t !== 'C') return ''; const o = kKomsu(e, html, -1); return o && /[∘°]$/.test(kMetin(o)) ? 'x' : ''; }
+    if (t.includes('/')) return 'x';
+    const o = kKomsu(e, html, -1), m = o ? kMetin(o) : '';
+    if (/[∘°]$/.test(m) && /^[A-Z]$/.test(t)) return 'x'; // °C, 41°N, 30°K
+    if (!Object.prototype.hasOwnProperty.call(BIRIMLER, t)) return '';
+    if (kimVar && t.length === 1 && t !== 'M' && /^\d$/.test(m)) return ''; // \ce{2N}
+    if (t === 'L' && /^\d$/.test(m)) { const q = kKomsu(o, html, -1); if (!q || !/[,.]$/.test(kMetin(q))) return ''; } // «2 L» = iki alçak merkez olabilir
+    if (/\d$/.test(m) && !/^[A-Za-zͰ-Ͽ]/.test(m)) return t;
+    if (o && kDik(o.querySelector('.mord') || o, html) && /^(?:[a-zµμ]{1,3}|[kMGh]?(?:W|J|Pa|N|K|L))(?:[-−]?\d)?$/.test(m)) return t;
+    const s = kKomsu(e, html, 1), sm = s ? kMetin(s) : '';
+    return !kimVar && t !== 'M' && t !== 'L' && t !== 'N' && /^[([]$/.test(m) && /^[)\]]/.test(sm) ? t : '';
+  }
   function kAtomlar(root) {
     const html = root.querySelector('.katex-html') || root;
     kBol(html);
-    const out = [], gor = new Set();
+    const out = [], gor = new Set(), kim = kKimya(html);
     for (const e of html.querySelectorAll('.mord, .mop')) {
+      if (e.closest('.rlap')) continue;
+      const kg = kim.length ? kim.find((g) => g.el.some((x) => x.contains(e))) : null;
+      if (kg) { if (!kg.ok && !kScriptIci(kg.el[0], html)) { kg.ok = 1; out.push({ el: kg.el, key: kg.key, kim: 1 }); } continue; }
       if (e.querySelector('.mord, .mop')) continue;
       const t = kMetin(e);
       if (!t || t.length > 6 || !HARF.test(t) || /^\d/.test(t)) continue;
@@ -281,7 +372,10 @@
       if (/^[a-z]+$/.test(t) && e.closest('.mathrm, .textrm, .mathsf')) continue; // dik küçük harf = birim (\mathrm{m}, yıl)
       const R = kKok(e, html);
       if (gor.has(R)) continue; gor.add(R);
-      out.push({ el: [R], key: t === 'e' && kUsVar(R) ? EULER : kKey(R) });
+      const br = kBirim(e, R, t, html, kim.length); if (br === 'x') continue;
+      if (br) { out.push({ el: [R], key: kKey(R), bir: br }); continue; }
+      const kk = t === 'e' && kUsVar(R) ? EULER : kKey(R);
+      out.push({ el: [R], key: kk, kim: (kim.length || kk.length > 1) && KTEK.test(kk) && dikMi(e) ? 1 : 0 }); // tepkime içindeki tek harf (M, X, R, H) ve çok harfli tür: tür tablosuna bakılır
     }
     return out;
   }
@@ -398,7 +492,7 @@
       A = deltaGrupla(A);
       for (const a of A) {
         const g = a.el.length > 1 ? String(++grupSay) : null;
-        for (const e of a.el) { e.setAttribute('data-abt', 'a'); e.setAttribute('data-abk', a.key); if (g) e.setAttribute('data-abg', g); }
+        for (const e of a.el) { e.setAttribute('data-abt', 'a'); e.setAttribute('data-abk', a.key); if (g) e.setAttribute('data-abg', g); if (a.kim) e.setAttribute('data-abc', '1'); if (a.bir) e.setAttribute('data-abu', a.bir); }
         n++;
       }
     }
@@ -577,10 +671,13 @@
       }
       if (out.id) { for (const o of Object.values(V.kv || {})) { const y = o.s && o.s[X]; if (y && y !== out.id && !out.alt.includes(y) && out.alt.length < 4) out.alt.push(y); } return out; }
     }
+    const bir = el && el.getAttribute && el.getAttribute('data-abu'); if (bir && T['birim/' + bir]) { out.id = 'birim/' + bir; return out; }
+    if (V.tur && out.key && el && el.getAttribute && el.getAttribute('data-abc')) { const id = V.tur[out.key]; if (id && T[id]) { out.id = id; return out; } }
     const adaylar = [];
     for (const a of komsuAday(el)) adaylar.push(a);
     if (out.key) {
       adaylar.push({ key: out.key });
+      const tk = out.key.replace(/_\{([A-Z][A-Za-z0-9]*\d[A-Za-z0-9]*)\}$/, (_, x) => '_' + x.replace(/(\d+)/g, '_$1')); if (tk !== out.key) adaylar.push({ key: tk });
       const tab = out.key.replace(/\^\{[^{}]*\}$|\^.$/, ''); if (tab !== out.key) adaylar.push({ key: tab });
       const t2 = tab.replace(/_\{[^{}]*\}$|_.$/, ''); if (t2 !== tab && t2.length) adaylar.push({ key: t2, yaklasik: 1 });
     }
@@ -593,7 +690,7 @@
       if (!id && L.length) id = (bag.length && L.find((x) => T[x] && (T[x].k || []).some((y) => bag.includes(y)))) || L[0];
       if (!id) continue;
       out.id = id; out.kavram = k || undefined; out.key = a.key; if (a.el) out.grup = a.el; if (a.yaklasik) out.yaklasik = 1;
-      out.alt = L.filter((x) => x !== id).slice(0, 4);
+      out.alt = k && V.kv[k].tek && bag.includes(k) ? [] : L.filter((x) => x !== id).slice(0, 4);
       return out;
     }
     return out;
@@ -636,7 +733,7 @@
       const r = bul(e); if (!r) continue;
       const k = r.ders + '|' + r.id; if (gor.has(k)) continue; gor.add(k);
       const V = VERI[r.ders], kk = V ? geciciCoz(r.id, r.ders) : null, t = kk && V.terim[kk];
-      const sem = (e.textContent || '').trim() || (e.getAttribute('data-abk') || '');
+      const sem = (g && e.getAttribute('data-abc') ? grupEl(e).map(kMetin).join('') : (e.textContent || '').trim()) || (e.getAttribute('data-abk') || '');
       O.push({ id: r.id, ders: r.ders, el: e, ad: t ? `${sem && sem.length <= 14 ? sem + ' · ' : ''}${t.tr}` : `${sem || r.id}` });
     }
     return O;
@@ -682,7 +779,7 @@ svg [data-abt]:hover,svg [data-abt].abt-on{color:#1d5fd6;fill:#1d5fd6}
 .abt-serit{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
 .abt-cipt{font:600 14px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:32px;padding:4px 10px;border-radius:999px;border:1px solid #c9d2dd;background:transparent;color:inherit;cursor:pointer}
 .abt-kart{position:fixed;left:0;top:0;z-index:${Z_KART};box-sizing:border-box;width:min(384px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:auto;overscroll-behavior:contain;margin:0;padding:12px 14px 10px;border:1px solid #d6dbe1;border-radius:14px;background:#fff;color:#16181d;box-shadow:0 18px 48px rgba(10,20,40,.22),0 2px 8px rgba(10,20,40,.08);font:400 15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:0;text-align:left;text-transform:none;-webkit-text-size-adjust:100%}
-.abt-kart[hidden]{display:none!important}
+.abt-kart[hidden],.abt-kart [hidden]{display:none!important}
 .abt-kart *{box-sizing:border-box}
 .abt-kart svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .abt-ust{display:flex;align-items:flex-start;gap:10px}
@@ -695,7 +792,7 @@ svg [data-abt]:hover,svg [data-abt].abt-on{color:#1d5fd6;fill:#1d5fd6}
 .abt-x:hover,.abt-x:focus-visible{background:rgba(29,95,214,.12);color:#16181d}
 .abt-birim{margin:8px 0 0;color:#16181d}
 .abt-et{display:inline-block;min-width:44px;margin-right:6px;color:#4b5563;font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.03em}
-.abt-tanim{margin:4px 0 0;color:#374151;font-size:14px}
+.abt-tanim{margin:4px 0 0;color:#374151;font-size:14px}.abt-kart:not(.abt-gomulu) .abt-tanim{font-size:15.5px;line-height:1.45;margin-top:6px}
 .abt-cipler{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 2px}
 .abt-cip{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:5px 11px;border:1px solid #d6dbe1;border-radius:999px;background:transparent;color:#4b5563;font:600 14px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer}
 .abt-cip b{font-weight:700}
@@ -820,9 +917,11 @@ html.abt-az .abt-kart{transition:none}
     const alt = (c.alt || []).filter((x) => V.terim[x]).slice(0, 3);
     const baska = alt.length ? `<p class="abt-baska">Bu sembolün başka anlamı: ${alt.map((x) => `<button type="button" class="abt-git" data-id="${esc(x)}">${esc(V.terim[x].tr)}</button>`).join(' ')}</p>` : '';
     const tanim = tam && t.tanim && (t.tanim.tr || t.tanim.en) ? `<p class="abt-tanim">${esc(t.tanim.tr || '')}${t.tanim.en ? ` <span class="abt-enm" lang="en">${esc(t.tanim.en)}</span>` : ''}</p>` : '';
+    const kisa = !tam && t.tanim && t.tanim.tr && t.tanim.tr.length <= 240 ? `<p class="abt-tanim">${esc(t.tanim.tr)}</p>` : '';
+    const brm = t.birim && !/^[-–—]$/.test(t.birim) ? `<p class="abt-birim"><span class="abt-et">Birim</span>${esc(t.birim)}</p>` : '';
     const tipik = tam && t.tipik ? `<p class="abt-birim"><span class="abt-et">Tipik</span>${esc(t.tipik)}</p>` : '';
     return `<div class="abt-tut" aria-hidden="true"></div><div class="abt-ust"><span class="abt-sem">${sembolHtml(sem)}</span><div class="abt-adlar"><b class="abt-tr">${esc(t.tr || '')}</b>${t.en ? `<span class="abt-en" lang="en">${esc(t.en)}</span>` : ''}</div>${kapat}</div>
-<p class="abt-birim"><span class="abt-et">Birim</span>${esc(t.birim || '—')}</p>${tanim}${tipik}${c.yaklasik ? '<p class="abt-baska">Yakın eşleşme (alt simgesiz sembol).</p>' : ''}
+${brm}${kisa}${tanim}${tipik}${c.yaklasik ? '<p class="abt-baska">Yakın eşleşme (alt simgesiz sembol).</p>' : ''}
 ${tam ? '' : `<div class="abt-cipler" role="group" aria-label="Kart bölümleri">${cip}</div>`}${bol}${baska}
 <div class="abt-alt">${tam ? '' : `<button type="button" class="abt-ilg" aria-expanded="false">${SIMGE.ilg}İlgili</button><button type="button" class="abt-pn">${SIMGE.pn}Pencerede aç</button>`}</div><div class="abt-ilg-l"${tam ? '' : ' hidden'}></div>`;
   }
