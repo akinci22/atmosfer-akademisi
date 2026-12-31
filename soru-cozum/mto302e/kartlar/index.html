@@ -159,7 +159,8 @@ html[data-kt-kat] .kt-geri-d{opacity:1}
 /* ---- büyük yazı (K.yazi → --yz), dokunulabilir terimler, bölüm kutucukları ---- */
 .kt-k-soru{font-size:calc(clamp(22px,5.4vw,31px)*var(--olc)*var(--yz,1))}
 .kt-k-cevap{font-size:calc(clamp(17px,4.3vw,20px)*var(--olc)*var(--yz,1))}
-.kt-k-f{font-size:calc(1.12em*var(--olc)*var(--yz,1))}
+.kt-k-f{font-size:calc(1.12em*var(--olc)*var(--yz,1)*var(--fo,1))}
+.kt-k-f.kir .katex-display>.katex{white-space:normal}.kt-k-f.kir .katex-display>.katex>.katex-html>.base{margin:3px 0}
 .kt-k-meta{font-size:calc(13px*var(--yz,1))}.kt-k-dil{font-size:calc(12.5px*var(--yz,1))}.kt-k-alt{font-size:calc(13px*var(--yz,1))}
 .kt-l-dil h3{font-size:calc(19px*var(--yz,1))}.kt-l-dil p{font-size:calc(16.5px*var(--yz,1))}
 .kt-sr-soru{font-size:calc(clamp(19px,4.8vw,26px)*var(--olc)*var(--yz,1))}
@@ -225,6 +226,9 @@ html[data-kt-kat] .kt-geri-d{opacity:1}
 /* yüzen ‹ › (AbGezin) ile birlikte: kart ekranı altta düğme satırı ayırır, ipucu üstüne çıkar */
 html.abg-var .kt-oyun{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
 html.abg-var .kt-ipucu{bottom:calc(196px + env(safe-area-inset-bottom,0px))}
+/* ses çubuğu açıkken: bilgisayarda kart çubuğun üstünde biter; dokunmatikte ‹ › hapı kartın alt satırının ortasına çıkar, oradaki ipucu yarım görünmesin */
+html.abmedya-acik:not(.abg-var) .kt-oyun{padding-bottom:calc(min(var(--abmedya-alt,0px),120px) - 12px)}
+html.abmedya-acik.abg-var .kt-k-izle{visibility:hidden}
 html[data-kt-kat=iz] .abg[data-abg=kart]{display:none}
 .kt-geri-d svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 .kt-geri-d{font-size:0;padding:0}
@@ -267,6 +271,7 @@ html.kt-sade .kt-k-meta{visibility:hidden}html.kt-sade .kt-k-alt{visibility:hidd
 .kt-grup>summary span{font-weight:400;font-size:calc(13.5px*var(--yz,1));color:var(--soluk)}
 .kt-grup>summary::after{content:"";flex:none;width:8px;height:8px;margin:-4px 4px 0 auto;border-right:2px solid var(--soluk);border-bottom:2px solid var(--soluk);transform:rotate(45deg);transition:transform .2s}
 .kt-grup[open]>summary::after{transform:rotate(-135deg);margin-top:4px}
+.kt-nb{white-space:nowrap}
 
 </style>
 <script src="../../../ortak/gizli.js"></script></head><body>
