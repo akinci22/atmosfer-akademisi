@@ -229,7 +229,7 @@
 <h1 class="sv-h1">${esc(B.ad || '')}</h1>
 <div class="sv-secim" role="toolbar" aria-label="Soru seçimi">
 <div class="sv-suz">${dd('kanal', 'Kanal')}${dd('konu', 'Konu')}${dd('zorluk', 'Zorluk')}</div>
-<div class="sv-modlar"><button type="button" class="sv-mod" data-m="sonra" aria-pressed="false" title="Sonra bak diye işaretlediklerin">${ikon('isaret')}<span>Sonra bak</span><span class="sv-rozet sv-rozet-s" hidden></span></button><button type="button" class="sv-mod" data-m="kesif" aria-pressed="false" title="Sorularla keşif: konu konu, kolaydan zora tek akış">${ikon('pusula')}<span>Keşif</span></button><button type="button" class="sv-mod" data-m="deneme" aria-pressed="false">${ikon('saat')}<span>Deneme sınavı</span></button><button type="button" class="sv-mod" data-m="yanlis" aria-pressed="false">${ikon('yanlis')}<span>Yanlışlarım</span><span class="sv-rozet" hidden></span></button><button type="button" class="sv-mod" data-m="atlas" aria-pressed="false">${ikon('atlas')}<span>Formül atlası</span></button></div>
+<div class="sv-modlar"><button type="button" class="sv-mod" data-m="sonra" aria-pressed="false" title="Sonra bak diye işaretlediklerin">${ikon('isaret')}<span>Sonra bak</span><span class="sv-rozet sv-rozet-s" hidden></span></button><button type="button" class="sv-mod" data-m="kesif" aria-pressed="false" title="Sorularla keşif: konu konu, kolaydan zora tek akış">${ikon('pusula')}<span>Keşif</span></button><button type="button" class="sv-mod" data-m="deneme" aria-pressed="false">${ikon('saat')}<span>Deneme sınavı</span></button><button type="button" class="sv-mod" data-m="yanlis" aria-pressed="false">${ikon('yanlis')}<span>Yanlışlarım</span><span class="sv-rozet" hidden></span></button><button type="button" class="sv-mod" data-m="atlas" aria-pressed="false"${(B.formuller || []).length ? '' : ' hidden'}>${ikon('atlas')}<span>Formül atlası</span></button></div>
 </div></header>
 <main class="sv-ana" id="sv-ana" tabindex="-1"></main>
 <footer class="sv-alt"><a href="${esc(geri)}">${esc(geriAd)}</a> · <a href="${esc(ust)}">Soru çözümleri</a> · <a href="${esc(ust)}../">Atmosfer Akademisi</a></footer>`;
@@ -300,6 +300,7 @@
     const dug = kok.querySelector(`.sv-sec[data-s="${s}"] .sv-dd`); if (dug) dug.focus({ preventScroll: true });
   }
   function ustGuncelle() {
+    kok.classList.toggle('sv-sinavda', !!(S.mod === 'deneme' && S.deneme && !S.deneme.bitti)); // sınav sürerken süzgeç ve kip düğmeleri çekilir, yalnız soru kalır
     const etiket = { kanal: S.kanal === 'hepsi' ? 'Karışık' : KANAL_AD[S.kanal], konu: S.konu === 'hepsi' ? 'Tümü' : (KONU.get(S.konu) || {}).ad || S.konu, zorluk: S.zorluk ? `${S.zorluk} · ${ZOR_AD[S.zorluk]}` : 'Tümü' };
     const kisa = { kanal: S.kanal === 'hepsi' ? 'Karışık' : KANAL_KISA[S.kanal], konu: etiket.konu, zorluk: S.zorluk ? ZOR_AD[S.zorluk] : 'Tümü' };
     kok.querySelectorAll('.sv-sec').forEach((s) => { const k = s.dataset.s; s.querySelector('.sv-dd-d').innerHTML = `<span class="sv-uzun">${esc(etiket[k])}</span><span class="sv-kisa">${esc(kisa[k])}</span>`; s.querySelector('.sv-dd').setAttribute('aria-label', `${s.querySelector('.sv-dd-e').textContent}: ${etiket[k]}`); s.classList.toggle('sv-sec-on', k === 'kanal' ? S.kanal !== 'hepsi' : k === 'konu' ? S.konu !== 'hepsi' : !!S.zorluk); });
@@ -335,6 +336,10 @@
     if (h === 'sonra') return modSonra();
     if (h === 'atlas' || h.indexOf('atlas/') === 0) { const p = h.split('/'); return atlasAc(p[1], p[2]); }
     if (SORU.has(h)) return soruAc(h);
+    if (h.indexOf('konu-') === 0) {   // dışarıdan konuya bağ: #konu-b24 ya da #konu-b24/test
+      const p = h.slice(5).split('/');
+      if (KONU.has(p[0])) { S.mod = 'pratik'; S.kanal = p[1] && KANAL_AD[p[1]] ? p[1] : 'hepsi'; S.konu = p[0]; S.zorluk = 0; S.liste = listeKur(); S.i = 0; ustGuncelle(); return goster(true); }
+    }
     if (ilk) { if (kipKesif) kesifAc(); else pratik(); }
   }
   function soruAc(id) {
@@ -468,7 +473,7 @@ ${konu ? `<section><h2 class="sv-etiket">Konu</h2><p class="sv-yan-k">${esc(konu
       const el = art.querySelector('.sv-sonuc');
       const bas = s.goster ? `${ikon('goz')}<span>Çözüm</span>` : s.tam ? `${ikon('tik')}<span>Doğru</span>` : s.bos ? `${ikon('carpi')}<span>Boş bırakıldı</span>` : s.puan > 0 ? `${ikon('carpi')}<span>Kısmen doğru · ${esc(s.ayrinti || '')}</span>` : `${ikon('carpi')}<span>Yanlış</span>`;
       el.className = 'sv-sonuc ' + (s.goster ? 'notr' : s.tam ? 'ok' : 'hata');
-      el.innerHTML = `<p class="sv-s-b">${bas}</p>${g.dogru(c, s)}${q.aciklama ? `<div class="sv-acik"><h3>Neden?</h3><div>${metin(q.aciklama, deg)}</div></div>` : ''}${g.ek ? g.ek() : ''}${s.cikti ? `<p class="sv-not">${ikon('tik')}Bu soru Yanlışlarım listesinden çıktı.</p>` : ''}${!inceleme ? `<p class="sv-s-alt"><button type="button" class="sv-dug sv-ikinci" data-e="tekrar">${ikon('tekrar')}<span>Yeniden dene</span></button></p>` : ''}`;
+      el.innerHTML = `<p class="sv-s-b">${bas}</p>${g.dogru(c, s)}${q.tr ? `<p class="sv-soluk">Türkçesi: ${metin(q.tr)}</p>` : ''}${q.aciklama ? `<div class="sv-acik"><h3>Neden?</h3><div>${metin(q.aciklama, deg)}</div></div>` : ''}${g.ek ? g.ek() : ''}${s.cikti ? `<p class="sv-not">${ikon('tik')}Bu soru Yanlışlarım listesinden çıktı.</p>` : ''}${!inceleme ? `<p class="sv-s-alt"><button type="button" class="sv-dug sv-ikinci" data-e="tekrar">${ikon('tekrar')}<span>Yeniden dene</span></button></p>` : ''}`;
       el.hidden = false;
     }
     function kilitle() { art.classList.add('kilit'); }
@@ -653,7 +658,7 @@ ${konu ? `<section><h2 class="sv-etiket">Konu</h2><p class="sv-yan-k">${esc(konu
   // 3 Ara 2026: soru şekli (EKO testbankası grafikleri). Banka üst düzeyinde sekiller: {ad: dataURI}; soruda gorsel: ad.
   function gorselHtml(q) {
     const u = q && q.gorsel && B && B.sekiller && B.sekiller[q.gorsel];
-    return u ? `<figure class="sv-gorsel"><img src="${esc(u)}" alt="${esc(q.gorsel)}" decoding="async"><figcaption>${esc(q.gorsel)}</figcaption></figure>` : '';
+    return (q && q.senaryo ? `<div class="sv-durum"><p class="sv-etiket">${u ? 'Verilen bilgi' : 'Senaryo'}</p><div>${metin(q.senaryo)}</div></div>` : '') + (u ? `<figure class="sv-gorsel"><img src="${esc(u)}" alt="${esc(q.gorsel)}" decoding="async"><figcaption>${esc(q.gorsel)}</figcaption></figure>` : '');
   }
   function secenekli(q) {
     let secili = null, kap = null;
@@ -1009,12 +1014,20 @@ ${iliskili.length ? `<div class="sv-a-q"><h3>Bu formülün terim soruları</h3><
     const sureler = [0, 10, 20, 30, 45, 60];
     const kapsam = `${S.konu === 'hepsi' ? 'Tüm konular' : esc((KONU.get(S.konu) || {}).ad || S.konu)} · ${S.zorluk ? ZOR_AD[S.zorluk] : 'tüm zorluklar'}`;
     ana.innerHTML = `<section class="sv-deneme-a"><h2>Deneme sınavı</h2>
-<ul class="sv-madde"><li>Sorular karışık kanallardan gelir; her kanaldan en az bir soru.</li><li>Cevaplar sınav bitince değerlendirilir; bilgi feneri ve çözümler sonda açılır.</li><li>Sonunda puan, konu bazında zayıf yönler ve yanlışlarına dönüş.</li></ul>
+${provaHtml()}<ul class="sv-madde"><li>Sorular karışık kanallardan gelir; her kanaldan en az bir soru.</li><li>Cevaplar sınav bitince değerlendirilir; bilgi feneri ve çözümler sonda açılır.</li><li>Sonunda puan, konu bazında zayıf yönler ve yanlışlarına dönüş.</li></ul>
 <div class="sv-ayar"><p class="sv-etiket" id="sv-n-e">Soru sayısı</p><div class="sv-segment" role="group" aria-labelledby="sv-n-e">${nler.map((n) => `<button type="button" class="sv-sg" data-e="d-n" data-v="${n}" aria-pressed="${S.ayar.n === n}">${n === h.length && n > 40 ? `Tümü (${n})` : n}</button>`).join('')}</div></div>
 <div class="sv-ayar"><p class="sv-etiket" id="sv-s-e">Süre</p><div class="sv-segment" role="group" aria-labelledby="sv-s-e">${sureler.map((s) => `<button type="button" class="sv-sg" data-e="d-sure" data-v="${s}" aria-pressed="${S.ayar.sure === s}">${s ? s + ' dk' : 'Süresiz'}</button>`).join('')}</div></div>
 <p class="sv-kapsam"><span class="sv-soluk">Kapsam:</span> ${kapsam} · havuzda ${h.length} soru <span class="sv-soluk">(üstteki Konu ve Zorluk seçicileriyle daralt)</span></p>
 <p><button type="button" class="sv-dug sv-ana-dug sv-buyuk" data-e="basla"${h.length ? '' : ' disabled'}>${ikon('saat')}<span>Sınavı başlat</span></button></p></section>`;
   }
+  // bankada «prova» varsa (ör. EKO 201E) gerçek sınavın biçiminde hazır deneme: soru sayısı, süre, kanal ve bölüm payı oradan gelir; önce hiç çözülmemiş, sonra Türkçe gerekçesi olan sorular
+  const gerekcesiz = (q) => !(q.tr || q.aciklama);
+  function provaSec(p) {
+    const sec = [];
+    for (const [k, n] of Object.entries(p.pay)) sec.push(...karistir(B.sorular.filter((q) => q.konu === k && !q.eski && (!p.kanal || q.kanal === p.kanal))).sort((x, y) => (DURUM[x.id] != null) - (DURUM[y.id] != null) || gerekcesiz(x) - gerekcesiz(y)).slice(0, n));
+    return karistir(sec);
+  }
+  const provaHtml = () => (B.prova || []).map((p, i) => `<div class="sv-ayar"><p><button type="button" class="sv-dug${i ? '' : ' sv-ana-dug'} sv-buyuk" data-e="d-prova" data-v="${i}">${ikon('saat')}<span>${esc(p.ad)} · ${Object.values(p.pay).reduce((a, b) => a + b, 0)}&nbsp;soru · ${p.sure}&nbsp;dk</span></button></p><p class="sv-soluk">${esc(p.alt || '')}</p></div>`).join('') + ((B.prova || []).length ? '<h2>Kendin ayarla</h2>' : '');
   function denemeSec(n) {
     const h = karistir(havuz().slice());
     const secilen = [], kullan = new Set();
@@ -1027,11 +1040,11 @@ ${iliskili.length ? `<div class="sv-a-q"><h3>Bu formülün terim soruları</h3><
     const D = S.deneme;
     if (k === 'd-n') { S.ayar.n = +b.dataset.v; depo.koy('ayar', S.ayar); return denemeAyar(); }
     if (k === 'd-sure') { S.ayar.sure = +b.dataset.v; depo.koy('ayar', S.ayar); return denemeAyar(); }
-    if (k === 'basla') {
-      const sorular = denemeSec(S.ayar.n);
-      S.deneme = { sorular, deg: {}, cevap: {}, i: 0, bas: Date.now(), bitis: S.ayar.sure ? Date.now() + S.ayar.sure * 60000 : 0, bitti: false };
+    if (k === 'basla' || k === 'd-prova') {
+      const p = k === 'd-prova' ? B.prova[+b.dataset.v] : null, sure = p ? p.sure : S.ayar.sure, sorular = p ? provaSec(p) : denemeSec(S.ayar.n);
+      S.deneme = { sorular, deg: {}, cevap: {}, i: 0, bas: Date.now(), bitis: sure ? Date.now() + sure * 60000 : 0, bitti: false };
       sorular.forEach((q) => { if (q.kanal === 'sayisal') S.deneme.deg[q.id] = degerSec(q); });
-      return denemeSoru();
+      ustGuncelle(); return denemeSoru();
     }
     if (!D) return;
     if (k === 'd-git') { denemeSakla(); D.i = +b.dataset.v; return denemeSoru(); }
@@ -1040,7 +1053,7 @@ ${iliskili.length ? `<div class="sv-a-q"><h3>Bu formülün terim soruları</h3><
     if (k === 'bitir') { denemeSakla(); return bitirSor(); }
     if (k === 'd-bitir-evet') return denemeBitir();
     if (k === 'd-bitir-hayir') { const u = ana.querySelector('.sv-onay'); if (u) u.hidden = true; return; }
-    if (k === 'yeni-deneme') { S.deneme = null; return denemeCiz(); }
+    if (k === 'yeni-deneme' || k === 'd-vazgec') { clearInterval(denemeZaman); S.deneme = null; ustGuncelle(); return denemeCiz(); }
     if (k === 'yanlislara') { S.deneme = null; return modYanlis(); }
     if (k === 'incele') return denemeIncele(b.dataset.id);
     if (k === 'sonuca') return denemeSonuc();
@@ -1077,7 +1090,7 @@ ${iliskili.length ? `<div class="sv-a-q"><h3>Bu formülün terim soruları</h3><
     const D = S.deneme, bos = D.sorular.filter((q) => D.cevap[q.id] == null).length;
     if (!bos) return denemeBitir();
     const u = ana.querySelector('.sv-onay');
-    u.innerHTML = `<p>${bos} soru boş. Yine de bitirip puanlansın mı?</p><p><button type="button" class="sv-dug sv-ana-dug" data-e="d-bitir-evet">Bitir ve puanla</button> <button type="button" class="sv-dug" data-e="d-bitir-hayir">Sınava dön</button></p>`;
+    u.innerHTML = `<p>${bos} soru boş. Yine de bitirip puanlansın mı?</p><p><button type="button" class="sv-dug sv-ana-dug" data-e="d-bitir-evet">Bitir ve puanla</button> <button type="button" class="sv-dug" data-e="d-bitir-hayir">Sınava dön</button> <button type="button" class="sv-dug sv-ikinci" data-e="d-vazgec">Puanlamadan çık</button></p>`;
     u.hidden = false; const b = u.querySelector('button'); if (b) b.focus();
   }
   function denemeBitir() {

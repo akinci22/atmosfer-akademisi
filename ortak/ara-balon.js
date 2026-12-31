@@ -1803,7 +1803,7 @@ html.ab-kume-cekik .abi-dug,html.ab-kume-cekik .abb-kdug,html.ab-kume-cekik .abc
       lb.innerHTML = GR.map((g) => {
         const [ad, ik] = OZ_GRUP[g.id], S = g.gor.map((r) => satirHTML(r, i++)).join('');
         const daha = g.hep.length - g.gor.length;
-        const kp = !GAC.has(g.id); /* v5.3: kategori akordiyonu varsayılan kapalı */
+        const kp = !GAC.has(g.id) && !(GR.length === 1 && !kartVar); /* v5.3: kategori akordiyonu varsayılan kapalı; 31 Ara: tek sonuç grubu varsa (kart da yoksa) açık gelir */
         return `<div class="ab-sy-g${kp ? ' ab-sy-kp' : ''}" role="group" aria-label="${syEsc(ad)}" data-gid="${g.id}"><button type="button" class="ab-sy-gb" aria-expanded="${!kp}" data-gb="${g.id}">${syIk(ik)}<span>${syEsc(ad)}</span><span class="ab-sy-gs">${g.hep.length}</span><span class="ab-sy-gok" aria-hidden="true">▸</span></button>${S}${daha > 0 ? `<button type="button" class="ab-sy-daha" data-g="${g.id}" aria-label="${syEsc(`${ad}: ${daha} sonuç daha`)}">${syIk('arti')}<span>+${daha} daha</span></button>` : ''}</div>`;
       }).join('');
       // TAM5 (ARA5 bulgu 5): motor (ara-dizin.json) daha yüklenmediyse boş panel / «Eşleşme yok» yerine «Aranıyor…»

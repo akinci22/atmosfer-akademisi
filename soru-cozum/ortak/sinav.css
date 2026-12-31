@@ -8,7 +8,8 @@ a{color:var(--m)}
 kbd{font:12px/1 ui-monospace,Consolas,monospace;color:var(--s);border:1px solid var(--c);border-radius:4px;padding:2px 5px}
 #sinav{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
 #sinav :focus-visible{outline:3px solid var(--m);outline-offset:2px}
-.sv-ana:focus{outline:none}
+#sinav .sv-ana:focus{outline:none}
+.sv-sinavda .sv-secim,.sv-sinavda .sv-h1{display:none}
 .sv-i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .sv-yukle,.sv-hata-m{padding:48px 0;color:var(--s)}
 .sv-soluk{color:var(--s)}
@@ -323,7 +324,7 @@ kbd{font:12px/1 ui-monospace,Consolas,monospace;color:var(--s);border:1px solid 
   .sv-suz{position:relative}
   .sv-sec{position:static}
   .sv-panel,.sv-sec:last-child .sv-panel{left:0;right:0;width:auto;max-width:none}
-  .sv-mod{font-size:14px;padding:0 6px;gap:4px}
+  .sv-mod{font-size:14px;padding:0 6px;gap:4px;flex:1 1 auto;min-width:min-content}
   .sv-eylem{position:sticky;bottom:0;z-index:5;gap:6px;margin:18px calc(-1 * clamp(16px,3vw,28px)) calc(-1 * clamp(16px,3vw,28px));padding:10px clamp(16px,3vw,28px) calc(10px + env(safe-area-inset-bottom,0px));background:rgba(255,255,255,.97);border-radius:0 0 14px 14px}
   .sv-et{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   .sv-eylem .sv-dug{padding:0 11px}
@@ -381,4 +382,6 @@ kbd{font:12px/1 ui-monospace,Consolas,monospace;color:var(--s);border:1px solid 
 @media (max-width:760px){.kz .sv-kz-geri .sv-et{position:static;width:auto;height:auto;overflow:visible;clip:auto}}
 .sv-sonra[aria-pressed=true]{background:var(--m2);border-color:var(--m);color:var(--m)}
 .sv-sonra[aria-pressed=true] svg{fill:currentColor}
-@media (max-width:760px){.sv-sonra .sv-et{position:static;width:auto;height:auto;overflow:visible;clip:auto}}
+@media (min-width:421px) and (max-width:760px){.sv-sonra .sv-et{position:static;width:auto;height:auto;overflow:visible;clip:auto}}
+@media (max-width:420px){.kz .sv-sonra .sv-et{position:static;width:auto;height:auto;overflow:visible;clip:auto}} /* dar telefonda eylem çubuğu tek satır: «Sonra bak» yalnız simge */
+@media (max-width:720px){.sv-gez .sv-sira{margin-left:auto;text-align:right}} /* sayaç sol üstteki ⌂ düğmesinin altında kalmasın */
