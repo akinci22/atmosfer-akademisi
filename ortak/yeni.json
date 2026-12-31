@@ -2,6 +2,12 @@
 "v": 1,
 "o": [
 {
+"a": "302E ve 342E",
+"alt": "22 konuya tek sayfa soru özeti (verilen, istenen, formül, işlem, İngilizce kalıp)",
+"u": "soru-cozum/mto302e/cikarim-izle/",
+"t": 1798711383000
+},
+{
 "a": "323 sunumu",
 "alt": "giriş düzeni (neden, ne, nasıl) başa alındı",
 "u": "soru-cozum/mto323/sunum/",
@@ -18,12 +24,6 @@
 "alt": "11 konuya üç adımlı giriş + her adımda soru satırı; 302E proje konusuna 11 soru kartı; üç küçük düzeltme (trof ekseni yönü, zirvede derinleş…",
 "u": "soru-cozum/mto302e/harita-izle/",
 "t": 1798701263000
-},
-{
-"a": "MTO302E cikarim-izle",
-"alt": "kutular otomatik kapali gelsin, panel daha sakin + yazi biraz buyuk",
-"u": "soru-cozum/mto302e/cikarim-izle/",
-"t": 1798696042000
 },
 {
 "a": "EKO 201E final hazırlığı",
