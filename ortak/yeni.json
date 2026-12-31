@@ -2,6 +2,18 @@
 "v": 1,
 "o": [
 {
+"a": "MTO 323",
+"alt": "ilk 13 konuya üç adımlı giriş (neden, ne, nasıl) ve her adıma bir soru",
+"u": "soru-cozum/mto323/cikarim-izle/",
+"t": 1798717275355
+},
+{
+"a": "351E",
+"alt": "formül harflerine dokununca açıklama (22 konu)",
+"u": "soru-cozum/mto316/cikarim-izle/",
+"t": 1798717275355
+},
+{
 "a": "302E ve 342E",
 "alt": "22 konuya tek sayfa soru özeti (verilen, istenen, formül, işlem, İngilizce kalıp)",
 "u": "soru-cozum/mto302e/cikarim-izle/",
@@ -12,12 +24,6 @@
 "alt": "giriş düzeni (neden, ne, nasıl) başa alındı",
 "u": "soru-cozum/mto323/sunum/",
 "t": 1798709841000
-},
-{
-"a": "MTO 323",
-"alt": "slayt 1–3 için sekiz yeni adım adım konu, 88 kart ve her adıma eş ses",
-"u": "soru-cozum/mto323/cikarim-izle/",
-"t": 1798704499000
 },
 {
 "a": "Harita Okulu",
@@ -42,12 +48,6 @@
 "alt": "125 soru kartı + 95 dokunulabilir terim (hızlı tur, karışanlar, bütün kartlar, konu desteleri); «Sınavda böyle sorulur» soru ve cevapları dü…",
 "u": "soru-cozum/mto302e/kartlar/",
 "t": 1798670719000
-},
-{
-"a": "351E",
-"alt": "izle sayfası ve kartlar güncel motorla yeniden üretildi («Farklı açılardan» ‹ › düzeltmesi kaynakta)",
-"u": "soru-cozum/mto316/cikarim-izle/",
-"t": 1798667002000
 },
 {
 "a": "Ses önerisi soru sözcüklerine",
