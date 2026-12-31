@@ -454,6 +454,7 @@ html.ci-giriste .ci-sahne:not(.h5a-tam) .h5a-tam-d{top:6px;bottom:auto}
 .ci-an-t{flex:none;font-variant-numeric:tabular-nums;font-weight:500}
 .ci-an-y{font-size:15px}
 .ci-anlar details{display:contents}
+.ci-anlar details[open]::details-content{display:contents}  /* yeni tarayıcıda açılan satırlar da sıraya girsin (aralıklı, taşmadan) */
 .ci-anlar summary{list-style:none;cursor:pointer;min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;border-radius:999px;font-size:16px;font-weight:600;color:var(--vurgu)}
 .ci-anlar summary::-webkit-details-marker{display:none}
 

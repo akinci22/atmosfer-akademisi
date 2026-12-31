@@ -2,16 +2,40 @@
 "v": 1,
 "o": [
 {
-"a": "EKO 201E · final hazırlığı",
-"alt": "Yeni sekiz bölüm hareketli grafiklerle adım adım, bölüm kartları, 4 529 soru, 40 soruluk süreli final provası ve son gece sayfası",
-"u": "soru-cozum/eko201e/",
-"t": 1798689068080
+"a": "MTO302E cikarim-izle",
+"alt": "kutular otomatik kapali gelsin, panel daha sakin + yazi biraz buyuk",
+"u": "soru-cozum/mto302e/cikarim-izle/",
+"t": 1798696042000
 },
 {
-"a": "302E · Ana kavramlar · soru kartları",
-"alt": "Basınçtan fırtınaya 10 kavram, 125 kart: hızlı tur, karıştırılanlar, tam tur. Kart aşağı itilince sesli 3B adım açılır",
-"u": "soru-cozum/mto302e/kartlar/#d=kv-hizli",
-"t": 1798670009025
+"a": "EKO 201E final hazırlığı",
+"alt": "sekiz yeni bölüm adım adım (hareketli grafik), bölüm kartları, son gece sayfası, formül harfleri sözlüğü; soru bankası onarıldı (4 529 soru,…",
+"u": "soru-cozum/eko201e/cikarim-izle/",
+"t": 1798689662000
+},
+{
+"a": "Soru kartları",
+"alt": "her kart kendi adımının (ya da soruyu anlatan bölümün) sesini önerir, düğme bilgisayarda da çalar ve işareti değiştirmez; geniş formül karta…",
+"u": "soru-cozum/eko201e/kartlar/",
+"t": 1798679071000
+},
+{
+"a": "302E Ana kavramlar",
+"alt": "125 soru kartı + 95 dokunulabilir terim (hızlı tur, karışanlar, bütün kartlar, konu desteleri); «Sınavda böyle sorulur» soru ve cevapları dü…",
+"u": "soru-cozum/mto302e/kartlar/",
+"t": 1798670719000
+},
+{
+"a": "351E",
+"alt": "izle sayfası ve kartlar güncel motorla yeniden üretildi («Farklı açılardan» ‹ › düzeltmesi kaynakta)",
+"u": "soru-cozum/mto316/cikarim-izle/",
+"t": 1798667002000
+},
+{
+"a": "Ses önerisi soru sözcüklerine",
+"alt": "«hangi», «nereye gider» · bakmıyor; CBS üst çubuğu telefonda taşmıyor; 351E kartlarında bozuk simge düzeltildi",
+"u": "cbs/",
+"t": 1798666971000
 },
 {
 "a": "351E",
@@ -36,12 +60,6 @@
 "alt": "prova eşlemesinde cevap sorunun altında görünmüyor, iki kısa satır düzeltildi",
 "u": "soru-cozum/mto388/cikarim-izle/",
 "t": 1798650461000
-},
-{
-"a": "302e",
-"alt": "kuvvet üçgeninde yer çekimi neden yok, kutu (küçük adımlar, eş ses)",
-"u": "soru-cozum/mto302e/cikarim-izle/",
-"t": 1798638056000
 },
 {
 "a": "316 projem",
@@ -78,36 +96,6 @@
 "alt": "madde madde yazi, D adim isareti",
 "u": "soru-cozum/mto342e/proje-izle/",
 "t": 1798414344000
-},
-{
-"a": "Hidrometeoroloji",
-"alt": "yeni adım adım podcastler (her adım kendi saniyesinde)",
-"u": "soru-cozum/mto316/cikarim-izle/",
-"t": 1798413020000
-},
-{
-"a": "Adım adım sayfaları",
-"alt": "bloklar kapalı gelir, gizlenen üst çubuk, blok düzeni ayarı (CFD, atmosfer kimyası, bulut fiziği, hidrometeoroloji)",
-"u": "soru-cozum/mto303e/cikarim-izle/",
-"t": 1798406869000
-},
-{
-"a": "Harita izle",
-"alt": "soğuk cephe kutuları komşu konularda, B kısayolu, yeni işaret renkleri",
-"u": "soru-cozum/mto302e/harita-izle/",
-"t": 1798406592000
-},
-{
-"a": "Varsayılan tema her yerde açık",
-"alt": "cihazın koyu ayarı artık izlenmiyor (izle, anlatı, kart, proje durumu, sunum, dinle, Tıkla-Anlat, ortak düğmeler); koyu yalnız açıkça seçili…",
-"u": "soru-cozum/eko201e/kartlar/",
-"t": 1798317915000
-},
-{
-"a": "Bulut fiziği · 342E",
-"alt": "bütün konularda adım adım sesli anlatım (Köhler, Kelvin, CCN, Bergeron, kararlılık, sis, higrometri, föhn …)",
-"u": "soru-cozum/mto342e/cikarim-izle/",
-"t": 1798284160000
 }
 ]
 }
