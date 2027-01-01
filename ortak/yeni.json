@@ -2,16 +2,16 @@
 "v": 1,
 "o": [
 {
+"a": "MTO 351E izle",
+"alt": "2 konuya adım adım sesli anlatım (sade dil)",
+"u": "soru-cozum/mto316/cikarim-izle/",
+"t": 1798844353000
+},
+{
 "a": "MTO 303E izle",
 "alt": "2 konuya adım adım sesli anlatım (sade dil)",
 "u": "soru-cozum/mto303e/cikarim-izle/",
 "t": 1798842284000
-},
-{
-"a": "MTO 351E izle",
-"alt": "4 konuya adım adım sesli anlatım (sade dil)",
-"u": "soru-cozum/mto316/cikarim-izle/",
-"t": 1798838041000
 },
 {
 "a": "Soru kartları · telefon",
