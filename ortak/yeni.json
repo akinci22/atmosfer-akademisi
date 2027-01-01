@@ -2,10 +2,22 @@
 "v": 1,
 "o": [
 {
-"a": "MTO302E",
-"alt": "sekiz adima ayrinti satirlari (SWEAT, kar grubu, SALR, trof, cephe hizi, hava kutleleri)",
+"a": "Soru kartları · telefon",
+"alt": "sınav sırası destesi, ana sayfa şeridi, şıklı soru ekrana sığar",
+"u": "soru-cozum/eko201e/kartlar/",
+"t": 1798833346000
+},
+{
+"a": "Soru kartlari",
+"alt": "ayrinti sayfasi, kisisel soru ayarlari, bana gore sirasi (302E, 342E, 351E, 303E)",
+"u": "soru-cozum/mto302e/kartlar/",
+"t": 1798822469000
+},
+{
+"a": "🤖 robot f9852e9c",
+"alt": "kv1hareket/3 barometre kutusu",
 "u": "soru-cozum/mto302e/cikarim-izle/",
-"t": 1798734943000
+"t": 1798770649000
 },
 {
 "a": "MTO323",
@@ -42,18 +54,6 @@
 "alt": "sekiz yeni bölüm adım adım (hareketli grafik), bölüm kartları, son gece sayfası, formül harfleri sözlüğü; soru bankası onarıldı (4 529 soru,…",
 "u": "soru-cozum/eko201e/cikarim-izle/",
 "t": 1798689662000
-},
-{
-"a": "Soru kartları",
-"alt": "her kart kendi adımının (ya da soruyu anlatan bölümün) sesini önerir, düğme bilgisayarda da çalar ve işareti değiştirmez; geniş formül karta…",
-"u": "soru-cozum/eko201e/kartlar/",
-"t": 1798679071000
-},
-{
-"a": "302E Ana kavramlar",
-"alt": "125 soru kartı + 95 dokunulabilir terim (hızlı tur, karışanlar, bütün kartlar, konu desteleri); «Sınavda böyle sorulur» soru ve cevapları dü…",
-"u": "soru-cozum/mto302e/kartlar/",
-"t": 1798670719000
 },
 {
 "a": "Ses önerisi soru sözcüklerine",
