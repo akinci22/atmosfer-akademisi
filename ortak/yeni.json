@@ -2,6 +2,12 @@
 "v": 1,
 "o": [
 {
+"a": "MTO 303E izle",
+"alt": "2 konuya adım adım sesli anlatım (sade dil)",
+"u": "soru-cozum/mto303e/cikarim-izle/",
+"t": 1798842284000
+},
+{
 "a": "MTO 351E izle",
 "alt": "4 konuya adım adım sesli anlatım (sade dil)",
 "u": "soru-cozum/mto316/cikarim-izle/",
@@ -90,12 +96,6 @@
 "alt": "ince okuma satiri, sahne dolgusu, kendiliginden tam ekran",
 "u": "soru-cozum/mto316/sunum/",
 "t": 1798628640000
-},
-{
-"a": "MTO 316 görüş sayfası",
-"alt": "her adımda veri, yöntem ve kaynak satırları",
-"u": "soru-cozum/mto316/proje-izle/",
-"t": 1798458358000
 }
 ]
 }
