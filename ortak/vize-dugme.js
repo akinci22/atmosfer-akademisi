@@ -100,7 +100,45 @@
 .vz-kutu a{display:block;text-decoration:none;color:#1b1f24;background:#fff;border:1px solid #f0c7c3;border-radius:10px;padding:9px 12px;margin-top:8px}
 .vz-kutu a b{display:block;font-size:17px;color:#b42318} .vz-kutu a span{font-size:14px;color:#5a6370}
 .vz-kutu a:hover{border-color:#b42318}
-@media (min-width:900px){.vz-kutu .vz-izgara{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}.vz-kutu .vz-izgara a:first-child{grid-column:1/-1}}`;
+@media (min-width:900px){.vz-kutu .vz-izgara{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}.vz-kutu .vz-izgara a:first-child{grid-column:1/-1}}
+.vz-kutu .vz-izgara a:first-child{border-color:#b42318;box-shadow:0 0 0 1px #b42318 inset}
+@media (max-width:560px){.vz-kutu a span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}}
+.vz-serit{margin:12px 0 4px;border:1.5px solid #f0c7c3;border-radius:14px;padding:10px 12px 12px;background:#fff8f7}
+.vz-serit h2{margin:0 0 8px;font-size:17px;line-height:1.25;color:#b42318;font-weight:600}
+.vz-yonga{display:flex;flex-wrap:wrap;gap:8px}
+.vz-yonga a{flex:1 1 104px;min-height:48px;display:flex;flex-direction:column;justify-content:center;text-decoration:none;color:#1b1f24;background:#fff;border:1px solid #f0c7c3;border-radius:10px;padding:7px 10px}
+.vz-yonga a b{font-size:15.5px;line-height:1.2;font-weight:600}
+.vz-yonga a span{font-size:13px;color:#5a6370}
+.vz-yonga a:first-child{border-color:#b42318;box-shadow:0 0 0 1px #b42318 inset}
+.vz-yonga a:first-child span{color:#b42318;font-weight:600}
+.vz-yonga a:hover{border-color:#b42318}`;
+  // AKD mobil (1 Oca 2027): ana sayfada sınav kartlarına tek dokunuş; sınav sırasıyla, kalan günle. Kart bağı ders kutusunda da en üstte.
+  const SINAV = [
+    ['2027-01-02', 'CBS', 'soru-cozum/mto388/kartlar/'],
+    ['2027-01-03', 'Atmosfer Kimyası', 'soru-cozum/mto323/kartlar/'],
+    ['2027-01-08', 'Sinoptik', 'soru-cozum/mto302e/kartlar/'],
+    ['2027-01-09', 'Hidrometeoroloji', 'soru-cozum/mto316/kartlar/'],
+    ['2027-01-13', 'Bulut Fiziği', 'soru-cozum/mto342e/kartlar/'],
+    ['2027-01-14', 'CFD', 'soru-cozum/mto303e/kartlar/'],
+  ];
+  const kartMi = (x) => (/\/kartlar\/$/.test(x[0]) ? 1 : 0);
+  function stil() { if (document.getElementById('vz-stil')) return; const s = document.createElement('style'); s.id = 'vz-stil'; s.textContent = CSS; document.head.appendChild(s); }
+  function gun(t) { const p = t.split('-').map(Number), b = new Date(); return Math.round((Date.UTC(p[0], p[1] - 1, p[2]) - Date.UTC(b.getFullYear(), b.getMonth(), b.getDate())) / 864e5); }
+  function serit() {
+    const y = location.href.split('#')[0].split('?')[0];
+    if (!((y === KOK.href || y === KOK.href + 'index.html') && /^(#\/?)?$/.test(location.hash))) return;
+    const ana = document.querySelector('.kb-ana'); if (!ana) return;
+    let k = document.getElementById('vz-serit');
+    if (!k) {
+      const L = SINAV.map(([t, ad, yol]) => [gun(t), ad, yol]).filter((x) => x[0] >= 0);
+      if (!L.length) return;
+      stil();
+      k = document.createElement('section'); k.id = 'vz-serit'; k.className = 'vz-serit'; k.setAttribute('aria-label', 'Sınav kartları');
+      k.innerHTML = '<h2>🃏 Sınav kartları · en olası önce</h2><div class="vz-yonga">' + L.map(([n, ad, yol]) => `<a href="${new URL(yol, KOK).href}#d=h-olasi"><b>${ad}</b><span>${n === 0 ? 'bugün' : n === 1 ? 'yarın' : n + ' gün'}</span></a>`).join('') + '</div>';
+    }
+    const bas = ana.querySelector('.kb-ana-bas');
+    if (bas && bas.parentNode === ana) { if (bas.nextElementSibling !== k) bas.after(k); } else if (ana.firstElementChild !== k) ana.prepend(k);
+  }
   function ekle() {
     const m = location.hash.match(/^#\/ders\/([\w-]+)\/?$/);
     const v = m && VIZE[m[1]];
@@ -108,16 +146,16 @@
     const bas = document.querySelector('header.y8-ders-bas, header.a6-bas');
     if (!bas) return false;
     if (bas.querySelector('.vz-kutu')) return true;
-    if (!document.getElementById('vz-stil')) { const s = document.createElement('style'); s.id = 'vz-stil'; s.textContent = CSS; document.head.appendChild(s); }
+    stil();
     const k = document.createElement('section'); k.className = 'vz-kutu'; k.setAttribute('aria-label', v.baslik);
-    k.innerHTML = `<h2>🎯 ${v.baslik}</h2><p>${v.alt}</p>` + '<div class="vz-izgara">' + v.bag.map(([y, a, t]) => `<a href="${new URL(y, KOK).href}"><b>${a} →</b><span>${t}</span></a>`).join('') + '</div>';
+    k.innerHTML = `<h2>🎯 ${v.baslik}</h2><p>${v.alt}</p>` + '<div class="vz-izgara">' + v.bag.slice().sort((a, b) => kartMi(b) - kartMi(a)).map(([y, a, t]) => `<a href="${new URL(y, KOK).href}"><b>${a} →</b><span>${t}</span></a>`).join('') + '</div>';
     bas.appendChild(k);
     return true;
   }
   let say = null;
   function izle() {
     clearInterval(say); let n = 0;
-    say = setInterval(() => { ekle(); if (++n > 27) clearInterval(say); }, 300);
+    say = setInterval(() => { ekle(); serit(); if (++n > 27) clearInterval(say); }, 300);
   }
   addEventListener('hashchange', izle);
   izle();

@@ -316,6 +316,23 @@ html.kt-sade .kt-k-meta{visibility:hidden}html.kt-sade .kt-k-alt{visibility:hidd
 .kt-soru.dusun .kt-sr-sik{display:none}
 @media (min-width:820px){.dr-kok{padding-left:28px;padding-right:28px}}
 @media (prefers-reduced-motion:reduce){.kt-katman,.dr-kok details>summary::after{transition:none}}
+/* AKD mobil (1 Oca 2027): telefonda katman açıkken (izle / soru / okumalar) çark, arama ve kulak gizlenir; geri düğmesi ‹ › hapının satırına iner (ses açılınca oynatıcı ikisini birlikte yukarı iter) */
+@media (max-width:560px){
+html[data-kt-kat] .ab-balon,html[data-kt-kat] .abc-kolon,html[data-kt-kat] .abc-kulak,html[data-kt-kat] .abc-hap{display:none!important}
+html.abg-var .kt-geri-d{right:10px;bottom:calc(19px + env(safe-area-inset-bottom,0px));width:48px;height:48px;opacity:1}
+html.abg-var .kt-geri-d svg{width:23px;height:23px}
+html.abmedya-acik.abg-var .kt-k-no{visibility:hidden}
+html.abmedya-acik.abg-var .kt-sr-ic{padding-bottom:84px}
+}
+/* sınava göre: en üstteki kısa yol bölümü */
+.kt-ust .kt-deste:first-child{border-color:var(--vurgu);box-shadow:0 0 0 1px var(--vurgu) inset,0 1px 2px rgba(20,30,45,.05)}
+@media (max-width:560px){.kt-ust .kt-deste{min-height:0}.kt-ust .kt-deste:first-child{grid-column:1/-1}}
+/* AKD mobil: soru katmanı sığmıyorsa küçültmeden önce yer aç */
+.kt-sr-ic.ipsiz .kt-sr-alt{display:none}
+.kt-sr-ic.dar{padding-top:6px}
+.kt-sr-ic.dar .kt-sr-soru{margin-bottom:10px}
+.kt-sr-ic.dar .kt-sr-sik{gap:6px}
+.kt-sr-ic.dar .kt-sk{padding:8px 12px;line-height:1.38}
 
 </style>
 <script src="../../../ortak/gizli.js"></script><link rel="preload" href="../../../ortak/yazi/plex-latin.woff2" as="font" type="font/woff2" crossorigin>
