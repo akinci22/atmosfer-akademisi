@@ -2,22 +2,28 @@
 "v": 1,
 "o": [
 {
-"a": "MTO 323",
-"alt": "17 konuya tek sayfa soru özeti (verilen, istenen, formül, işlem, İngilizce kalıp); ilk 13 konuya üç adımlı giriş",
-"u": "soru-cozum/mto323/cikarim-izle/",
-"t": 1798718697836
-},
-{
-"a": "351E",
-"alt": "formül harflerine dokununca açıklama (22 konu)",
-"u": "soru-cozum/mto316/cikarim-izle/",
-"t": 1798717275355
-},
-{
-"a": "302E ve 342E",
-"alt": "22 konuya tek sayfa soru özeti (verilen, istenen, formül, işlem, İngilizce kalıp)",
+"a": "MTO302E",
+"alt": "sekiz adima ayrinti satirlari (SWEAT, kar grubu, SALR, trof, cephe hizi, hava kutleleri)",
 "u": "soru-cozum/mto302e/cikarim-izle/",
-"t": 1798711383000
+"t": 1798734943000
+},
+{
+"a": "MTO323",
+"alt": "13 konuya adım adım ses eklendi",
+"u": "soru-cozum/mto323/cikarim-izle/",
+"t": 1798734178000
+},
+{
+"a": "MTO 342E / 229E",
+"alt": "altı yeni konu (difüzyon, nem, çarpışma, yaş termometre, buz kristali, yağış) ve on ek adım",
+"u": "soru-cozum/mto342e/cikarim-izle/",
+"t": 1798724612000
+},
+{
+"a": "MTO 351E",
+"alt": "taşkın frekans analizi ve yağıştan akışa konuları, gruplu konu listesi",
+"u": "soru-cozum/mto316/cikarim-izle/",
+"t": 1798720246000
 },
 {
 "a": "323 sunumu",
@@ -90,12 +96,6 @@
 "alt": "her adımda veri, yöntem ve kaynak satırları",
 "u": "soru-cozum/mto316/proje-izle/",
 "t": 1798458358000
-},
-{
-"a": "MTO 316 projesi",
-"alt": "adım adım görüş sayfası (soru + cevap kutusu)",
-"u": "soru-cozum/mto316/proje-gorus/",
-"t": 1798451709000
 }
 ]
 }
