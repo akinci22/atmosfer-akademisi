@@ -173,7 +173,7 @@
     ['vurgu.sol', 'vurgu', 'ac', true, 'Sol tıka basılı tut: vurgula', '', { bayrak: 'vurgusol' }],
     ['vurgu.sag', 'vurgu', 'ac', true, 'Sağ tıka basılı tut: vurgula', '', { bayrak: 'vurgusag' }],
     ['vurgu.orta', 'vurgu', 'ac', true, 'Tekerlek tıkı: not bırak', '', { bayrak: 'nottik' }],
-    ['vurgu.serit', 'vurgu', 'ac', true, 'Dokunarak seçince şerit: Vurgula · Not · Ara', '', { bayrak: 'secimserit' }],
+    ['vurgu.serit', 'vurgu', 'ac', true, 'Dokunarak seçince şerit: Vurgula · Not · Ara · Çevir', '', { bayrak: 'secimserit' }],
     ['vurgu.kalemRenk', 'vurgu', 'sec', 'son', 'Kalemle vurgu rengi', '', { s: [['son', 'Son kullanılan'], ['sari', 'Sarı'], ['yesil', 'Yeşil'], ['mavi', 'Mavi'], ['pembe', 'Pembe']] }],
     ['vurgu.kalemSec', 'vurgu', 'sec', 'hemen', 'Kalemle yazı seçince', 'S Pen tuşuna basılı tutup yazının üstünden geçince tarayıcı yazıyı seçer', { s: [['hemen', 'Hemen vurgula'], ['serit', 'Şerit çıksın: Vurgula · Not · Ara'], ['yok', 'Hiçbir şey yapma']] }],
     ['vurgu.sozcuk', 'vurgu', 'ac', true, 'Vurgu sözcük sınırına otursun', ''],

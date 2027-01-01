@@ -584,6 +584,7 @@ html.abm-dok :is(a[href],img,button,summary,[role=button],[role=tab],figure,canv
     if (V && V.not) L.push({ id: 'sec-not', ad: 'Not al', simge: IK.not, calistir: () => { let q = null; try { const R = h.aralik.getClientRects(); q = R[R.length - 1]; } catch (e) { q = null; } if (q) V.not(q.right - 2, q.top + q.height / 2); else V.not(h.x, h.y); } });
     L.push({ id: 'sec-kopya', ad: 'Kopyala', simge: IK.kopya, tus: MAC ? '⌘C' : 'Ctrl+C', calistir: () => kopyala(h.secim) });
     const A = ustAl('AraBalon'); if (A && A.ara && h.secim.length <= 80) L.push({ id: 'sec-ara', ad: 'Sitede ara', simge: IK.ara, calistir: () => A.ara(h.secim) });
+    if (window.__abCevir) L.push({ id: 'sec-cevir', ad: 'Çevir', simge: '<path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/>', calistir: () => window.__abCevir(h.aralik || h.secim) });
     const T = window.AbTerim; if (T && T.ara && h.secim.length <= 60) L.push({ id: 'sec-terim', ad: 'Terim olarak bak', simge: IK.kart, calistir: () => T.ara(h.secim) });
     return { bas: { tur: 'Seçili metin', ad: '«' + kisalt(h.secim, 64) + '»', simge: IK.metin }, bolumler: [L] };
   }, { oncelik: 90 });

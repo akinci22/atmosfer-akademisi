@@ -637,6 +637,17 @@ html[data-theme=dark] .abkm-gz-tut{color:#aeaeb2}
     },
     calistir(b) { W.AraBalon.ara(metin(oz(b)[0])); return undefined; },
   };
+  // ---- çevir (Türkçe ↔ İngilizce; ortak/ceviri.js) ----
+  const YAZI_KISIM = { paragraf: 1, baslik: 1, madde: 1 };
+  EYL.cevir = {
+    ad: 'Çevir', simge: '<path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/>', grup: 'ana', oncelik: 69,
+    kosul: (b) => {
+      if (say(b) !== 1 || !fn(W, '__abCevir')) return false;
+      const o = oz(b)[0]; if (!(yaziMi(o) || YAZI_KISIM[kisimTur(o)] || (o.tur === 'vurgu' && (!o.veri || o.veri.t === 'm' || o.veri.t == null)))) return false;
+      const m = metin(o); return m.length <= 1500 && /\p{L}{2}/u.test(m);
+    },
+    calistir(b) { const o = oz(b)[0]; if (o.aralik && o.aralik.cloneContents) W.__abCevir(o.aralik); else { const r = o.el ? rectOf(o.el) : null; if (o.el && YAZI_KISIM[kisimTur(o)]) { const a = d.createRange(); a.selectNodeContents(o.el); W.__abCevir(a); return undefined; } W.__abCevir(metin(o), r ? { left: r.x, top: r.y, right: r.x + r.w, bottom: r.y + r.h } : null); } return undefined; },
+  };
   // ---- kopyala ----
   let SON_KOPYA = '';
   function panoya(t) {
@@ -821,10 +832,10 @@ html[data-theme=dark] .abkm-gz-tut{color:#aeaeb2}
 
   // ---------- tür başına ilk satır (sentez §5) ----------
   const SIRA = {
-    yazi: ['vurgula', 'isaret', 'ara', 'yenisayfa', 'not', 'buyut'],
-    'kisim.paragraf': ['isaret', 'buyut', 'yenisayfa', 'not', 'gizle'],
-    'kisim.baslik': ['isaret', 'buyut', 'yenisayfa', 'not', 'gizle'],
-    'kisim.madde': ['isaret', 'buyut', 'yenisayfa', 'not', 'gizle'],
+    yazi: ['vurgula', 'isaret', 'ara', 'cevir', 'yenisayfa', 'not', 'buyut'],
+    'kisim.paragraf': ['isaret', 'buyut', 'yenisayfa', 'not', 'gizle', 'cevir'],
+    'kisim.baslik': ['isaret', 'buyut', 'yenisayfa', 'not', 'gizle', 'cevir'],
+    'kisim.madde': ['isaret', 'buyut', 'yenisayfa', 'not', 'gizle', 'cevir'],
     'kisim.kutu': ['yenisayfa', 'isaret', 'buyut', 'not', 'gizle'],
     'kisim.formul': ['isaret', 'buyut', 'kisim:terimler', 'yenisayfa', 'not'],
     'kisim.sekil': ['buyut', 'isaret', 'yenisayfa', 'not', 'gizle'],

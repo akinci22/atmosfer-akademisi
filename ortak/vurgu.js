@@ -1243,7 +1243,7 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
     if (SS && SS.isConnected) return SS;
     stil();
     SS = d.createElement('div'); SS.className = 'abv-ss abv-ui'; SS.setAttribute('role', 'toolbar'); SS.setAttribute('aria-label', 'Seçili metin'); SS.hidden = true;
-    SS.innerHTML = `<button type="button" data-s="vurgu" title="Seçili metni vurgula"><i></i><span>Vurgula</span></button><button type="button" data-s="not" title="Seçimin yanına not bırak">${IK.not}<span>Not</span></button><button type="button" data-s="ara" title="Sitede ara"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg><span>Ara</span></button>`;
+    SS.innerHTML = `<button type="button" data-s="vurgu" title="Seçili metni vurgula"><i></i><span>Vurgula</span></button><button type="button" data-s="not" title="Seçimin yanına not bırak">${IK.not}<span>Not</span></button><button type="button" data-s="ara" title="Sitede ara"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg><span>Ara</span></button>${window.__abCevir ? `<button type="button" data-s="cevir" title="Çevir: Türkçe ↔ İngilizce" aria-label="Çevir"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg></button>` : ''}`;
     const tut = (e) => e.preventDefault(); // dokunuş seçimi kaldırmasın
     SS.addEventListener('pointerdown', tut); SS.addEventListener('mousedown', tut); SS.addEventListener('touchstart', tut, { passive: false });
     // touchstart engellenince «click» doğmaz → iş pointerup'ta; klavye (Enter) için click yedek (çift işlem yok)
@@ -1257,6 +1257,7 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
       if (k === 'vurgu') secimden(r);
       else if (k === 'not') { const L = r.getClientRects(), q = L.length ? L[L.length - 1] : r.getBoundingClientRect(); try { sel.removeAllRanges(); } catch (x) { /* yok */ } notYukle((N) => N.yeni(Math.max(4, q.right - 3), q.top + q.height / 2)); }
       else if (k === 'ara') { const t = tek(r.toString()).slice(0, 80); try { sel.removeAllRanges(); } catch (x) { /* yok */ } if (window.AraBalon) window.AraBalon.ac({ q: t, odak: false }); }
+      else if (k === 'cevir') { const q = r.getBoundingClientRect(); try { sel.removeAllRanges(); } catch (x) { /* yok */ } window.__abCevir(r, q); }
     };
     d.body.appendChild(SS); return SS;
   }
@@ -1321,7 +1322,7 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
     if (!o) return null;
     let q = null; try { const L = r.getClientRects(); q = L.length ? L[L.length - 1] : null; } catch (e) { q = null; }
     const id = o.id;
-    ipucu('Vurgulandı.', [['Geri al', () => sil(id, true)], ['Not', () => { const c = CANLI.get(id); notYukle((N) => N.vurgudan(c, q ? q.right : innerWidth / 2, q ? q.top : innerHeight / 2)); }]]);
+    ipucu('Vurgulandı.', [['Geri al', () => sil(id, true)], ['Not', () => { const c = CANLI.get(id); notYukle((N) => N.vurgudan(c, q ? q.right : innerWidth / 2, q ? q.top : innerHeight / 2)); }], ...(window.__abCevir ? [['Çevir', () => window.__abCevir(r)]] : [])]);
     return o;
   }
   let olaySon = -1e9, olayMetin = '';
@@ -2203,7 +2204,7 @@ html.abv-az .abv-halka.abv-dol{animation:none;opacity:1;transform:none}
       if (NOT_ACIK) K.menuEkle({ id: 'abv-notlar', ad: 'Notlarım', ik: IK.not, sec: () => panelAc('n') });
       if (K.ayarEkle) {
         K.ayarEkle(['vurgusol', 'Sol tıka basılı tut: vurgula', 'Farenin sol tuşunu ~0,4 sn kıpırdatmadan basılı tutup sürükle; bırakınca metne, formüle ya da şekle oturur. Kısa tık, çift tık ve hemen sürükleyerek seçme eskisi gibi.']);
-        K.ayarEkle(['secimserit', 'Dokunarak seçince şerit: Vurgula · Not · Ara', 'Tablette ya da kalem ucuyla metin seçince seçimin altında tek dokunuşluk şerit çıkar.']);
+        K.ayarEkle(['secimserit', 'Dokunarak seçince şerit: Vurgula · Not · Ara · Çevir', 'Tablette ya da kalem ucuyla metin seçince seçimin altında tek dokunuşluk şerit çıkar.']);
         K.ayarEkle(['vurgusag', 'Sağ tıka basılı tut: vurgula', 'Masada sağ tuşu ~0,4 sn basılı tutup sürükle; bırakınca metne, formüle ya da şekle oturur. Tek sağ tık eskisi gibi menü.']);
         if (NOT_ACIK) K.ayarEkle(['nottik', 'Tekerlek tıkı: not bırak', 'Orta tuşla tıklanan yere bağlamını bilen not kutusu açılır (bağlarda tarayıcının yeni sekmesi kalır).']);
       }

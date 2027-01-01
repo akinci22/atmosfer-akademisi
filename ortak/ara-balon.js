@@ -35,7 +35,7 @@
   // (ders süzgeci, İngilizce), vurgu.js (tek görünür kod MTO 351E) değişti → '8d'. ESZ5 ARA5: SURUM (akici.js … öbür modüller) '8d'; ctrltik.js ve
   // yeni ara-kart.js (arama motoru + cevap kartı) '8e'.
   const SURUM3 = '9d'; // IST-013 kalem ucu basılı tut · IST-012 vurgu.js seçim şeridi + sessiz fotoğraflı not (IST-011 sol basılı tut)
-  const SURUM_D = { 'ctrltik.js': '9c', 'yuzen.js': SURUM3, 'menu.js': '9e', 'ara-kart.js': '8g', 'kalem.js': '9q', 'kalem-cekirdek.js': 'x7', 'kalem-ayar.js': 'x5', 'esitle.js': 'e3', 'akici.js': '9d', 'vurgu.js': '9w', 'cark.js': 'c13', 'sade.js': '9f', 'terim.js': '9e', 'klavye-gez.js': '9c', 'kisim.js': 'k7', 'isaret.js': 'i6', 'kement.js': 'km5', 'kement-menu.js': 'km2', 'kement-eylem.js': 'km1', 'sayfam.js': 's1' }; // HIZ 11 Ara: '9c' = başarım düzeltmeleri // ARA5: ctrltik + ara-kart değişti → 8e
+  const SURUM_D = { 'ctrltik.js': '9c', 'yuzen.js': SURUM3, 'menu.js': '9f', 'ara-kart.js': '8g', 'kalem.js': '9q', 'kalem-cekirdek.js': 'x8', 'kalem-ayar.js': 'x5', 'esitle.js': 'e3', 'akici.js': '9d', 'vurgu.js': '9x', 'cark.js': 'c13', 'sade.js': '9f', 'terim.js': '9e', 'klavye-gez.js': '9c', 'kisim.js': 'k7', 'isaret.js': 'i6', 'kement.js': 'km5', 'kement-menu.js': 'km2', 'kement-eylem.js': 'km2', 'sayfam.js': 's1', 'ceviri.js': 'c1' }; // HIZ 11 Ara: '9c' = başarım düzeltmeleri // ARA5: ctrltik + ara-kart değişti → 8e
   const oku = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const yaz = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* özel pencere */ } };
   const okuJ = (k) => { try { const x = JSON.parse(oku(k) || 'null'); return x && typeof x === 'object' ? x : {}; } catch (e) { return {}; } };
@@ -154,6 +154,13 @@ ${SB_INCE}{scrollbar-width:auto}
 
   // ETK7 (A): kalem her yerde (ortak/kalem.js) · Ctrl+tık ayrı pencere + Ctrl+Boşluk (ortak/ctrltik.js) · telefonda tam ekran (ortak/tamekran.js) — tembel, boşta
   const etk7Yukle = (ad) => { const s = document.createElement('script'); s.src = `${KOK}ortak/${ad}?v=${SURUM_D[ad] || SURUM}`; s.async = true; (document.head || document.documentElement).appendChild(s); return s; };
+  // ÇEVİRİ (1 Oca): seçilen yazının Türkçesi ↔ İngilizcesi (ortak/ceviri.js) — her belge; betik ilk istekte yüklenir. x: metin ya da Range
+  let cevSoz = null;
+  window.__abCevir = (x, r) => { // seçim hemen kalkabilir → kutu şimdi ölçülür
+    if (!r && x && x.getBoundingClientRect) { try { r = x.getBoundingClientRect(); } catch (e) { r = null; } }
+    if (!cevSoz) cevSoz = new Promise((coz, red) => { const s = etk7Yukle('ceviri.js'); s.onload = () => (window.AbCeviri ? coz(window.AbCeviri) : red()); s.onerror = () => { s.remove(); red(); }; });
+    return cevSoz.then((C) => C.goster(x, r), () => { cevSoz = null; return null; });
+  };
   // ETKİLEŞİM (8a): sitenin bağlam menüsü + ipucu (menu.js) · yüzen pencere taşı / boyut + sürükleyerek sırala (yuzen.js) · formül terimleri (terim.js; formül yoksa boşta bekler) — her belge, hemen
   // FERAH (11 Ara): site geneli yazı standardı (ortak/ferah.css) — sayfa kendi <link> satırını taşımıyorsa buradan eklenir
   if (!document.querySelector('link[href*="ortak/ferah.css"]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = `${KOK}ortak/ferah.css?v=1`; (document.head || document.documentElement).appendChild(l); }
@@ -395,7 +402,7 @@ ${SB_INCE}{scrollbar-width:auto}
       if (!n || yaziAlani(n)) return;
       const t = s.toString().replace(/\s+/g, ' ').trim(); if (!t) return;
       let r = null; try { r = ustKoord(s.getRangeAt(0).getBoundingClientRect()); } catch (e) { r = null; }
-      disVar = true; ustPost({ t: t.slice(0, 200), r });
+      disVar = true; ustPost({ t: t.slice(0, 1501), r });
     };
     document.addEventListener('mouseup', (e) => { if (e.button === 0 && !disDokun) setTimeout(disBak, 20); }, { passive: true });
     document.addEventListener('touchstart', () => { disDokun = true; }, { passive: true, capture: true });
@@ -551,6 +558,8 @@ html.ab-bol.ab-dar .ab-pencere{border-radius:18px 18px 0 0;box-shadow:0 -10px 40
 .ab-ipucu.ab-gor{opacity:1}
 .ab-cip{position:fixed;z-index:2147483400;left:0;top:0;display:flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border:1px solid #cfd8e3;border-radius:999px;background:#fff;color:#1d5fd6;font:600 15px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;box-shadow:0 6px 20px #0f172a2a;cursor:pointer;transition:opacity .16s;max-width:min(80vw,360px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ab-cip[hidden]{display:none}
+.ab-cip button{display:inline-flex;align-items:center;gap:6px;min-width:0;min-height:38px;margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer}.ab-cip button[hidden]{display:none}.ab-cip button span{overflow:hidden;text-overflow:ellipsis}.ab-cip button:focus-visible{outline:2px solid currentColor;outline-offset:2px;border-radius:8px}
+.ab-cip .ab-cip-c{flex:none;padding:0 4px 0 10px;border-left:1px solid #cfd8e3}.ab-cip .ab-cip-a[hidden]+.ab-cip-c{border-left:0;padding:0 2px}
 .ab-cip svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
 :root[data-theme=dark] .ab-pencere,:root[data-theme=dark] .ab-govde,:root[data-theme=dark] .ab-if{background:#0e131b;color:#e8edf4;border-color:#283244}
 :root[data-theme=dark] .ab-ust,:root[data-theme=dark] .ab-tut{background:#161d28;border-color:#283244}
@@ -1343,20 +1352,21 @@ html.ab-kume-cekik .abi-dug,html.ab-kume-cekik .abb-kdug,html.ab-kume-cekik .abc
     if (oku('ab:secim') === '0' || kalemAcik()) return;
     const s = window.getSelection(); if (!s || s.isCollapsed || !s.rangeCount) { cipGizle(); return; }
     const n = s.anchorNode && (s.anchorNode.nodeType === 1 ? s.anchorNode : s.anchorNode.parentElement);
-    if (!n || yaziAlani(n) || n.closest('.ab-pencere, .ab-cip, .ab-balon, .ab-menu')) return; // KURAL 29: yüzen pencere ve yan çekmece dahil
+    if (!n || yaziAlani(n) || n.closest('.ab-pencere, .ab-cip, .ab-balon, .ab-menu, .abcv')) return; // KURAL 29: yüzen pencere ve yan çekmece dahil
     let r = null; try { r = s.getRangeAt(0).getBoundingClientRect(); } catch (e) { /* yok */ }
-    secimIsle(s.toString(), r, n.closest(PN_SEC));
+    secimIsle(s.toString(), r, n.closest(PN_SEC), s.getRangeAt(0).cloneRange());
   }
   // seçimin bulunduğu yüzey (pencere / çekmece): o kapanınca balon temizlenir
   const PN_SEC = '.abp, .ab-pencere, [data-pencere], #cekmece, [data-yan], #ders-yan, [role=dialog]';
-  async function secimIsle(ham, r, pn) {
+  async function secimIsle(ham, r, pn, aralik) {
     const t = String(ham || '').replace(/\s+/g, ' ').trim();
-    if (t.length < 2 || t.length > 60 || t.split(' ').length > 6 || !/\p{L}/u.test(t)) { cipGizle(); return; }
-    if (t === sonSecim && acik && !kenarda) return;
+    if (t.length < 2 || t.length > 1500 || !/\p{L}/u.test(t)) { cipGizle(); return; }
+    if (t.length > 60 || t.split(' ').length > 6) { sonSecim = t; cipGoster(t, r, pn, aralik, true); return; } // uzun seçim: aranmaz, yalnız çevrilir
+    if (t === sonSecim && acik && !kenarda) { cipGoster(t, r, pn, aralik, true); return; } // kart zaten açık: yalnız çeviri simgesi
     sonSecim = t;
     const M = await terimler(), h = bul(M, t);
-    if (h) { cipGizle(); ac({ kitap: h.k, ck: h.c, q: t, odak: false }); return; }
-    cipGoster(t, r, pn);
+    if (h) { cipGizle(); ac({ kitap: h.k, ck: h.c, q: t, odak: false }); cipGoster(t, r, pn, aralik, true); return; } // kart açıldı; yanında yalnız çeviri simgesi
+    cipGoster(t, r, pn, aralik);
   }
   // iç belgeden (pencere / çekmece iframe'i) gelen seçim: koordinat üst belgeninki; boş metin = seçim kalktı
   function kaynakCerceve(src) { // iletinin geldiği belgenin bu belgedeki iframe'i (iç içe çerçevede en dıştaki)
@@ -1372,17 +1382,21 @@ html.ab-kume-cekik .abi-dug,html.ab-kume-cekik .abb-kdug,html.ab-kume-cekik .abc
     if (f && f.closest('.ab-pencere')) return; // kendi arama paneli (gömülü kitaplık): üst belgedeki secimBak dışlamasıyla aynı
     secimIsle(v.t, q, f ? f.closest(PN_SEC) || f : null).then(() => { if (cip && !cip.hidden) cip._dis = true; });
   }
-  function cipGoster(t, r, pn) {
+  function cipGoster(t, r, pn, aralik, yalnizCevir) {
     // IST-012: dokunmatikte seçimin altında vurgu.js'in «Vurgula · Not · Ara» şeridi çıkar (Ara onun içinde) → ikinci çip yok
     try { const V = window.__abVurgu; if (V && V.secimSeridi && V.secimSeridi()) return; } catch (e) { /* yok */ }
     kur();
     if (!cip) {
-      cip = document.createElement('button'); cip.type = 'button'; cip.className = 'ab-cip'; cip.hidden = true;
+      cip = document.createElement('div'); cip.className = 'ab-cip'; cip.hidden = true; cip.setAttribute('role', 'toolbar'); cip.setAttribute('aria-label', 'Seçili metin'); cip.dataset.abIc = '1'; /* kume.js dışlaması: iki düğmeli çipe ▾ takıp position:relative yapmasın */
+      cip.innerHTML = `<button type="button" class="ab-cip-a">${IK.ara}<span></span></button><button type="button" class="ab-cip-c" title="Çevir: Türkçe ↔ İngilizce" aria-label="Çevir"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg></button>`;
       cip.addEventListener('mousedown', (e) => e.preventDefault()); // seçim silinmesin
-      cip.addEventListener('click', () => { const q = cip.dataset.q; cipGizle(); ac({ q, odak: false }); });
+      cip.addEventListener('click', (e) => {
+        const q = cip.dataset.q, k = cip._k, a = cip._a; cipGizle();
+        if (cip.firstChild.hidden || e.target.closest('.ab-cip-c')) window.__abCevir(a && a.startContainer.isConnected && !a.collapsed ? a : q, k); else ac({ q, odak: false });
+      });
       document.body.appendChild(cip);
     }
-    cip.dataset.q = t; cip.innerHTML = `${IK.ara}<span></span>`; cip.lastChild.textContent = `Ara: ${t.length > 32 ? t.slice(0, 31) + '…' : t}`;
+    cip.dataset.q = t; cip._k = r || null; cip._a = aralik || null; cip.firstChild.hidden = !!yalnizCevir; cip.firstChild.lastChild.textContent = `Ara: ${t.length > 32 ? t.slice(0, 31) + '…' : t}`;
     cip.hidden = false;
     const W = genis(), cw = Math.min(cip.offsetWidth || 200, W - 16);
     const x = r ? Math.max(8, Math.min(W - cw - 8, r.left + r.width / 2 - cw / 2)) : W / 2 - cw / 2;
@@ -1394,7 +1408,7 @@ html.ab-kume-cekik .abi-dug,html.ab-kume-cekik .abb-kdug,html.ab-kume-cekik .abc
   }
   function cipGizle() { if (cip) { cip.hidden = true; clearInterval(cip._pz); cip._pn = null; cip._dis = false; } }
   document.addEventListener('abpencere', (e) => { if (e.detail && e.detail.tur === 'kapat' && cip && cip._pn && !cip._pn.isConnected) cipGizle(); });
-  document.addEventListener('mouseup', (e) => { if (e.button === 0 && !dokunuyor) setTimeout(secimBak, 20); }, { passive: true });
+  document.addEventListener('mouseup', (e) => { if (e.button === 0 && !dokunuyor && !(cip && cip.contains(e.target))) setTimeout(secimBak, 20); }, { passive: true }); // çipin kendi tıkı çipi yeniden açmasın
   document.addEventListener('touchstart', () => { dokunuyor = true; }, { passive: true, capture: true });
   document.addEventListener('touchend', () => { dokunuyor = false; clearTimeout(stz); stz = setTimeout(secimBak, 420); }, { passive: true, capture: true });
   // IST-012: Android'de basılı tutup seçmek dokunuşu touchcancel ile bitirir (touchend gelmez) → dokunuyor takılı kalıyor, seçim çipi hiç çıkmıyordu
