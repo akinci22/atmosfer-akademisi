@@ -2,6 +2,18 @@
 "v": 1,
 "o": [
 {
+"a": "Kartlar",
+"alt": "telefonda tek parmak düzeni (it · beklet · dokun)",
+"u": "soru-cozum/eko201e/kartlar/",
+"t": 1798847973000
+},
+{
+"a": "MTO 302E izle",
+"alt": "1 konunun sesli anlatımı sade dille yenilendi",
+"u": "soru-cozum/mto302e/cikarim-izle/",
+"t": 1798845757000
+},
+{
 "a": "MTO 351E izle",
 "alt": "2 konuya adım adım sesli anlatım (sade dil)",
 "u": "soru-cozum/mto316/cikarim-izle/",
@@ -14,22 +26,10 @@
 "t": 1798842284000
 },
 {
-"a": "Soru kartları · telefon",
-"alt": "sınav sırası destesi, ana sayfa şeridi, şıklı soru ekrana sığar",
-"u": "soru-cozum/eko201e/kartlar/",
-"t": 1798833346000
-},
-{
 "a": "Soru kartlari",
 "alt": "ayrinti sayfasi, kisisel soru ayarlari, bana gore sirasi (302E, 342E, 351E, 303E)",
 "u": "soru-cozum/mto302e/kartlar/",
 "t": 1798822469000
-},
-{
-"a": "🤖 robot f9852e9c",
-"alt": "kv1hareket/3 barometre kutusu",
-"u": "soru-cozum/mto302e/cikarim-izle/",
-"t": 1798770649000
 },
 {
 "a": "MTO323",
