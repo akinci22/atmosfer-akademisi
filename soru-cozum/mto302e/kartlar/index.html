@@ -385,6 +385,20 @@ html[data-kt-kat]:not([data-kt-kat=ek]) #kt-halka{display:none}
 #kt-mo-hap[hidden]{display:none}
 #kt-mo-hap button{min-width:52px;height:48px;border:0;border-radius:24px;background:none;color:var(--toast-y);font:600 16px/1 inherit;font-family:inherit;-webkit-tap-highlight-color:transparent}
 #kt-mo-hap button:active{background:rgba(255,255,255,.16)}
+/* TP3-BAS */
+html.kt-tp3 .kt-kart,html.kt-tp3 .kt-kart *{touch-action:none}
+html.kt-tp3 .kt-ekran{border:0;border-radius:0;box-shadow:none;background:var(--kart);display:flex;flex-direction:column;justify-content:center;transition:opacity .14s;touch-action:none}
+html.kt-tp3 .kt-ekran.gizli,html.kt-tp3 .kt-ekran.gizli.alttan{transform:none;opacity:0}
+html.kt-tp3 .kt-ekran .ek-bas,html.kt-tp3 .kt-ekran .ek-bas b{font-weight:400}html.kt-tp3 .kt-ekran #kt-ek-ad{text-transform:uppercase}html.kt-tp3 .kt-ekran .ek-bas{border:0;padding:0 26px;margin:0 0 10px;font-size:12.5px;letter-spacing:.04em;text-transform:none;color:var(--cok-soluk);flex:none}
+html.kt-tp3 .kt-ekran .ek-ic{flex:0 1 auto;min-height:0;overflow:hidden;padding:0 26px 8px}
+html.kt-tp3 .kt-ekran .ek-s{font-size:var(--eks,clamp(22px,5.4vw,31px));font-weight:600;line-height:1.3}
+html.kt-tp3 .kt-ekran .ek-c{font-size:var(--ekc,clamp(17px,4.3vw,20px));line-height:1.55;color:var(--cevap);margin:16px 0 0}
+html.kt-tp3 .kt-ekran .gir-y,html.kt-tp3 .kt-ekran .gir-a{animation:tp3sol .16s ease-out}
+@keyframes tp3sol{from{opacity:.15}to{opacity:1}}
+html.kt-tp3.kt-gizli .kt-ekran .ek-c{filter:blur(7px);opacity:.55}
+html.kt-tp3.kt-gizli .kt-ekran.acik .ek-c{filter:none;opacity:1}
+html.kt-tp3[data-kt-kat=iz] .abtp-nk,html.kt-tp3[data-kt-kat=iz] .abtp-hap{display:none!important}
+/* TP3-SON */
 
 </style>
 <script src="../../../ortak/gizli.js"></script><link rel="preload" href="../../../ortak/yazi/plex-latin.woff2" as="font" type="font/woff2" crossorigin>
