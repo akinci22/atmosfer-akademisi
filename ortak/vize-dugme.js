@@ -26,6 +26,7 @@
       baslik: 'Buraya kadarki konular · toparlama',
       alt: 'Atmosfer Kimyası’nda şimdiye kadarki konuların hepsi tek yerde.',
       bag: [
+        ['soru-cozum/mto323/bugun/', '📍 Bugün ne çalışacağım?', 'Sırayla konular; her birinin anlatımı, podcasti, kartı, sorusu ve çözümü yan yana', '2027-01-03'],
         ['soru-cozum/mto323/cikarim-izle/', '▶ Adım adım izle · 23 konu', 'Sekiz slayt setinin hepsi: hava bileşimi, yoğunluk, ölçek yüksekliği, katmanlar, Chapman, ozon deliği, döngüler, karbon ayak izi; ışınım, aerosol, emisyon, organikler, smog ve asit yağışı. Hareketli tepkimeler, «kâğıda ne yazılır» ve «önce sen dene» kutuları'],
         ['soru-cozum/mto323/kartlar/', '🃏 Soru kartları · parmakla geç', 'Konu konu soru ve kısa cevap; aşağı it → o adımın animasyonu, kulaklık → o adımı anlatan ses'],
         ['soru-cozum/mto323/hazirlik/', '✎ Toparlama soruları · 102 soru', '15 konu, çıkma olasılığı, hızlı tur, adım adım çözüm: Chapman, klor katalizi ve ozon deliği, Henry yasası ve asit yağışı, aerosol, sera etkisi, Pinatubo'],
@@ -111,7 +112,9 @@
 .vz-yonga a span{font-size:13px;color:#5a6370}
 .vz-yonga a:first-child{border-color:#b42318;box-shadow:0 0 0 1px #b42318 inset}
 .vz-yonga a:first-child span{color:#b42318;font-weight:600}
-.vz-yonga a:hover{border-color:#b42318}`;
+.vz-yonga a:hover{border-color:#b42318}
+.vz-bugun{display:flex;flex-direction:column;justify-content:center;min-height:56px;margin-bottom:12px;padding:8px 14px;border-radius:12px;background:#b42318;color:#fff;text-decoration:none}
+.vz-bugun b{font-size:18px;font-weight:600;line-height:1.3}.vz-bugun span{font-size:15px}`;
   // AKD mobil (1 Oca 2027): ana sayfada sınav kartlarına tek dokunuş; sınav sırasıyla, kalan günle. Kart bağı ders kutusunda da en üstte.
   const SINAV = [
     ['2027-01-02', 'CBS', 'soru-cozum/mto388/kartlar/'],
@@ -121,7 +124,9 @@
     ['2027-01-13', 'Bulut Fiziği', 'soru-cozum/mto342e/kartlar/'],
     ['2027-01-14', 'CFD', 'soru-cozum/mto303e/kartlar/'],
   ];
-  const kartMi = (x) => (/\/kartlar\/$/.test(x[0]) ? 1 : 0);
+  // 2 Oca 2027: o günün çalışma sayfası (son gün geçince kendiliğinden kalkar)
+  const BUGUN = [['2027-01-03', 'Atmosfer Kimyası', 'soru-cozum/mto323/bugun/']];
+  const kartMi = (x) => x[3] ? 2 : (/\/kartlar\/$/.test(x[0]) ? 1 : 0);
   function stil() { if (document.getElementById('vz-stil')) return; const s = document.createElement('style'); s.id = 'vz-stil'; s.textContent = CSS; document.head.appendChild(s); }
   function gun(t) { const p = t.split('-').map(Number), b = new Date(); return Math.round((Date.UTC(p[0], p[1] - 1, p[2]) - Date.UTC(b.getFullYear(), b.getMonth(), b.getDate())) / 864e5); }
   function serit() {
@@ -134,7 +139,8 @@
       if (!L.length) return;
       stil();
       k = document.createElement('section'); k.id = 'vz-serit'; k.className = 'vz-serit'; k.setAttribute('aria-label', 'Sınav kartları');
-      k.innerHTML = '<h2>🃏 Sınav kartları · en olası önce</h2><div class="vz-yonga">' + L.map(([n, ad, yol]) => `<a href="${new URL(yol, KOK).href}#d=h-olasi"><b>${ad}</b><span>${n === 0 ? 'bugün' : n === 1 ? 'yarın' : n + ' gün'}</span></a>`).join('') + '</div>';
+      const B = BUGUN.filter((x) => gun(x[0]) >= 0);
+      k.innerHTML = B.map(([, ad, yol]) => `<a class="vz-bugun" href="${new URL(yol, KOK).href}"><b>📍 Bugün ne çalışacağım?</b><span>${ad} · sırayla, hepsi tek yerde</span></a>`).join('') + '<h2>🃏 Sınav kartları · en olası önce</h2><div class="vz-yonga">' + L.map(([n, ad, yol]) => `<a href="${new URL(yol, KOK).href}#d=h-olasi"><b>${ad}</b><span>${n === 0 ? 'bugün' : n === 1 ? 'yarın' : n + ' gün'}</span></a>`).join('') + '</div>';
     }
     const bas = ana.querySelector('.kb-ana-bas');
     if (bas && bas.parentNode === ana) { if (bas.nextElementSibling !== k) bas.after(k); } else if (ana.firstElementChild !== k) ana.prepend(k);
@@ -148,7 +154,7 @@
     if (bas.querySelector('.vz-kutu')) return true;
     stil();
     const k = document.createElement('section'); k.className = 'vz-kutu'; k.setAttribute('aria-label', v.baslik);
-    k.innerHTML = `<h2>🎯 ${v.baslik}</h2><p>${v.alt}</p>` + '<div class="vz-izgara">' + v.bag.slice().sort((a, b) => kartMi(b) - kartMi(a)).map(([y, a, t]) => `<a href="${new URL(y, KOK).href}"><b>${a} →</b><span>${t}</span></a>`).join('') + '</div>';
+    k.innerHTML = `<h2>🎯 ${v.baslik}</h2><p>${v.alt}</p>` + '<div class="vz-izgara">' + v.bag.filter((x) => !x[3] || gun(x[3]) >= 0).sort((a, b) => kartMi(b) - kartMi(a)).map(([y, a, t]) => `<a href="${new URL(y, KOK).href}"><b>${a} →</b><span>${t}</span></a>`).join('') + '</div>';
     bas.appendChild(k);
     return true;
   }
