@@ -140,8 +140,8 @@
     if (alt) for (z = 1.35; z > 1.001; z -= 0.05) { x.style.zoom = z.toFixed(2); if (x.scrollWidth <= x.clientWidth + 2) return; }   // uzun kısım: yazı büyük kalır, dikey sürülür
     x.style.zoom = '';
   }
-  // telefonda alt odak: animasyon üstte kalır, yalnız alt parça büyür (şimdilik 323)
-  function altMi() { return innerWidth <= 560 && innerHeight > innerWidth && /\/mto323\/cikarim-izle/.test(location.pathname); }
+  // telefonda alt odak: animasyon üstte kalır, yalnız alt parça büyür (ANA KURAL, 2 Oca: animasyonlu bütün izle sayfaları)
+  function altMi() { return innerWidth <= 560 && innerHeight > innerWidth && !!d.getElementById('ci-sahne'); }
   function altYer() {
     var H = d.documentElement, s = d.getElementById('ci-sahne'), a = O.acik && altMi() && !!s; H.classList.toggle('abkt-alt', a); if (W.AbTp) W.AbTp.yuzenCiz(); if (!a) return;
     var y = s.getBoundingClientRect().bottom + 4; H.style.setProperty('--abkt-y', Math.round(Math.max(innerHeight * 0.22, Math.min(innerHeight * 0.55, y))) + 'px');
