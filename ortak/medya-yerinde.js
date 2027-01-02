@@ -173,7 +173,7 @@
         s.metin = nrm(s.ad + ' ' + (s.oz || '') + ' ' + (s.an || []).join(' '));
         // isteğe bağlı alanlar: dolgu / yoğun aralıkları ([[t0, t1, neden|ad]]) ve izle adımları ([[t, konu, adımNo | "g1".."g3"]])
         function aralik(L) { return (Array.isArray(L) ? L : []).filter(function (x) { return x && isFinite(+x[0]) && isFinite(+x[1]) && +x[1] > +x[0]; }).map(function (x) { return [+x[0], +x[1], x[2] == null ? '' : String(x[2])]; }).sort(function (a, b) { return a[0] - b[0]; }); }
-        s.dolgu = aralik(s.dolgu); s.yogun = aralik(s.yogun);
+        s.dolgu = aralik(s.dolgu); s.kirp = aralik(s.kirp); s.yogun = aralik(s.yogun);
         s.adim = (Array.isArray(s.adim) ? s.adim : []).filter(function (x) { return x && isFinite(+x[0]); }).map(function (x) { return { t: +x[0], konu: x[1] == null ? '' : String(x[1]), no: x[2] == null ? '' : String(x[2]) }; }).sort(function (a, b) { return a.t - b.t; });
         SES.push(s);
       });
@@ -378,10 +378,13 @@
     C.yogunKoy = function (v) { koy(YOGUN, v ? '1' : '0'); atlaKur(); herkes(); };
     function atlaKur() {
       if (atlaZ) { clearTimeout(atlaZ); atlaZ = 0; }
-      var s = C.simdi; if (!s || !C.yogunMu() || !C.yogunVar(s) || !C.caliyor()) return;
+      var s = C.simdi; if (!s || !C.caliyor()) return;
+      // kirp: içerikten çıkarılmış aralıklar (gereksiz yabancı dil karşılıkları); «yalnız yoğun» kapalıyken de hep atlanır
+      var L = (s.kirp || []).concat(C.yogunMu() && C.yogunVar(s) ? s.dolgu : []); if (!L.length) return;
+      L.sort(function (a, b) { return a[0] - b[0]; });
       var t = au.currentTime, r = au.playbackRate || 1;
-      for (var i = 0; i < s.dolgu.length; i++) {
-        var g = s.dolgu[i];
+      for (var i = 0; i < L.length; i++) {
+        var g = L[i];
         if (g[1] <= t + 0.08) continue;
         if (g[0] <= t + 0.08) { C.atlanan++; if (onT && onT.s === s) { onT.z = 1; yogunAt = true; } au.currentTime = Math.min(g[1], Math.max(0, C.sure() - 0.25)); return; }   // seeked olayı yeniden kurar
         atlaZ = setTimeout(atlaKur, Math.max(15, (g[0] - t) / r * 1000)); return;
